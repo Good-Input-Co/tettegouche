@@ -49,7 +49,7 @@ std::shared_ptr<ActivityModel> ActivityModel::acquire() {
 ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &downloads, QAbstractItemModel *windows, QObject *parent)
     : QObject(parent), m_media(bus, this), m_jobs(this, readsPlasma()), m_files(downloads, this), m_tette(bus, this),
       m_notices(bus, downloads, this), m_drives(bus, this), m_screen(bus, this), m_waiting(windows, this),
-      m_core(bus, this), m_noteIsland(bus, this) {
+      m_core(bus, this), m_noteIsland(bus, this), m_desktop(bus, this) {
     const auto update = [this] {
         if (m_refreshPending) return;
         m_refreshPending = true;
@@ -66,6 +66,7 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
     connect(&m_core, &CoreFactProvider::changed, this, update);
     connect(&m_core, &CoreFactProvider::layoutsChanged, this, update);
     connect(&m_noteIsland, &NotesIslandProvider::changed, this, update);
+    connect(&m_desktop, &ShowDesktopProvider::changed, this, update);
     if (windows) {
         // The window in use, for its notes on the quick note's island. While
         // none in the list is, as while a panel or the notes themselves hold
@@ -111,7 +112,7 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
 }
 void ActivityModel::refresh() {
     reconcile(m_tette.activities() + m_jobs.activities() + m_notices.activities(), m_media.activities(), m_files.activities(),
-              m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_noteIsland.activities());
+              m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_noteIsland.activities() + m_desktop.activities());
 }
 void ActivityModel::reconcile(const QVariantList &transfers, const QVariantList &media, const QVariantList &files,
                               const QVariantList &drives) {
@@ -228,6 +229,8 @@ void ActivityModel::invoke(const QString &id, int generation, const QString &act
     else if (sourceId.startsWith(QLatin1String("core:"))) m_core.invoke(sourceId, sourceGeneration, action, value.toString());
     else if (sourceId == QLatin1String(NotesIslandProvider::Id) && action == QLatin1String("windowNotes"))
         m_noteIsland.toggleWindowNotes();
+    else if (sourceId == QLatin1String(ShowDesktopProvider::Id) && action == QLatin1String("toggle"))
+        m_desktop.toggle();
 }
 void ActivityModel::setAside(const QString &id, int generation) {
     const auto route = m_routes.value(id);
@@ -235,13 +238,14 @@ void ActivityModel::setAside(const QString &id, int generation) {
     const auto source = route.value(QStringLiteral("id")).toString();
     const auto state = route.value(QStringLiteral("state")).toString();
     const auto kind = route.value(QStringLiteral("kind")).toString();
-    // The quick note's and Layouts' islands are doors, not activity: they stay.
-    if (kind == QLatin1String("note") || kind == QLatin1String("layouts")) return;
+    // The quick note's, Layouts' and Show desktop's islands are doors, not
+    // activity: they stay.
+    if (kind == QLatin1String("note") || kind == QLatin1String("layouts") || kind == QLatin1String("desktop")) return;
     if (kind == QLatin1String("media")) m_asideMedia.insert(source, state);
     else if (kind == QLatin1String("drive")) {
         m_drives.setAside(source);
         reconcile(m_lastTransfers, m_lastMedia, m_lastFiles,
-                  m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_noteIsland.activities());
+                  m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_noteIsland.activities() + m_desktop.activities());
         return;
     }
     // Core hears it was dismissed, and stays quiet until the fact gets worse.

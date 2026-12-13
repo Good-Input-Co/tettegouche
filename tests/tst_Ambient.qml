@@ -1463,6 +1463,73 @@ TestCase {
         compare(shown(surface, "note"), ["dot", "door"]);
     }
 
+    // Show desktop's island: a disc that shows the desktop and, lit while it
+    // does, brings the windows back. It stands after the doors at their own
+    // step, never moves for what comes and goes, and stays.
+    function test_the_show_desktop_island() {
+        const hidden = {id: "desktop", generation: 1, kind: "desktop", state: "hidden", capabilities: {toggle: true}};
+        const surface = createSurface(460, [hidden]);
+        settle();
+        const shape = island(surface, "desktop");
+        verify(shape.visible);
+        compare(shown(surface, "desktop"), ["disc"]);
+        compare(shape.Accessible.name, "Show desktop");
+        const disc = findChild(surface, "ambient-desktop-disc");
+        verify(disc.visible);
+        verify(shape.height >= 44 && carrier(surface, "desktop").width >= 44);
+        const unlit = String(disc.color);
+        const invoked = spyOn(surface, "invokeRequested");
+        const opens = spyOn(surface, "openRequested");
+        mouseClick(disc, disc.width / 2, disc.height / 2);
+        compare(invoked.count, 1);
+        compare(invoked.signalArguments[0][0], "desktop");
+        compare(invoked.signalArguments[0][2], "toggle");
+        compare(opens.count, 0);
+
+        // While the desktop shows, the disc is lit and says what a tap does.
+        surface.activities = [{id: "desktop", generation: 2, kind: "desktop", state: "showing", capabilities: {toggle: true}}];
+        settle();
+        verify(String(disc.color) !== unlit);
+        compare(island(surface, "desktop").Accessible.name, "Bring the windows back");
+
+        // It stays: a drag does not carry it, and nothing sets it aside.
+        const at = slowDrag(surface, "desktop", -120);
+        compare(carrier(surface, "desktop").peel, 0);
+        mouseRelease(surface, at.x - 120, at.y);
+        settle();
+        verify(island(surface, "desktop").visible);
+
+        // Beside the quick note's island its disc joins the note's buttons,
+        // after the + at the dock's step, and has no island of its own; the
+        // window's notes and what comes and goes never move it.
+        const note = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
+        surface.align = "start";
+        surface.activities = [note, hidden];
+        settle();
+        compare(shown(surface, "note"), ["dot", "desktop"]);
+        compare(shown(surface, "desktop") || [], []);
+        const plus = findChild(surface, "ambient-note-dot");
+        const beside = findChild(surface, "ambient-note-desktop-disc");
+        verify(beside.visible);
+        verify(findChild(surface, "ambient-note-desktop").height >= 44);
+        compare(beside.width, plus.width);
+        compare(Math.round(leftOf(surface, beside) - rightOf(surface, plus)), 8);
+        const besideAt = leftOf(surface, beside);
+        surface.activities = [{id: "note", generation: 2, kind: "note", state: "running",
+            capabilities: {windowNotes: true}, windowCount: 1, windowColourHex: "#F2D98A", windowShown: false}, hidden, media];
+        settle();
+        compare(leftOf(surface, beside), besideAt);
+        verify(leftOf(surface, findChild(surface, "ambient-note-window")) >= rightOf(surface, beside) - 0.5);
+        const fromNote = spyOn(surface, "invokeRequested");
+        mouseClick(beside, beside.width / 2, beside.height / 2);
+        compare(fromNote.count, 1);
+        compare(fromNote.signalArguments[0][2], "toggle");
+        // Short of room, the buttons stay together whatever goes.
+        surface.width = 300;
+        settle();
+        verify(shown(surface, "note").indexOf("desktop") >= 0);
+    }
+
     // The window in use's notes join the island as Gooseberry's dot, with
     // their count, among its buttons before the pinned note; ringed while they are up, and a
     // tap asks for them either way. Narrow, the pinned note goes first.

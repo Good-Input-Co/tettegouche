@@ -34,14 +34,25 @@ Current sources are:
 - the quick note's island, while Gooseberry is installed, with the note pinned
   in Gooseberry beside its door (§ Quick note);
 - Layouts' island, while Split Rock's Core keeps a layout that can open on
-  the displays connected now (§ Layouts).
+  the displays connected now (§ Layouts);
+- Show desktop's island, while KWin answers on the session bus.
 
-The quick note's and Layouts' islands are the two that stay without activity.
-Each is a launcher, not an activity: a door to the quick note, and to the
-pinned note when there is one; a door to Layouts, and to the layout opened
-last when there is one. Their source owners are Gooseberry and Split Rock's
-Core, and each leaves when its owner is removed or the widget's setting turns
-it off.
+The quick note's, Layouts' and Show desktop's islands are the three that stay
+without activity. Each is a launcher, not an activity: a door to the quick
+note, and to the pinned note when there is one; a door to Layouts, and to the
+layout opened last when there is one; a switch that shows the desktop. Their
+source owners are Gooseberry, Split Rock's Core and KWin, and each leaves when
+its owner is gone or the widget's setting turns it off.
+
+Show desktop's island reads and sets KWin's own showing-desktop state, as
+Plasma's Peek at Desktop does, through `showingDesktop` and `showDesktop` on
+KWin's `org.kde.KWin` interface at `/KWin` (`ShowDesktopProvider`). Beside the
+quick note's island its disc is one of that island's buttons, after the +
+and before the window's notes; alone, it stands after Layouts' island. What
+comes and goes never moves it, and its disc
+is lit, in the text colour with the mark in the ground's, while KWin shows the
+desktop. A window brought forward meanwhile ends it in KWin, and the disc
+follows.
 
 Plasma's jobs model and window list come from Plasma's own libraries, which
 change between releases, so a build reads them only on the Plasma it was built
