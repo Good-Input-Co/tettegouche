@@ -9,6 +9,7 @@
 #include "TetteTransferProvider.h"
 #include "CoreFactProvider.h"
 #include "NotesIslandProvider.h"
+#include "ShowDesktopProvider.h"
 #include <memory>
 #include <QSet>
 #include <QTimer>
@@ -61,6 +62,7 @@ private:
     WaitingAppProvider m_waiting;
     CoreFactProvider m_core;
     NotesIslandProvider m_noteIsland;
+    ShowDesktopProvider m_desktop;
     QVariantList m_rows;
     QMap<QString, QVariantMap> m_routes;
     QMap<QString, QString> m_presentations;

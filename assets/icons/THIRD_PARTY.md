@@ -11,7 +11,8 @@ Vendored SVG roots set `color="#F8F8FF"` (Ghost White) so Qt resolves the upstre
 The panel widget's magnifier look draws Lucide's `search` geometry in
 `applet/main.qml` rather than from a file, under the same notice.
 
-`suite/` holds the suite's own marks, not Lucide: the Notes mark and the
+`suite/` holds the suite's own marks, not Lucide: the Notes mark, the Show
+desktop island's framed horizon, and the
 window set's `shuffle-expand`, `shuffle-make-smaller`, `shuffle-pop-out`,
 `shuffle-close`, `shuffle-add` and `shuffle-more`. The window set draws a direction as one chevron in a rounded
 2.25 line and an action on a thing as one lit piece over a faint one, Ghost

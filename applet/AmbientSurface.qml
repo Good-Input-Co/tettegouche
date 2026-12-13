@@ -164,7 +164,7 @@ Item {
     }
     readonly property bool peeling: mediaIsland.peeling || transferIsland.peeling || arrivedIsland.peeling
         || driveIsland.peeling || screenIsland.peeling || waitingIsland.peeling || coreIsland.peeling
-        || noteIsland.peeling || layoutsIsland.peeling
+        || noteIsland.peeling || layoutsIsland.peeling || desktopIsland.peeling
     // Carried or flicked, an island leaves through the band's own edges and
     // never passes over what sits beside Ambient, the launcher's dot among them.
     clip: peeling
@@ -202,6 +202,11 @@ Item {
                 bandNext[band] = 0.5;
                 continue;
             }
+            // Show desktop's island stands after both doors.
+            if (band === "desktop") {
+                bandNext[band] = 0.75;
+                continue;
+            }
             if (band in bandArrivals) {
                 bandNext[band] = bandArrivals[band];
                 continue;
@@ -236,7 +241,7 @@ Item {
         // An island set aside stays gone once its activity has left; one
         // whose activity is still here comes back.
         for (const island of [mediaIsland, transferIsland, arrivedIsland, driveIsland, screenIsland, waitingIsland, coreIsland,
-                noteIsland, layoutsIsland])
+                noteIsland, layoutsIsland, desktopIsland])
             if (island.kind in bandNext) island.leaving = false;
         choose();
     }
@@ -453,6 +458,19 @@ Item {
     readonly property var layoutsDoors: activities.filter(activity => activity.kind === "layouts")
     readonly property var layoutsDoor: layoutsDoors.length > 0 ? layoutsDoors[0] : null
 
+    // The Show desktop island, there while KWin answers: a disc that sets
+    // every window aside so the desktop shows, lit while it does, and a
+    // second tap brings the windows back. It stands with the doors, after
+    // them, so what comes and goes never moves it.
+    readonly property var desktopRows: activities.filter(activity => activity.kind === "desktop")
+    readonly property var desktopDoor: desktopRows.length > 0 ? desktopRows[0] : null
+    readonly property bool desktopShowing: desktopDoor !== null && desktopDoor.state === "showing"
+    // Beside the quick note's island its disc is one of that island's
+    // buttons, after the +; alone, it is an island of its own.
+    function toggleDesktop() {
+        if (desktopDoor) invoke(desktopDoor, "toggle");
+    }
+
     FontMetrics { id: strongMetrics; font.pixelSize: surface.labelSize; font.weight: Font.DemiBold }
     FontMetrics { id: plainMetrics; font.pixelSize: surface.labelSize }
     FontMetrics { id: smallMetrics; font.pixelSize: 11 }
@@ -569,10 +587,12 @@ Item {
             return 2 * inset + (has("icon") ? lead : 0) + coreWords(has("name"), has("detail"))
                 + (has("never") ? neverWidth() : 0);
         if (kind === "note")
-            return 2 * inset + (has("dot") ? (has("door") || has("window") ? actionSlot : reach) : 0)
-                + (has("door") ? actionSlot : 0) + (has("window") ? actionSlot : 0)
+            return 2 * inset + (has("dot") ? (has("door") || has("desktop") || has("window") ? actionSlot : reach) : 0)
+                + (has("door") ? actionSlot : 0) + (has("desktop") ? actionSlot : 0) + (has("window") ? actionSlot : 0)
                 + (has("pinned") ? pinnedWidth() : 0);
         if (kind === "layouts")
+            return 2 * inset + (has("disc") ? reach : 0);
+        if (kind === "desktop")
             return 2 * inset + (has("disc") ? reach : 0);
         return 0;
     }
@@ -612,6 +632,8 @@ Item {
         case "note.pinned": return pinnedNote !== null;
         case "note.window": return windowNotes > 0;
         case "layouts.disc": return layoutsDoor !== null && noteShown === null;
+        case "note.desktop": return noteShown !== null && desktopDoor !== null;
+        case "desktop.disc": return desktopDoor !== null && noteShown === null;
         }
         return false;
     }
@@ -625,7 +647,7 @@ Item {
             : kind === "arrived" ? arrivedIsland : kind === "drive" ? driveIsland
             : kind === "screen" ? screenIsland : kind === "waiting" ? waitingIsland
             : kind === "core" ? coreIsland : kind === "note" ? noteIsland
-            : kind === "layouts" ? layoutsIsland : null;
+            : kind === "layouts" ? layoutsIsland : kind === "desktop" ? desktopIsland : null;
     }
     // Islands sit in the order they arrived, the fold last; each takes its
     // share as it comes and goes, so its neighbours move over as it does.
@@ -638,7 +660,8 @@ Item {
             const share = Math.min(1, island.presence);
             // Doors stand together, as one row of actions: the names after
             // their buttons follow each other a small step apart.
-            const doors = (last === "note" || last === "layouts") && (island.kind === "note" || island.kind === "layouts");
+            const door = k => k === "note" || k === "layouts" || k === "desktop";
+            const doors = door(last) && door(island.kind);
             const space = (doors ? doorGap : gap) * Math.min(before, share);
             if (island.kind === kind) at = total + space;
             total += space + island.width;
@@ -671,9 +694,11 @@ Item {
     // The quick note's + opens the notes application's own quick note, the
     // large card ready to type that stays up beside the work, or Search's
     // Notes where the application cannot take it; Layouts' island opens
-    // Layouts in place.
+    // Layouts in place. Show desktop's island opens nothing: it shows the
+    // desktop, or brings the windows back.
     function open(kind) {
-        if (kind === "note") drawerRequested("note");
+        if (kind === "desktop") toggleDesktop();
+        else if (kind === "note") drawerRequested("note");
         else if (kind === "layouts") openRequested("layouts");
         else if (kind === "drive") invoke(driveShown, "open");
         else if (kind === "waiting") invoke(waitingShown, "raise");
@@ -711,6 +736,7 @@ Item {
         if (kind === "drive") return words.i18n("%1, open in Files", driveName);
         if (kind === "note") return words.i18n("New quick note");
         if (kind === "layouts") return words.i18n("Layouts, open");
+        if (kind === "desktop") return desktopShowing ? words.i18n("Bring the windows back") : words.i18n("Show desktop");
         if (kind === "core") return coreShown && coreShown.actionText
             ? words.i18n("%1, %2", coreName, coreShown.actionText) : coreName;
         return words.i18n("%1, open", endingName);
@@ -718,7 +744,7 @@ Item {
     // What an island shows goes aside: the player it shows, or all it holds.
     // The quick note's island stays.
     function setAside(kind) {
-        if (kind === "note") return;
+        if (kind === "note" || kind === "layouts" || kind === "desktop") return;
         if (kind === "media") invoke(player, "setAside");
         else for (const activity of kind === "transfer" ? running : kind === "drive" ? drives
                 : kind === "screen" ? screens : kind === "waiting" ? waitings
@@ -1755,7 +1781,8 @@ Item {
         Piece {
             island: noteIsland
             name: "dot"
-            size: noteIsland.has("door") || noteIsland.has("window") ? surface.actionSlot : surface.reach
+            size: noteIsland.has("door") || noteIsland.has("desktop") || noteIsland.has("window")
+                ? surface.actionSlot : surface.reach
             Rectangle {
                 id: notePlus
                 objectName: "ambient-note-dot"
@@ -1770,6 +1797,57 @@ Item {
                     width: Math.round(parent.width * 0.6)
                     height: width
                     glyph: "plus"
+                }
+            }
+        }
+        // Show desktop's disc, after the + and before the window's notes, so
+        // their dot coming and going never moves it.
+        Piece {
+            id: desktopPiece
+            island: noteIsland
+            name: "desktop"
+            size: surface.actionSlot
+            Item {
+                id: desktopButton
+                objectName: "ambient-note-desktop"
+                anchors.fill: parent
+                activeFocusOnTab: desktopPiece.showing
+                Accessible.role: Accessible.Button
+                Accessible.name: surface.spoken("desktop")
+                Accessible.onPressAction: surface.toggleDesktop()
+                Keys.onReturnPressed: surface.toggleDesktop()
+                Keys.onEnterPressed: surface.toggleDesktop()
+                Keys.onSpacePressed: surface.toggleDesktop()
+                Rectangle {
+                    objectName: "ambient-note-desktop-disc"
+                    anchors.centerIn: parent
+                    width: surface.actionDisc
+                    height: width
+                    radius: width / 2
+                    color: surface.desktopShowing ? tone.text : tone.wash(desktopArea.pressed ? 0.24 : 0.16)
+                    Behavior on color { ColorAnimation { duration: surface.ms(200) } }
+                    SuiteIcon {
+                        anchors.centerIn: parent
+                        width: Math.round(parent.width * 0.6)
+                        height: width
+                        glyph: "show-desktop"
+                        ink: surface.desktopShowing ? tone.textOnInk : tone.text
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: 1
+                    border.color: tone.text
+                    opacity: 0.6
+                    visible: desktopButton.activeFocus
+                }
+                MouseArea {
+                    id: desktopArea
+                    anchors.fill: parent
+                    onClicked: surface.toggleDesktop()
                 }
             }
         }
@@ -1934,6 +2012,36 @@ Item {
         }
     }
 
+    // Show desktop's island: the disc with the framed horizon, lit while the
+    // desktop shows. A tap shows the desktop, or brings the windows back. It
+    // stays: a drag does not carry it away.
+    BandIsland {
+        id: desktopIsland
+        kind: "desktop"
+        steady: true
+        Piece {
+            island: desktopIsland
+            name: "disc"
+            size: surface.reach
+            Rectangle {
+                objectName: "ambient-desktop-disc"
+                anchors.centerIn: parent
+                width: surface.actionDisc
+                height: width
+                radius: width / 2
+                color: surface.desktopShowing ? tone.text : tone.wash(0.16)
+                Behavior on color { ColorAnimation { duration: surface.ms(200) } }
+                SuiteIcon {
+                    anchors.centerIn: parent
+                    width: Math.round(parent.width * 0.6)
+                    height: width
+                    glyph: "show-desktop"
+                    ink: surface.desktopShowing ? tone.textOnInk : tone.text
+                }
+            }
+        }
+    }
+
     // What has no room of its own folds in here, counted.
     Rectangle {
         id: bubble
@@ -2021,6 +2129,13 @@ Item {
             height: width
             visible: surface.bubbleKind === "layouts"
             glyph: "panels-top-left"
+        }
+        SuiteIcon {
+            anchors.centerIn: parent
+            width: surface.artSize > 26 ? 20 : 16
+            height: width
+            visible: surface.bubbleKind === "desktop"
+            glyph: "show-desktop"
         }
         Rectangle {
             objectName: "ambient-bubble-count"

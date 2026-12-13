@@ -56,6 +56,7 @@ add_library(tettegouche-activities STATIC
     src/FinishNotices.cpp src/FinishNotices.h
     src/DriveActivityProvider.cpp src/DriveActivityProvider.h src/DriveRules.h
     src/WaitingAppProvider.cpp src/WaitingAppProvider.h
+    src/ShowDesktopProvider.cpp src/ShowDesktopProvider.h
     src/ActivityModel.cpp src/ActivityModel.h src/ActivityUtils.h src/PlasmaMatch.h)
 target_include_directories(tettegouche-activities PUBLIC src)
 set_target_properties(tettegouche-activities PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -302,6 +303,7 @@ plasma_add_applet(co.goodinput.tettegouche
         assets/icons/lucide/bell-off.svg
         assets/icons/lucide/panels-top-left.svg
         assets/icons/suite/notes.svg
+        assets/icons/suite/show-desktop.svg
 )
 target_link_libraries(co.goodinput.tettegouche PRIVATE
     LayerShellQt::Interface
