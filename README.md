@@ -1,61 +1,48 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.png">
-    <img src="assets/readme/banner-light.png" alt="Tettegouche: touch-first Search, Apps and Files for KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/readme/hero-dec.jpg" alt="Search open over the desktop, finding Night Light and files as you type" width="100%">
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/KDE_Plasma-6.7%2B-1d99f3?style=flat" alt="KDE Plasma 6.7+">
-  <img src="https://img.shields.io/badge/session-Wayland-555?style=flat" alt="Wayland">
-  <img src="https://img.shields.io/badge/input-touch%20%C2%B7%20pointer%20%C2%B7%20keys-555?style=flat" alt="Touch, pointer and keyboard">
-  <img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue?style=flat" alt="GPL-2.0-or-later">
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/name-dark.png"><img src="assets/readme/name-light.png" alt="Tettegouche" width="416"></picture></h1>
+
+One dot in the panel opens search, applications and files in one place, and
+small islands beside it show what is happening now. Search stays on this
+computer.
+
+<p>
+  <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/pill-install-dark.png"><img src="assets/readme/pill-install-light.png" alt="Install" width="88"></picture></a>
+  <a href="#controls"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/pill-controls-dark.png"><img src="assets/readme/pill-controls-light.png" alt="Controls" width="106"></picture></a>
+  <a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/pill-docs-dark.png"><img src="assets/readme/pill-docs-light.png" alt="Docs" width="80"></picture></a>
+  <a href="https://shuffleplasma.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/pill-shuffle-dark.png"><img src="assets/readme/pill-shuffle-light.png" alt="Shuffle for Plasma" width="189"></picture></a>
 </p>
 
-<p align="center">
-  <a href="#install">Install</a> · <a href="#controls">Controls</a> · <a href="docs/README.md">Docs</a> · <a href="#used-by-shuffle">Used by Shuffle</a>
-</p>
-
-<p align="center">
-Tettegouche is a touch-oriented Search and file launcher for KDE Plasma. One dot
-in the panel opens search, applications and files in one place, and small
-islands beside it show what is happening now. Search stays on this computer.
-</p>
-
-
-<p align="center">
-<b>Tettegouche is Search in <a href="https://shuffleplasma.com">Shuffle for Plasma</a></b>, a touch-first desktop for KDE Plasma that comes with every free part already set up to work together.
-</p>
-
-
-
-https://github.com/user-attachments/assets/bf570089-f795-42d4-8333-f2e6c63039b6
-
-
+For KDE Plasma 6.7 or newer on Wayland, tested on Plasma 6.8.3. Free and open source.
 
 ## What you get
 
 <table>
-<tr>
-<td width="33%" valign="top"><b>Private search</b><br>Applications, files, notes, settings, sums and conversions as you type. It all stays on this computer.</td>
-<td width="33%" valign="top"><b>Apps</b><br>Every application A to Z, by most used or by newest installed, with folders you make by dragging one onto another.</td>
-<td width="33%" valign="top"><b>Files</b><br>A file browser with tabs, Places, drives and phones, that keeps copying safely after you close it.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><b>Live activity</b><br>Islands in the panel for music, transfers, new downloads, drives, a shared screen and an application waiting on you.</td>
-<td width="33%" valign="top"><b>Any input</b><br>Works with touch, a pointer or a keyboard, and follows your light or dark colour scheme.</td>
-<td width="33%" valign="top"><b>Works on its own</b><br>Fully functional on a plain Plasma desktop, without Shuffle or its dock. Kadunce, Gooseberry or Split Rock add to it where they are installed.</td>
-</tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/readme/features/search-dec.jpg" alt="Private search on a real Shuffle desktop"><br><b>Private search</b><br>Applications, files, notes, settings, sums and conversions as you type. It all stays on this computer.</td>
+    <td width="50%" valign="top"><img src="assets/readme/features/apps-dec.jpg" alt="Apps on a real Shuffle desktop"><br><b>Apps</b><br>Every application A to Z, by most used or by newest installed, with folders you make by dragging one onto another.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/readme/features/files-dec.jpg" alt="Files on a real Shuffle desktop"><br><b>Files</b><br>A file browser with tabs, Places, drives and phones, that keeps copying safely after you close it.</td>
+    <td width="50%" valign="top"><img src="assets/readme/features/live-dec.jpg" alt="Live activity on a real Shuffle desktop"><br><b>Live activity</b><br>Islands in the panel for music, transfers, new downloads, drives, a shared screen and an application waiting on you.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Any input</b><br>Works with touch, a pointer or a keyboard, and follows your light or dark colour scheme.</td>
+    <td width="50%" valign="top"><b>Works on its own</b><br>Fully functional on a plain Plasma desktop, without Shuffle or its dock. Kadunce, Gooseberry or Split Rock add to it where they are installed.</td>
+  </tr>
 </table>
 
 ## Controls
 
-| Task | Touch | Keyboard |
-| --- | --- | --- |
-| Search | Tap the dot | `Meta` |
-| Apps | Tap Apps in Search | `Meta+G` |
-| Files | Tap Files in Search | `Meta+E` |
-| Ambient | Tap the island | — |
+<table>
+  <tr><th>Task</th><th>Touch</th><th>Keyboard</th></tr>
+  <tr><td><b>Search</b></td><td>Tap the dot</td><td><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/key-meta-dark.png"><img src="assets/readme/key-meta-light.png" alt="Meta" width="40" height="22"></picture></td></tr>
+  <tr><td><b>Apps</b></td><td>Tap Apps in Search</td><td><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/key-meta-g-dark.png"><img src="assets/readme/key-meta-g-light.png" alt="Meta+G" width="54" height="22"></picture></td></tr>
+  <tr><td><b>Files</b></td><td>Tap Files in Search</td><td><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/key-meta-e-dark.png"><img src="assets/readme/key-meta-e-light.png" alt="Meta+E" width="53" height="22"></picture></td></tr>
+  <tr><td><b>Ambient</b></td><td>Tap the island</td><td>—</td></tr>
+</table>
 
 Every other input is in [docs/INPUT.md](docs/INPUT.md).
 
@@ -203,6 +190,19 @@ Shuffle's bars, appear only where Shuffle is installed.
 
 ## Install
 
+**Quick start** for Arch Linux or CachyOS with Plasma 6.7 or newer, in Konsole:
+
+```bash
+sudo pacman -Syu
+git clone https://github.com/Good-Input-Co/tettegouche.git
+cd tettegouche && ./install.sh
+```
+
+Then put Tettegouche on the panel (step 4). Every step, explained, is below.
+
+<details>
+<summary>Step by step</summary>
+
 These steps are for Arch Linux or CachyOS running KDE Plasma 6.7 or newer in a
 Wayland session, the default on both. Tettegouche is built on your computer
 from this page's code, so you type a few commands into **Konsole**, Plasma's
@@ -248,7 +248,7 @@ This puts the code in a folder called `tettegouche` in your home folder. Use
 
 ```bash
 cd ~
-git clone https://github.com/carlsonjm/tettegouche.git
+git clone https://github.com/Good-Input-Co/tettegouche.git
 cd tettegouche
 ```
 
@@ -336,6 +336,8 @@ when the tool is installed. Bluetooth hardware is optional.
 
 </details>
 
+</details>
+
 ## For developers
 
 <details>
@@ -363,15 +365,19 @@ Qt and KDE packages Arch Linux ships at the time.
 
 </details>
 
-## Used by Shuffle
+## Part of Shuffle
 
-Tettegouche is a project of its own. [Shuffle](https://shuffleplasma.com), a
-touch-first desktop built on KDE Plasma, includes it, and there it is called
-Search. Shuffle also includes these related projects, each usable on its own:
-[Kadunce](https://github.com/carlsonjm/kadunce),
-[Temperance](https://github.com/carlsonjm/temperance),
-[Gooseberry](https://github.com/carlsonjm/gooseberry) and
-[Split Rock](https://github.com/carlsonjm/split-rock).
+Tettegouche works on its own. Shuffle calls it Search.
+[Shuffle for Plasma](https://shuffleplasma.com) is a touch-first desktop with
+the parts already set up to work together.
+
+<p align="center">
+<a href="https://github.com/Good-Input-Co/kadunce"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-kadunce-dark.png"><img src="assets/readme/dock-kadunce-light.png" alt="Kadunce" width="112"></picture></a> <a href="https://github.com/Good-Input-Co/tettegouche"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-tettegouche-dark.png"><img src="assets/readme/dock-tettegouche-light.png" alt="Tettegouche" width="112"></picture></a> <a href="https://github.com/Good-Input-Co/temperance"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-temperance-dark.png"><img src="assets/readme/dock-temperance-light.png" alt="Temperance" width="112"></picture></a> <a href="https://github.com/Good-Input-Co/gooseberry"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-gooseberry-dark.png"><img src="assets/readme/dock-gooseberry-light.png" alt="Gooseberry" width="112"></picture></a> <a href="https://github.com/Good-Input-Co/split-rock"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-split-rock-dark.png"><img src="assets/readme/dock-split-rock-light.png" alt="Split Rock" width="112"></picture></a> <a href="https://github.com/Good-Input-Co/shuffle-keyboard"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-shuffle-keyboard-dark.png"><img src="assets/readme/dock-shuffle-keyboard-light.png" alt="Shuffle Keyboard" width="112"></picture></a> <a href="https://github.com/Good-Input-Co/output-browser"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dock-output-dark.png"><img src="assets/readme/dock-output-light.png" alt="Output Browser" width="112"></picture></a>
+</p>
+
+## Help and bugs
+
+Report a bug in this repository's [Issues](../../issues).
 
 ## License
 
@@ -380,4 +386,4 @@ Tettegouche is licensed under GPL-2.0-or-later.
 The project names and marks are not covered by that licence. See
 [TRADEMARKS.md](TRADEMARKS.md).
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/good-input-white.png"><img src="assets/readme/good-input-ink.png" alt="Good Input" width="140"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/good-input-white.png"><img src="assets/readme/good-input-ink.png" alt="Good Input" width="140"></picture><br><i>Good software starts with good input.</i></p>
