@@ -32,7 +32,7 @@ extract() {
     local pot="${out}/$1.pot"; shift
     local -n cpp=$1 qml=$2
     xgettext --from-code=UTF-8 --kde --add-comments=i18n --package-name=Tettegouche \
-        --msgid-bugs-address=https://github.com/carlsonjm/tettegouche/issues \
+        --msgid-bugs-address=https://github.com/Good-Input-Co/tettegouche/issues \
         -C "${keywords[@]}" -o "${pot}" "${cpp[@]}"
     xgettext --from-code=UTF-8 --add-comments=i18n -j -L JavaScript \
         "${keywords[@]}" -o "${pot}" "${qml[@]}"
