@@ -1451,7 +1451,8 @@ private:
     // A copy or move asks about a name already taken instead of stopping.
     void askAboutNames(KJob *job) {
         auto *ui=new KJobUiDelegate(KJobUiDelegate::Flags{});
-        new FileQuestions(ui,[this](FileQuestions *asker,const FileQuestions::NameTaken &taken){ nameTaken(asker,taken); });
+        auto *asker=new FileQuestions(ui,[this](FileQuestions *asker,const FileQuestions::NameTaken &taken){ nameTaken(asker,taken); });
+        asker->watch(job);
         job->setUiDelegate(ui);
     }
     void nameTaken(FileQuestions *asker,const FileQuestions::NameTaken &taken) {
