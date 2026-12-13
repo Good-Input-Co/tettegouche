@@ -1795,7 +1795,7 @@ Item {
                 height: width
                 radius: width / 2
                 color: "transparent"
-                KeyFace { anchors.fill: parent; z: -1; colors: tone }
+                KeyFace { objectName: "ambient-note-dot-face"; anchors.fill: parent; z: -1; colors: tone }
                 Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                 SuiteIcon {
                     anchors.centerIn: parent

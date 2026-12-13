@@ -1580,10 +1580,11 @@ TestCase {
         const surface = createSurface(460, [pinned]);
         settle();
         colors(surface).theme = darkStyle;
-        const dot = findChild(surface, "ambient-note-dot");
-        tryVerify(() => Qt.colorEqual(Qt.rgba(dot.color.r, dot.color.g, dot.color.b, 1), "#F8F8FF"));
+        // Itasca 2.0: the dot is a raised key, the style's own key colour.
+        const dot = findChild(surface, "ambient-note-dot-face");
+        tryVerify(() => Qt.colorEqual(dot.fill, "#2A2A2A"));
         colors(surface).theme = lightStyle;
-        tryVerify(() => Qt.colorEqual(Qt.rgba(dot.color.r, dot.color.g, dot.color.b, 1), "#102729"));
+        tryVerify(() => Qt.colorEqual(dot.fill, "#FFFFFF"));
         verify(Qt.colorEqual(findChild(surface, "ambient-note-title").color, "#102729"));
         verify(Qt.colorEqual(findChild(surface, "ambient-note-bead").color, "#F5C542"));
     }
