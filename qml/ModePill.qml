@@ -51,8 +51,8 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             fill: pill.light
-                ? (pillTap.pressed ? Qt.tint(tone.mainFill, Qt.rgba(0, 0, 0, 0.16))
-                    : pillHover.hovered ? Qt.tint(tone.mainFill, Qt.rgba(0, 0, 0, 0.08)) : tone.mainFill)
+                ? (pillTap.pressed ? Qt.tint(tone.mainFill, Qt.rgba(tone.mainText.r, tone.mainText.g, tone.mainText.b, 0.16))
+                    : pillHover.hovered ? Qt.tint(tone.mainFill, Qt.rgba(tone.mainText.r, tone.mainText.g, tone.mainText.b, 0.08)) : tone.mainFill)
                 : (pillTap.pressed ? tone.modeKeyFill
                     : pillHover.hovered ? Qt.tint(tone.keyFill, tone.modeHover) : tone.keyFill)
             topLine: pill.light ? Qt.rgba(1, 1, 1, 0) : tone.keyTopLine

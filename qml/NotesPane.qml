@@ -807,8 +807,10 @@ Item {
                 anchors.fill: parent
                 anchors.bottomMargin: 1
                 radius: height / 2
-                color: newNote.down ? Qt.tint(tone.mainFill, Qt.rgba(0, 0, 0, 0.16))
-                    : newNote.hovered ? Qt.tint(tone.mainFill, Qt.rgba(0, 0, 0, 0.08))
+                // The hover wash is the key's own text colour, so it shows on
+                // the dark key of a light theme as well as on Ghost White.
+                color: newNote.down ? Qt.tint(tone.mainFill, Qt.rgba(tone.mainText.r, tone.mainText.g, tone.mainText.b, 0.16))
+                    : newNote.hovered ? Qt.tint(tone.mainFill, Qt.rgba(tone.mainText.r, tone.mainText.g, tone.mainText.b, 0.08))
                     : tone.mainFill
                 Behavior on color { ColorAnimation { duration: 90 } }
             }
