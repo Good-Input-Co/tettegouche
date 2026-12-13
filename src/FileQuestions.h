@@ -1,6 +1,7 @@
 #pragma once
 
 #include <KIO/AskUserActionInterface>
+#include <KIO/CopyJob>
 
 #include <QDateTime>
 #include <QTimer>
@@ -34,6 +35,18 @@ public:
     {
     }
 
+    // Counts the files the job has carried, so that a file it cannot read
+    // after others is skipped. KIO says a copy holds several only while more
+    // than one file is still to go: the last file, or one a batch copy left
+    // to try again alone, would otherwise stop the copy.
+    void watch(KJob *job)
+    {
+        if (auto *copy = qobject_cast<KIO::CopyJob *>(job))
+            connect(copy, &KIO::CopyJob::copyingDone, this, [this](KIO::Job *, const QUrl &, const QUrl &, const QDateTime &, bool directory, bool) {
+                if (!directory) ++m_carried;
+            });
+    }
+
     // The last error KIO asked about, which stopped the job.
     QString stoppedBy() const { return m_stoppedBy; }
     // What KIO could not carry and Files skipped, in KIO's words.
@@ -65,7 +78,8 @@ public:
     void askUserSkip(KJob *job, KIO::SkipDialog_Options options, const QString &errorText) override
     {
         // Skipping the one file there is would carry nothing; that stops.
-        const bool several = options & KIO::SkipDialog_MultipleItems;
+        // Once others have been carried, it is one of several.
+        const bool several = (options & KIO::SkipDialog_MultipleItems) || m_carried > 0;
         if (several) m_skipped.append(errorText);
         else m_stoppedBy = errorText;
         QTimer::singleShot(0, this, [this, job, several] {
@@ -108,4 +122,5 @@ private:
     std::function<void(FileQuestions *, const NameTaken &)> m_onNameTaken;
     QString m_stoppedBy;
     QStringList m_skipped;
+    int m_carried = 0;
 };
