@@ -181,7 +181,7 @@ Item {
                     horizontalAlignment: TextInput.AlignHCenter
                     text: catalogDelegate.isFolder ? catalogDelegate.info.name : ""
                     color: launcher.primaryText
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.weight: Font.DemiBold
                     readOnly: !catalogDelegate.renaming
                     enabled: catalogDelegate.renaming
@@ -535,7 +535,7 @@ Item {
                     anchors.bottomMargin: 6
                     text: line.kind === "section" ? launcher.applicationCatalog.item(line.modelData.row).name : ""
                     color: launcher.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                     font.weight: Font.DemiBold
                     Accessible.role: Accessible.Heading
                     Accessible.name: text

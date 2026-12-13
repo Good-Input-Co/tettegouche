@@ -5042,11 +5042,14 @@ TestCase {
         const newNote = findChild(launcher, "notes-new")
         tryCompare(newNote, "visible", true)
         verify(newNote.height >= 44)
-        // Under the pointer it lights, with a ring round it.
-        const ring = findChild(newNote, "notes-new-ring")
-        compare(ring.opacity, 0)
+        // A round key with no words and no ring: under the pointer its face
+        // dims a step.
+        compare(newNote.width, newNote.height)
+        verify(!findChild(newNote, "notes-new-ring"))
+        const face = findChild(newNote, "notes-new-face")
+        const resting = face.color
         mouseMove(newNote, newNote.width / 2, newNote.height / 2)
-        tryCompare(ring, "opacity", 1)
+        tryVerify(() => !Qt.colorEqual(face.color, resting))
         mouseClick(newNote, newNote.width / 2, newNote.height / 2)
         compare(quickStub.cards, ["text:fern"])
         compare(quickStub.backs, ["Notes"])

@@ -64,18 +64,18 @@ Rectangle {
         * launcher.openingControls
     enabled: !launcher.applicationLaunchPending && (!launcher.modeOpen || launcher.keysHandOver)
 
-    // The highlight's material drawn flat: one even shade with a fine rim
-    // lit along its top. While it holds the keys or what was typed it
-    // brightens a step, with no ring; its rim brightens a little under the
-    // pointer.
+    // A sunk well (Itasca 2.0): somewhere to put something. One shade a step
+    // below the sheet, dark along its top edge and catching the light along
+    // its bottom. It stays the same well while it holds the keys; the glyph
+    // and the words brighten instead.
     FlatKey {
         id: fieldFace
         objectName: "search-field-face"
         anchors.fill: parent
         radius: searchField.radius
-        fill: searchField.lit ? tone.fieldLitFill : tone.fieldFill
-        rimTop: searchField.lit ? tone.fieldRimTopLit : tone.fieldRimTop
-        rim: searchField.lit || fieldHover.hovered ? tone.fieldEdgeHover : tone.fieldEdge
+        fill: fieldHover.hovered && !searchField.lit ? tone.fieldHoverFill : tone.fieldFill
+        topLine: tone.fieldTopLine
+        bottomLine: tone.fieldBottomLine
         // No shadow, and nothing drawn as Search opens.
     }
     HoverHandler {
@@ -166,7 +166,7 @@ Rectangle {
         color: launcher.primaryText
         selectionColor: tone.selection
         selectedTextColor: tone.selectedText
-        font.pixelSize: 16
+        font.pixelSize: 17
         font.weight: Font.Medium
         clip: true
         inputMethodHints: Qt.ImhNoPredictiveText
@@ -255,7 +255,7 @@ Rectangle {
             // As large as what is typed, so typing changes nothing but
             // the words.
             color: tone.modeText
-            font.pixelSize: 16
+            font.pixelSize: 17
             font.weight: Font.Medium
             opacity: launcher.openingText
             transform: Translate { y: (1 - launcher.openingText) * 3 }

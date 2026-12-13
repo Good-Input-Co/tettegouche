@@ -427,7 +427,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: words.i18n("Size")
                 color: tone.text
-                font.pixelSize: 14
+                font.pixelSize: 15
             }
             SizePill {
                 id: filesSize
@@ -506,27 +506,27 @@ Item {
                 objectName: "name-taken-title"
                 Layout.fillWidth: true
                 text: words.i18nc("a name, then the folder it is in", "“%1” is already in %2", nameTakenSheet.question.name || "", nameTakenSheet.question.folder || "")
-                color: tone.text; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.WrapAnywhere
+                color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold; wrapMode: Text.WrapAnywhere
             }
             Text {
                 Layout.fillWidth: true
                 visible: !!nameTakenSheet.question.isFolder
                 text: words.i18n("Merge puts what arrives into the folder that is there. A file already in it asks again.")
-                color: tone.secondaryText; font.pixelSize: 13; wrapMode: Text.Wrap
+                color: tone.secondaryText; font.pixelSize: 14; wrapMode: Text.Wrap
             }
             GridLayout {
                 visible: !nameTakenSheet.question.isFolder
                 columns: 2; columnSpacing: 16; rowSpacing: 6
-                Text { text: words.i18n("Already there"); color: tone.secondaryText; font.pixelSize: 13 }
-                Text { objectName: "name-taken-existing"; Layout.fillWidth: true; text: nameTakenSheet.question.existing || ""; color: tone.text; font.pixelSize: 13; wrapMode: Text.Wrap }
-                Text { text: words.i18n("Arriving"); color: tone.secondaryText; font.pixelSize: 13 }
-                Text { objectName: "name-taken-arriving"; Layout.fillWidth: true; text: nameTakenSheet.question.arriving || ""; color: tone.text; font.pixelSize: 13; wrapMode: Text.Wrap }
+                Text { text: words.i18n("Already there"); color: tone.secondaryText; font.pixelSize: 14 }
+                Text { objectName: "name-taken-existing"; Layout.fillWidth: true; text: nameTakenSheet.question.existing || ""; color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
+                Text { text: words.i18n("Arriving"); color: tone.secondaryText; font.pixelSize: 14 }
+                Text { objectName: "name-taken-arriving"; Layout.fillWidth: true; text: nameTakenSheet.question.arriving || ""; color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
             }
             RowLayout {
                 visible: !!nameTakenSheet.question.several
                 spacing: 10
                 C.Switch { id: sameForRest; objectName: "name-taken-rest" }
-                Text { text: words.i18n("Do the same for the rest"); color: tone.text; font.pixelSize: 13 }
+                Text { text: words.i18n("Do the same for the rest"); color: tone.text; font.pixelSize: 14 }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
@@ -560,7 +560,7 @@ Item {
                 Layout.fillWidth: true
                 text: openWithSheet.choices.hasDefault === false ? words.i18n("Choose an application for “%1”", openWithSheet.choices.name || "")
                     : words.i18nc("a file name; the applications follow", "Open “%1” with", openWithSheet.choices.name || "")
-                color: tone.text; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.WrapAnywhere
+                color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold; wrapMode: Text.WrapAnywhere
             }
             C.TextField {
                 id: applicationFilter
@@ -592,8 +592,8 @@ Item {
                     Row {
                         x: 12; spacing: 12; anchors.verticalCenter: parent.verticalCenter
                         Kirigami.Icon { source: modelData.icon; width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter }
-                        Text { text: modelData.name; color: tone.text; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
-                        Text { visible: modelData.isDefault; text: words.i18n("Default"); color: tone.secondaryText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                        Text { text: modelData.name; color: tone.text; font.pixelSize: 15; anchors.verticalCenter: parent.verticalCenter }
+                        Text { visible: modelData.isDefault; text: words.i18n("Default"); color: tone.secondaryText; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     }
                     HoverHandler { id: pickHover }
                     TapHandler {
@@ -614,7 +614,7 @@ Item {
             RowLayout {
                 spacing: 10
                 C.Switch { id: alwaysUse; objectName: "open-with-always" }
-                Text { Layout.fillWidth: true; text: openWithSheet.choices.kind ? words.i18nc("a kind of file, as “PNG image”", "Always use it for %1", openWithSheet.choices.kind) : words.i18n("Always use it for this kind of file"); color: tone.text; font.pixelSize: 13; wrapMode: Text.Wrap }
+                Text { Layout.fillWidth: true; text: openWithSheet.choices.kind ? words.i18nc("a kind of file, as “PNG image”", "Always use it for %1", openWithSheet.choices.kind) : words.i18n("Always use it for this kind of file"); color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
             }
             PillAction { objectName: "open-with-cancel"; Layout.alignment: Qt.AlignRight; text: words.i18n("Cancel"); onClicked: openWithSheet.close() }
         }
@@ -655,7 +655,7 @@ Item {
                     objectName: "properties-name"
                     Layout.fillWidth: true
                     text: propertiesSheet.details.name || ""
-                    color: tone.text; font.pixelSize: 17; font.weight: Font.DemiBold
+                    color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold
                     wrapMode: Text.WrapAnywhere; maximumLineCount: 3; elide: Text.ElideRight
                 }
             }
@@ -669,8 +669,8 @@ Item {
                         objectName: "properties-row-" + modelData.label
                         Layout.fillWidth: true
                         spacing: 16
-                        Text { Layout.preferredWidth: 96; Layout.alignment: Qt.AlignTop; text: modelData.label; color: tone.secondaryText; font.pixelSize: 13 }
-                        Text { Layout.fillWidth: true; text: modelData.value; color: tone.text; font.pixelSize: 13; wrapMode: Text.WrapAnywhere }
+                        Text { Layout.preferredWidth: 96; Layout.alignment: Qt.AlignTop; text: modelData.label; color: tone.secondaryText; font.pixelSize: 14 }
+                        Text { Layout.fillWidth: true; text: modelData.value; color: tone.text; font.pixelSize: 14; wrapMode: Text.WrapAnywhere }
                     }
                 }
             }
@@ -768,7 +768,7 @@ Item {
         background: Rectangle { radius: 12; color: tone.surface; border.color: tone.outline }
         contentItem: ColumnLayout {
             spacing: 12
-            Text { text: words.i18n("Show or hide places"); color: tone.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Text { text: words.i18n("Show or hide places"); color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold }
             ListView {
                 id: shownList
                 objectName: "places-shown-list"
@@ -1055,7 +1055,7 @@ Item {
                                 objectName: "files-place-note-" + place.modelData.label
                                 visible: text.length > 0
                                 text: place.modelData.note || ""
-                                color: tone.secondaryText; font.pixelSize: 12; width: place.width - 46 - (place.ejectable ? 50 : 12); elide: Text.ElideRight
+                                color: tone.secondaryText; font.pixelSize: 13; width: place.width - 46 - (place.ejectable ? 50 : 12); elide: Text.ElideRight
                             }
                         }
                     }
@@ -1787,7 +1787,7 @@ Item {
                 // click of a double-click.
                 visible: !pane.compact
                 readonly property bool chosen: pane.selectedPath.length > 0 || (!!pane.selectedPaths && pane.selectedPaths.length > 0)
-                Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 12 }
+                Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
                 PillAction {
                     objectName: "open-file"
                     opacity: parent.chosen ? 1 : 0

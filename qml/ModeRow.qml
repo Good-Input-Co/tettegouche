@@ -56,7 +56,7 @@ Item {
         TextMetrics {
             id: boldWidth
             text: pill.label
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.weight: Font.DemiBold
         }
         Rectangle {
@@ -75,7 +75,7 @@ Item {
                 text: pill.label
                 color: pill.selected ? launcher.primaryText
                     : pillHover.hovered || pill.activeFocus ? tone.modeTextHover : tone.modeText
-                font.pixelSize: 14
+                font.pixelSize: 15
                 font.weight: pill.selected ? Font.DemiBold : Font.Medium
                 Behavior on color { ColorAnimation { duration: launcher.ms(180) } }
             }
@@ -229,8 +229,8 @@ Item {
             anchors.fill: parent
             radius: height / 2
             fill: tone.modeKeyFill
-            rimTop: tone.modeKeyRimTop
-            rim: tone.modeKeyEdge
+            topLine: tone.modeKeyTopLine
+            bottomLine: tone.modeKeyBottomLine
             // No shadow, and nothing drawn as Search opens.
         }
     }

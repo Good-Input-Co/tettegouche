@@ -71,7 +71,7 @@ Item {
             : launcher.query.text.length > 0 && pane.people.length === 0 ? words.i18n("No one by that name")
             : words.i18np("%1 person", "%1 people", pane.client.count)
         color: launcher.secondaryText
-        font.pixelSize: 12
+        font.pixelSize: 13
     }
     // With no one to show, where people come from.
     Text {
@@ -82,7 +82,7 @@ Item {
         visible: !pane.personOpen && !!pane.client && pane.client.count === 0
         text: words.i18n("People come from your phone's contacts. Pair the phone in KDE Connect and turn on Contacts there.")
         color: launcher.primaryText
-        font.pixelSize: 14
+        font.pixelSize: 15
         wrapMode: Text.WordWrap
     }
 
@@ -129,14 +129,14 @@ Item {
                     width: parent.width
                     text: row.modelData.name
                     color: launcher.primaryText
-                    font.pixelSize: 16
+                    font.pixelSize: 17
                     elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
                     text: row.modelData.summary
                     color: launcher.secondaryText
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     elide: Text.ElideRight
                 }
             }
@@ -205,7 +205,7 @@ Item {
                     : page.joined === "same" ? words.i18np("%1 card with the same number or address", "%1 cards with the same number or address", pane.person.cards || 0)
                     : pane.person.summary || ""
                 color: launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: 14
                 elide: Text.ElideRight
             }
         }
@@ -240,7 +240,7 @@ Item {
                                 width: parent.width
                                 text: way.modelData.shown
                                 color: launcher.primaryText
-                                font.pixelSize: 16
+                                font.pixelSize: 17
                                 elide: Text.ElideMiddle
                             }
                             Text {
@@ -250,7 +250,7 @@ Item {
                                     : way.modelData.label === "Phone" ? words.i18n("Phone")
                                     : words.i18n("Home or work")
                                 color: launcher.secondaryText
-                                font.pixelSize: 12
+                                font.pixelSize: 13
                             }
                         }
                         Row {
@@ -322,14 +322,14 @@ Item {
                             width: parent.width
                             text: page.match ? words.i18n("Is “%1” the same person?", page.match.name) : ""
                             color: launcher.primaryText
-                            font.pixelSize: 16
+                            font.pixelSize: 17
                             elide: Text.ElideRight
                         }
                         Text {
                             width: parent.width
                             text: page.match ? words.i18n("The same name, with %1", page.match.summary.toLowerCase()) : ""
                             color: launcher.secondaryText
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                             elide: Text.ElideRight
                         }
                     }

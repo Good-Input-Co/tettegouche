@@ -135,11 +135,18 @@ Item {
             id: tileFace
             anchors.fill: parent
             radius: tile.host.launcher.paperRadius
-            color: tileTap.pressed ? tile.host.tone.tilePressed : tile.selected ? tile.host.tone.current
-                : tileHover.hovered ? tile.host.tone.tileHover : tile.host.tone.subtle
+            // Itasca 2.0: a raised key, chosen a step brighter, no shadow.
+            color: "transparent"
             scale: tileTap.pressed ? 1.04 : 1
             Behavior on scale { NumberAnimation { duration: tile.host.launcher.ms(120); easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation { duration: tile.host.launcher.ms(120) } }
+            FlatKey {
+                anchors.fill: parent
+                radius: parent.radius
+                fill: tileTap.pressed || tile.selected ? tile.host.tone.modeKeyFill
+                    : tileHover.hovered ? Qt.tint(tile.host.tone.keyFill, tile.host.tone.modeHover) : tile.host.tone.keyFill
+                topLine: tile.selected ? tile.host.tone.modeKeyTopLine : tile.host.tone.keyTopLine
+                bottomLine: tile.host.tone.keyBottomLine
+            }
             // The glyph and its name, centred together in the tile both ways,
             // whether the name takes one line or two.
             Column {
@@ -164,7 +171,7 @@ Item {
                     lineHeightMode: Text.FixedHeight
                     text: tile.title
                     color: tile.host.launcher.primaryText
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                 }
             }
         }
@@ -198,7 +205,7 @@ Item {
         verticalAlignment: Text.AlignTop
         text: words.i18n("Helpers")
         color: launcher.secondaryText
-        font.pixelSize: 12
+        font.pixelSize: 13
     }
 
     Row {

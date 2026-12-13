@@ -77,10 +77,14 @@ Item {
     readonly property int rowHeight: 56
     readonly property int rowGap: 4
 
+    // How much of the first screen still shows as it leaves. The results
+    // come in as it goes, never over it, so the scope line can't sit on
+    // Recent apps while the first letters are typed.
+    property real firstScreenShown: 0
     y: searchField.y + searchField.height + 16
     width: parent.width
     height: parent.height - y
-    opacity: launcher.applicationLaunchPending ? 0 : 1
+    opacity: launcher.applicationLaunchPending ? 0 : Math.max(0, 1 - firstScreenShown)
     visible: query.text.length > 0 && !launcher.drawerOpen && !launcher.peopleShown
 
     // The files' scope, which the Helpers have no use for.
@@ -95,7 +99,7 @@ Item {
             // seldom means to find; all files lists every indexed file.
             text: launcher.searchResults.allFiles ? words.i18n("Search everyday files only") : words.i18n("Search all files")
             color: launcher.primaryText
-            font.pixelSize: 12
+            font.pixelSize: 13
             height: resultsArea.scopeHeight
             verticalAlignment: Text.AlignVCenter
             TapHandler {
@@ -115,7 +119,7 @@ Item {
             Accessible.onPressAction: { quietPaths.text = launcher.searchResults.quietFolders || ""; quietPopup.open() }
             text: words.i18n("Folders to skip…")
             color: launcher.secondaryText
-            font.pixelSize: 12
+            font.pixelSize: 13
             height: resultsArea.scopeHeight
             verticalAlignment: Text.AlignVCenter
             TapHandler { onTapped: { quietPaths.text = launcher.searchResults.quietFolders || ""; quietPopup.open() } }
@@ -134,13 +138,13 @@ Item {
         background: Rectangle { color: launcher.surfaceColor; radius: launcher.paperRadius; border.color: launcher.surfaceOutline }
         contentItem: Column {
             spacing: 10
-            Text { text: words.i18n("Folders to skip"); color: launcher.primaryText; font.pixelSize: 16 }
+            Text { text: words.i18n("Folders to skip"); color: launcher.primaryText; font.pixelSize: 17 }
             Text {
                 text: words.i18n("One full folder path per line. All files includes these again.")
                 color: launcher.secondaryText
                 width: parent.width
                 wrapMode: Text.WordWrap
-                font.pixelSize: 12
+                font.pixelSize: 13
             }
             QQC2.ScrollView {
                 width: parent.width
@@ -277,7 +281,7 @@ Item {
                             width: parent.width
                             text: words.i18n("Ask Codex")
                             color: launcher.primaryText
-                            font.pixelSize: 16
+                            font.pixelSize: 17
                             elide: Text.ElideRight
                         }
                         Text {
@@ -285,7 +289,7 @@ Item {
                             width: parent.width
                             text: words.i18n("For a bigger fix, with your ChatGPT plan")
                             color: launcher.secondaryText
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                             elide: Text.ElideRight
                         }
                     }
@@ -307,7 +311,7 @@ Item {
                 topPadding: resultsArea.rowGap
                 text: words.i18n("Search the web for “%1”", query.text.trim())
                 color: webHover.hovered ? launcher.primaryText : launcher.secondaryText
-                font.pixelSize: 15
+                font.pixelSize: 16
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
@@ -381,13 +385,18 @@ Item {
                 objectName: "parent-highlight-" + resultDelegate.index
                 width: parent.width; height: resultsArea.rowHeight; radius: launcher.paperRadius
                 color: "transparent"
-                RaisedKey {
+                // A chosen row takes the selected wash (Itasca 2.0: raised
+                // for pills, a wash for rows). It is there or not at once:
+                // every letter typed lists the rows again and chooses the
+                // first anew, and a fade each time read as the list
+                // flashing while typing.
+                Rectangle {
                     objectName: "result-key-" + resultDelegate.index
                     anchors.fill: parent
-                    tone: resultsArea.tone
-                    fadeDuration: launcher.ms(120)
                     radius: launcher.paperRadius
-                    shown: resultDelegate.current && !resultDelegate.childrenEntered
+                    color: tone.current
+                    readonly property bool shown: resultDelegate.current && !resultDelegate.childrenEntered
+                    visible: shown
                 }
             }
 
@@ -423,7 +432,7 @@ Item {
                                 - parent.spacing)
                             text: resultDelegate.model.display
                             color: launcher.primaryText
-                            font.pixelSize: 16
+                            font.pixelSize: 17
                             elide: Text.ElideRight
                         }
 
@@ -443,7 +452,7 @@ Item {
                         text: resultDelegate.model.subtext
                             || resultDelegate.model.category || words.i18n("Result")
                         color: launcher.secondaryText
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         elide: Text.ElideRight
                     }
                 }
@@ -473,7 +482,7 @@ Item {
                         anchors.centerIn: parent
                         text: resultDelegate.pill
                         color: launcher.primaryText
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                         font.weight: Font.DemiBold
                     }
                     // Taken here, so the row's own tap does not open it again.
@@ -544,7 +553,7 @@ Item {
                                     : words.i18nc("a setting, then why it did not open", "%1 · Couldn't open settings—try again", childRow.modelData.label))
                                 : childRow.modelData.status ? words.i18nc("a setting, then its state", "%1 · %2", childRow.modelData.label, childRow.modelData.status)
                                 : childRow.modelData.label
-                            font.pixelSize: childRow.action ? 15 : 12
+                            font.pixelSize: childRow.action ? 16 : 13
                             color: childRow.action && !childRow.label ? launcher.primaryText : launcher.secondaryText
                             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                         }
@@ -629,7 +638,7 @@ Item {
         Accessible.onPressAction: launcher.submit()
         text: words.i18n("Search the web for “%1”", query.text)
         color: launcher.secondaryText
-        font.pixelSize: 15
+        font.pixelSize: 16
         width: parent.width - 28
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap

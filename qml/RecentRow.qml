@@ -29,31 +29,6 @@ Flickable {
     required property Item searchField
     required property Item sheet
 
-    // Under the finger a piece lifts, as an object would: a little larger, a
-    // step lighter, with a soft shadow beneath it.
-    component LiftShadow: Item {
-        id: shadow
-        property bool lifted: false
-        property real cornerRadius: launcher.paperRadius
-        anchors.fill: parent
-        z: -1
-        opacity: lifted ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: launcher.ms(120); easing.type: Easing.OutCubic } }
-        Repeater {
-            model: [{ grow: 6, drop: 7, alpha: 0.10 }, { grow: 3, drop: 4, alpha: 0.16 }, { grow: 1, drop: 2, alpha: 0.22 }]
-            Rectangle {
-                required property var modelData
-                x: -modelData.grow
-                y: -modelData.grow + modelData.drop
-                width: shadow.width + 2 * modelData.grow
-                height: shadow.height + 2 * modelData.grow
-                radius: shadow.cornerRadius + modelData.grow
-                // A shadow is dark on any ground.
-                color: Qt.rgba(0, 0, 0, modelData.alpha)
-            }
-        }
-    }
-
     // An application used lately: its icon, large, and its whole name on up
     // to two lines.
     component RecentApp: Item {
@@ -78,7 +53,6 @@ Flickable {
             scale: tileTap.pressed ? 1.04 : 1
             Behavior on scale { NumberAnimation { duration: launcher.ms(120); easing.type: Easing.OutCubic } }
             Behavior on color { ColorAnimation { duration: launcher.ms(120) } }
-            LiftShadow { lifted: tileTap.pressed }
             Kirigami.Icon {
                 x: (parent.width - 56) / 2
                 y: 12
@@ -136,11 +110,18 @@ Flickable {
             id: cardFace
             anchors.fill: parent
             radius: launcher.paperRadius
-            color: cardTap.pressed ? tone.tilePressed : cardHover.hovered ? tone.tileHover : tone.subtle
+            // Itasca 2.0: something to press, so a raised key; a step
+            // brighter under the pointer and pressed, and no shadow.
+            color: "transparent"
             scale: cardTap.pressed ? 1.03 : 1
             Behavior on scale { NumberAnimation { duration: launcher.ms(120); easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation { duration: launcher.ms(120) } }
-            LiftShadow { lifted: cardTap.pressed }
+            FlatKey {
+                anchors.fill: parent
+                radius: parent.radius
+                fill: cardTap.pressed ? tone.modeKeyFill : cardHover.hovered ? Qt.tint(tone.keyFill, tone.modeHover) : tone.keyFill
+                topLine: tone.keyTopLine
+                bottomLine: tone.keyBottomLine
+            }
             Rectangle {
                 id: preview
                 x: 8
@@ -174,7 +155,7 @@ Flickable {
                 elide: Text.ElideMiddle
                 text: card.model.name
                 color: launcher.primaryText
-                font.pixelSize: 15
+                font.pixelSize: 16
             }
             Text {
                 x: 12
@@ -183,7 +164,7 @@ Flickable {
                 elide: Text.ElideRight
                 text: launcher.usedWhere(card.model.where || "", card.model.when)
                 color: launcher.secondaryText
-                font.pixelSize: 12
+                font.pixelSize: 13
             }
         }
         Rectangle {
@@ -237,7 +218,7 @@ Flickable {
             anchors.verticalCenter: parent.verticalCenter
             text: head.title
             color: launcher.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.weight: Font.DemiBold
         }
         Item {
@@ -272,7 +253,7 @@ Flickable {
                     anchors.verticalCenter: parent.verticalCenter
                     text: head.seeAllText
                     color: launcher.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                 }
                 SuiteIcon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -544,7 +525,7 @@ Flickable {
         visible: firstRow.appsShown && firstRow.appsOffered === 0
         text: words.i18n("Apps you used lately show up here when they aren't open or in the dock.")
         color: launcher.secondaryText
-        font.pixelSize: 13
+        font.pixelSize: 14
     }
     Repeater {
         model: firstRow.appsShown ? launcher.recentUse : null
@@ -579,7 +560,7 @@ Flickable {
         visible: filesHead.visible && firstRow.filesOffered === 0
         text: words.i18n("The files you open show up here.")
         color: launcher.secondaryText
-        font.pixelSize: 13
+        font.pixelSize: 14
     }
     Repeater {
         model: firstRow.filesShown ? launcher.recentUse : null

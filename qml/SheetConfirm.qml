@@ -47,7 +47,7 @@ C.Dialog {
             width: parent.width
             text: confirm.title
             color: tone.text
-            font.pixelSize: 17
+            font.pixelSize: 18
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
         }
@@ -57,7 +57,7 @@ C.Dialog {
             visible: text.length > 0
             text: confirm.body
             color: tone.bodyText
-            font.pixelSize: 14
+            font.pixelSize: 15
             wrapMode: Text.Wrap
         }
     }
@@ -88,7 +88,7 @@ C.Dialog {
         contentItem: Text {
             text: pill.text
             color: tone.text
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.weight: pill.strong ? Font.DemiBold : Font.Normal
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

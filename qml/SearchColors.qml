@@ -74,39 +74,32 @@ QtObject {
     // A resting card laid in the sheet, as a recent file is: a step above it.
     readonly property color subtle: dark ? "#13ffffff" : wash(0.05)
     readonly property color current: dark ? "#3dffffff" : wash(0.16)
-    // The modes along Search's top: the one highlight that glides under
-    // the mode shown, a raised key, lighter at its top edge, with a hairline
-    // and a soft shadow; the words beside it, quieter until the pointer
-    // comes; and the faint wash under a mode as it is pressed.
-    // Solid, so its shadow stays under it and never shows through.
-    readonly property color modeKeyTop: dark ? suite("#3E3E3E") : "#ffffff"
-    readonly property color modeKeyBottom: dark ? suite("#313131") : "#ffffff"
-    readonly property color modeKeyEdge: dark ? "#16ffffff" : Qt.rgba(0, 0, 0, 0.07)
-    // The raised key drawn flat: one even shade between its old top and
-    // bottom, its rim lit along the top.
-    readonly property color modeKeyFill: dark ? suite("#383838") : "#ffffff"
-    readonly property color modeKeyRimTop: dark ? "#26ffffff" : Qt.rgba(0, 0, 0, 0.07)
-    readonly property color modeKeyShadow: dark ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.16)
+    // Itasca 2.0 depth (13 December): raised is something to press, flat is
+    // something to read, sunk is somewhere to put something. Each is one
+    // flat shade with two hairlines, light from above; no shadow or grain.
+    // A raised key: one step above its ground.
+    readonly property color keyFill: dark ? suite("#2A2A2A") : "#ffffff"
+    readonly property color keyTopLine: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0)
+    readonly property color keyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.14)
+    // The chosen pill, such as the mode shown: the raised key a step brighter.
+    readonly property color modeKeyFill: dark ? suite("#3A3A3A") : "#ffffff"
+    readonly property color modeKeyTopLine: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0)
+    readonly property color modeKeyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.16)
     readonly property color modeText: dark ? "#94ffffff" : wash(0.58)
     readonly property color modeTextHover: dark ? "#dbffffff" : wash(0.85)
     readonly property color modeHover: dark ? "#0dffffff" : wash(0.04)
     readonly property color modePressed: dark ? "#17ffffff" : wash(0.07)
-    // Search's field: the highlight's material, its shade falling as
-    // gently from top to bottom, a step darker so the mode shown still
-    // leads; a step brighter while it holds the keys or what was typed.
-    // Solid, so its shadow stays under it.
-    readonly property color fieldTop: dark ? suite("#323232") : "#ffffff"
-    readonly property color fieldBottom: dark ? suite("#222222") : "#ffffff"
-    readonly property color fieldLitTop: dark ? suite("#383838") : "#ffffff"
-    readonly property color fieldLitBottom: dark ? suite("#282828") : "#ffffff"
-    readonly property color fieldEdge: dark ? "#12ffffff" : Qt.rgba(0, 0, 0, 0.07)
-    readonly property color fieldEdgeHover: dark ? "#1affffff" : Qt.rgba(0, 0, 0, 0.11)
-    // The field drawn flat: one even shade, a step brighter while lit, its
-    // rim lit along the top.
-    readonly property color fieldFill: dark ? suite("#2A2A2A") : "#ffffff"
-    readonly property color fieldLitFill: dark ? suite("#303030") : "#ffffff"
-    readonly property color fieldRimTop: dark ? "#1fffffff" : Qt.rgba(0, 0, 0, 0.07)
-    readonly property color fieldRimTopLit: dark ? "#2bffffff" : Qt.rgba(0, 0, 0, 0.11)
+    // Search's field, a sunk well: a step below its ground, dark along its
+    // top edge and catching the light along its bottom. It holds the same
+    // well while it has the keys; the glyph and words brighten instead.
+    readonly property color fieldFill: dark ? suite("#0E0E0E") : over(0.05)
+    readonly property color fieldTopLine: dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color fieldBottomLine: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.9)
+    readonly property color fieldHoverFill: dark ? suite("#121212") : over(0.07)
+    // The main button: Ghost White, with only its bottom line.
+    readonly property color mainFill: dark ? "#F8F8FF" : themeInk
+    readonly property color mainText: dark ? suite("#141414") : ground
+    readonly property color mainBottomLine: Qt.rgba(0, 0, 0, 0.16)
     // A button on a row, such as a quick action's: a quiet capsule with a
     // fine edge, brighter under the pointer and pressed.
     readonly property color actionFill: dark ? "#14ffffff" : wash(0.05)

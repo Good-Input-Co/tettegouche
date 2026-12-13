@@ -525,7 +525,7 @@ Item {
                 bottomPadding: 0
                 background: null
                 color: pane.primaryText
-                font.pixelSize: 16
+                font.pixelSize: 17
                 font.weight: Font.Medium
                 placeholderText: words.i18n("Find a note")
                 placeholderTextColor: tone.placeholderText
@@ -545,7 +545,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pane.pickable(pane.picked) ? words.i18n("Enter opens") : ""
                 color: tone.edgeText
-                font.pixelSize: 13
+                font.pixelSize: 14
                 font.weight: Font.DemiBold
                 opacity: pane.progress
             }
@@ -627,7 +627,7 @@ Item {
                     anchors.bottomMargin: 4
                     text: row.heading ? row.modelData.label : ""
                     color: tone.edgeText
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.weight: Font.Bold
                 }
                 Rectangle {
@@ -671,7 +671,7 @@ Item {
                                 + " " + pane.tinted(words.i18np("%1 note", "%1 notes", row.modelData.folder.count), tone.edgeText)
                         color: pane.primaryText
                         opacity: row.isNote && row.modelData.note.done ? 0.6 : 1
-                        font.pixelSize: 16
+                        font.pixelSize: 17
                         font.weight: Font.Medium
                     }
                     Text {
@@ -683,7 +683,7 @@ Item {
                             : (row.modelData.note.excerpt ? row.modelData.note.excerpt + " · " : "")
                                 + pane.detail(row.modelData.note)
                         color: list.wide ? tone.secondaryText : tone.edgeText
-                        font.pixelSize: list.wide ? 13 : 12
+                        font.pixelSize: list.wide ? 14 : 13
                     }
                 }
                 Column {
@@ -703,14 +703,14 @@ Item {
                             row.modelData.note.stuck ? words.i18n("Stuck to %1", row.modelData.note.window || "") : ""]
                             .filter(part => part.length > 0).join(" · ") : ""
                         color: tone.edgeText
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                     }
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignRight
                         text: row.isNote ? pane.when(row.modelData.note) : ""
                         color: tone.edgeText
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                     }
                 }
                 HoverHandler {
@@ -734,21 +734,23 @@ Item {
                     : pane.filter === "tucked" ? words.i18n("Nothing is tucked away.")
                     : words.i18n("No notes yet. Type to start one.")
                 color: tone.edgeText
-                font.pixelSize: 14
+                font.pixelSize: 15
             }
         }
     }
 
-    // New note floats in the board's corner, in the highlight colour, and
-    // starts a note with any words typed, as Enter does.
+    // New note floats in the board's corner, clear of the list's narrow
+    // width, and starts a note with any words typed, as Enter does. Itasca
+    // 2.0: a 44 round key in the main button's Ghost White
+    // with only a plus, no words, no ring, no colour of its own.
     QQC2.AbstractButton {
         id: newNote
         objectName: "notes-new"
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 24
-        implicitHeight: 56
-        implicitWidth: newNoteRow.implicitWidth + 48
+        implicitHeight: 44
+        implicitWidth: 44
         visible: opacity > 0
         opacity: pane.progress * (1 - pane.pageShown) * edgeShown
         // Gone while the sheet's edge moves, faded back once it has held
@@ -792,48 +794,32 @@ Item {
         Accessible.name: words.i18n("New note")
         hoverEnabled: true
         onClicked: pane.startNote(find.text.trim())
-        // Under the pointer it lights and a soft ring of the same colour
-        // shows round it, 4 out, as the sheet's rhythm steps.
         background: Item {
+            // The main button: Ghost White, with only its bottom line; a
+            // step dimmer under the pointer, a step more pressed.
             Rectangle {
-                objectName: "notes-new-ring"
                 anchors.fill: parent
-                anchors.margins: -4
                 radius: height / 2
-                color: "transparent"
-                border.width: 4
-                border.color: Qt.alpha(pane.Kirigami.Theme.highlightColor, 0.35)
-                opacity: newNote.hovered && !newNote.down ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 90 } }
+                color: Qt.tint(tone.mainFill, tone.mainBottomLine)
             }
             Rectangle {
+                objectName: "notes-new-face"
                 anchors.fill: parent
+                anchors.bottomMargin: 1
                 radius: height / 2
-                color: newNote.down ? Qt.darker(pane.Kirigami.Theme.highlightColor, 1.15)
-                    : newNote.hovered ? Qt.lighter(pane.Kirigami.Theme.highlightColor, 1.15)
-                    : pane.Kirigami.Theme.highlightColor
+                color: newNote.down ? Qt.tint(tone.mainFill, Qt.rgba(0, 0, 0, 0.16))
+                    : newNote.hovered ? Qt.tint(tone.mainFill, Qt.rgba(0, 0, 0, 0.08))
+                    : tone.mainFill
                 Behavior on color { ColorAnimation { duration: 90 } }
             }
         }
         contentItem: Item {
-            Row {
-                id: newNoteRow
+            // A plus in the main button's text colour.
+            Item {
                 anchors.centerIn: parent
-                spacing: 8
-                // A plus in the highlight's own text colour.
-                Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 20; height: 20
-                    Rectangle { anchors.centerIn: parent; width: 14; height: 2; radius: 1; color: pane.Kirigami.Theme.highlightedTextColor }
-                    Rectangle { anchors.centerIn: parent; width: 2; height: 14; radius: 1; color: pane.Kirigami.Theme.highlightedTextColor }
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: words.i18n("New note")
-                    color: pane.Kirigami.Theme.highlightedTextColor
-                    font.pixelSize: 15
-                    font.weight: Font.Bold
-                }
+                width: 20; height: 20
+                Rectangle { anchors.centerIn: parent; width: 16; height: 2; radius: 1; color: tone.mainText }
+                Rectangle { anchors.centerIn: parent; width: 2; height: 16; radius: 1; color: tone.mainText }
             }
         }
     }
@@ -1201,7 +1187,7 @@ Item {
                         leftPadding: 16
                         rightPadding: 16
                         color: pane.primaryText
-                        font.pixelSize: 13
+                        font.pixelSize: 14
                         font.weight: Font.DemiBold
                         placeholderText: words.i18n("New folder")
                         placeholderTextColor: tone.hintText
@@ -1437,7 +1423,7 @@ Item {
                             : pane.quickNote.problem !== "" ? words.i18n("Not kept yet: %1", pane.quickNote.problem)
                             : ""
                         color: tone.troubleText
-                        font.pixelSize: 13
+                        font.pixelSize: 14
                         font.weight: Font.Bold
                     }
                 }
@@ -1617,7 +1603,7 @@ Item {
             anchors.centerIn: parent
             text: filterItem.label
             color: filterItem.chosen ? pane.primaryText : filterItem.quiet ? tone.edgeText : tone.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.weight: Font.DemiBold
         }
         HoverHandler {
@@ -1676,7 +1662,7 @@ Item {
                 text: trayButton.text
                 elide: Text.ElideMiddle
                 color: trayButton.quiet ? tone.secondaryText : pane.primaryText
-                font.pixelSize: 13
+                font.pixelSize: 14
                 font.weight: Font.DemiBold
             }
         }
@@ -1709,7 +1695,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: menuRow.label
             color: menuRow.quiet ? tone.secondaryText : pane.primaryText
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.weight: Font.DemiBold
         }
         HoverHandler {
@@ -1753,7 +1739,7 @@ Item {
             elide: Text.ElideRight
             text: chipItem.label
             color: chipItem.chosen ? pane.surfaceColor : pane.primaryText
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.weight: Font.DemiBold
         }
         TapHandler {

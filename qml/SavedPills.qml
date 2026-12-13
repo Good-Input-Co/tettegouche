@@ -70,7 +70,7 @@ ListView {
     // state it changes.
     FontMetrics {
         id: metrics
-        font.pixelSize: 15
+        font.pixelSize: 16
     }
     function pillWidth(title, back, iconOnly) {
         if (iconOnly && !back) return pillHeight
@@ -181,7 +181,7 @@ ListView {
                     width: pill.width - x - 16
                     text: pill.modelData.title
                     color: pills.launcher.primaryText
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     elide: Text.ElideRight
                 }
                 HoverHandler {
