@@ -1086,6 +1086,38 @@ private Q_SLOTS:
         QVERIFY(told);
     }
 
+    // The file it cannot read may be the last one to go; it is still one of
+    // several, so it is skipped and the copy ends done.
+    void unreadableLastFileIsSkipped() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+        QCoreApplication::setOrganizationName(QStringLiteral("TetteTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("Files"));
+        QDir root(dir.path());
+        QVERIFY(root.mkdir(QStringLiteral("source")));
+        QVERIFY(root.mkdir(QStringLiteral("destination")));
+        const QString source=root.filePath(QStringLiteral("source"));
+        const QString dest=root.filePath(QStringLiteral("destination"));
+        for (const auto &name:{QStringLiteral("a.txt"),QStringLiteral("z.txt")}) {
+            QFile file(QDir(source).filePath(name)); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("data");
+        }
+        const QString unreadable=QDir(source).filePath(QStringLiteral("z.txt"));
+        QVERIFY(QFile::setPermissions(unreadable, QFileDevice::Permissions{}));
+        const auto restore = qScopeGuard([&] { QFile::setPermissions(unreadable, QFileDevice::ReadOwner | QFileDevice::WriteOwner); });
+        FileBrowser browser; browser.navigate(source); QTRY_VERIFY(!browser.busy());
+        browser.selectPaths({QDir(source).filePath(QStringLiteral("a.txt")),unreadable});
+        browser.copySelected();
+        browser.navigate(dest); QTRY_VERIFY(!browser.busy());
+        browser.paste();
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.working(),5000);
+        QVERIFY(QFile::exists(QDir(dest).filePath(QStringLiteral("a.txt"))));
+        QVERIFY(!QFile::exists(QDir(dest).filePath(QStringLiteral("z.txt"))));
+        QVERIFY2(browser.operationStatus().startsWith(QStringLiteral("Done, except one item that could not be read: ")),
+                 qPrintable(browser.operationStatus()));
+    }
+
     // A place that cannot be opened says why in plain words and is not
     // offered new folders or pastes; nor is a folder that cannot be written.
     void placesThatCannotBeOpened() {
