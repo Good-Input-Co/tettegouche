@@ -700,7 +700,7 @@ TestCase {
             disabledText: "#6BF8F8FF", surface: "#141414", sheet: "#1B1B1B",
             outline: "#5a5a5a", line: "#333333", control: "#242424",
             controlHover: "#333333", controlPressed: "#4A4A4A", hover: "#22ffffff",
-            current: "#3dffffff", focusRing: "#b0ffffff", openTag: "#00D3B8",
+            current: "#3dffffff", focusRing: "#b0ffffff", openTag: "#3DDC84",
             errorText: "#FF6B6B", troubleText: "#FF6B6B",
             selection: "#6da9ddff", textOnInk: "#141414"
         }
@@ -727,7 +727,7 @@ TestCase {
         verify(Qt.colorEqual(light.surface, "#F2F2F2"))
         verify(Qt.colorEqual(light.textOnInk, "#F2F2F2"))
         verify(Qt.colorEqual(light.troubleText, "#C21F1F"))
-        verify(Qt.colorEqual(light.openTag, "#00806E"))
+        verify(Qt.colorEqual(light.openTag, "#137A3E"))
         verify(Qt.colorEqual(light.selection, "#2A6FB0"))
         // Washes are the ink, see-through; greys are the ink laid on the
         // ground, darker than it and lighter than the ink.

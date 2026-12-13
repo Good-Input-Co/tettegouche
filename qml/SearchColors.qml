@@ -45,8 +45,8 @@ QtObject {
     // Report colours: something went wrong, went well, or waits.
     readonly property color errorText: dark ? "#FF6B6B" : "#C21F1F"
     readonly property color troubleText: dark ? "#FF6B6B" : "#C21F1F"
-    readonly property color goodText: dark ? "#00D3B8" : "#00806E"
-    readonly property color openTag: dark ? "#00D3B8" : "#00806E"
+    readonly property color goodText: dark ? "#3DDC84" : "#137A3E"
+    readonly property color openTag: dark ? "#3DDC84" : "#137A3E"
     readonly property color waitingText: dark ? "#F5B83D" : "#9A6700"
 
     // The sheet, the boxes laid on it and the lines between them.
