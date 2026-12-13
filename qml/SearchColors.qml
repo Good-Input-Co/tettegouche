@@ -26,21 +26,22 @@ QtObject {
     // White on dark, the theme's text colour on light: the base of every wash.
     readonly property color ink: dark ? "#FFFFFF" : themeInk
 
-    // Words, from the strongest to the faintest.
+    // Words, from the strongest to the faintest. On light the steps are
+    // stronger (Itasca 2.0: 75, 62 and 55 percent) for the same contrast.
     readonly property color text: dark ? "#F8F8FF" : themeInk
     readonly property color primaryText: dark ? "#f2ffffff" : themeInk
-    readonly property color secondaryText: dark ? "#A8FFFFFF" : wash(0.66)
-    readonly property color bodyText: dark ? "#A8F8F8FF" : wash(0.66)
-    readonly property color edgeText: dark ? "#88ffffff" : wash(0.53)
-    readonly property color placeholderText: dark ? "#86ffffff" : wash(0.53)
-    readonly property color disabledText: dark ? "#6BF8F8FF" : wash(0.42)
+    readonly property color secondaryText: dark ? "#A8FFFFFF" : wash(0.75)
+    readonly property color bodyText: dark ? "#A8F8F8FF" : wash(0.75)
+    readonly property color edgeText: dark ? "#88ffffff" : wash(0.62)
+    readonly property color placeholderText: dark ? "#86ffffff" : wash(0.62)
+    readonly property color disabledText: dark ? "#6BF8F8FF" : wash(0.55)
     // The light that sweeps across the field's first words.
     readonly property color shine: dark ? "#ffffff" : themeInk
     // Words on a pill filled with the text colour.
     readonly property color textOnInk: dark ? suite("#141414") : ground
 
     // Small capitals and hints over the note's own controls.
-    readonly property color hintText: dark ? suite("#8A8A90") : wash(0.55)
+    readonly property color hintText: dark ? suite("#8A8A90") : wash(0.62)
 
     // Report colours: something went wrong, went well, or waits.
     readonly property color errorText: dark ? "#FF6B6B" : "#C21F1F"
