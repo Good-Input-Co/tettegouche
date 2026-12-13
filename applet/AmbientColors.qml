@@ -29,6 +29,28 @@ QtObject {
     // A paused transfer.
     readonly property color waitingText: dark ? "#F5B83D" : "#9A6700"
 
+    // Itasca 2.0 depth: raised is something to press, sunk takes input,
+    // flat is to read. One flat shade and two hairlines, no shadow.
+    readonly property color keyFill: dark ? "#2A2A2A" : "#FFFFFF"
+    readonly property color keyTopLine: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0)
+    readonly property color keyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.14)
+    // The chosen key, a step brighter.
+    readonly property color chosenKeyFill: dark ? "#3A3A3A" : "#FFFFFF"
+    readonly property color chosenKeyTopLine: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0)
+    // A sunk well, such as a field or a track.
+    readonly property color sunkFill: dark ? "#0E0E0E" : over(0.05)
+    readonly property color sunkTopLine: dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color sunkBottomLine: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.9)
+    // The main button: Ghost White, with only its bottom line.
+    readonly property color mainFill: dark ? "#F8F8FF" : themeInk
+    readonly property color mainText: dark ? "#141414" : ground
+    readonly property color mainBottomLine: Qt.rgba(0, 0, 0, 0.16)
+    readonly property color mainWash: dark ? Qt.rgba(0.08, 0.08, 0.08, 0.10) : Qt.rgba(1, 1, 1, 0.12)
+    // The one hover wash, everywhere.
+    readonly property color hoverWash: dark ? Qt.rgba(1, 1, 1, 0.13) : wash(0.08)
+    // A recording light: the suite's red.
+    readonly property color recording: dark ? "#FF6B6B" : "#C21F1F"
+
     // The text colour at a given strength, for see-through washes and fills.
     function wash(alpha) {
         return Qt.rgba(text.r, text.g, text.b, alpha);

@@ -289,10 +289,12 @@ PlasmoidItem {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: doorItem.chosen ? tone.over(root.bandOpaque ? 0.34 : 0.3) : tone.over(root.bandOpaque ? 0.2 : 0.16)
-                    Behavior on color {
-                        enabled: root.animateIndicator
-                        ColorAnimation { duration: root.ms(90) }
+                    // Raised keys; the door under the finger is the chosen key.
+                    color: "transparent"
+                    KeyFace {
+                        anchors.fill: parent
+                        colors: tone
+                        chosen: doorItem.chosen
                     }
                     scale: doorItem.chosen ? 1.06 : 1
                     // Each door arrives a moment after the one before it.

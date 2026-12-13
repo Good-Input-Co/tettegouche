@@ -1459,7 +1459,8 @@ Item {
                 width: openPiece.size - 8
                 height: Math.min(30, surface.pillHeight - 12)
                 radius: height / 2
-                color: tone.wash(openArea.pressed ? 0.24 : 0.14)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: openArea.pressed }
                 scale: openArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -1503,8 +1504,8 @@ Item {
                 width: 10
                 height: 10
                 radius: 5
-                // A recording light, red on any ground.
-                color: "#FF5A4F"
+                // A recording light: the suite's red.
+                color: tone.recording
             }
         }
         Piece {
@@ -1557,7 +1558,8 @@ Item {
                 width: stopPiece.size - 8
                 height: Math.min(30, surface.pillHeight - 12)
                 radius: height / 2
-                color: tone.wash(stopArea.pressed ? 0.24 : 0.14)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: stopArea.pressed }
                 scale: stopArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -1692,7 +1694,8 @@ Item {
                 width: neverPiece.size - 12
                 height: Math.min(32, surface.pillHeight - 8)
                 radius: height / 2
-                color: tone.wash(neverArea.pressed ? 0.24 : 0.16)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: neverArea.pressed }
                 scale: neverArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -1752,7 +1755,8 @@ Item {
                     width: surface.actionDisc
                     height: width
                     radius: width / 2
-                    color: tone.wash(layoutsDoorArea.pressed ? 0.24 : 0.16)
+                    color: "transparent"
+                    KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: layoutsDoorArea.pressed }
                     Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                     SuiteIcon {
                         anchors.centerIn: parent
@@ -1790,7 +1794,8 @@ Item {
                 width: surface.actionDisc
                 height: width
                 radius: width / 2
-                color: tone.wash(0.16)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone }
                 Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                 SuiteIcon {
                     anchors.centerIn: parent
@@ -1824,7 +1829,8 @@ Item {
                     width: surface.actionDisc
                     height: width
                     radius: width / 2
-                    color: surface.desktopShowing ? tone.text : tone.wash(desktopArea.pressed ? 0.24 : 0.16)
+                    color: "transparent"
+                    KeyFace { anchors.fill: parent; z: -1; colors: tone; kind: surface.desktopShowing ? "main" : "raised"; pressed: desktopArea.pressed }
                     Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                     SuiteIcon {
                         anchors.centerIn: parent
@@ -1871,15 +1877,6 @@ Item {
                 Keys.onReturnPressed: surface.toggleWindowNotes()
                 Keys.onEnterPressed: surface.toggleWindowNotes()
                 Keys.onSpacePressed: surface.toggleWindowNotes()
-                // The notes' own shadow, as on the window.
-                Rectangle {
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 2
-                    width: 18
-                    height: 18
-                    radius: 9
-                    color: "#33000000"
-                }
                 Rectangle {
                     objectName: "ambient-note-window-dot"
                     anchors.centerIn: parent
@@ -2000,7 +1997,8 @@ Item {
                 width: surface.actionDisc
                 height: width
                 radius: width / 2
-                color: tone.wash(0.16)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone }
                 Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                 SuiteIcon {
                     anchors.centerIn: parent
@@ -2029,7 +2027,8 @@ Item {
                 width: surface.actionDisc
                 height: width
                 radius: width / 2
-                color: surface.desktopShowing ? tone.text : tone.wash(0.16)
+                color: "transparent"
+                KeyFace { objectName: "ambient-desktop-face"; anchors.fill: parent; z: -1; colors: tone; kind: surface.desktopShowing ? "main" : "raised" }
                 Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                 SuiteIcon {
                     anchors.centerIn: parent

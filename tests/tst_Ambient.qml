@@ -1477,7 +1477,8 @@ TestCase {
         const disc = findChild(surface, "ambient-desktop-disc");
         verify(disc.visible);
         verify(shape.height >= 44 && carrier(surface, "desktop").width >= 44);
-        const unlit = String(disc.color);
+        const face = findChild(surface, "ambient-desktop-face");
+        const unlit = String(face.fill);
         const invoked = spyOn(surface, "invokeRequested");
         const opens = spyOn(surface, "openRequested");
         mouseClick(disc, disc.width / 2, disc.height / 2);
@@ -1489,7 +1490,7 @@ TestCase {
         // While the desktop shows, the disc is lit and says what a tap does.
         surface.activities = [{id: "desktop", generation: 2, kind: "desktop", state: "showing", capabilities: {toggle: true}}];
         settle();
-        verify(String(disc.color) !== unlit);
+        verify(String(face.fill) !== unlit);
         compare(island(surface, "desktop").Accessible.name, "Bring the windows back");
 
         // It stays: a drag does not carry it, and nothing sets it aside.

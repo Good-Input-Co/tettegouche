@@ -292,7 +292,7 @@ Window {
 
     component Label: Text {
         color: overlay.ink
-        font.pixelSize: 13
+        font.pixelSize: 14
         elide: Text.ElideRight
         maximumLineCount: 1
     }
@@ -336,7 +336,7 @@ Window {
                 id: cardName
                 objectName: cardTitle.objectName + "-name"
                 text: cardTitle.name
-                font.pixelSize: 15
+                font.pixelSize: 16
                 font.weight: Font.DemiBold
             }
             Label {
@@ -372,6 +372,17 @@ Window {
             scale: buttonArea.pressed ? 1.2 : 1
             Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
         }
+        // The one hover wash, a circle behind the mark.
+        Rectangle {
+            anchors.centerIn: parent
+            z: -1
+            width: button.size + 14
+            height: width
+            radius: width / 2
+            color: buttonArea.pressed ? Qt.tint(tone.hoverWash, tone.hoverWash)
+                : buttonArea.containsMouse ? tone.hoverWash : "transparent"
+            Behavior on color { ColorAnimation { duration: overlay.ms(120) } }
+        }
         Rectangle {
             anchors.centerIn: parent
             width: button.size + 14
@@ -386,6 +397,7 @@ Window {
         MouseArea {
             id: buttonArea
             anchors.fill: parent
+            hoverEnabled: true
             onClicked: button.activated()
         }
     }
@@ -398,7 +410,8 @@ Window {
         height: 40
         width: Math.max(40, pillText.implicitWidth + 28)
         radius: height / 2
-        color: filled ? overlay.ink : tone.wash(pillArea.pressed ? 0.22 : 0.12)
+        // A raised key; the filled one is the sheet's main button, Ghost White.
+        color: "transparent"
         scale: pillArea.pressed ? 1.04 : 1
         activeFocusOnTab: visible
         Accessible.role: Accessible.Button
@@ -410,17 +423,27 @@ Window {
         border.width: activeFocus ? 1 : 0
         border.color: overlay.ink
         Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
+        KeyFace {
+            objectName: "ambient-pill-face"
+            anchors.fill: parent
+            z: -1
+            colors: tone
+            kind: pill.filled ? "main" : "raised"
+            hovered: pillArea.containsMouse
+            pressed: pillArea.pressed
+        }
         Text {
             id: pillText
             anchors.centerIn: parent
             text: pill.label
-            color: pill.filled ? tone.textOnInk : overlay.ink
-            font.pixelSize: 13
+            color: pill.filled ? tone.mainText : overlay.ink
+            font.pixelSize: 14
             font.weight: Font.Medium
         }
         MouseArea {
             id: pillArea
             anchors.fill: parent
+            hoverEnabled: true
             onClicked: pill.activated()
         }
     }
@@ -586,7 +609,7 @@ Window {
             visible: progressMark.known && progressMark.showNumber
             text: progressMark.known ? Math.round(Number(progressMark.activity.progress) * 100) : ""
             color: overlay.ink
-            font.pixelSize: 11
+            font.pixelSize: 12
             font.features: ({ "tnum": 1 })
         }
         SuiteIcon {
@@ -672,11 +695,19 @@ Window {
                             Accessible.name: modelData === "media" ? words.i18n("Media") : words.i18n("Transfers")
                             Keys.onReturnPressed: overlay.kind = modelData
                             Keys.onSpacePressed: overlay.kind = modelData
+                            // The kind shown stands on the chosen key.
+                            KeyFace {
+                                objectName: "ambient-island-kind-key"
+                                anchors.fill: parent
+                                visible: overlay.kind === choice.modelData
+                                colors: tone
+                                chosen: true
+                            }
                             Item {
                                 anchors.centerIn: parent
                                 width: 30
                                 height: 30
-                                opacity: overlay.kind === choice.modelData ? 1 : 0.45
+                                opacity: overlay.kind === choice.modelData ? 1 : 0.62
                                 scale: overlay.kind === choice.modelData ? 1.12 : 1
                                 Behavior on scale { NumberAnimation { duration: overlay.ms(160); easing.type: Easing.OutBack } }
                                 Art {
@@ -726,7 +757,7 @@ Window {
                             Label {
                                 width: parent.width
                                 text: overlay.activity ? overlay.activity.title || overlay.activity.source || words.i18n("Media") : ""
-                                font.pixelSize: 17
+                                font.pixelSize: 18
                                 font.weight: Font.DemiBold
                             }
                             Label {
@@ -734,7 +765,7 @@ Window {
                                 visible: text.length > 0
                                 text: overlay.activity ? [overlay.activity.artist, overlay.activity.album]
                                     .filter(Boolean).join(" · ") : ""
-                                font.pixelSize: 14
+                                font.pixelSize: 15
                                 opacity: 0.66
                             }
                         }
@@ -764,34 +795,45 @@ Window {
                         }
                         Keys.onLeftPressed: if (movable) step(-5000000)
                         Keys.onRightPressed: if (movable) step(5000000)
-                        Rectangle {
-                            y: 12
+                        // A sunk track, since it takes input; where the track is, in ink.
+                        Item {
+                            y: 11
                             width: parent.width
-                            height: 4
-                            radius: 2
-                            color: tone.wash(0.22)
+                            height: 6
+                            KeyFace {
+                                anchors.fill: parent
+                                colors: tone
+                                kind: "sunk"
+                            }
                             Rectangle {
                                 width: parent.width * Math.max(0, Math.min(1, seek.positionUs / Math.max(1, seek.lengthUs)))
                                 height: parent.height
-                                radius: 2
+                                radius: 3
                                 color: overlay.ink
                             }
                             Rectangle {
                                 visible: seek.movable
                                 x: parent.width * Math.max(0, Math.min(1, seek.positionUs / Math.max(1, seek.lengthUs))) - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 12
-                                height: 12
-                                radius: 6
-                                color: overlay.ink
-                                scale: seekArea.pressed || seek.activeFocus ? 1.5 : 1
+                                width: 14
+                                height: 14
+                                radius: 7
+                                // The knob is a raised key.
+                                color: "transparent"
+                                KeyFace {
+                                    anchors.fill: parent
+                                    colors: tone
+                                    chosen: true
+                                    pressed: seekArea.pressed
+                                }
+                                scale: seekArea.pressed || seek.activeFocus ? 1.3 : 1
                                 Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
                             }
                         }
                         Label {
                             y: 22
                             text: overlay.surface ? overlay.surface.formatTime(seek.positionUs) : ""
-                            font.pixelSize: 11
+                            font.pixelSize: 12
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
@@ -799,7 +841,7 @@ Window {
                             y: 22
                             anchors.right: parent.right
                             text: overlay.surface ? "−" + overlay.surface.formatTime(Math.max(0, seek.lengthUs - seek.positionUs)) : ""
-                            font.pixelSize: 11
+                            font.pixelSize: 12
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
@@ -835,7 +877,7 @@ Window {
                             width: 56
                             height: 56
                             radius: 28
-                            color: tone.wash(0.14)
+                            color: "transparent"
                             border.width: activeFocus ? 1 : 0
                             border.color: overlay.ink
                             scale: toggleArea.pressed ? 1.1 : 1
@@ -846,6 +888,13 @@ Window {
                             Keys.onReturnPressed: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
                             Keys.onSpacePressed: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
                             Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
+                            KeyFace {
+                                anchors.fill: parent
+                                z: -1
+                                colors: tone
+                                hovered: toggleArea.containsMouse
+                                pressed: toggleArea.pressed
+                            }
                             SuiteIcon {
                                 anchors.centerIn: parent
                                 width: 26
@@ -855,6 +904,7 @@ Window {
                             MouseArea {
                                 id: toggleArea
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 onClicked: overlay.surface.invoke(overlay.activity, bigToggle.playing ? "pause" : "play")
                             }
                         }
@@ -897,7 +947,7 @@ Window {
                                     text: [other.modelData.source, other.modelData.title,
                                         other.playing ? words.i18n("playing") : words.i18n("paused")]
                                         .filter(Boolean).join(" · ")
-                                    font.pixelSize: 12
+                                    font.pixelSize: 13
                                     opacity: 0.66
                                 }
                             }
@@ -974,7 +1024,7 @@ Window {
                                 objectName: "ambient-island-core-line"
                                 width: parent.width
                                 text: overlay.question ? overlay.question.line || overlay.question.title || "" : ""
-                                font.pixelSize: 15
+                                font.pixelSize: 16
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 3
@@ -1051,7 +1101,7 @@ Window {
                                 width: parent.width
                                 height: exampleWords.implicitHeight + 24
                                 radius: 10
-                                color: tone.wash(exampleArea.pressed ? 0.12 : 0.075)
+                                color: exampleArea.pressed ? Qt.tint(tone.wash(0.075), tone.wash(0.12)) : exampleArea.containsMouse ? Qt.tint(tone.wash(0.075), tone.hoverWash) : tone.wash(0.075)
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: modelData.title
                                 Accessible.description: exampleTyped.text
@@ -1060,6 +1110,7 @@ Window {
                                 MouseArea {
                                     id: exampleArea
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     onClicked: overlay.tryQuickAction(example.modelData.typed)
                                 }
                                 Column {
@@ -1071,7 +1122,7 @@ Window {
                                     Label {
                                         width: parent.width
                                         text: example.modelData.title
-                                        font.pixelSize: 15
+                                        font.pixelSize: 16
                                         elide: Text.ElideRight
                                     }
                                     Label {
@@ -1149,7 +1200,7 @@ Window {
                                 width: parent.width
                                 height: Math.max(56, savedColumn.implicitHeight + 16)
                                 radius: 10
-                                color: tone.wash(savedArea.pressed ? 0.12 : 0.075)
+                                color: savedArea.pressed ? Qt.tint(tone.wash(0.075), tone.wash(0.12)) : savedArea.containsMouse ? Qt.tint(tone.wash(0.075), tone.hoverWash) : tone.wash(0.075)
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: modelData.name
                                 // A tap on the row, off its pill, shows its own
@@ -1157,6 +1208,7 @@ Window {
                                 MouseArea {
                                     id: savedArea
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     onClicked: overlay.chosenLayout = saved.chosen ? "" : saved.modelData.id
                                 }
                                 LayoutPicture {
@@ -1178,7 +1230,7 @@ Window {
                                         objectName: "ambient-island-layout-name-" + saved.modelData.id
                                         width: parent.width
                                         text: saved.modelData.name
-                                        font.pixelSize: 15
+                                        font.pixelSize: 16
                                         elide: Text.ElideRight
                                     }
                                     Row {
@@ -1199,7 +1251,7 @@ Window {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: Math.max(0, parent.width - x)
                                             text: overlay.appsLine(saved.modelData.groups || [])
-                                            font.pixelSize: 12
+                                            font.pixelSize: 13
                                             opacity: 0.66
                                             elide: Text.ElideRight
                                         }
@@ -1276,7 +1328,7 @@ Window {
                         Label {
                             id: formTitle
                             text: words.i18n("Save this layout")
-                            font.pixelSize: 15
+                            font.pixelSize: 16
                             font.weight: Font.DemiBold
                         }
                         Label {
@@ -1293,9 +1345,17 @@ Window {
                         width: parent.width
                         height: 40
                         radius: 10
-                        color: tone.wash(0.075)
-                        border.width: layoutName.activeFocus ? 1 : 0
-                        border.color: tone.wash(0.35)
+                        // A field is a sunk well, as in Search and Notes.
+                        color: "transparent"
+                        KeyFace {
+                            objectName: "ambient-island-layout-name-well"
+                            anchors.fill: parent
+                            colors: tone
+                            kind: "sunk"
+                            radius: 10
+                            hovered: !layoutName.activeFocus && nameHover.hovered
+                        }
+                        HoverHandler { id: nameHover; cursorShape: Qt.IBeamCursor }
                         TextInput {
                             id: layoutName
                             objectName: "ambient-island-layout-name"
@@ -1303,7 +1363,7 @@ Window {
                             width: parent.width - 24
                             anchors.verticalCenter: parent.verticalCenter
                             color: overlay.ink
-                            font.pixelSize: 15
+                            font.pixelSize: 16
                             clip: true
                             selectByMouse: true
                             Accessible.role: Accessible.EditableText
@@ -1315,7 +1375,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: layoutName.text.length === 0
                             text: words.i18n("Name it, such as Coding")
-                            font.pixelSize: 15
+                            font.pixelSize: 16
                             opacity: 0.45
                         }
                     }
@@ -1354,7 +1414,7 @@ Window {
                                         objectName: "ambient-island-layout-group-title-" + kept.index
                                         width: parent.width
                                         text: kept.modelData.stack ? words.i18nc("@info apps together in one Stack", "Stack") : kept.names[0] || ""
-                                        font.pixelSize: 15
+                                        font.pixelSize: 16
                                     }
                                     Label {
                                         objectName: "ambient-island-layout-group-line-" + kept.index
@@ -1814,7 +1874,7 @@ Window {
                                     Label {
                                         width: parent.width
                                         text: overlay.surface ? overlay.surface.transferTitle(row.modelData) : ""
-                                        font.pixelSize: 14
+                                        font.pixelSize: 15
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
@@ -1825,7 +1885,7 @@ Window {
                                             : overlay.surface ? overlay.surface.transferBytes(row.modelData) || overlay.surface.percentage(row.modelData) : ""
                                         color: row.suspended ? tone.waitingText : overlay.ink
                                         opacity: row.suspended ? 1 : 0.66
-                                        font.pixelSize: 12
+                                        font.pixelSize: 13
                                     }
                                 }
                                 GlyphButton {
