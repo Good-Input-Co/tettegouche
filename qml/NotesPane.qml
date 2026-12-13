@@ -468,22 +468,13 @@ Item {
             height: pane.findEnd.height
             radius: height / 2
             color: "transparent"
-            // Search's sunk well (Itasca 2.0), the same as Search's field:
-            // a step below the sheet, dark along its top edge and catching the
-            // light along its bottom. It stays the same well while it holds
-            // the keys; no ring.
-            FlatKey {
+            // Search's own field face: the sunk well (FieldWell).
+            FieldWell {
                 objectName: "notes-find-face"
                 anchors.fill: parent
+                colors: tone
                 radius: findFrame.radius
-                fill: findHover.hovered && !findFrame.lit ? tone.fieldHoverFill : tone.fieldFill
-                topLine: tone.fieldTopLine
-                bottomLine: tone.fieldBottomLine
-            }
-            HoverHandler {
-                id: findHover
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
-                cursorShape: Qt.IBeamCursor
+                lit: findFrame.lit
             }
             SuiteIcon {
                 id: findGlyph
@@ -728,7 +719,7 @@ Item {
 
     // New note floats in the board's corner, clear of the list's narrow
     // width, and starts a note with any words typed, as Enter does. Itasca
-    // 2.0: a 40 round key in the main button's Ghost White
+    // 2.0: a 36 round key (in a 44 touch target) in the main button's Ghost White
     // with only a plus, no words, no ring, no colour of its own.
     QQC2.AbstractButton {
         id: newNote
@@ -736,8 +727,8 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 24
-        implicitHeight: 40
-        implicitWidth: 40
+        implicitHeight: 44
+        implicitWidth: 44
         visible: opacity > 0
         opacity: pane.progress * (1 - pane.pageShown) * edgeShown
         // Gone while the sheet's edge moves, faded back once it has held
@@ -783,16 +774,19 @@ Item {
         onClicked: pane.startNote(find.text.trim())
         background: Item {
             // The main button: Ghost White, with only its bottom line; a
-            // step dimmer under the pointer, a step more pressed.
+            // step dimmer under the pointer, a step more pressed. Drawn 36
+            // round, centred in the 44 touch target.
             Rectangle {
-                anchors.fill: parent
+                anchors.centerIn: parent
+                width: 36; height: 36
                 radius: height / 2
                 color: Qt.tint(tone.mainFill, tone.mainBottomLine)
             }
             Rectangle {
                 objectName: "notes-new-face"
-                anchors.fill: parent
-                anchors.bottomMargin: 1
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: -0.5
+                width: 36; height: 35
                 radius: height / 2
                 // The hover wash is the key's own text colour, so it shows on
                 // the dark key of a light theme as well as on Ghost White.

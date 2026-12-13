@@ -68,20 +68,14 @@ Rectangle {
     // below the sheet, dark along its top edge and catching the light along
     // its bottom. It stays the same well while it holds the keys; the glyph
     // and the words brighten instead.
-    FlatKey {
+    FieldWell {
         id: fieldFace
         objectName: "search-field-face"
         anchors.fill: parent
+        colors: tone
         radius: searchField.radius
-        fill: fieldHover.hovered && !searchField.lit ? tone.fieldHoverFill : tone.fieldFill
-        topLine: tone.fieldTopLine
-        bottomLine: tone.fieldBottomLine
+        lit: searchField.lit
         // No shadow, and nothing drawn as Search opens.
-    }
-    HoverHandler {
-        id: fieldHover
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
-        cursorShape: Qt.IBeamCursor
     }
 
     Behavior on opacity {
@@ -101,7 +95,7 @@ Rectangle {
         height: 18
         // As quiet as a mode not chosen until the pointer comes, and full
         // while it is lit.
-        opacity: (searchField.lit ? 1 : fieldHover.hovered ? 0.9 : 0.62) * launcher.openingIcon
+        opacity: (searchField.lit ? 1 : fieldFace.hovered ? 0.9 : 0.62) * launcher.openingIcon
         Behavior on opacity { NumberAnimation { duration: launcher.ms(180) } }
     }
 

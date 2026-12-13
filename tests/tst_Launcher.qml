@@ -5041,7 +5041,8 @@ TestCase {
         keyClick(Qt.Key_N)
         const newNote = findChild(launcher, "notes-new")
         tryCompare(newNote, "visible", true)
-        compare(newNote.height, 40)
+        compare(newNote.height, 44)
+        compare(findChild(newNote, "notes-new-face").width, 36)
         // A round key with no words and no ring: under the pointer its face
         // dims a step.
         compare(newNote.width, newNote.height)
