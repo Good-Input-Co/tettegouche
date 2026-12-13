@@ -16,8 +16,9 @@
 // Most urgent first.
 // Core's suggestions are the least urgent of what comes and goes: they never
 // take room from what is happening now. The quick note's island stays, a door
-// rather than activity, and takes its turn after them all, then Layouts'.
-var URGENCY = { waiting: 6, screen: 5, drive: 4, arrived: 3, transfer: 2, media: 1, core: 0.5, note: 0.25, layouts: 0.2 };
+// rather than activity, and takes its turn after them all, then Layouts',
+// then Show desktop's.
+var URGENCY = { waiting: 6, screen: 5, drive: 4, arrived: 3, transfer: 2, media: 1, core: 0.5, note: 0.25, layouts: 0.2, desktop: 0.15 };
 
 // Each island's pieces in the order they drop, the last to go first. A piece
 // with `needs` rides with that piece and takes no room of its own.
@@ -47,11 +48,16 @@ var PIECES = {
         { id: "icon" }, { id: "name" }, { id: "never" }, { id: "detail" },
     ],
     // A door island's button joins the quick note's, as one row of actions:
-    // Layouts' disc stands beside the note's while both are here.
+    // Layouts' disc stands before the note's while both are here, and Show
+    // desktop's after it.
     note: [
-        { id: "dot" }, { id: "door", withFirst: true }, { id: "window" }, { id: "pinned" },
+        { id: "dot" }, { id: "door", withFirst: true }, { id: "desktop", withFirst: true }, { id: "window" },
+        { id: "pinned" },
     ],
     layouts: [
+        { id: "disc" },
+    ],
+    desktop: [
         { id: "disc" },
     ],
 };

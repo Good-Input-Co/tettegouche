@@ -43,18 +43,20 @@ PlasmoidItem {
         const rest = ["others"];
         if (Plasmoid.configuration.showQuickNote !== false) rest.push("note");
         if (Plasmoid.configuration.showLayoutsIsland !== false) rest.push("layouts");
+        if (Plasmoid.configuration.showDesktopIsland !== false) rest.push("desktop");
         return ambientShows === "media" ? ["media"] : ambientShows === "others" ? rest : ["media"].concat(rest);
     }
     onIslandsShownChanged: Plasmoid.islandsShown = islandsShown
     function leftToAnother(sort) { return Plasmoid.islandsLeft.indexOf(sort) >= 0; }
     function shows(activity) {
         const sort = activity.kind === "media" || activity.kind === "note" || activity.kind === "layouts"
-            ? activity.kind : "others";
+            || activity.kind === "desktop" ? activity.kind : "others";
         if (leftToAnother(sort)) return false;
-        // The quick note's and Layouts' islands, unless the widget's settings
-        // turn them off.
+        // The quick note's, Layouts' and Show desktop's islands, unless the
+        // widget's settings turn them off.
         if (activity.kind === "note" && Plasmoid.configuration.showQuickNote === false) return false;
         if (activity.kind === "layouts" && Plasmoid.configuration.showLayoutsIsland === false) return false;
+        if (activity.kind === "desktop" && Plasmoid.configuration.showDesktopIsland === false) return false;
         if (ambientShows === "media") return activity.kind === "media";
         if (ambientShows === "others") return activity.kind !== "media";
         return true;
