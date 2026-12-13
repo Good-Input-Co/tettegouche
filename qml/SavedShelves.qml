@@ -117,7 +117,7 @@ Item {
                 visible: door.text.length > 0 && door.glyph.length === 0
                 text: door.text
                 color: shelves.launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
         HoverHandler {
@@ -194,7 +194,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
         text: shelves.words.i18n("Shelves")
         color: shelves.launcher.secondaryText
-        font.pixelSize: 13
+        font.pixelSize: 14
         font.weight: Font.DemiBold
     }
     Row {
@@ -214,7 +214,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: shelves.openedNode ? shelves.openedNode.title : ""
             color: shelves.launcher.primaryText
-            font.pixelSize: 15
+            font.pixelSize: 16
             font.weight: Font.DemiBold
         }
         Text {
@@ -222,7 +222,7 @@ Item {
             leftPadding: 6
             text: shelves.openedNode ? (shelves.openedNode.items || []).length : ""
             color: shelves.launcher.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
     }
     Door {
@@ -373,7 +373,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: card.modelData.title
                                 color: shelves.launcher.primaryText
-                                font.pixelSize: 15
+                                font.pixelSize: 16
                                 elide: Text.ElideRight
                                 width: Math.min(implicitWidth, card.width - 24 - 60)
                             }
@@ -381,7 +381,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: (card.modelData.items || []).length
                                 color: shelves.launcher.secondaryText
-                                font.pixelSize: 13
+                                font.pixelSize: 14
                             }
                             SuiteIcon {
                                 anchors.verticalCenter: parent.verticalCenter

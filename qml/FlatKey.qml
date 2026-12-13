@@ -5,33 +5,36 @@
 
 import QtQuick
 
-// A key's face drawn flat: one even shade, with a fine rim that is
-// brightest along its top and settles to a quiet hairline by halfway down.
-// One shade has nothing to step between, so no lines can show in it, and
-// nothing is drawn as Search opens.
+// A face drawn the Itasca 2.0 way: one flat shade and two hairlines on the
+// object itself, light fixed from above. A raised key catches it on its top
+// edge and is darker along its bottom; a sunk well is the other way round.
+// No gradient, glow, grain or shadow, so every layer can draw it the same.
 Item {
     id: flat
     property color fill
-    // The rim along the top, and the hairline it settles to.
-    property color rimTop
-    property color rim
+    // The hairline along the top edge and the one along the bottom.
+    property color topLine
+    property color bottomLine
     property real radius: height / 2
 
+    // The bottom line shows below the face, the top line above it: each is
+    // the face's own shape, one pixel out of step.
     Rectangle {
-        id: rimFace
         anchors.fill: parent
         radius: flat.radius
-        gradient: Gradient {
-            GradientStop { position: 0; color: flat.rimTop }
-            GradientStop { position: 0.5; color: flat.rim }
-            GradientStop { position: 1; color: flat.rim }
-        }
+        color: Qt.tint(flat.fill, flat.bottomLine)
     }
-    // The shade, inside the rim. Its own hairline is the rim's.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: 1
-        radius: Math.max(0, flat.radius - 1)
+        anchors.bottomMargin: 1
+        radius: flat.radius
+        color: Qt.tint(flat.fill, flat.topLine)
+    }
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: 1
+        anchors.bottomMargin: 1
+        radius: Math.max(0, flat.radius - 0.5)
         color: flat.fill
     }
 }

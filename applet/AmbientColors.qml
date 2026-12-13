@@ -27,7 +27,7 @@ QtObject {
     // The square behind album art, or behind the player's icon without it.
     readonly property color art: dark ? "#2A2A2F" : over(0.12)
     // A paused transfer.
-    readonly property color waitingText: dark ? "#E3B866" : themeColor("neutralTextColor", "#F67400")
+    readonly property color waitingText: dark ? "#F5B83D" : "#9A6700"
 
     // The text colour at a given strength, for see-through washes and fills.
     function wash(alpha) {
@@ -37,10 +37,5 @@ QtObject {
     // The text colour at a given strength laid solid over the ground.
     function over(alpha) {
         return Qt.tint(ground, wash(alpha));
-    }
-
-    // One of the theme's own colours, when the theme names it.
-    function themeColor(name, fallback) {
-        return theme && theme[name] !== undefined ? theme[name] : fallback;
     }
 }

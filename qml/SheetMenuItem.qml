@@ -68,7 +68,7 @@ Item {
         width: parent.width - 28 - line.lead - line.trail
         text: line.text
         color: !line.enabled ? tone.disabledText : line.destructive ? tone.errorText : tone.text
-        font.pixelSize: 14
+        font.pixelSize: 15
         elide: Text.ElideMiddle
     }
     Text {
@@ -80,7 +80,7 @@ Item {
         width: label.width
         text: line.detail
         color: tone.secondaryText
-        font.pixelSize: 12
+        font.pixelSize: 13
         elide: Text.ElideMiddle
     }
     SuiteIcon {
@@ -110,7 +110,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: line.value
             color: line.enabled ? tone.secondaryText : tone.disabledText
-            font.pixelSize: 14
+            font.pixelSize: 15
         }
         SuiteIcon {
             anchors.verticalCenter: parent.verticalCenter

@@ -700,8 +700,8 @@ TestCase {
             disabledText: "#6BF8F8FF", surface: "#141414", sheet: "#1B1B1B",
             outline: "#5a5a5a", line: "#333333", control: "#242424",
             controlHover: "#333333", controlPressed: "#4A4A4A", hover: "#22ffffff",
-            current: "#3dffffff", focusRing: "#b0ffffff", openTag: "#ff71e6be",
-            errorText: "#ffb5a8", troubleText: "#E08A80",
+            current: "#3dffffff", focusRing: "#b0ffffff", openTag: "#3DDC84",
+            errorText: "#FF6B6B", troubleText: "#FF6B6B",
             selection: "#6da9ddff", textOnInk: "#141414"
         }
         for (const role in kept)
@@ -726,8 +726,8 @@ TestCase {
         verify(Qt.colorEqual(light.primaryText, "#102729"))
         verify(Qt.colorEqual(light.surface, "#F2F2F2"))
         verify(Qt.colorEqual(light.textOnInk, "#F2F2F2"))
-        verify(Qt.colorEqual(light.troubleText, "#C0392B"))
-        verify(Qt.colorEqual(light.openTag, "#1E7A4C"))
+        verify(Qt.colorEqual(light.troubleText, "#C21F1F"))
+        verify(Qt.colorEqual(light.openTag, "#137A3E"))
         verify(Qt.colorEqual(light.selection, "#2A6FB0"))
         // Washes are the ink, see-through; greys are the ink laid on the
         // ground, darker than it and lighter than the ink.
@@ -5041,12 +5041,17 @@ TestCase {
         keyClick(Qt.Key_N)
         const newNote = findChild(launcher, "notes-new")
         tryCompare(newNote, "visible", true)
-        verify(newNote.height >= 44)
-        // Under the pointer it lights, with a ring round it.
-        const ring = findChild(newNote, "notes-new-ring")
-        compare(ring.opacity, 0)
+        compare(newNote.height, 44)
+        compare(findChild(newNote, "notes-new-face").width, 36)
+        // A round key with no words and no ring: under the pointer its face
+        // dims a step.
+        compare(newNote.width, newNote.height)
+        verify(!findChild(newNote, "notes-new-ring"))
+        const face = findChild(newNote, "notes-new-face")
+        // A copy of the colour, not a live reference to the property.
+        const resting = face.color.toString()
         mouseMove(newNote, newNote.width / 2, newNote.height / 2)
-        tryCompare(ring, "opacity", 1)
+        tryVerify(() => !Qt.colorEqual(face.color, resting), 1000, "face stays " + resting)
         mouseClick(newNote, newNote.width / 2, newNote.height / 2)
         compare(quickStub.cards, ["text:fern"])
         compare(quickStub.backs, ["Notes"])

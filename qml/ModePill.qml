@@ -6,8 +6,9 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// The suite's grey pill inside Search's modes: 30 high in a 42 touch in the
-// header, 44 below; the light one for the main action.
+// The suite's pill inside Search's modes, a raised key: 30 high in a 42
+// touch in the header, 44 below; the light one, Ghost White, for the main
+// action.
 Item {
     id: pill
     // A duration at Plasma's animation speed: 1 ms when it is instant.
@@ -42,9 +43,21 @@ Item {
         radius: height / 2
         scale: pillTap.pressed ? 1.04 : 1
         Behavior on scale { NumberAnimation { duration: pill.ms(120); easing.type: Easing.OutCubic } }
-        color: pill.light ? (pillTap.pressed ? tone.lightPressed : pill.primaryText)
-            : pillTap.pressed ? tone.controlPressed : pillHover.hovered ? tone.controlHover : pill.controlColor
-        Behavior on color { ColorAnimation { duration: pill.ms(90) } }
+        color: "transparent"
+        // Itasca 2.0: a raised key, or for the main action Ghost White with
+        // only its bottom line. Hover and press step the face, never add a
+        // shadow.
+        FlatKey {
+            anchors.fill: parent
+            radius: parent.radius
+            fill: pill.light
+                ? (pillTap.pressed ? Qt.tint(tone.mainFill, Qt.rgba(tone.mainText.r, tone.mainText.g, tone.mainText.b, 0.16))
+                    : pillHover.hovered ? Qt.tint(tone.mainFill, Qt.rgba(tone.mainText.r, tone.mainText.g, tone.mainText.b, 0.08)) : tone.mainFill)
+                : (pillTap.pressed ? tone.modeKeyFill
+                    : pillHover.hovered ? Qt.tint(tone.keyFill, tone.modeHover) : tone.keyFill)
+            topLine: pill.light ? Qt.rgba(1, 1, 1, 0) : tone.keyTopLine
+            bottomLine: pill.light ? tone.mainBottomLine : tone.keyBottomLine
+        }
         Row {
             id: pillRow
             anchors.centerIn: parent
@@ -58,9 +71,9 @@ Item {
             }
             Text {
                 text: pill.label
-                color: pill.light ? pill.surfaceColor : pill.primaryText
-                font.pixelSize: pill.tall ? 14 : 13
-                font.weight: pill.light ? Font.Black : Font.Normal
+                color: pill.light ? tone.mainText : pill.primaryText
+                font.pixelSize: pill.tall ? 15 : 14
+                font.weight: pill.light ? Font.Bold : Font.DemiBold
                 anchors.verticalCenter: parent.verticalCenter
             }
         }

@@ -127,33 +127,13 @@ Rectangle {
             width: header.fieldWidth
             height: 44
             radius: height / 2
-            color: tone.control
-            Rectangle {
+            color: "transparent"
+            // Search's own field face: the sunk well.
+            FieldWell {
                 anchors.fill: parent
-                radius: parent.radius
-                color: "transparent"
-                border.width: 1
-                border.color: tone.dark ? "#14ffffff" : "#0d000000"
-                opacity: field.lit ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: window.ms(150) } }
-            }
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: -3
-                radius: height / 2
-                color: "transparent"
-                border.width: 3
-                border.color: Qt.rgba(tone.focusRing.r, tone.focusRing.g, tone.focusRing.b, 0.16)
-                opacity: field.lit ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: window.ms(150) } }
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: height / 2
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Qt.rgba(tone.focusRing.r, tone.focusRing.g, tone.focusRing.b, 0.55)
-                }
+                colors: tone
+                radius: field.radius
+                lit: field.lit
             }
             SuiteIcon {
                 id: filterGlyph
@@ -178,7 +158,7 @@ Rectangle {
                 color: tone.primaryText
                 selectionColor: tone.selection
                 selectedTextColor: tone.selectedText
-                font.pixelSize: 16
+                font.pixelSize: 17
                 font.weight: Font.Medium
                 clip: true
                 inputMethodHints: Qt.ImhNoPredictiveText
@@ -189,7 +169,7 @@ Rectangle {
                     visible: filter.text.length === 0
                     text: words.i18n("Find a file")
                     color: tone.placeholderText
-                    font.pixelSize: 16
+                    font.pixelSize: 17
                     font.weight: Font.Medium
                 }
             }

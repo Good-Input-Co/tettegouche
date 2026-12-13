@@ -86,7 +86,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: quick.words.i18n("Quick action")
             color: quick.launcher.secondaryText
-            font.pixelSize: 12
+            font.pixelSize: 13
         }
 
         Rectangle {
@@ -97,14 +97,14 @@ Item {
             radius: quick.launcher.paperRadius
             color: quick.launcher.quickActionLeads ? (quick.editing ? quick.tone.hover : "transparent")
                 : rowHover.hovered ? quick.tone.hover : quick.tone.subtle
-            // While it leads, it sits on the raised key the mode shown does.
-            RaisedKey {
+            // While it leads it takes the chosen row's wash, as a chosen
+            // result does.
+            Rectangle {
                 width: parent.width
                 height: 64
-                tone: quick.tone
-                fadeDuration: quick.launcher.ms(120)
                 radius: quick.launcher.paperRadius
-                shown: quick.launcher.quickActionLeads && !quick.editing
+                color: quick.tone.current
+                visible: quick.launcher.quickActionLeads && !quick.editing
             }
             Accessible.role: Accessible.Button
             Accessible.name: title.text
@@ -151,7 +151,7 @@ Item {
                         width: parent.width
                         text: quick.titleText()
                         color: quick.launcher.primaryText
-                        font.pixelSize: 16
+                        font.pixelSize: 17
                         elide: Text.ElideRight
                     }
                     Text {
@@ -160,7 +160,7 @@ Item {
                         width: parent.width
                         text: quick.subText()
                         color: quick.launcher.quickActionFailed ? quick.tone.troubleText : quick.launcher.secondaryText
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         elide: Text.ElideRight
                     }
                 }
@@ -192,14 +192,14 @@ Item {
                                 anchors.centerIn: parent
                                 text: quick.words.i18nc("the Tab key", "Tab")
                                 color: quick.launcher.secondaryText
-                                font.pixelSize: 12
+                                font.pixelSize: 13
                             }
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: quick.words.i18nc("after the Tab key: what it does", "change")
                             color: quick.launcher.secondaryText
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                         }
                     }
                     MouseArea {
@@ -225,7 +225,7 @@ Item {
                             anchors.centerIn: parent
                             text: quick.words.i18nc("the keys Ctrl and Z", "Ctrl+Z")
                             color: quick.launcher.secondaryText
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                         }
                     }
                 }
@@ -259,7 +259,7 @@ Item {
                         visible: quick.launcher.quickActionLeads && !quick.editing && !quick.done
                         text: "\u21B5"
                         color: quick.launcher.secondaryText
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -272,7 +272,7 @@ Item {
                             : quick.action !== null && quick.action.on ? quick.words.i18nc("a pill: turn a switch on", "Turn on")
                             : quick.words.i18nc("a pill: turn a switch off", "Turn off")
                         color: quick.launcher.primaryText
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                         font.weight: Font.DemiBold
                     }
                     }
@@ -319,7 +319,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: quick.launcher.quickWhenLabel(choice.modelData)
                                 color: quick.launcher.primaryText
-                                font.pixelSize: 14
+                                font.pixelSize: 15
                             }
                             HoverHandler { id: choiceHover }
                             MouseArea {
@@ -333,7 +333,7 @@ Item {
                     width: parent.width
                     text: quick.words.i18n("Left and Right choose · Enter opens the note · Esc goes back")
                     color: quick.launcher.secondaryText
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     elide: Text.ElideRight
                 }
             }
@@ -347,7 +347,7 @@ Item {
             bottomPadding: 6
             text: quick.words.i18n("Results")
             color: quick.launcher.secondaryText
-            font.pixelSize: 12
+            font.pixelSize: 13
         }
     }
 }

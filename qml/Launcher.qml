@@ -1724,6 +1724,7 @@ Item {
                 words: words
                 query: root.query
                 searchField: searchField
+                firstScreenShown: firstRow.visible ? firstRow.opacity : 0
             }
 
             Item {
@@ -1931,7 +1932,7 @@ Item {
                         ? words.i18n("Choose applications for the new folder")
                         : words.i18np("%1 chosen", "%1 chosen", root.folderPicks.length)
                     color: root.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                     elide: Text.ElideRight
                 }
                 ModePill {
@@ -2026,7 +2027,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: words.i18n("Size")
                             color: root.primaryText
-                            font.pixelSize: 14
+                            font.pixelSize: 15
                         }
                         SizePill {
                             id: appsSize
@@ -2246,7 +2247,7 @@ Item {
                     && applicationGrid.choices.length === 0
                 text: words.i18n("No applications found")
                 color: root.secondaryText
-                font.pixelSize: 15
+                font.pixelSize: 16
                 z: 4
             }
 
@@ -2309,7 +2310,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: sortChoice.modelData.label
                                 color: root.primaryText
-                                font.pixelSize: 13
+                                font.pixelSize: 14
                             }
 
                             HoverHandler { id: choiceHover }
@@ -2339,7 +2340,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: words.i18n("Opening")
                     color: root.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                     font.letterSpacing: 0.8
                 }
 

@@ -5,15 +5,18 @@
 
 import QtQuick
 
-// The raised key under the mode shown, made again wherever Search marks what
-// is chosen, as under the chosen result: one even shade, its rim lit along
-// the top, and no shadow. It fades in and out where it is.
+// The raised key (Itasca 2.0): one flat shade, a light hairline along its
+// top and a dark one along its bottom, no shadow. Chosen, as under the mode
+// shown or a chosen child pill, it is a step brighter. It fades in and out
+// where it is.
 Item {
     id: key
     required property SearchColors tone
     // Whether it shows.
     property bool shown: true
     property real radius: height / 2
+    // A chosen pill, a step brighter than a key at rest.
+    property bool chosen: true
     // How long it takes to fade, at Plasma's animation speed.
     property int fadeDuration: 120
     opacity: shown ? 1 : 0
@@ -24,9 +27,9 @@ Item {
         id: face
         anchors.fill: parent
         radius: key.radius
-        fill: key.tone.modeKeyFill
-        rimTop: key.tone.modeKeyRimTop
-        rim: key.tone.modeKeyEdge
+        fill: key.chosen ? key.tone.modeKeyFill : key.tone.keyFill
+        topLine: key.chosen ? key.tone.modeKeyTopLine : key.tone.keyTopLine
+        bottomLine: key.chosen ? key.tone.modeKeyBottomLine : key.tone.keyBottomLine
         // No shadow, and nothing drawn as Search opens.
     }
 }
