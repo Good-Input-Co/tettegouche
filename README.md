@@ -248,7 +248,7 @@ This puts the code in a folder called `tettegouche` in your home folder. Use
 
 ```bash
 cd ~
-git clone https://github.com/carlsonjm/tettegouche.git
+git clone https://github.com/Good-Input-Co/tettegouche.git
 cd tettegouche
 ```
 
@@ -368,10 +368,10 @@ Qt and KDE packages Arch Linux ships at the time.
 Tettegouche is a project of its own. [Shuffle](https://shuffleplasma.com), a
 touch-first desktop built on KDE Plasma, includes it, and there it is called
 Search. Shuffle also includes these related projects, each usable on its own:
-[Kadunce](https://github.com/carlsonjm/kadunce),
-[Temperance](https://github.com/carlsonjm/temperance),
-[Gooseberry](https://github.com/carlsonjm/gooseberry) and
-[Split Rock](https://github.com/carlsonjm/split-rock).
+[Kadunce](https://github.com/Good-Input-Co/kadunce),
+[Temperance](https://github.com/Good-Input-Co/temperance),
+[Gooseberry](https://github.com/Good-Input-Co/gooseberry) and
+[Split Rock](https://github.com/Good-Input-Co/split-rock).
 
 ## License
 
