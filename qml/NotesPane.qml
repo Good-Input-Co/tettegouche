@@ -467,36 +467,23 @@ Item {
             width: pane.findEnd.width
             height: pane.findEnd.height
             radius: height / 2
-            color: pane.controlColor
-            // A hairline of light along its edge, and a ring while it holds
-            // the keys, as on Search's field.
-            Rectangle {
+            color: "transparent"
+            // Search's sunk well (Itasca 2.0), the same as Search's field:
+            // a step below the sheet, dark along its top edge and catching the
+            // light along its bottom. It stays the same well while it holds
+            // the keys; no ring.
+            FlatKey {
+                objectName: "notes-find-face"
                 anchors.fill: parent
-                radius: parent.radius
-                color: "transparent"
-                border.width: 1
-                border.color: tone.dark ? "#14ffffff" : "#0d000000"
-                opacity: findFrame.lit ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: 150 } }
+                radius: findFrame.radius
+                fill: findHover.hovered && !findFrame.lit ? tone.fieldHoverFill : tone.fieldFill
+                topLine: tone.fieldTopLine
+                bottomLine: tone.fieldBottomLine
             }
-            Rectangle {
-                objectName: "notes-find-ring"
-                anchors.fill: parent
-                anchors.margins: -3
-                radius: height / 2
-                color: "transparent"
-                border.width: 3
-                border.color: Qt.rgba(tone.focusRing.r, tone.focusRing.g, tone.focusRing.b, 0.16)
-                opacity: findFrame.lit ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 150 } }
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: height / 2
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Qt.rgba(tone.focusRing.r, tone.focusRing.g, tone.focusRing.b, 0.55)
-                }
+            HoverHandler {
+                id: findHover
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+                cursorShape: Qt.IBeamCursor
             }
             SuiteIcon {
                 id: findGlyph
@@ -741,7 +728,7 @@ Item {
 
     // New note floats in the board's corner, clear of the list's narrow
     // width, and starts a note with any words typed, as Enter does. Itasca
-    // 2.0: a 44 round key in the main button's Ghost White
+    // 2.0: a 40 round key in the main button's Ghost White
     // with only a plus, no words, no ring, no colour of its own.
     QQC2.AbstractButton {
         id: newNote
@@ -749,8 +736,8 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 24
-        implicitHeight: 44
-        implicitWidth: 44
+        implicitHeight: 40
+        implicitWidth: 40
         visible: opacity > 0
         opacity: pane.progress * (1 - pane.pageShown) * edgeShown
         // Gone while the sheet's edge moves, faded back once it has held
@@ -819,9 +806,9 @@ Item {
             // A plus in the main button's text colour.
             Item {
                 anchors.centerIn: parent
-                width: 20; height: 20
-                Rectangle { anchors.centerIn: parent; width: 16; height: 2; radius: 1; color: tone.mainText }
-                Rectangle { anchors.centerIn: parent; width: 2; height: 16; radius: 1; color: tone.mainText }
+                width: 16; height: 16
+                Rectangle { anchors.centerIn: parent; width: 14; height: 2; radius: 1; color: tone.mainText }
+                Rectangle { anchors.centerIn: parent; width: 2; height: 14; radius: 1; color: tone.mainText }
             }
         }
     }
