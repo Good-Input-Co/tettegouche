@@ -43,11 +43,11 @@ QtObject {
     readonly property color hintText: dark ? suite("#8A8A90") : wash(0.55)
 
     // Report colours: something went wrong, went well, or waits.
-    readonly property color errorText: dark ? "#ffb5a8" : themeColor("negativeTextColor", "#DA4453")
-    readonly property color troubleText: dark ? "#E08A80" : themeColor("negativeTextColor", "#DA4453")
-    readonly property color goodText: dark ? "#7FD1BE" : themeColor("positiveTextColor", "#27AE60")
-    readonly property color openTag: dark ? "#ff71e6be" : themeColor("positiveTextColor", "#27AE60")
-    readonly property color waitingText: dark ? "#E3B866" : themeColor("neutralTextColor", "#F67400")
+    readonly property color errorText: dark ? "#FF6B6B" : "#C21F1F"
+    readonly property color troubleText: dark ? "#FF6B6B" : "#C21F1F"
+    readonly property color goodText: dark ? "#00D3B8" : "#00806E"
+    readonly property color openTag: dark ? "#00D3B8" : "#00806E"
+    readonly property color waitingText: dark ? "#F5B83D" : "#9A6700"
 
     // The sheet, the boxes laid on it and the lines between them.
     readonly property color surface: dark ? suite("#141414") : ground

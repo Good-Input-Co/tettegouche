@@ -618,7 +618,7 @@ TestCase {
         verify(Qt.colorEqual(dark.card, "#000000"));
         verify(Qt.colorEqual(dark.textOnInk, "#000000"));
         verify(Qt.colorEqual(dark.art, "#2A2A2F"));
-        verify(Qt.colorEqual(dark.waitingText, "#E3B866"));
+        verify(Qt.colorEqual(dark.waitingText, "#F5B83D"));
         verify(Qt.colorEqual(dark.wash(0.07), Qt.rgba(248 / 255, 248 / 255, 1, 0.07)));
 
         const light = createTemporaryObject(colorsComponent, testCase, {theme: lightStyle});
@@ -627,7 +627,7 @@ TestCase {
         verify(Qt.colorEqual(light.surface, "#F2F2F2"));
         verify(Qt.colorEqual(light.card, "#F2F2F2"));
         verify(Qt.colorEqual(light.textOnInk, "#F2F2F2"));
-        verify(Qt.colorEqual(light.waitingText, "#B65C00"));
+        verify(Qt.colorEqual(light.waitingText, "#9A6700"));
         const wash = light.wash(0.12);
         verify(Qt.colorEqual(Qt.rgba(wash.r, wash.g, wash.b, 1), "#102729"));
         fuzzyCompare(wash.a, 0.12, 0.01);
