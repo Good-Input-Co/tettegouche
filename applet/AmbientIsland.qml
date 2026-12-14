@@ -776,149 +776,102 @@ Window {
                         }
                     }
 
-                    // Where the track is, and a place to move it to.
+                    // Where the track is, and a place to move it to: the time
+                    // gone and the time left either side of the track.
                     Item {
-                        id: seek
-                        objectName: "ambient-island-seek"
-                        readonly property real lengthUs: overlay.activity && overlay.activity.durationUs !== undefined
-                            ? Number(overlay.activity.durationUs) : 0
-                        readonly property bool movable: lengthUs > 0 && overlay.surface
-                            && overlay.surface.capability(overlay.activity, "seekTo")
-                        readonly property real positionUs: seekArea.pressed ? dragUs
-                            : overlay.surface ? overlay.surface.mediaPositionUs(overlay.activity) : 0
-                        property real dragUs: 0
-                        visible: lengthUs > 0
+                        objectName: "ambient-island-seek-row"
+                        visible: seek.lengthUs > 0
                         width: parent.width
-                        height: 40
-                        Accessible.role: Accessible.Slider
-                        Accessible.name: words.i18n("Position")
-                        // Focused, the arrows move the media five seconds at a time.
-                        activeFocusOnTab: movable
-                        function step(byUs) {
-                            overlay.surface.invoke(overlay.activity, "seekTo",
-                                Math.round(Math.max(0, Math.min(lengthUs, positionUs + byUs))));
-                        }
-                        Keys.onLeftPressed: if (movable) step(-5000000)
-                        Keys.onRightPressed: if (movable) step(5000000)
-                        // A sunk track, since it takes input; where the track is, in ink.
-                        Item {
-                            y: 11
-                            width: parent.width
-                            height: 6
-                            KeyFace {
-                                anchors.fill: parent
-                                colors: tone
-                                kind: "sunk"
-                            }
-                            Rectangle {
-                                width: parent.width * Math.max(0, Math.min(1, seek.positionUs / Math.max(1, seek.lengthUs)))
-                                height: parent.height
-                                radius: 3
-                                color: overlay.ink
-                            }
-                            Rectangle {
-                                visible: seek.movable
-                                x: parent.width * Math.max(0, Math.min(1, seek.positionUs / Math.max(1, seek.lengthUs))) - width / 2
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 14
-                                height: 14
-                                radius: 7
-                                // The knob is a raised key.
-                                color: "transparent"
-                                KeyFace {
-                                    anchors.fill: parent
-                                    colors: tone
-                                    kind: "main"
-                                    pressed: seekArea.pressed
-                                }
-                                scale: seekArea.pressed || seek.activeFocus ? 1.3 : 1
-                                Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
-                            }
-                        }
+                        height: 20
                         Label {
-                            y: 22
+                            id: elapsedLabel
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 40
                             text: overlay.surface ? overlay.surface.formatTime(seek.positionUs) : ""
                             font.pixelSize: 11
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
                         Label {
-                            y: 22
                             anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 40
+                            horizontalAlignment: Text.AlignRight
                             text: overlay.surface ? "−" + overlay.surface.formatTime(Math.max(0, seek.lengthUs - seek.positionUs)) : ""
                             font.pixelSize: 11
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
-                        MouseArea {
-                            id: seekArea
-                            anchors.fill: parent
-                            enabled: seek.movable
-                            preventStealing: true
-                            function place(x) { seek.dragUs = Math.max(0, Math.min(1, x / width)) * seek.lengthUs; }
-                            onPressed: mouse => place(mouse.x)
-                            onPositionChanged: mouse => place(mouse.x)
-                            onReleased: overlay.surface.invoke(overlay.activity, "seekTo", Math.round(seek.dragUs))
-                        }
-                    }
-
-                    Row {
-                        objectName: "ambient-island-transport"
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: 8
-                        GlyphButton {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, "previous")
-                            glyph: "skip-back"
-                            label: words.i18n("Previous")
-                            onActivated: overlay.surface.invoke(overlay.activity, "previous")
-                        }
-                        Rectangle {
-                            id: bigToggle
-                            objectName: "ambient-island-toggle"
-                            readonly property bool playing: overlay.activity !== null && overlay.activity.state === "playing"
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, playing ? "pause" : "play")
-                            width: 56
-                            height: 56
-                            radius: 28
-                            color: "transparent"
-                            border.width: activeFocus ? 1 : 0
-                            border.color: overlay.ink
-                            scale: toggleArea.pressed ? 1.1 : 1
-                            activeFocusOnTab: visible
-                            Accessible.role: Accessible.Button
-                            Accessible.name: playing ? words.i18n("Pause") : words.i18n("Play")
-                            Accessible.onPressAction: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
-                            Keys.onReturnPressed: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
-                            Keys.onSpacePressed: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
-                            Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
-                            KeyFace {
-                                anchors.fill: parent
-                                z: -1
-                                colors: tone
-                                hovered: toggleArea.containsMouse
-                                pressed: toggleArea.pressed
+                        Item {
+                            id: seek
+                            objectName: "ambient-island-seek"
+                            readonly property real lengthUs: overlay.activity && overlay.activity.durationUs !== undefined
+                                ? Number(overlay.activity.durationUs) : 0
+                            readonly property bool movable: lengthUs > 0 && overlay.surface
+                                && overlay.surface.capability(overlay.activity, "seekTo")
+                            readonly property real positionUs: seekArea.pressed ? dragUs
+                                : overlay.surface ? overlay.surface.mediaPositionUs(overlay.activity) : 0
+                            property real dragUs: 0
+                            x: elapsedLabel.width + 8
+                            width: parent.width - 2 * x
+                            height: parent.height
+                            Accessible.role: Accessible.Slider
+                            Accessible.name: words.i18n("Position")
+                            // Focused, the arrows move the media five seconds at a time.
+                            activeFocusOnTab: movable
+                            function step(byUs) {
+                                overlay.surface.invoke(overlay.activity, "seekTo",
+                                    Math.round(Math.max(0, Math.min(lengthUs, positionUs + byUs))));
                             }
-                            SuiteIcon {
-                                anchors.centerIn: parent
-                                width: 26
-                                height: 26
-                                glyph: bigToggle.playing ? "pause" : "play"
+                            Keys.onLeftPressed: if (movable) step(-5000000)
+                            Keys.onRightPressed: if (movable) step(5000000)
+                            // A sunk track, since it takes input; where the track is, in ink.
+                            Item {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
+                                height: 6
+                                KeyFace {
+                                    anchors.fill: parent
+                                    colors: tone
+                                    kind: "sunk"
+                                }
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, seek.positionUs / Math.max(1, seek.lengthUs)))
+                                    height: parent.height
+                                    radius: 3
+                                    color: overlay.ink
+                                }
+                                Rectangle {
+                                    visible: seek.movable
+                                    x: parent.width * Math.max(0, Math.min(1, seek.positionUs / Math.max(1, seek.lengthUs))) - width / 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 14
+                                    height: 14
+                                    radius: 7
+                                    color: "transparent"
+                                    KeyFace {
+                                        anchors.fill: parent
+                                        colors: tone
+                                        kind: "main"
+                                        pressed: seekArea.pressed
+                                    }
+                                    scale: seekArea.pressed || seek.activeFocus ? 1.3 : 1
+                                    Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
+                                }
                             }
+                            // The track takes a finger a little above and below it.
                             MouseArea {
-                                id: toggleArea
+                                id: seekArea
                                 anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: overlay.surface.invoke(overlay.activity, bigToggle.playing ? "pause" : "play")
+                                anchors.topMargin: -10
+                                anchors.bottomMargin: -10
+                                enabled: seek.movable
+                                preventStealing: true
+                                function place(x) { seek.dragUs = Math.max(0, Math.min(1, x / width)) * seek.lengthUs; }
+                                onPressed: mouse => place(mouse.x)
+                                onPositionChanged: mouse => place(mouse.x)
+                                onReleased: overlay.surface.invoke(overlay.activity, "seekTo", Math.round(seek.dragUs))
                             }
-                        }
-                        GlyphButton {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, "next")
-                            glyph: "skip-forward"
-                            label: words.i18n("Next")
-                            onActivated: overlay.surface.invoke(overlay.activity, "next")
                         }
                     }
 
@@ -974,25 +927,95 @@ Window {
                     }
 
                     // The card's buttons: the player, then Close, last as on
-                    // every card.
-                    Flow {
+                    // every card; Previous, Play and Next at the row's far end,
+                    // or under it when a long player name leaves no room.
+                    Item {
+                        id: actionRow
                         objectName: "ambient-island-media-actions"
+                        readonly property bool fits: pillRow.width + 12 + transportRow.width <= width
                         width: parent.width
-                        spacing: 8
-                        PillButton {
-                            objectName: "ambient-island-raise"
-                            filled: true
-                            visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, "raise")
-                            label: words.i18n("Show %1", overlay.activity ? overlay.activity.source || words.i18n("player") : "")
-                            onActivated: {
-                                overlay.surface.invoke(overlay.activity, "raise");
-                                overlay.dismiss();
+                        height: fits ? Math.max(pillRow.height, transportRow.height)
+                            : pillRow.height + 8 + transportRow.height
+                        Row {
+                            id: pillRow
+                            y: actionRow.fits ? (actionRow.height - height) / 2 : 0
+                            spacing: 8
+                            PillButton {
+                                objectName: "ambient-island-raise"
+                                filled: true
+                                visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, "raise")
+                                label: words.i18n("Show %1", overlay.activity ? overlay.activity.source || words.i18n("player") : "")
+                                onActivated: {
+                                    overlay.surface.invoke(overlay.activity, "raise");
+                                    overlay.dismiss();
+                                }
+                            }
+                            PillButton {
+                                objectName: "ambient-island-media-close"
+                                label: words.i18n("Close")
+                                onActivated: overlay.dismiss()
                             }
                         }
-                        PillButton {
-                            objectName: "ambient-island-media-close"
-                            label: words.i18n("Close")
-                            onActivated: overlay.dismiss()
+                        Row {
+                            id: transportRow
+                            objectName: "ambient-island-transport"
+                            anchors.right: parent.right
+                            y: actionRow.fits ? 0 : pillRow.height + 8
+                            spacing: 0
+                            GlyphButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, "previous")
+                                glyph: "skip-back"
+                                label: words.i18n("Previous")
+                                onActivated: overlay.surface.invoke(overlay.activity, "previous")
+                            }
+                            Rectangle {
+                                id: bigToggle
+                                objectName: "ambient-island-toggle"
+                                readonly property bool playing: overlay.activity !== null && overlay.activity.state === "playing"
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, playing ? "pause" : "play")
+                                width: 44
+                                height: 44
+                                radius: 22
+                                color: "transparent"
+                                border.width: activeFocus ? 1 : 0
+                                border.color: overlay.ink
+                                scale: toggleArea.pressed ? 1.1 : 1
+                                activeFocusOnTab: visible
+                                Accessible.role: Accessible.Button
+                                Accessible.name: playing ? words.i18n("Pause") : words.i18n("Play")
+                                Accessible.onPressAction: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
+                                Keys.onReturnPressed: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
+                                Keys.onSpacePressed: overlay.surface.invoke(overlay.activity, playing ? "pause" : "play")
+                                Behavior on scale { NumberAnimation { duration: overlay.ms(90) } }
+                                KeyFace {
+                                    anchors.fill: parent
+                                    z: -1
+                                    colors: tone
+                                    hovered: toggleArea.containsMouse
+                                    pressed: toggleArea.pressed
+                                }
+                                SuiteIcon {
+                                    anchors.centerIn: parent
+                                    width: 20
+                                    height: 20
+                                    glyph: bigToggle.playing ? "pause" : "play"
+                                }
+                                MouseArea {
+                                    id: toggleArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: overlay.surface.invoke(overlay.activity, bigToggle.playing ? "pause" : "play")
+                                }
+                            }
+                            GlyphButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: overlay.surface !== null && overlay.surface.capability(overlay.activity, "next")
+                                glyph: "skip-forward"
+                                label: words.i18n("Next")
+                                onActivated: overlay.surface.invoke(overlay.activity, "next")
+                            }
                         }
                     }
                 }
