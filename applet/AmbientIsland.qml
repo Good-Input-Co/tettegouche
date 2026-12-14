@@ -534,8 +534,9 @@ Window {
                     delegate: Rectangle {
                         required property int index
                         readonly property var group: picture.groups[index] || ({})
-                        width: (parent.width - 2 * (Math.max(1, Math.min(4, picture.groups.length)) - 1)) / Math.max(1, Math.min(4, picture.groups.length))
-                        height: parent.height
+                        // Delegates leave their Row as the list empties: no parent then.
+                        width: parent ? (parent.width - 2 * (Math.max(1, Math.min(4, picture.groups.length)) - 1)) / Math.max(1, Math.min(4, picture.groups.length)) : 0
+                        height: parent ? parent.height : 0
                         radius: 2
                         color: tone.wash(0.40)
                         Kirigami.Icon {
@@ -1244,7 +1245,7 @@ Window {
                                             model: (saved.modelData.groups || []).slice(0, 4)
                                             delegate: Kirigami.Icon {
                                                 required property var modelData
-                                                anchors.verticalCenter: parent.verticalCenter
+                                                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                                                 width: 16
                                                 height: 16
                                                 source: modelData.icons && modelData.icons[0] ? modelData.icons[0] : "application-x-executable"
