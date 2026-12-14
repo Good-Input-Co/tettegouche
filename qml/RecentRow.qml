@@ -127,7 +127,9 @@ Flickable {
                 x: 8
                 y: 8
                 width: parent.width - 16
-                height: Math.max(24, parent.height - 8 - 50)
+                // The two lines under it get the room their font needs, with
+                // 8 px under the last, so neither is cut at the card's foot.
+                height: Math.max(24, parent.height - 8 - (8 + cardName.height + 2 + cardWhere.height + 8))
                 radius: 6
                 color: tone.subtle
                 clip: true
@@ -158,6 +160,7 @@ Flickable {
                 font.pixelSize: 16
             }
             Text {
+                id: cardWhere
                 x: 12
                 y: cardName.y + cardName.height + 2
                 width: parent.width - 24

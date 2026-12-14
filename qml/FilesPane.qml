@@ -1046,7 +1046,18 @@ Item {
                     Row {
                         anchors.verticalCenter: parent.verticalCenter; x: pane.iconsOnly ? 16 : 12; spacing: 12
                         opacity: place.busy ? 0.6 : 1
-                        Kirigami.Icon { source: place.modelData.icon; width: 22; height: 22; anchors.verticalCenter: parent.verticalCenter }
+                        // A drive takes the theme's one-colour drawing in the
+                        // text's ink, so it reads as strongly as the folders
+                        // beside it on Light as on Dark; a theme without one
+                        // keeps its own.
+                        Kirigami.Icon {
+                            readonly property string named: String(place.modelData.icon || "")
+                            readonly property bool drive: place.modelData.section === "drives" && !named.endsWith("-symbolic")
+                            source: drive ? named + "-symbolic" : named
+                            fallback: named
+                            color: drive ? tone.text : "transparent"
+                            width: 22; height: 22; anchors.verticalCenter: parent.verticalCenter
+                        }
                         Column {
                             visible: !pane.iconsOnly
                             anchors.verticalCenter: parent.verticalCenter
