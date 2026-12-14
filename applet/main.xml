@@ -117,6 +117,10 @@
       <label>Show the Show desktop island beside the launcher, while the islands are shown</label>
       <default>true</default>
     </entry>
+    <entry name="doorOrder" type="String">
+      <label>The order of the Layouts and Show desktop islands, as their names joined by a comma; the quick note's island always follows them</label>
+      <default>layouts,desktop</default>
+    </entry>
     <entry name="launcherPlacement" type="String">
       <label>Where the launcher's dot sits in the widget: start, before the islands; end, after them; or none, for a widget that shows islands alone</label>
       <default>start</default>

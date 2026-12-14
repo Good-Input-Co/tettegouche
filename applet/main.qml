@@ -197,6 +197,7 @@ PlasmoidItem {
         onNaturalWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         onOccupiedWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         outlined: Plasmoid.configuration.islandOutline !== false
+        doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"
         spacing: Plasmoid.configuration.islandSpacing || 0
         opaque: root.bandOpaque
         rises: Plasmoid.location !== PlasmaCore.Types.TopEdge

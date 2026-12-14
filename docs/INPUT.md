@@ -111,6 +111,7 @@ than repeat it.
 | Setting "Show islands beside the launcher", off | The widget is the launcher's dot alone: no islands in the panel, and an open island closes. Search is unchanged. |
 | Setting "Show the quick note island", off | The quick note's island leaves the panel; the other islands are unchanged. On, its default, it shows while Gooseberry is installed. |
 | Setting "Show the Show desktop island", off | Show desktop's island leaves the panel; the other islands are unchanged. On, its default, it shows while KWin is running. |
+| Setting `doorOrder` (Shuffle Settings, Islands: drag a door's handle) | Layouts' and Show desktop's discs, and their islands, change places; the quick note's + and its notes' dots stay last. |
 | Setting "Show the Layouts island", off | Layouts' island leaves the panel; the other islands are unchanged. On, its default, it shows while Split Rock's Core keeps a layout that can open on the displays connected now. |
 | Setting "Animate the launcher indicator", off | The dot turns into its ring at once, and its hover change is instant. |
 
@@ -262,7 +263,7 @@ than repeat it.
 | Tap or click the pinned note on the quick note's island | Opens that note on Gooseberry's own card. |
 | Tap or click the disc on Layouts' island | Opens the Layouts island in place, grown from it. |
 | Tap or click Layouts' disc beside the quick note's + | Opens the Layouts island in place, dropped out of that button. |
-| Tap or click the disc on Show desktop's island, or its disc after the quick note's + | Every window steps aside and the desktop shows; the disc is lit. Again, or bringing any window forward, puts the windows back where they were. |
+| Tap or click the disc on Show desktop's island, or its disc before the quick note's + | Every window steps aside and the desktop shows; the disc is lit. Again, or bringing any window forward, puts the windows back where they were. |
 | Tap or click another island away from its controls | Opens it in place, larger, as the same card every island opens: its title line, what it holds, then its buttons ending in Close. |
 | Drag an island sideways, by finger or mouse, from anywhere on it | It follows and sheds its details in its own order, down to its first piece; its neighbours hold their places. Let go early and it springs back whole. |
 | Flick an island sideways, or drag it past its first piece | Sets aside what it shows: it fades where it is let go, and its neighbours take the room: media until it plays again; transfers until they end, each then filed in the notification history; an ended transfer or a drive, filed now; a Core fact, dismissed, so Core stays quiet about it until it gets worse. |

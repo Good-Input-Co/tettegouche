@@ -1503,7 +1503,7 @@ TestCase {
         verify(island(surface, "desktop").visible);
 
         // Beside the quick note's island its disc joins the note's buttons,
-        // after the + at the dock's step, and has no island of its own; the
+        // before the + at the dock's step, and has no island of its own; the
         // window's notes and what comes and goes never move it.
         const note = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
         surface.align = "start";
@@ -1516,13 +1516,13 @@ TestCase {
         verify(beside.visible);
         verify(findChild(surface, "ambient-note-desktop").height >= 44);
         compare(beside.width, plus.width);
-        compare(Math.round(leftOf(surface, beside) - rightOf(surface, plus)), 8);
+        compare(Math.round(leftOf(surface, plus) - rightOf(surface, beside)), 8);
         const besideAt = leftOf(surface, beside);
         surface.activities = [{id: "note", generation: 2, kind: "note", state: "running",
             capabilities: {windowNotes: true}, windowCount: 1, windowColourHex: "#F2D98A", windowShown: false}, hidden, media];
         settle();
         compare(leftOf(surface, beside), besideAt);
-        verify(leftOf(surface, findChild(surface, "ambient-note-window")) >= rightOf(surface, beside) - 0.5);
+        verify(leftOf(surface, findChild(surface, "ambient-note-window")) >= rightOf(surface, plus) - 0.5);
         const fromNote = spyOn(surface, "invokeRequested");
         mouseClick(beside, beside.width / 2, beside.height / 2);
         compare(fromNote.count, 1);
@@ -1531,6 +1531,30 @@ TestCase {
         surface.width = 300;
         settle();
         verify(shown(surface, "note").indexOf("desktop") >= 0);
+    }
+
+    function test_the_doors_follow_the_order_set() {
+        const layouts = {id: "layouts", generation: 1, kind: "layouts", state: "running", capabilities: {}};
+        const desktop = {id: "desktop", generation: 1, kind: "desktop", state: "hidden", capabilities: {toggle: true}};
+        const note = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
+        const surface = createSurface(460, [layouts, desktop, note]);
+        surface.align = "start";
+        settle();
+        const panels = findChild(surface, "ambient-note-layouts");
+        const shows = findChild(surface, "ambient-note-desktop");
+        const plus = findChild(surface, "ambient-note-dot");
+        // Layouts first by default, Show desktop next, the note's + last.
+        verify(rightOf(surface, panels) <= leftOf(surface, shows) + 0.5);
+        verify(rightOf(surface, shows) <= leftOf(surface, plus) + 0.5);
+        // Set the other way round, Show desktop leads; the + stays last.
+        surface.doorOrder = "desktop,layouts";
+        settle();
+        verify(rightOf(surface, shows) <= leftOf(surface, panels) + 0.5);
+        verify(rightOf(surface, panels) <= leftOf(surface, plus) + 0.5);
+        // Apart from the note, their own islands follow the same order.
+        surface.activities = [layouts, desktop];
+        settle();
+        verify(rightOf(surface, island(surface, "desktop")) <= leftOf(surface, island(surface, "layouts")) + 0.5);
     }
 
     // The window in use's notes join the island as Gooseberry's dot, with

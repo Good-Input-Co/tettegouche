@@ -44,6 +44,15 @@ Item {
     // Each island a faint pill, or its words and glyphs on the panel alone.
     // Where the panel is black the islands take its black either way.
     property bool outlined: true
+    // The order of the Layouts and Show desktop doors, as a person set it in
+    // Settings: their names joined by a comma. The quick note's own pieces,
+    // its + and its notes' dots, always come after them.
+    property string doorOrder: "layouts,desktop"
+    readonly property bool desktopFirst: {
+        const order = String(doorOrder).split(",").map(each => each.trim());
+        const desktop = order.indexOf("desktop"), layouts = order.indexOf("layouts");
+        return desktop >= 0 && (layouts < 0 || desktop < layouts);
+    }
     // The room between islands a host sets, held to 4 to 32 px; 0 leaves
     // each look its own.
     property int spacing: 0
@@ -170,6 +179,7 @@ Item {
     clip: peeling
 
     onActivitiesChanged: track()
+    onDesktopFirstChanged: track()
     onChosenPlayerChanged: choose()
 
     // A kind with no island of its own here, such as a shared screen, takes
@@ -197,14 +207,14 @@ Item {
                 bandNext[band] = 0;
                 continue;
             }
-            // Layouts' island stands next, a door as the quick note's is.
+            // Layouts' and Show desktop's islands stand next, doors as the
+            // quick note's is, in the order set for them.
             if (band === "layouts") {
-                bandNext[band] = 0.5;
+                bandNext[band] = desktopFirst ? 0.75 : 0.5;
                 continue;
             }
-            // Show desktop's island stands after both doors.
             if (band === "desktop") {
-                bandNext[band] = 0.75;
+                bandNext[band] = desktopFirst ? 0.5 : 0.75;
                 continue;
             }
             if (band in bandArrivals) {
@@ -1732,8 +1742,20 @@ Item {
         id: noteIsland
         kind: "note"
         steady: true
-        // Layouts' disc, first while both doors are here: before the note's +
-        // and the window's notes, so their dot coming and going never moves it.
+        // The row lays its pieces out in their stacking order: the door set
+        // second steps behind the other, and both stay before the +.
+        function placeDoors() {
+            if (surface.desktopFirst) desktopPiece.stackBefore(layoutsDoorPiece);
+            else layoutsDoorPiece.stackBefore(desktopPiece);
+        }
+        Component.onCompleted: placeDoors()
+        Connections {
+            target: surface
+            function onDesktopFirstChanged() { noteIsland.placeDoors(); }
+        }
+        // Layouts' disc and Show desktop's, in the order set for them, then the
+        // note's + and the window's notes last, so their dot coming and going
+        // never moves the doors.
         Piece {
             id: layoutsDoorPiece
             island: noteIsland
@@ -1782,31 +1804,8 @@ Item {
                 }
             }
         }
-        Piece {
-            island: noteIsland
-            name: "dot"
-            size: noteIsland.has("door") || noteIsland.has("desktop") || noteIsland.has("window")
-                ? surface.actionSlot : surface.reach
-            Rectangle {
-                id: notePlus
-                objectName: "ambient-note-dot"
-                anchors.centerIn: parent
-                width: surface.actionDisc
-                height: width
-                radius: width / 2
-                color: "transparent"
-                KeyFace { objectName: "ambient-note-dot-face"; anchors.fill: parent; z: -1; colors: tone }
-                Behavior on color { ColorAnimation { duration: surface.ms(200) } }
-                SuiteIcon {
-                    anchors.centerIn: parent
-                    width: Math.round(parent.width * 0.6)
-                    height: width
-                    glyph: "plus"
-                }
-            }
-        }
-        // Show desktop's disc, after the + and before the window's notes, so
-        // their dot coming and going never moves it.
+        // Show desktop's disc, beside Layouts' in the order set for them and
+        // before the note's +, so the note's own pieces close the row.
         Piece {
             id: desktopPiece
             island: noteIsland
@@ -1854,6 +1853,29 @@ Item {
                     id: desktopArea
                     anchors.fill: parent
                     onClicked: surface.toggleDesktop()
+                }
+            }
+        }
+        Piece {
+            island: noteIsland
+            name: "dot"
+            size: noteIsland.has("door") || noteIsland.has("desktop") || noteIsland.has("window")
+                ? surface.actionSlot : surface.reach
+            Rectangle {
+                id: notePlus
+                objectName: "ambient-note-dot"
+                anchors.centerIn: parent
+                width: surface.actionDisc
+                height: width
+                radius: width / 2
+                color: "transparent"
+                KeyFace { objectName: "ambient-note-dot-face"; anchors.fill: parent; z: -1; colors: tone }
+                Behavior on color { ColorAnimation { duration: surface.ms(200) } }
+                SuiteIcon {
+                    anchors.centerIn: parent
+                    width: Math.round(parent.width * 0.6)
+                    height: width
+                    glyph: "plus"
                 }
             }
         }

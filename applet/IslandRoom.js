@@ -48,8 +48,8 @@ var PIECES = {
         { id: "icon" }, { id: "name" }, { id: "never" }, { id: "detail" },
     ],
     // A door island's button joins the quick note's, as one row of actions:
-    // Layouts' disc stands before the note's while both are here, and Show
-    // desktop's after it.
+    // Layouts' and Show desktop's discs stand before the note's +, in the
+    // order set for them.
     note: [
         { id: "dot" }, { id: "door", withFirst: true }, { id: "desktop", withFirst: true }, { id: "window" },
         { id: "pinned" },

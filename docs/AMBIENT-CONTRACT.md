@@ -47,8 +47,11 @@ its owner is gone or the widget's setting turns it off.
 Show desktop's island reads and sets KWin's own showing-desktop state, as
 Plasma's Peek at Desktop does, through `showingDesktop` and `showDesktop` on
 KWin's `org.kde.KWin` interface at `/KWin` (`ShowDesktopProvider`). Beside the
-quick note's island its disc is one of that island's buttons, after the +
-and before the window's notes; alone, it stands after Layouts' island. What
+quick note's island its disc is one of that island's buttons, beside
+Layouts' disc and before the +; alone, it stands beside Layouts' island. The
+two doors keep the order set in `doorOrder` (`layouts,desktop` by default);
+the quick note's own pieces, the + and its notes' dots, always come after
+them. What
 comes and goes never moves it, and its disc
 is lit, in the text colour with the mark in the ground's, while KWin shows the
 desktop. A window brought forward meanwhile ends it in KWin, and the disc
