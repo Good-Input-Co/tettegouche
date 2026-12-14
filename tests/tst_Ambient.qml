@@ -615,7 +615,7 @@ TestCase {
         verify(dark.dark);
         verify(Qt.colorEqual(dark.text, "#F8F8FF"));
         verify(Qt.colorEqual(dark.surface, "#141414"));
-        verify(Qt.colorEqual(dark.card, "#000000"));
+        verify(Qt.colorEqual(dark.card, "#141414"));
         verify(Qt.colorEqual(dark.textOnInk, "#000000"));
         verify(Qt.colorEqual(dark.art, "#2A2A2F"));
         verify(Qt.colorEqual(dark.waitingText, "#F5B83D"));
@@ -655,7 +655,7 @@ TestCase {
         verify(Qt.colorEqual(card.color, "#F2F2F2"));
         verify(Qt.colorEqual(open.ink, "#102729"));
         colors(open.contentItem).theme = darkStyle;
-        verify(Qt.colorEqual(card.color, "#000000"));
+        verify(Qt.colorEqual(card.color, "#141414"));
         verify(Qt.colorEqual(open.ink, "#F8F8FF"));
     }
 
@@ -1055,7 +1055,7 @@ TestCase {
     }
 
     // Layouts opens in place: its title and count, each saved layout drawn
-    // small with its Open pill, the first filled, nothing about sign-in,
+    // small with its Open pill as a raised key, nothing about sign-in,
     // then Save what's open and Close. Open asks for that
     // layout and closes the island.
     function test_layouts_open_in_place() {
@@ -1081,7 +1081,9 @@ TestCase {
         const first = findChild(opened.contentItem, "ambient-island-layout-open-1");
         const second = findChild(opened.contentItem, "ambient-island-layout-open-2");
         compare(first.label, "Open");
-        verify(first.filled);
+        // One main button per sheet (Itasca 2.0): every row's Open is a
+        // raised key, and Save what's open is the main one.
+        verify(!first.filled);
         verify(!second.filled);
         for (const pill of [first, second]) {
             compare(pill.height, 32);

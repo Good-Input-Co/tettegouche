@@ -19,9 +19,10 @@ QtObject {
 
     // Ghost White on dark, the theme's text colour on light.
     readonly property color text: dark ? "#F8F8FF" : themeInk
-    // An island on an opaque band, and the open island's card.
+    // An island on an opaque band, and the open island's card: Piano, so a
+    // sunk well has a step below it (Itasca 2.0).
     readonly property color surface: dark ? "#141414" : ground
-    readonly property color card: dark ? "#000000" : ground
+    readonly property color card: dark ? "#141414" : ground
     // Words on a fill of the text colour.
     readonly property color textOnInk: dark ? "#000000" : ground
     // The square behind album art, or behind the player's icon without it.

@@ -292,7 +292,7 @@ Window {
 
     component Label: Text {
         color: overlay.ink
-        font.pixelSize: 14
+        font.pixelSize: 13
         elide: Text.ElideRight
         maximumLineCount: 1
     }
@@ -336,7 +336,7 @@ Window {
                 id: cardName
                 objectName: cardTitle.objectName + "-name"
                 text: cardTitle.name
-                font.pixelSize: 16
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
             }
             Label {
@@ -405,7 +405,10 @@ Window {
     component PillButton: Rectangle {
         id: pill
         property string label
+        // The sheet's main button, Ghost White: one per sheet.
         property bool filled: false
+        // A chosen option among pills: the chosen key, a step brighter.
+        property bool chosen: false
         signal activated()
         height: 40
         width: Math.max(40, pillText.implicitWidth + 28)
@@ -429,6 +432,7 @@ Window {
             z: -1
             colors: tone
             kind: pill.filled ? "main" : "raised"
+            chosen: pill.chosen
             hovered: pillArea.containsMouse
             pressed: pillArea.pressed
         }
@@ -437,7 +441,7 @@ Window {
             anchors.centerIn: parent
             text: pill.label
             color: pill.filled ? tone.mainText : overlay.ink
-            font.pixelSize: 14
+            font.pixelSize: 13
             font.weight: Font.Medium
         }
         MouseArea {
@@ -609,7 +613,7 @@ Window {
             visible: progressMark.known && progressMark.showNumber
             text: progressMark.known ? Math.round(Number(progressMark.activity.progress) * 100) : ""
             color: overlay.ink
-            font.pixelSize: 12
+            font.pixelSize: 11
             font.features: ({ "tnum": 1 })
         }
         SuiteIcon {
@@ -757,7 +761,7 @@ Window {
                             Label {
                                 width: parent.width
                                 text: overlay.activity ? overlay.activity.title || overlay.activity.source || words.i18n("Media") : ""
-                                font.pixelSize: 18
+                                font.pixelSize: 17
                                 font.weight: Font.DemiBold
                             }
                             Label {
@@ -765,7 +769,7 @@ Window {
                                 visible: text.length > 0
                                 text: overlay.activity ? [overlay.activity.artist, overlay.activity.album]
                                     .filter(Boolean).join(" · ") : ""
-                                font.pixelSize: 15
+                                font.pixelSize: 14
                                 opacity: 0.66
                             }
                         }
@@ -823,7 +827,7 @@ Window {
                                 KeyFace {
                                     anchors.fill: parent
                                     colors: tone
-                                    chosen: true
+                                    kind: "main"
                                     pressed: seekArea.pressed
                                 }
                                 scale: seekArea.pressed || seek.activeFocus ? 1.3 : 1
@@ -833,7 +837,7 @@ Window {
                         Label {
                             y: 22
                             text: overlay.surface ? overlay.surface.formatTime(seek.positionUs) : ""
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
@@ -841,7 +845,7 @@ Window {
                             y: 22
                             anchors.right: parent.right
                             text: overlay.surface ? "−" + overlay.surface.formatTime(Math.max(0, seek.lengthUs - seek.positionUs)) : ""
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
@@ -947,7 +951,7 @@ Window {
                                     text: [other.modelData.source, other.modelData.title,
                                         other.playing ? words.i18n("playing") : words.i18n("paused")]
                                         .filter(Boolean).join(" · ")
-                                    font.pixelSize: 13
+                                    font.pixelSize: 12
                                     opacity: 0.66
                                 }
                             }
@@ -1024,7 +1028,7 @@ Window {
                                 objectName: "ambient-island-core-line"
                                 width: parent.width
                                 text: overlay.question ? overlay.question.line || overlay.question.title || "" : ""
-                                font.pixelSize: 16
+                                font.pixelSize: 15
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 3
@@ -1122,7 +1126,7 @@ Window {
                                     Label {
                                         width: parent.width
                                         text: example.modelData.title
-                                        font.pixelSize: 16
+                                        font.pixelSize: 15
                                         elide: Text.ElideRight
                                     }
                                     Label {
@@ -1230,7 +1234,7 @@ Window {
                                         objectName: "ambient-island-layout-name-" + saved.modelData.id
                                         width: parent.width
                                         text: saved.modelData.name
-                                        font.pixelSize: 16
+                                        font.pixelSize: 15
                                         elide: Text.ElideRight
                                     }
                                     Row {
@@ -1251,7 +1255,7 @@ Window {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: Math.max(0, parent.width - x)
                                             text: overlay.appsLine(saved.modelData.groups || [])
-                                            font.pixelSize: 13
+                                            font.pixelSize: 12
                                             opacity: 0.66
                                             elide: Text.ElideRight
                                         }
@@ -1290,7 +1294,8 @@ Window {
                                     anchors.rightMargin: 12
                                     y: 12
                                     height: 32
-                                    filled: saved.index === 0
+                                    // The sheet's main button is Save what's open;
+                                    // a row's Open is a raised key.
                                     label: words.i18nc("@action:button opens a saved layout", "Open")
                                     Accessible.name: words.i18nc("@action:button a saved layout's name", "Open %1", saved.modelData.name)
                                     onActivated: overlay.openLayout(saved.modelData.id)
@@ -1328,7 +1333,7 @@ Window {
                         Label {
                             id: formTitle
                             text: words.i18n("Save this layout")
-                            font.pixelSize: 16
+                            font.pixelSize: 15
                             font.weight: Font.DemiBold
                         }
                         Label {
@@ -1363,7 +1368,7 @@ Window {
                             width: parent.width - 24
                             anchors.verticalCenter: parent.verticalCenter
                             color: overlay.ink
-                            font.pixelSize: 16
+                            font.pixelSize: 15
                             clip: true
                             selectByMouse: true
                             Accessible.role: Accessible.EditableText
@@ -1375,7 +1380,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: layoutName.text.length === 0
                             text: words.i18n("Name it, such as Coding")
-                            font.pixelSize: 16
+                            font.pixelSize: 15
                             opacity: 0.45
                         }
                     }
@@ -1414,7 +1419,7 @@ Window {
                                         objectName: "ambient-island-layout-group-title-" + kept.index
                                         width: parent.width
                                         text: kept.modelData.stack ? words.i18nc("@info apps together in one Stack", "Stack") : kept.names[0] || ""
-                                        font.pixelSize: 16
+                                        font.pixelSize: 15
                                     }
                                     Label {
                                         objectName: "ambient-island-layout-group-line-" + kept.index
@@ -1674,7 +1679,7 @@ Window {
                             height: 32
                             visible: !!overlay.quickNote && overlay.quickNote.offersReminders
                             label: words.i18n("Checklist")
-                            filled: !!overlay.quickNote && overlay.quickNote.checklist
+                            chosen: !!overlay.quickNote && overlay.quickNote.checklist
                             onActivated: {
                                 overlay.noteChoosing = "";
                                 overlay.quickNote.flush();
@@ -1791,7 +1796,7 @@ Window {
                                 required property int index
                                 objectName: "ambient-island-note-window-" + index
                                 height: 32
-                                filled: !!modelData.chosen
+                                chosen: !!modelData.chosen
                                 label: modelData.label || modelData.window || ""
                                 onActivated: {
                                     overlay.quickNote.setStuck(modelData.window || "", modelData.app || "");
@@ -1874,7 +1879,7 @@ Window {
                                     Label {
                                         width: parent.width
                                         text: overlay.surface ? overlay.surface.transferTitle(row.modelData) : ""
-                                        font.pixelSize: 15
+                                        font.pixelSize: 14
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
@@ -1885,7 +1890,7 @@ Window {
                                             : overlay.surface ? overlay.surface.transferBytes(row.modelData) || overlay.surface.percentage(row.modelData) : ""
                                         color: row.suspended ? tone.waitingText : overlay.ink
                                         opacity: row.suspended ? 1 : 0.66
-                                        font.pixelSize: 13
+                                        font.pixelSize: 12
                                     }
                                 }
                                 GlyphButton {
