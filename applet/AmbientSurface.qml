@@ -1742,17 +1742,11 @@ Item {
         id: noteIsland
         kind: "note"
         steady: true
-        // The row lays its pieces out in their stacking order: the door set
-        // second steps behind the other, and both stay before the +.
-        function placeDoors() {
-            if (surface.desktopFirst) desktopPiece.stackBefore(layoutsDoorPiece);
-            else layoutsDoorPiece.stackBefore(desktopPiece);
-        }
-        Component.onCompleted: placeDoors()
-        Connections {
-            target: surface
-            function onDesktopFirstChanged() { noteIsland.placeDoors(); }
-        }
+        // Layouts' and Show desktop's discs are the same size side by side,
+        // so the order set for them swaps the two in place: each shifts by
+        // the other's width, and the + after them never moves.
+        readonly property bool doorsSwapped: surface.desktopFirst
+            && layoutsDoorPiece.showing && desktopPiece.showing
         // Layouts' disc and Show desktop's, in the order set for them, then the
         // note's + and the window's notes last, so their dot coming and going
         // never moves the doors.
@@ -1761,6 +1755,7 @@ Item {
             island: noteIsland
             name: "door"
             size: surface.actionSlot
+            transform: Translate { x: noteIsland.doorsSwapped ? desktopPiece.width : 0 }
             Item {
                 id: layoutsDoorButton
                 objectName: "ambient-note-layouts"
@@ -1811,6 +1806,7 @@ Item {
             island: noteIsland
             name: "desktop"
             size: surface.actionSlot
+            transform: Translate { x: noteIsland.doorsSwapped ? -layoutsDoorPiece.width : 0 }
             Item {
                 id: desktopButton
                 objectName: "ambient-note-desktop"
