@@ -5,6 +5,10 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Recent-file cards in Search give their two lines the room their font needs,
+  so the last line is no longer cut off at the card's foot.
+- In Files, drives in the places take the icon theme's one-colour drawing in
+  the text's colour, so on Light they read as strongly as the folders.
 - In Spread, Search is its own size, centred where the middle card stands, and
   the cards beside it stand one gap beyond it.
 - Resting with Recent apps or Recent files on, Search is Medium: 416 tall
