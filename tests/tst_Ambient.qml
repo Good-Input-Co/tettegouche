@@ -615,7 +615,7 @@ TestCase {
         verify(dark.dark);
         verify(Qt.colorEqual(dark.text, "#F8F8FF"));
         verify(Qt.colorEqual(dark.surface, "#141414"));
-        verify(Qt.colorEqual(dark.card, "#000000"));
+        verify(Qt.colorEqual(dark.card, "#141414"));
         verify(Qt.colorEqual(dark.textOnInk, "#000000"));
         verify(Qt.colorEqual(dark.art, "#2A2A2F"));
         verify(Qt.colorEqual(dark.waitingText, "#F5B83D"));
@@ -655,7 +655,7 @@ TestCase {
         verify(Qt.colorEqual(card.color, "#F2F2F2"));
         verify(Qt.colorEqual(open.ink, "#102729"));
         colors(open.contentItem).theme = darkStyle;
-        verify(Qt.colorEqual(card.color, "#000000"));
+        verify(Qt.colorEqual(card.color, "#141414"));
         verify(Qt.colorEqual(open.ink, "#F8F8FF"));
     }
 
@@ -1055,7 +1055,7 @@ TestCase {
     }
 
     // Layouts opens in place: its title and count, each saved layout drawn
-    // small with its Open pill, the first filled, nothing about sign-in,
+    // small with its Open pill as a raised key, nothing about sign-in,
     // then Save what's open and Close. Open asks for that
     // layout and closes the island.
     function test_layouts_open_in_place() {
@@ -1081,7 +1081,9 @@ TestCase {
         const first = findChild(opened.contentItem, "ambient-island-layout-open-1");
         const second = findChild(opened.contentItem, "ambient-island-layout-open-2");
         compare(first.label, "Open");
-        verify(first.filled);
+        // One main button per sheet (Itasca 2.0): every row's Open is a
+        // raised key, and Save what's open is the main one.
+        verify(!first.filled);
         verify(!second.filled);
         for (const pill of [first, second]) {
             compare(pill.height, 32);
@@ -1477,7 +1479,8 @@ TestCase {
         const disc = findChild(surface, "ambient-desktop-disc");
         verify(disc.visible);
         verify(shape.height >= 44 && carrier(surface, "desktop").width >= 44);
-        const unlit = String(disc.color);
+        const face = findChild(surface, "ambient-desktop-face");
+        const unlit = String(face.fill);
         const invoked = spyOn(surface, "invokeRequested");
         const opens = spyOn(surface, "openRequested");
         mouseClick(disc, disc.width / 2, disc.height / 2);
@@ -1489,7 +1492,7 @@ TestCase {
         // While the desktop shows, the disc is lit and says what a tap does.
         surface.activities = [{id: "desktop", generation: 2, kind: "desktop", state: "showing", capabilities: {toggle: true}}];
         settle();
-        verify(String(disc.color) !== unlit);
+        verify(String(face.fill) !== unlit);
         compare(island(surface, "desktop").Accessible.name, "Bring the windows back");
 
         // It stays: a drag does not carry it, and nothing sets it aside.
@@ -1500,7 +1503,7 @@ TestCase {
         verify(island(surface, "desktop").visible);
 
         // Beside the quick note's island its disc joins the note's buttons,
-        // after the + at the dock's step, and has no island of its own; the
+        // before the + at the dock's step, and has no island of its own; the
         // window's notes and what comes and goes never move it.
         const note = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
         surface.align = "start";
@@ -1513,13 +1516,13 @@ TestCase {
         verify(beside.visible);
         verify(findChild(surface, "ambient-note-desktop").height >= 44);
         compare(beside.width, plus.width);
-        compare(Math.round(leftOf(surface, beside) - rightOf(surface, plus)), 8);
+        compare(Math.round(leftOf(surface, plus) - rightOf(surface, beside)), 8);
         const besideAt = leftOf(surface, beside);
         surface.activities = [{id: "note", generation: 2, kind: "note", state: "running",
             capabilities: {windowNotes: true}, windowCount: 1, windowColourHex: "#F2D98A", windowShown: false}, hidden, media];
         settle();
         compare(leftOf(surface, beside), besideAt);
-        verify(leftOf(surface, findChild(surface, "ambient-note-window")) >= rightOf(surface, beside) - 0.5);
+        verify(leftOf(surface, findChild(surface, "ambient-note-window")) >= rightOf(surface, plus) - 0.5);
         const fromNote = spyOn(surface, "invokeRequested");
         mouseClick(beside, beside.width / 2, beside.height / 2);
         compare(fromNote.count, 1);
@@ -1528,6 +1531,30 @@ TestCase {
         surface.width = 300;
         settle();
         verify(shown(surface, "note").indexOf("desktop") >= 0);
+    }
+
+    function test_the_doors_follow_the_order_set() {
+        const layouts = {id: "layouts", generation: 1, kind: "layouts", state: "running", capabilities: {}};
+        const desktop = {id: "desktop", generation: 1, kind: "desktop", state: "hidden", capabilities: {toggle: true}};
+        const note = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
+        const surface = createSurface(460, [layouts, desktop, note]);
+        surface.align = "start";
+        settle();
+        const panels = findChild(surface, "ambient-note-layouts");
+        const shows = findChild(surface, "ambient-note-desktop");
+        const plus = findChild(surface, "ambient-note-dot");
+        // Layouts first by default, Show desktop next, the note's + last.
+        verify(rightOf(surface, panels) <= leftOf(surface, shows) + 0.5);
+        verify(rightOf(surface, shows) <= leftOf(surface, plus) + 0.5);
+        // Set the other way round, Show desktop leads; the + stays last.
+        surface.doorOrder = "desktop,layouts";
+        settle();
+        verify(rightOf(surface, shows) <= leftOf(surface, panels) + 0.5);
+        verify(rightOf(surface, panels) <= leftOf(surface, plus) + 0.5);
+        // Apart from the note, their own islands follow the same order.
+        surface.activities = [layouts, desktop];
+        settle();
+        verify(rightOf(surface, island(surface, "desktop")) <= leftOf(surface, island(surface, "layouts")) + 0.5);
     }
 
     // The window in use's notes join the island as Gooseberry's dot, with
@@ -1579,10 +1606,11 @@ TestCase {
         const surface = createSurface(460, [pinned]);
         settle();
         colors(surface).theme = darkStyle;
-        const dot = findChild(surface, "ambient-note-dot");
-        tryVerify(() => Qt.colorEqual(Qt.rgba(dot.color.r, dot.color.g, dot.color.b, 1), "#F8F8FF"));
+        // Itasca 2.0: the dot is a raised key, the style's own key colour.
+        const dot = findChild(surface, "ambient-note-dot-face");
+        tryVerify(() => Qt.colorEqual(dot.fill, "#2A2A2A"));
         colors(surface).theme = lightStyle;
-        tryVerify(() => Qt.colorEqual(Qt.rgba(dot.color.r, dot.color.g, dot.color.b, 1), "#102729"));
+        tryVerify(() => Qt.colorEqual(dot.fill, "#FFFFFF"));
         verify(Qt.colorEqual(findChild(surface, "ambient-note-title").color, "#102729"));
         verify(Qt.colorEqual(findChild(surface, "ambient-note-bead").color, "#F5C542"));
     }

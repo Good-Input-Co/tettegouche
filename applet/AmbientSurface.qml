@@ -44,6 +44,15 @@ Item {
     // Each island a faint pill, or its words and glyphs on the panel alone.
     // Where the panel is black the islands take its black either way.
     property bool outlined: true
+    // The order of the Layouts and Show desktop doors, as a person set it in
+    // Settings: their names joined by a comma. The quick note's own pieces,
+    // its + and its notes' dots, always come after them.
+    property string doorOrder: "layouts,desktop"
+    readonly property bool desktopFirst: {
+        const order = String(doorOrder).split(",").map(each => each.trim());
+        const desktop = order.indexOf("desktop"), layouts = order.indexOf("layouts");
+        return desktop >= 0 && (layouts < 0 || desktop < layouts);
+    }
     // The room between islands a host sets, held to 4 to 32 px; 0 leaves
     // each look its own.
     property int spacing: 0
@@ -170,6 +179,7 @@ Item {
     clip: peeling
 
     onActivitiesChanged: track()
+    onDesktopFirstChanged: track()
     onChosenPlayerChanged: choose()
 
     // A kind with no island of its own here, such as a shared screen, takes
@@ -197,14 +207,14 @@ Item {
                 bandNext[band] = 0;
                 continue;
             }
-            // Layouts' island stands next, a door as the quick note's is.
+            // Layouts' and Show desktop's islands stand next, doors as the
+            // quick note's is, in the order set for them.
             if (band === "layouts") {
-                bandNext[band] = 0.5;
+                bandNext[band] = desktopFirst ? 0.75 : 0.5;
                 continue;
             }
-            // Show desktop's island stands after both doors.
             if (band === "desktop") {
-                bandNext[band] = 0.75;
+                bandNext[band] = desktopFirst ? 0.5 : 0.75;
                 continue;
             }
             if (band in bandArrivals) {
@@ -1459,7 +1469,8 @@ Item {
                 width: openPiece.size - 8
                 height: Math.min(30, surface.pillHeight - 12)
                 radius: height / 2
-                color: tone.wash(openArea.pressed ? 0.24 : 0.14)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: openArea.pressed }
                 scale: openArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -1503,8 +1514,8 @@ Item {
                 width: 10
                 height: 10
                 radius: 5
-                // A recording light, red on any ground.
-                color: "#FF5A4F"
+                // A recording light: the suite's red.
+                color: tone.recording
             }
         }
         Piece {
@@ -1557,7 +1568,8 @@ Item {
                 width: stopPiece.size - 8
                 height: Math.min(30, surface.pillHeight - 12)
                 radius: height / 2
-                color: tone.wash(stopArea.pressed ? 0.24 : 0.14)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: stopArea.pressed }
                 scale: stopArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -1692,7 +1704,8 @@ Item {
                 width: neverPiece.size - 12
                 height: Math.min(32, surface.pillHeight - 8)
                 radius: height / 2
-                color: tone.wash(neverArea.pressed ? 0.24 : 0.16)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: neverArea.pressed }
                 scale: neverArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -1729,13 +1742,20 @@ Item {
         id: noteIsland
         kind: "note"
         steady: true
-        // Layouts' disc, first while both doors are here: before the note's +
-        // and the window's notes, so their dot coming and going never moves it.
+        // Layouts' and Show desktop's discs are the same size side by side,
+        // so the order set for them swaps the two in place: each shifts by
+        // the other's width, and the + after them never moves.
+        readonly property bool doorsSwapped: surface.desktopFirst
+            && layoutsDoorPiece.showing && desktopPiece.showing
+        // Layouts' disc and Show desktop's, in the order set for them, then the
+        // note's + and the window's notes last, so their dot coming and going
+        // never moves the doors.
         Piece {
             id: layoutsDoorPiece
             island: noteIsland
             name: "door"
             size: surface.actionSlot
+            transform: Translate { x: noteIsland.doorsSwapped ? desktopPiece.width : 0 }
             Item {
                 id: layoutsDoorButton
                 objectName: "ambient-note-layouts"
@@ -1752,7 +1772,8 @@ Item {
                     width: surface.actionDisc
                     height: width
                     radius: width / 2
-                    color: tone.wash(layoutsDoorArea.pressed ? 0.24 : 0.16)
+                    color: "transparent"
+                    KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: layoutsDoorArea.pressed }
                     Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                     SuiteIcon {
                         anchors.centerIn: parent
@@ -1778,35 +1799,14 @@ Item {
                 }
             }
         }
-        Piece {
-            island: noteIsland
-            name: "dot"
-            size: noteIsland.has("door") || noteIsland.has("desktop") || noteIsland.has("window")
-                ? surface.actionSlot : surface.reach
-            Rectangle {
-                id: notePlus
-                objectName: "ambient-note-dot"
-                anchors.centerIn: parent
-                width: surface.actionDisc
-                height: width
-                radius: width / 2
-                color: tone.wash(0.16)
-                Behavior on color { ColorAnimation { duration: surface.ms(200) } }
-                SuiteIcon {
-                    anchors.centerIn: parent
-                    width: Math.round(parent.width * 0.6)
-                    height: width
-                    glyph: "plus"
-                }
-            }
-        }
-        // Show desktop's disc, after the + and before the window's notes, so
-        // their dot coming and going never moves it.
+        // Show desktop's disc, beside Layouts' in the order set for them and
+        // before the note's +, so the note's own pieces close the row.
         Piece {
             id: desktopPiece
             island: noteIsland
             name: "desktop"
             size: surface.actionSlot
+            transform: Translate { x: noteIsland.doorsSwapped ? -layoutsDoorPiece.width : 0 }
             Item {
                 id: desktopButton
                 objectName: "ambient-note-desktop"
@@ -1824,7 +1824,8 @@ Item {
                     width: surface.actionDisc
                     height: width
                     radius: width / 2
-                    color: surface.desktopShowing ? tone.text : tone.wash(desktopArea.pressed ? 0.24 : 0.16)
+                    color: "transparent"
+                    KeyFace { anchors.fill: parent; z: -1; colors: tone; kind: surface.desktopShowing ? "main" : "raised"; pressed: desktopArea.pressed }
                     Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                     SuiteIcon {
                         anchors.centerIn: parent
@@ -1852,6 +1853,29 @@ Item {
             }
         }
         Piece {
+            island: noteIsland
+            name: "dot"
+            size: noteIsland.has("door") || noteIsland.has("desktop") || noteIsland.has("window")
+                ? surface.actionSlot : surface.reach
+            Rectangle {
+                id: notePlus
+                objectName: "ambient-note-dot"
+                anchors.centerIn: parent
+                width: surface.actionDisc
+                height: width
+                radius: width / 2
+                color: "transparent"
+                KeyFace { objectName: "ambient-note-dot-face"; anchors.fill: parent; z: -1; colors: tone }
+                Behavior on color { ColorAnimation { duration: surface.ms(200) } }
+                SuiteIcon {
+                    anchors.centerIn: parent
+                    width: Math.round(parent.width * 0.6)
+                    height: width
+                    glyph: "plus"
+                }
+            }
+        }
+        Piece {
             id: windowPiece
             island: noteIsland
             name: "window"
@@ -1871,15 +1895,6 @@ Item {
                 Keys.onReturnPressed: surface.toggleWindowNotes()
                 Keys.onEnterPressed: surface.toggleWindowNotes()
                 Keys.onSpacePressed: surface.toggleWindowNotes()
-                // The notes' own shadow, as on the window.
-                Rectangle {
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 2
-                    width: 18
-                    height: 18
-                    radius: 9
-                    color: "#33000000"
-                }
                 Rectangle {
                     objectName: "ambient-note-window-dot"
                     anchors.centerIn: parent
@@ -2000,7 +2015,8 @@ Item {
                 width: surface.actionDisc
                 height: width
                 radius: width / 2
-                color: tone.wash(0.16)
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone }
                 Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                 SuiteIcon {
                     anchors.centerIn: parent
@@ -2029,7 +2045,8 @@ Item {
                 width: surface.actionDisc
                 height: width
                 radius: width / 2
-                color: surface.desktopShowing ? tone.text : tone.wash(0.16)
+                color: "transparent"
+                KeyFace { objectName: "ambient-desktop-face"; anchors.fill: parent; z: -1; colors: tone; kind: surface.desktopShowing ? "main" : "raised" }
                 Behavior on color { ColorAnimation { duration: surface.ms(200) } }
                 SuiteIcon {
                     anchors.centerIn: parent

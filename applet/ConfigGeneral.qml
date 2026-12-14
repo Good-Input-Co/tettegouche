@@ -54,6 +54,8 @@ KCMUtils.SimpleKCM {
     property bool cfg_showLayoutsIslandDefault
     property bool cfg_showDesktopIsland
     property bool cfg_showDesktopIslandDefault
+    property string cfg_doorOrder
+    property string cfg_doorOrderDefault
     property bool cfg_animateIndicator
     property bool cfg_animateIndicatorDefault
 

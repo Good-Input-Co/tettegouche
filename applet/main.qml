@@ -197,6 +197,7 @@ PlasmoidItem {
         onNaturalWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         onOccupiedWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         outlined: Plasmoid.configuration.islandOutline !== false
+        doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"
         spacing: Plasmoid.configuration.islandSpacing || 0
         opaque: root.bandOpaque
         rises: Plasmoid.location !== PlasmaCore.Types.TopEdge
@@ -289,10 +290,12 @@ PlasmoidItem {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: doorItem.chosen ? tone.over(root.bandOpaque ? 0.34 : 0.3) : tone.over(root.bandOpaque ? 0.2 : 0.16)
-                    Behavior on color {
-                        enabled: root.animateIndicator
-                        ColorAnimation { duration: root.ms(90) }
+                    // Raised keys; the door under the finger is the chosen key.
+                    color: "transparent"
+                    KeyFace {
+                        anchors.fill: parent
+                        colors: tone
+                        chosen: doorItem.chosen
                     }
                     scale: doorItem.chosen ? 1.06 : 1
                     // Each door arrives a moment after the one before it.

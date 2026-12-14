@@ -283,6 +283,7 @@ plasma_add_applet(co.goodinput.tettegouche
         applet/SuiteIcon.qml
         applet/DotMark.qml
         applet/AmbientColors.qml
+        applet/KeyFace.qml
         applet/AmbientIsland.qml
         applet/ConfigGeneral.qml
         applet/config.qml
