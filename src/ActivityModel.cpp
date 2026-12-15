@@ -131,6 +131,17 @@ void ActivityModel::reconcile(const QVariantList &transfers, const QVariantList 
         const auto state = row.value(QStringLiteral("state")).toString();
         if (state == QLatin1String("playing")) m_pausedSince.remove(id);
         else if (!m_pausedSince.contains(id)) m_pausedSince.insert(id, now);
+        // Sound that starts and stops within a moment, as a page's video
+        // starting by itself does, never shows: media shows once it has
+        // played a few seconds without a break.
+        if (state == QLatin1String("playing")) {
+            const auto since = m_playingSince.constFind(id);
+            if (since == m_playingSince.cend()) m_playingSince.insert(id, now);
+            else if (now - *since >= m_mediaSettleUs) m_settledMedia.insert(id);
+            if (m_mediaSettleUs <= 0) m_settledMedia.insert(id);
+        } else {
+            m_playingSince.remove(id);
+        }
         const auto found = m_asideMedia.find(id);
         if (found == m_asideMedia.end()) continue;
         if (state == QLatin1String("playing") && *found != QLatin1String("playing")) m_asideMedia.erase(found);
@@ -138,9 +149,16 @@ void ActivityModel::reconcile(const QVariantList &transfers, const QVariantList 
     }
     m_asideMedia.removeIf([&players](const auto &e) { return !players.contains(e.key()); });
     m_pausedSince.removeIf([&players](const auto &e) { return !players.contains(e.key()); });
+    m_playingSince.removeIf([&players](const auto &e) { return !players.contains(e.key()); });
+    m_settledMedia.removeIf([&players](const QString &id) { return !players.contains(id); });
     qint64 nextRest = 0;
     for (const auto since : std::as_const(m_pausedSince)) {
         const auto at = since + m_pausedLingerUs;
+        if (at > now) nextRest = nextRest ? qMin(nextRest, at) : at;
+    }
+    for (auto it = m_playingSince.cbegin(); it != m_playingSince.cend(); ++it) {
+        if (m_settledMedia.contains(it.key())) continue;
+        const auto at = it.value() + m_mediaSettleUs;
         if (at > now) nextRest = nextRest ? qMin(nextRest, at) : at;
     }
     if (nextRest) m_rest.start(int(qMax<qint64>(1, (nextRest - now) / 1000)));
@@ -181,6 +199,9 @@ void ActivityModel::reconcile(const QVariantList &transfers, const QVariantList 
         // Set aside: it keeps its place for when it returns, but is not shown.
         const auto source = route.value(QStringLiteral("id")).toString();
         if (m_aside.contains(source) || m_asideMedia.contains(source)) return;
+        // Media not yet played its few seconds waits, out of sight.
+        if (row.value(QStringLiteral("kind")).toString() == QLatin1String("media") && m_mediaSettleUs > 0
+                && !m_settledMedia.contains(source)) return;
         // Paused past its few minutes, it rests until it plays again.
         if (const auto paused = m_pausedSince.constFind(source); paused != m_pausedSince.cend()
                 && now - *paused >= m_pausedLingerUs) return;

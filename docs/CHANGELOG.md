@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- The Media island no longer comes up for a streaming site's trailers and
+  previews, and other media comes up once it has played for three seconds,
+  so sound that only starts and stops leaves the panel alone.
 - Files can be the system's file picker: where the desktop portal's settings
   name Tettegouche, an application's Open or Save opens Search on Files, its
   top line saying what the application wants and for which application, with

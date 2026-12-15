@@ -76,6 +76,11 @@ private:
     // player stopped playing, and the timer for the next to leave.
     QHash<QString, qint64> m_pausedSince;
     qint64 m_pausedLingerUs = 180000000;
+    // Media shows once it has played this long without a break, and from
+    // then on for as long as its player lasts; zero shows it at once.
+    QHash<QString, qint64> m_playingSince;
+    QSet<QString> m_settledMedia;
+    qint64 m_mediaSettleUs = 3000000;
     QTimer m_rest;
     QVariantList m_lastTransfers, m_lastMedia, m_lastFiles, m_lastDrives;
     int m_token = 0;
