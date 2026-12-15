@@ -87,7 +87,7 @@ private Q_SLOTS:
         // application's word for the button without its mark.
         QTemporaryDir home;
         QVERIFY(home.isValid());
-        const QVariantMap save{{QStringLiteral("current_file"), QFile::encodeName(home.filePath(QStringLiteral("Lake view.jpg"))) + '\0'},
+        const QVariantMap save{{QStringLiteral("current_file"), QVariant(QByteArray(QFile::encodeName(home.filePath(QStringLiteral("Lake view.jpg"))) + '\0'))},
                                {QStringLiteral("accept_label"), QStringLiteral("_Export")},
                                {QStringLiteral("filters"), QVariant::fromValue(QList<PickFilter>{filters.at(0)})}};
         request = FileChooserPortal::readRequest(QStringLiteral("/h/2"), QStringLiteral("save"), QString(), save);
