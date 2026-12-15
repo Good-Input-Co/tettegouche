@@ -35,6 +35,7 @@
 
 #include <QCursor>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QElapsedTimer>
 #include <QFile>
@@ -192,6 +193,34 @@ bool forwardOrTakeOver(QLockFile &lock, const QString &method, const QVariantLis
     return false;
 }
 
+// Started by D-Bus to answer as the file chooser while another process holds
+// the launcher's lock. A launcher answers under that name itself, and one
+// still starting soon will; one from before the file chooser, as runs just
+// after an update, never will. That one is asked to leave, which it does once
+// hidden and idle, and this process takes its place. True when the lock was
+// taken and this process is now the launcher.
+bool takeOverAsFileChooser(QLockFile &lock)
+{
+    QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
+    const QString name = QString::fromLatin1(FileChooserPortal::ServiceName);
+    const auto answered = [bus, &name] { return bus && bus->isServiceRegistered(name).value(); };
+    QElapsedTimer waited;
+    waited.start();
+    while (waited.elapsed() < 2000) {
+        if (answered()) return false;
+        if (lock.tryLock(0)) return true;
+        QThread::msleep(100);
+    }
+    launcherCall(QStringLiteral("leaveFor"), {QStringList{QStringLiteral("--portal")}});
+    waited.restart();
+    while (waited.elapsed() < 10000) {
+        if (lock.tryLock(0)) return true;
+        if (answered()) return false;
+        QThread::msleep(100);
+    }
+    return false;
+}
+
 // The words after a flag such as --modes=apps,files, in order.
 QStringList listAfter(const QStringList &arguments, const QString &flag)
 {
@@ -342,24 +371,27 @@ int main(int argc, char **argv)
     instanceLock.setStaleLockTime(0);
     if (!instanceLock.tryLock()) {
         if (fileManager) return answerForRunningLauncher(application);
-        // One already runs, or is on its way: it is the one kept ready, and
-        // it answers as the file chooser itself.
-        if (ready || portal) return 0;
-        QString method = toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle");
-        QVariantList request;
-        if (!showFile.isEmpty()) { method = QStringLiteral("showFile"); request = {showFile}; }
-        else if (!folder.isEmpty()) { method = QStringLiteral("showFolder"); request = {folder}; }
-        else if (filesWindow) method = QStringLiteral("openFilesWindow");
-        else if (!drive.isEmpty()) { method = QStringLiteral("showDrive"); request = {drive}; }
-        else if (!reveal.isEmpty()) { method = QStringLiteral("revealItems"); request = {reveal}; }
-        else if (!properties.isEmpty()) { method = QStringLiteral("showItemProperties"); request = {QStringList{properties}}; }
-        else if (!drawer.isEmpty()) { method = QStringLiteral("openDrawer"); request = {drawer}; }
-        else if (!typed.isEmpty()) { method = QStringLiteral("typeToSearch"); request = {typed}; }
-        // This forwarding process exits once its request is delivered: it
-        // waits for delivery, not an asynchronous call whose connection may
-        // disappear before dispatch. A launcher on its way out lets go of the
-        // lock; this process then takes its place.
-        if (!forwardOrTakeOver(instanceLock, method, request)) return 0;
+        // One already runs, or is on its way: it is the one kept ready.
+        if (ready) return 0;
+        if (portal) {
+            if (!takeOverAsFileChooser(instanceLock)) return 0;
+        } else {
+            QString method = toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle");
+            QVariantList request;
+            if (!showFile.isEmpty()) { method = QStringLiteral("showFile"); request = {showFile}; }
+            else if (!folder.isEmpty()) { method = QStringLiteral("showFolder"); request = {folder}; }
+            else if (filesWindow) method = QStringLiteral("openFilesWindow");
+            else if (!drive.isEmpty()) { method = QStringLiteral("showDrive"); request = {drive}; }
+            else if (!reveal.isEmpty()) { method = QStringLiteral("revealItems"); request = {reveal}; }
+            else if (!properties.isEmpty()) { method = QStringLiteral("showItemProperties"); request = {QStringList{properties}}; }
+            else if (!drawer.isEmpty()) { method = QStringLiteral("openDrawer"); request = {drawer}; }
+            else if (!typed.isEmpty()) { method = QStringLiteral("typeToSearch"); request = {typed}; }
+            // This forwarding process exits once its request is delivered: it
+            // waits for delivery, not an asynchronous call whose connection may
+            // disappear before dispatch. A launcher on its way out lets go of the
+            // lock; this process then takes its place.
+            if (!forwardOrTakeOver(instanceLock, method, request)) return 0;
+        }
     }
 
     const QStringList runners = applicationRunnerIds();
