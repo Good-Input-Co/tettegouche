@@ -409,7 +409,10 @@ private Q_SLOTS:
         QTemporaryDir dir; QVERIFY(dir.isValid());
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
-        const QString base=QFileInfo(dir.path()).canonicalFilePath();
+        // The files listed sit in a folder of their own, apart from the
+        // settings Files writes beside them.
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("pictures")));
+        const QString base=QFileInfo(dir.filePath(QStringLiteral("pictures"))).canonicalFilePath();
         QDir root(base);
         QVERIFY(root.mkpath(QStringLiteral("trip")));
         for (const auto &file:{QStringLiteral("lake.JPG"),QStringLiteral("shore.png"),QStringLiteral("notes.txt")}) {
