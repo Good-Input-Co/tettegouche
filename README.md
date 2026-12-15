@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/hero-dec.jpg" alt="Search open over the desktop, finding Night Light and files as you type" width="100%">
+  <img src="assets/readme/hero-1215.jpg" alt="Search open over the desktop: one search for split finds a setting, photos, documents and a note" width="100%">
 </p>
 
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/name-dark.png"><img src="assets/readme/name-light.png" alt="Tettegouche" width="416"></picture></h1>
@@ -21,11 +21,11 @@ For KDE Plasma 6.7 or newer on Wayland, tested on Plasma 6.8.3. Free and open so
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/readme/features/search-dec.jpg" alt="Private search on a real Shuffle desktop"><br><b>Private search</b><br>Applications, files, notes, settings, sums and conversions as you type. It all stays on this computer.</td>
+    <td width="50%" valign="top"><img src="assets/readme/features/search-1215.jpg" alt="Search turning 18 C into 64.4 degrees Fahrenheit as you type"><br><b>Private search</b><br>Applications, files, notes, settings, sums and conversions as you type. It all stays on this computer.</td>
     <td width="50%" valign="top"><img src="assets/readme/features/apps-dec.jpg" alt="Apps on a real Shuffle desktop"><br><b>Apps</b><br>Every application A to Z, by most used or by newest installed, with folders you make by dragging one onto another.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="assets/readme/features/files-dec.jpg" alt="Files on a real Shuffle desktop"><br><b>Files</b><br>A file browser with tabs, Places, drives and phones, that keeps copying safely after you close it.</td>
+    <td width="50%" valign="top"><img src="assets/readme/features/files-1215.jpg" alt="Files showing a folder of trip photos"><br><b>Files</b><br>A file browser with tabs, Places, drives and phones, that keeps copying safely after you close it.</td>
     <td width="50%" valign="top"><img src="assets/readme/features/live-dec.jpg" alt="Live activity on a real Shuffle desktop"><br><b>Live activity</b><br>Islands in the panel for music, transfers, new downloads, drives, a shared screen and an application waiting on you.</td>
   </tr>
   <tr>
