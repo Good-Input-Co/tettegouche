@@ -25,13 +25,15 @@
 // The file: {"v":1, "favorites":[node...], "shelves":[{"t":name,"k":[node...]}...],
 // "app":desktop id, "all":address of the browser's All saved sites page}.
 // A node is {"t":title,"u":address,"i":icon file} for a site, or
-// {"t":title,"k":[node...]} for a folder.
+// {"t":title,"k":[node...]} for a folder, and {"t":title,"k":[node...],"gr":1,"c":"#rrggbb"}
+// for a tab group saved whole, which opens as a group again.
 class SavedSites final : public QObject
 {
     Q_OBJECT
     // Whether the browser has written its saved sites here at all.
     Q_PROPERTY(bool available READ available NOTIFY changed)
-    // The favorites, each {title, url, icon} or a folder {title, items}.
+    // The favorites, each {title, url, icon}, a folder {title, items}, or a
+    // saved group {title, group, colour, items, urls}.
     Q_PROPERTY(QVariantList favorites READ favorites NOTIFY changed)
     // The shelves, each {title, items}, its items as the favorites are.
     Q_PROPERTY(QVariantList shelves READ shelves NOTIFY changed)
