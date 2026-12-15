@@ -5,6 +5,10 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Floating, Search never rests higher than a maximized window's title bar,
+  toolbar and tab row reach, so it opens just under a browser's tabs rather
+  than over them; growing, it stops 10 above the bottom of the screen and what
+  it holds scrolls.
 - Files can be the system's file picker: where the desktop portal's settings
   name Tettegouche, an application's Open or Save opens Search on Files, its
   top line saying what the application wants and for which application, with

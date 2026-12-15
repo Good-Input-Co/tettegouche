@@ -35,10 +35,14 @@ needs; with one, it is as tall as that
 section; with both, it is its full height. Floating, Search is one size
 on every display, 840 wide and at most as tall as both sections, 704, so a large
 desktop screen shows it no bigger than a tablet does; only a smaller screen
-trims it. It stands where its full height is centred on the screen, so
-typing, a drawer or a mode grows it to that height downward and the field
-stays where it is; with the field alone under the modes it is centred, and
-grows evenly up and down. The on-screen keys never move it, nor does Shuffle's
+trims it. It stands where its full height is centred on the screen, but
+never higher than 95 below the top of the room, where a maximized window's
+title bar, toolbar and tab row end, so it opens just under them rather than
+over them; typing, a drawer or a mode grows it to that height downward and the
+field stays where it is. With the field alone under the modes it is centred,
+and grows evenly up and down. Growing never takes it within 10 of the bottom of
+the room: what does not fit scrolls inside. The clearance never leaves less
+than 160 of it, the modes, the field and a little under them, above that line. The on-screen keys never move it, nor does Shuffle's
 dock giving its band up to them: while they are up
 its lower edge stops 24 above them, the space it keeps inside its own edges,
 and what it holds scrolls there, fading at its foot while more lies below.

@@ -558,6 +558,13 @@ Item {
         NumberAnimation { id: keysMotion; duration: root.ms(220); easing.type: Easing.OutCubic }
     }
 
+    // Floating, the least Search rests below the top of the room: a
+    // maximized window stands one 10 gutter below it, and its title bar,
+    // toolbar and tab row end 79 further down, so Search lands 6 under them
+    // rather than over its tabs. Where its centred place is lower, it rests
+    // there.
+    property real restingClear: 95
+
     // How far below its place the sheet still is as it opens.
     property real openingRise: 0
     // True from Search being asked to open until the sheet is in its place.
@@ -1565,10 +1572,21 @@ Item {
             Math.min(restHeight, root.height - highest))
         readonly property real placeHeight: small ? freeHeight
             : Math.max(freeHeight, Math.max(Math.min(fullHeight, 160), Math.min(fullHeight, root.height - highest)))
+        // Where its place height is centred in the room, never so low that
+        // its height then would come within 10 of the room's bottom.
+        readonly property real centredTop: Math.max(0,
+            Math.min(Math.round((root.launcherController.availableArea.height - placeHeight) / 2),
+                     root.launcherController.availableArea.height - freeHeight - 10))
         readonly property real home: root.launcherController.availableArea.y
-            + (root.launcherController.drawerExpanded ? 10
-                : Math.max(0, Math.min(Math.round((root.launcherController.availableArea.height - placeHeight) / 2),
-                                       root.launcherController.availableArea.height - freeHeight - 10)))
+            + (root.launcherController.drawerExpanded ? 10 : Math.max(centredTop, clearTop))
+        // The resting clearance, never so low that less than the modes, the
+        // field and a little under them would show above the bottom of the room.
+        readonly property real clearTop: Math.min(root.restingClear,
+            root.launcherController.availableArea.height - 10 - holdHeight)
+        // Floating, what is below its place down to 10 above the bottom of the
+        // room: growing past it, what it holds scrolls inside.
+        readonly property real roomBelow: root.launcherController.availableArea.y
+            + root.launcherController.availableArea.height - 10 - y
         // With the keys up, it keeps its place and its lower edge stops
         // above them. Only keys that would leave less than the modes, the
         // field and a little under it lift it, by no more than that, as they
@@ -1599,7 +1617,7 @@ Item {
             ? Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y))
             : root.launcherController.guestMode
             ? Math.max(Math.min(restHeight, 160), Math.min(restHeight, keysLine - highest))
-            : Math.min(freeHeight, Math.max(holdHeight, keysLine - y))
+            : Math.min(freeHeight, roomBelow, Math.max(holdHeight, keysLine - y))
         width: targetWidth
         height: targetHeight
         // Sizing itself in Spread, Search says its size: Kadunce stands the

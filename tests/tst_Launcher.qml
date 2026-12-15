@@ -42,6 +42,7 @@ TestCase {
         controller.notesLaunches = 0
         controller.guestLaunches = 0
         controller.availableArea = Qt.rect(0, 0, 1000, 740)
+        launcher.restingClear = 0
         controller.drawerExpanded = false
         controller.expansionChosen = false
         controller.guestMode = false
@@ -2002,6 +2003,46 @@ TestCase {
     // What is on sets how tall Search rests, as Settings' map shows it: the
     // field alone 148, Recent apps 328, Recent files 524, both its largest.
     // Typing gives the sheet its full height, still centred.
+    // Floating, Search rests no higher than a maximized window's top rows
+    // reach, 95 below the top of the room, where its centred place is higher.
+    // Typing grows it downward from there and the field stays where it is;
+    // what does not fit above the bottom of the room scrolls inside. A lower
+    // centred place, and Expand, are unchanged.
+    function test_restsBelowTheTop() {
+        launcher.fileBrowser = filesMock
+        fillRecent(20)
+        launcher.recentFiles = false
+        launcher.restingClear = 95
+        controller.opened()
+        waitForOpen()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const field = findChild(launcher, "search-field")
+        const query = findChild(launcher, "search-query")
+        const area = controller.availableArea
+        tryCompare(sheet, "height", 328)
+        verify(sheet.centredTop < 95)
+        compare(sheet.y, area.y + 95)
+        const fieldY = field.mapToItem(null, 0, 0).y
+        query.text = "x"
+        tryCompare(sheet, "height", area.y + area.height - 10 - sheet.y)
+        compare(sheet.y, area.y + 95)
+        compare(field.mapToItem(null, 0, 0).y, fieldY)
+        query.text = ""
+        tryCompare(sheet, "height", 328)
+        // The field alone is centred lower than that, and stays centred.
+        launcher.recentApps = false
+        tryCompare(sheet, "height", 2 * 24 + 56 + 44)
+        compare(sheet.y, area.y + Math.round((area.height - sheet.height) / 2))
+        launcher.recentApps = true
+        launcher.setDrawerOpen(true)
+        controller.setDrawerExpanded(true, true)
+        tryCompare(sheet, "y", area.y + 10)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+        controller.drawerExpanded = false
+        launcher.recentFiles = true
+        launcher.restingClear = 0
+    }
     function test_firstRowSections() {
         launcher.fileBrowser = filesMock
         fillRecent(20)
