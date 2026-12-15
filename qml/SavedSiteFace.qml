@@ -9,22 +9,25 @@ import QtQuick
 // browser kept one, drawn at the place's full size, and a round tile with the
 // site's first letter where it kept none or the picture will not load. A
 // tile's colour comes from the site's address, so a site keeps its colour.
-// A folder of sites shows a folder.
+// A folder of sites shows a folder; a saved group shows its first site.
 Item {
     id: face
     // The site or folder, as the browser's saved sites give it.
     property var node: ({})
+    // The site drawn: the node itself, or a saved group's first site.
+    readonly property var site: !!face.node && face.node.group
+        ? ((face.node.items || []).find(item => !item.folder && !item.group) || ({})) : face.node
     readonly property bool folder: !!face.node && !!face.node.folder
-    readonly property bool pictured: !!face.node && !face.folder && (face.node.icon || "").length > 0
+    readonly property bool pictured: !!face.site && !face.folder && (face.site.icon || "").length > 0
     readonly property bool lettered: !face.folder && (!face.pictured || picture.status === Image.Error)
     // The site's address without its scheme or a leading www.
     readonly property string host: {
-        const url = face.node && face.node.url ? String(face.node.url) : ""
+        const url = face.site && face.site.url ? String(face.site.url) : ""
         const found = /^[a-z][a-z0-9+.-]*:\/\/([^/?#:]+)/i.exec(url)
         return (found ? found[1] : url).toLowerCase().replace(/^www\./, "")
     }
     readonly property string letter: {
-        const named = face.node && face.node.title ? String(face.node.title).trim() : ""
+        const named = face.site && face.site.title ? String(face.site.title).trim() : ""
         const from = named.length > 0 ? named : face.host
         // The first letter or digit, past any mark or space.
         for (const char of from)
@@ -43,7 +46,7 @@ Item {
         id: picture
         anchors.fill: parent
         visible: face.pictured && status === Image.Ready
-        source: face.pictured ? face.node.icon : ""
+        source: face.pictured ? face.site.icon : ""
         // Loaded at the screen's pixels for the place, so a large picture is
         // scaled down once, cleanly; read afresh, as the browser rewrites a
         // site's picture in place when it saves a larger one.

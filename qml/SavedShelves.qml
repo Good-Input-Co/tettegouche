@@ -65,6 +65,7 @@ Item {
     onItemsChanged: reset()
     function choose(node) {
         if (node.folder) open(node)
+        else if (node.group) launcher.runSavedGroup(node.title, node.urls || [])
         else launcher.runSaved(node.url)
     }
     // Every site in a shelf, its folders' too, in its order.
@@ -72,6 +73,7 @@ Item {
         let found = []
         for (const item of (node.items || [])) {
             if (item.folder) found = found.concat(sitesIn(item))
+            else if (item.group) found = found.concat(item.urls || [])
             else found.push(item.url)
         }
         return found

@@ -11,6 +11,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUrl>
 
@@ -74,6 +75,27 @@ QVariantList SavedSites::nodes(const QJsonArray &array, int depth)
     for (const QJsonValue &value : array) {
         const QJsonObject node = value.toObject();
         const QString title = node.value(QStringLiteral("t")).toString().trimmed();
+        if (node.contains(QStringLiteral("k")) && node.value(QStringLiteral("gr")).toBool()) {
+            // A tab group saved from the browser: one pill that opens its
+            // sites together as a group again, in the group's colour.
+            const QVariantList sites = nodes(node.value(QStringLiteral("k")).toArray(), 8);
+            QStringList urls;
+            for (const QVariant &site : sites) {
+                const QVariantMap map = site.toMap();
+                if (!map.value(QStringLiteral("folder")).toBool() && !map.value(QStringLiteral("group")).toBool())
+                    urls.append(map.value(QStringLiteral("url")).toString());
+            }
+            if (urls.isEmpty()) continue;
+            const QString colour = node.value(QStringLiteral("c")).toString();
+            static const QRegularExpression hex(QStringLiteral("^#[0-9A-Fa-f]{6}$"));
+            found.append(QVariantMap{{QStringLiteral("title"), title},
+                                     {QStringLiteral("folder"), false},
+                                     {QStringLiteral("group"), true},
+                                     {QStringLiteral("colour"), hex.match(colour).hasMatch() ? colour : QString()},
+                                     {QStringLiteral("items"), sites},
+                                     {QStringLiteral("urls"), urls}});
+            continue;
+        }
         if (node.contains(QStringLiteral("k"))) {
             // Folders inside folders are kept to a sensible depth.
             if (depth >= 8) continue;
