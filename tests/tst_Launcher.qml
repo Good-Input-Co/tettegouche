@@ -56,6 +56,16 @@ TestCase {
         id: controller
         property bool guestMode: false
         property bool drawerExpanded: false
+        // An application's Open or Save, and what Files answered.
+        property var pick: ({})
+        property var picks: []
+        function finishPick(paths, filter) { picks = picks.concat([[paths, filter]]) }
+        property int pickCancels: 0
+        function cancelPick() { pickCancels++ }
+        property var pickFilters: []
+        function choosePickFilter(filter) { pickFilters = pickFilters.concat([filter]) }
+        property var takenPaths: []
+        function pickTaken(path) { return takenPaths.indexOf(path) >= 0 }
         property bool expansionChosen: false
         function setDrawerExpanded(expanded, chosen) { drawerExpanded = expanded; expansionChosen = !!chosen }
         readonly property bool filesWindowOffered: true
@@ -2856,6 +2866,7 @@ TestCase {
         property var searchedFor: []
         function searchInside(text) { searchedFor = searchedFor.concat([text]) }
         signal filterCleared()
+        signal pickRequested(var paths)
         property string selectedPath: ""
         property string focusedPath: ""
         property string pastedInto: ""
@@ -3403,6 +3414,129 @@ TestCase {
     // Files' one row is the way around: the size and the order are on the
     // actions sheet from search, so the crumbs have the row; the path is
     // typed at the empty end of the crumbs, and Refresh is on F5.
+    // An application's Open and Save answered by Files: the top line in
+    // place of the modes, the types, the name to save as, Cancel, and Open
+    // or Save, which ask before replacing.
+    function test_filesPick() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""
+        filesMock.selecting=false
+        filesMock.placeKind="folder"
+        controller.picks=[]
+        controller.pickFilters=[]
+        controller.pickCancels=0
+        controller.takenPaths=[]
+        controller.pick={handle:"/request/1",kind:"open",heading:"Open a picture",app:"Kate",multiple:false,directory:false,
+            filters:[{name:"Images",patterns:["*.jpg"],mimeTypes:[]},{name:"All files",patterns:["*"],mimeTypes:[]}],
+            filter:0,name:"",folder:"",accept:"",files:[]}
+        verify(launcher.picking)
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const title=findChild(launcher,"pick-title")
+        verify(title.visible)
+        compare(findChild(launcher,"pick-heading").text,"Open a picture")
+        compare(findChild(launcher,"pick-app").text,"for Kate")
+        verify(!findChild(launcher,"files-pill").visible)
+        verify(!findChild(launcher,"home-dot").visible)
+        verify(!findChild(launcher,"window-expand").visible)
+        verify(!findChild(launcher,"window-pop-out").visible)
+        verify(findChild(launcher,"window-close").visible)
+        verify(!findChild(launcher,"files-open-row").visible)
+        // What Files does with a chosen file waits; only choosing is offered.
+        filesMock.selectedPath="/home/test/Notes.txt"
+        verify(!findChild(launcher,"selection-copy").visible)
+        verify(!findChild(launcher,"more-actions").visible)
+        filesMock.selectedPath=""
+        const row=findChild(launcher,"files-pick-row")
+        verify(row.visible)
+        const type=findChild(launcher,"files-pick-type")
+        verify(type.visible)
+        compare(type.label,"Images")
+        verify(!findChild(launcher,"files-pick-field").visible)
+        const accept=findChild(launcher,"files-pick-accept")
+        compare(accept.label,"Open")
+        verify(!accept.enabled)
+        // A folder chosen is no file to open.
+        filesMock.selectedPath="/home/test/Projects"
+        verify(!accept.enabled)
+        filesMock.selectedPath="/home/test/Notes.txt"
+        verify(accept.enabled)
+        compare(findChild(launcher,"files-pick-name").text,"Notes.txt")
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks.length,1)
+        compare(controller.picks[0][0],["/home/test/Notes.txt"])
+        compare(controller.picks[0][1],0)
+        // A file opened is the one chosen.
+        filesMock.pickRequested(["/home/test/Notes.txt"])
+        compare(controller.picks.length,2)
+        // The types, from the pill.
+        mouseClick(type,type.width/2,type.height/2)
+        const types=findChild(launcher,"files-pick-types")
+        tryCompare(types,"opened",true)
+        let allFiles=null
+        for (const line of types.contentItem.children) if (line.text==="All files") allFiles=line
+        verify(allFiles)
+        mouseClick(allFiles,allFiles.width/2,allFiles.height/2)
+        compare(controller.pickFilters,[1])
+        tryCompare(types,"opened",false)
+        const cancel=findChild(launcher,"files-pick-cancel")
+        mouseClick(cancel,cancel.width/2,cancel.height/2)
+        compare(controller.pickCancels,1)
+
+        // Saving: the name chosen up to its ending, and a name already
+        // there replaced only once the person says so.
+        filesMock.selectedPath=""
+        controller.pick={handle:"/request/2",kind:"save",heading:"Save a picture",app:"",multiple:false,directory:false,
+            filters:[],filter:-1,name:"Lake view.jpg",folder:"",accept:"",files:[]}
+        verify(findChild(launcher,"pick-title").visible)
+        verify(!findChild(launcher,"pick-app").visible)
+        verify(!type.visible)
+        verify(findChild(launcher,"files-pick-field").visible)
+        const name=findChild(launcher,"files-pick-save-name")
+        compare(name.text,"Lake view.jpg")
+        compare(name.selectedText,"Lake view")
+        compare(accept.label,"Save")
+        verify(accept.enabled)
+        controller.takenPaths=["/home/test/Lake view.jpg"]
+        mouseClick(accept,accept.width/2,accept.height/2)
+        const replace=findChild(launcher,"files-pick-replace")
+        tryCompare(replace,"opened",true)
+        compare(controller.picks.length,2)
+        replace.accept()
+        tryCompare(replace,"opened",false)
+        compare(controller.picks.length,3)
+        compare(controller.picks[2][0],["/home/test/Lake view.jpg"])
+        // A file chosen lends its name.
+        filesMock.selectedPath="/home/test/Notes.txt"
+        compare(name.text,"Notes.txt")
+        compare(name.selectedText,"Notes")
+        controller.takenPaths=[]
+        name.text="Shore"
+        name.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(controller.picks[3][0],["/home/test/Shore"])
+
+        // A folder: the one chosen, or the one shown.
+        filesMock.selectedPath=""
+        controller.pick={handle:"/request/3",kind:"open",heading:"Choose a folder",app:"",multiple:false,directory:true,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        compare(accept.label,"Choose")
+        verify(accept.enabled)
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks[4][0],["/home/test"])
+        filesMock.selectedPath="/home/test/Projects"
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks[5][0],["/home/test/Projects"])
+
+        filesMock.selectedPath=""
+        controller.pick=({})
+        verify(!launcher.picking)
+        verify(findChild(launcher,"files-pill").visible)
+        verify(findChild(launcher,"window-expand").visible)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
     function test_filesRow() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""

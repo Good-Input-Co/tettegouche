@@ -99,6 +99,31 @@ in [INPUT.md](INPUT.md).
 - An open Dolphin window holds `org.freedesktop.FileManager1` and answers "Show
   in folder" while it runs.
 
+## Choosing for an application
+
+- Every launcher answers the desktop portal's file chooser,
+  `org.freedesktop.impl.portal.FileChooser`, under its own name,
+  `org.freedesktop.impl.portal.desktop.tettegouche`
+  (`src/FileChooserPortal.h`). The portal uses it only where its settings name
+  Tettegouche for the file chooser; the service and portal files are installed
+  aside under `share/tettegouche`, and Shuffle places them. Applications that
+  draw their own picker keep it.
+- A request opens Search on Files at Search's own size, even while Files has a
+  window: the top line says what the application wants, in Search's words
+  ("Open a picture", "Save a file", "Choose a folder"), and which application
+  asks, in place of the modes, Expand and Pop out. Search's other screens are
+  not reachable until it is answered.
+- Only what the application accepts is listed, by its name patterns and types,
+  with every folder; asked for a folder, only folders. The type pill changes
+  which of its types is listed, and the one on is sent back.
+- Opening a file picks it, by double-click, Enter, or a second tap on touch; a
+  folder opens as itself. Saving, the name is chosen up to its ending, a file
+  chosen lends its name, and a name already there is replaced only after
+  Replace. Saving is only into a folder.
+- Cancel, ×, Esc, Search put away any other way, and the portal's own Close
+  all answer that nothing was chosen. A second request gives up the first.
+  Choosing never copies, moves or opens anything itself.
+
 ## Seeing files
 
 - Photos, videos, PDFs and documents show KDE's thumbnail in place of their

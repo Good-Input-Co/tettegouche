@@ -23,6 +23,7 @@
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QVariantList>
+#include <QVariantMap>
 
 #include <functional>
 #include <memory>
@@ -76,6 +77,9 @@ class LauncherController final : public QObject
     // Files' own window: offered, and whether it is open now.
     Q_PROPERTY(bool filesWindowOffered READ filesWindowOffered CONSTANT)
     Q_PROPERTY(bool filesWindowOpen READ filesWindowOpen NOTIFY filesWindowChanged)
+    // An application's Open or Save that Files answers, as the file chooser
+    // portal reads it (FileChooserPortal::readRequest); empty while none is.
+    Q_PROPERTY(QVariantMap pick READ pick NOTIFY pickChanged)
 
 public:
     LauncherController(QQuickView *view,
@@ -183,6 +187,22 @@ public:
     Q_INVOKABLE void cancelGuestApplicationLaunch();
 
     bool filesWindowOffered() const { return m_fileBrowser != nullptr; }
+
+    QVariantMap pick() const { return m_pick; }
+    // An application asks for a file: Search opens on Files to choose it.
+    // One asked for before and still open is given up.
+    void pickFiles(const QVariantMap &request);
+    // The portal withdrew it: Search closes with nothing chosen.
+    void withdrawPick(const QString &handle);
+    // The paths chosen, and the type that was on (an index into the
+    // request's filters, or -1). Search closes.
+    Q_INVOKABLE void finishPick(const QStringList &paths, int filter);
+    // Cancel, or Search put away some other way.
+    Q_INVOKABLE void cancelPick();
+    // Files lists only the type chosen, by its index among the filters.
+    Q_INVOKABLE void choosePickFilter(int filter);
+    // Whether something is already there, before Save replaces it.
+    Q_INVOKABLE bool pickTaken(const QString &path) const;
     // Whether any Files window is open.
     bool filesWindowOpen() const;
     // A new Files window, starting with the tabs, folder and view Files in
@@ -301,6 +321,11 @@ Q_SIGNALS:
     void guestNavigationReady(int slot);
     void guestBridgeLost();
     void filesWindowChanged();
+    void pickChanged();
+    // The answer for an application's Open or Save, by its handle: the
+    // portal's response (0 chosen, 1 cancelled, 2 failed), the paths, and
+    // the type that was on.
+    void pickAnswered(const QString &handle, uint response, const QStringList &paths, int filter);
     // Search shown or hidden, for the widget: a launcher kept ready runs on
     // hidden, so a running launcher is not an open one.
     Q_SCRIPTABLE void shown(bool visible);
@@ -311,6 +336,9 @@ Q_SIGNALS:
 
 private:
     void openFor(bool toType);
+    // Ends the request in hand without closing Search.
+    void endPick(uint response, const QStringList &paths = {}, int filter = -1);
+    QVariantMap m_pick;
     bool m_openedToType = false;
     QString m_typedAhead;
     QString m_showingMode;

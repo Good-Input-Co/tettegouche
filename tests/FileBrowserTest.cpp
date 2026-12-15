@@ -402,6 +402,51 @@ private Q_SLOTS:
         QCOMPARE(places[5].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/run/media/user/External Drive"));
         QCOMPARE(places[6].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/mnt/offline"));
     }
+    // Choosing for an application's Open or Save: only what it accepts is
+    // listed, folders always, and a file opened goes to it, not to an
+    // application of its own.
+    void pickingForAnApplication() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+        const QString base=QFileInfo(dir.path()).canonicalFilePath();
+        QDir root(base);
+        QVERIFY(root.mkpath(QStringLiteral("trip")));
+        for (const auto &file:{QStringLiteral("lake.JPG"),QStringLiteral("shore.png"),QStringLiteral("notes.txt")}) {
+            QFile f(root.filePath(file)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("x");
+        }
+        const auto names=[](const FileBrowser &b){ QStringList result; for(const auto &e:b.entries())result.append(e.toMap().value(QStringLiteral("name")).toString()); result.sort(); return result; };
+        FileBrowser browser; browser.navigate(base); QTRY_VERIFY(!browser.busy());
+        QCOMPARE(names(browser),(QStringList{QStringLiteral("lake.JPG"),QStringLiteral("notes.txt"),QStringLiteral("shore.png"),QStringLiteral("trip")}));
+        QSignalSpy picking(&browser,&FileBrowser::pickingChanged);
+        browser.setPicking(true);
+        QCOMPARE(picking.count(),1);
+        browser.setAccepted({QStringLiteral("*.jpg")},{});
+        QCOMPARE(names(browser),(QStringList{QStringLiteral("lake.JPG"),QStringLiteral("trip")}));
+        browser.setAccepted({},{QStringLiteral("image/png")});
+        QCOMPARE(names(browser),(QStringList{QStringLiteral("shore.png"),QStringLiteral("trip")}));
+        browser.setAccepted({},{QStringLiteral("image/*")});
+        QCOMPARE(names(browser),(QStringList{QStringLiteral("lake.JPG"),QStringLiteral("shore.png"),QStringLiteral("trip")}));
+        QSignalSpy picked(&browser,&FileBrowser::pickRequested);
+        QSignalSpy opened(&browser,&FileBrowser::openRequested);
+        browser.setSelectedPath(root.filePath(QStringLiteral("shore.png")));
+        browser.openSelected();
+        QCOMPARE(picked.count(),1);
+        QCOMPARE(picked.at(0).at(0).toStringList(),QStringList{root.filePath(QStringLiteral("shore.png"))});
+        QCOMPARE(opened.count(),0);
+        QVERIFY(!browser.opening());
+        // A folder still opens as itself.
+        browser.setSelectedPath(root.filePath(QStringLiteral("trip")));
+        browser.openSelected();
+        QTRY_COMPARE(browser.path(),root.filePath(QStringLiteral("trip")));
+        QCOMPARE(picked.count(),1);
+        browser.back(); QTRY_VERIFY(!browser.busy());
+        // Asked for a folder, only folders.
+        browser.setPicking(true,true);
+        QCOMPARE(names(browser),QStringList{QStringLiteral("trip")});
+        browser.setPicking(false);
+        QCOMPARE(names(browser),(QStringList{QStringLiteral("lake.JPG"),QStringLiteral("notes.txt"),QStringLiteral("shore.png"),QStringLiteral("trip")}));
+    }
     // KDE's own folder search, on a disposable tree: names only, matched as
     // typed, hidden files only when shown, and nothing made or pasted there.
     void searchInsideFolders() {

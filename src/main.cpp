@@ -7,6 +7,7 @@
 #include "AskClient.h"
 #include "CoreFactProvider.h"
 #include "FileBrowser.h"
+#include "FileChooserPortal.h"
 #include "FileDetails.h"
 #include "FileThumbnails.h"
 #include "LauncherController.h"
@@ -331,6 +332,9 @@ int main(int argc, char **argv)
     const bool fileManager = arguments.contains(QStringLiteral("--file-manager"));
     // Started as Plasma starts, to wait hidden for the first touch.
     const bool ready = arguments.contains(QStringLiteral("--ready"));
+    // Started by D-Bus to answer an application's Open or Save, hidden
+    // until the request comes.
+    const bool portal = arguments.contains(QStringLiteral("--portal"));
 
     const QByteArray runtime = qgetenv("XDG_RUNTIME_DIR");
     QLockFile instanceLock(QString::fromLocal8Bit(runtime)
@@ -338,8 +342,9 @@ int main(int argc, char **argv)
     instanceLock.setStaleLockTime(0);
     if (!instanceLock.tryLock()) {
         if (fileManager) return answerForRunningLauncher(application);
-        // One already runs, or is on its way: it is the one kept ready.
-        if (ready) return 0;
+        // One already runs, or is on its way: it is the one kept ready, and
+        // it answers as the file chooser itself.
+        if (ready || portal) return 0;
         QString method = toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle");
         QVariantList request;
         if (!showFile.isEmpty()) { method = QStringLiteral("showFile"); request = {showFile}; }
@@ -636,6 +641,16 @@ int main(int argc, char **argv)
         else if (method == QLatin1String("revealItems")) controller.revealItems(locations);
         else if (method == QLatin1String("showItemProperties")) controller.showItemProperties(locations);
     });
+    // Every launcher answers as the file chooser under its own name, which
+    // the desktop portal uses only where its settings name Tettegouche for
+    // it; with no launcher running, D-Bus starts one with --portal.
+    FileChooserPortal fileChooser([&controller](const QVariantMap &request) { controller.pickFiles(request); },
+                                  [&controller](const QString &handle) { controller.withdrawPick(handle); });
+    QObject::connect(&controller, &LauncherController::pickAnswered, &fileChooser,
+                     [&fileChooser](const QString &handle, uint response, const QStringList &paths, int filter) {
+        fileChooser.answer(handle, response, paths, filter);
+    });
+    if (!fileChooser.publish(session)) qInfo("tettegouche: another program answers as the file chooser");
     if (fileManager) {
         session.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), &fileManagerService,
                                QDBusConnection::ExportScriptableSlots);
@@ -643,7 +658,7 @@ int main(int argc, char **argv)
         QTimer::singleShot(5000, &controller, &LauncherController::leaveIfUnused);
     }
 
-    QTimer::singleShot(0, &controller, [&controller, showFile, drawer, folder, filesWindow, drive, reveal, properties, fileManager, toType, typed, ready] {
+    QTimer::singleShot(0, &controller, [&controller, showFile, drawer, folder, filesWindow, drive, reveal, properties, fileManager, toType, typed, ready, portal] {
         if (!showFile.isEmpty()) controller.showFile(showFile);
         else if (!folder.isEmpty()) controller.showFolder(folder);
         else if (filesWindow) controller.openFilesWindow();
@@ -653,7 +668,7 @@ int main(int argc, char **argv)
         else if (!drawer.isEmpty()) controller.openDrawer(drawer);
         else if (!typed.isEmpty()) controller.typeToSearch(typed);
         else if (toType) controller.toggleToType();
-        else if (ready) controller.warmUp();
+        else if (ready || portal) controller.warmUp();
         else if (!fileManager) controller.open();
     });
     const int result = application.exec();

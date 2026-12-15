@@ -235,9 +235,40 @@ Item {
         }
     }
 
+    // Choosing a file for an application, the row says what it wants and
+    // which application asks, in place of the modes: "Open a picture" and,
+    // dimmer, "for Kate".
+    Row {
+        objectName: "pick-title"
+        z: 1
+        x: 2
+        anchors.verticalCenter: parent.verticalCenter
+        visible: launcher.picking
+        spacing: 10
+        Text {
+            objectName: "pick-heading"
+            anchors.baseline: pickApp.baseline
+            text: launcher.picking ? launcher.pick.heading : ""
+            color: launcher.primaryText
+            font.pixelSize: 17
+            font.weight: Font.DemiBold
+            Accessible.role: Accessible.Heading
+        }
+        Text {
+            id: pickApp
+            objectName: "pick-app"
+            anchors.verticalCenter: parent.verticalCenter
+            visible: text.length > 0
+            text: launcher.picking && launcher.pick.app ? words.i18nc("the application a file is chosen for", "for %1", launcher.pick.app) : ""
+            color: tone.secondaryText
+            font.pixelSize: 14
+        }
+    }
+
     Row {
         z: 1
         spacing: modeRow.pillGap
+        visible: !launcher.picking
         // The dot: Search's first screen, from any mode.
         Item {
             id: homeDot
@@ -358,8 +389,8 @@ Item {
         // screens; only the buttons each one offers change.
         enabled: !launcher.modeOpen || (launcher.notesOpen && !launcher.modeGrowing)
         expanded: launcher.launcherController.drawerExpanded
-        expandShown: launcher.drawerOpen || launcher.notesOpen
-        popOutShown: (launcher.drawerOpen && launcher.filesMode && launcher.filesWindowOffered) || launcher.notesOpen
+        expandShown: (launcher.drawerOpen || launcher.notesOpen) && !launcher.picking
+        popOutShown: !launcher.picking && (launcher.drawerOpen && launcher.filesMode && launcher.filesWindowOffered) || launcher.notesOpen
         popOutName: launcher.notesOpen ? words.i18n("Open in Notes") : words.i18n("Open Files in its own window")
         onExpand: launcher.toggleExpanded()
         onPopOut: launcher.notesOpen ? launcher.growNotes() : launcher.popOutFiles()

@@ -116,6 +116,9 @@ class FileBrowser : public QObject
     Q_PROPERTY(bool canUnhide READ canUnhide NOTIFY selectionChanged)
     Q_PROPERTY(int trashItems READ trashItems NOTIFY trashChanged)
     Q_PROPERTY(QString trashSize READ trashSize NOTIFY trashChanged)
+    // Choosing for an application's Open or Save: opening a file picks it
+    // instead, and only what the application accepts is listed.
+    Q_PROPERTY(bool picking READ picking NOTIFY pickingChanged)
 public:
     // The image a tile shows for a file, or none; set by the launcher, which
     // owns the thumbnails.
@@ -689,6 +692,8 @@ public:
             noteUsed(url);
             navigate(url.toLocalFile()); return;
         }
+        // Choosing for an application, the file goes to it.
+        if (m_picking) { Q_EMIT pickRequested(selectedPaths()); return; }
         // A file no application claims asks which one to use.
         if (!KApplicationTrader::preferredService(item.mimetype())) {
             m_error.clear(); Q_EMIT changed();
@@ -978,6 +983,39 @@ public:
     }
     void setScroll(double v) { m_tabs[m_current].scroll=std::max(0.0,v); }
     void setFilter(const QString &v) { if(m_filter==v)return; m_filter=v; rebuild(); }
+    bool picking() const { return m_picking; }
+    // Choosing for an application: folders alone, where it asks for a
+    // folder, or files of the types it accepts, by name pattern or type.
+    // Neither given, every file is listed.
+    void setPicking(bool picking, bool foldersOnly = false) {
+        if (picking == m_picking && foldersOnly == m_pickFolders) return;
+        m_picking = picking; m_pickFolders = picking && foldersOnly;
+        if (!picking) { m_accepted.clear(); m_acceptedTypes.clear(); }
+        Q_EMIT pickingChanged(); rebuild();
+    }
+    void setAccepted(const QStringList &patterns, const QStringList &mimeTypes) {
+        m_accepted.clear();
+        for (const auto &pattern : patterns) {
+            const auto expression = QRegularExpression::fromWildcard(pattern, Qt::CaseInsensitive);
+            if (expression.isValid()) m_accepted.append(expression);
+        }
+        m_acceptedTypes = mimeTypes;
+        rebuild();
+    }
+    // Whether a file of this name is among what the application accepts.
+    bool accepts(const QString &name) const {
+        if (m_pickFolders) return false;
+        if (m_accepted.isEmpty() && m_acceptedTypes.isEmpty()) return true;
+        for (const auto &expression : m_accepted) if (expression.match(name).hasMatch()) return true;
+        if (m_acceptedTypes.isEmpty()) return false;
+        const auto type = QMimeDatabase().mimeTypeForFile(name, QMimeDatabase::MatchExtension);
+        for (const auto &accepted : m_acceptedTypes) {
+            if (accepted == QLatin1String("application/octet-stream") || type.inherits(accepted)) return true;
+            // "image/*" and the like.
+            if (accepted.endsWith(QLatin1String("/*")) && type.name().startsWith(accepted.chopped(1))) return true;
+        }
+        return false;
+    }
     void setSortMode(int v) { if(v<0||v>3)return; m_sort=v; rebuild(); }
     void setHidden(bool v) { if(v==m_hidden)return; m_hidden=v; refresh(); }
     Q_INVOKABLE void open() {
@@ -1068,6 +1106,9 @@ Q_SIGNALS:
     void applicationChoiceNeeded(const QString &path);
     // The typed text was set aside, as opening a folder from Recent or a search does.
     void filterCleared();
+    void pickingChanged();
+    // A file opened while choosing for an application.
+    void pickRequested(const QStringList &paths);
 private:
     FileDevices::Drive findDrive(const QString &id) const {
         if(m_devices) for(const auto &drive:m_devices->drives()) if(drive.id==id)return drive;
@@ -1378,6 +1419,9 @@ private:
     QString m_revealAction;
     QString m_operationStatus;
     QString m_filter, m_error;
+    bool m_picking = false, m_pickFolders = false;
+    QList<QRegularExpression> m_accepted;
+    QStringList m_acceptedTypes;
     bool m_listingFailed=false;
     QUrl m_openingUrl;
     // What Files opens is told to KDE's activity service, as Dolphin tells it,
@@ -1571,6 +1615,7 @@ private:
         for(const auto &f:items) {
             const auto local=localPathOf(f);
             if(local.isEmpty() || !f.text().contains(m_filter,Qt::CaseInsensitive))continue;
+            if(m_picking && !f.isDir() && !accepts(f.name()))continue;
             // In Trash each file is known by the file Trash keeps, and says
             // where it came from.
             QString detail;

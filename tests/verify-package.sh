@@ -13,6 +13,8 @@ required=(
     assets/co.goodinput.tettegouche-apps.svg
     assets/co.goodinput.tettegouche-files.svg
     org.freedesktop.FileManager1.service.in
+    org.freedesktop.impl.portal.desktop.tettegouche.service.in
+    tettegouche.portal
     applet/main.qml
     applet/ConfigGeneral.qml
     applet/config.qml
@@ -53,6 +55,8 @@ rg -q '^NoDisplay=true$' \
 # and its D-Bus service is installed aside, never where D-Bus looks.
 rg -q '^MimeType=inode/directory;$' "${project_root}/io.github.carlsonjm.Tettegouche.Files.desktop"
 ! rg -q '^InitialPreference=' "${project_root}/io.github.carlsonjm.Tettegouche.Files.desktop"
+# So does the file chooser: its portal file names no desktop to be used in.
+! rg -q '^UseIn=' "${project_root}/tettegouche.portal"
 rg -q 'DESTINATION \$\{KDE_INSTALL_DATADIR\}/tettegouche\)' "${project_root}/CMakeLists.txt"
 ! rg -q 'KDE_INSTALL_DBUSSERVICEDIR' "${project_root}/CMakeLists.txt"
 rg -q 'plasma_add_applet' "${project_root}/CMakeLists.txt"
