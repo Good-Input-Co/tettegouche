@@ -75,7 +75,7 @@ QVariantList SavedSites::nodes(const QJsonArray &array, int depth)
     for (const QJsonValue &value : array) {
         const QJsonObject node = value.toObject();
         const QString title = node.value(QStringLiteral("t")).toString().trimmed();
-        if (node.contains(QStringLiteral("k")) && node.value(QStringLiteral("gr")).toBool()) {
+        if (node.contains(QStringLiteral("k")) && node.value(QStringLiteral("gr")).toVariant().toBool()) {
             // A tab group saved from the browser: one pill that opens its
             // sites together as a group again, in the group's colour.
             const QVariantList sites = nodes(node.value(QStringLiteral("k")).toArray(), 8);
