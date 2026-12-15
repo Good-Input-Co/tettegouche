@@ -235,22 +235,22 @@ install(TARGETS tettegouche RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
 # Translations, one catalog for the launcher and one for the panel widget, as
 # po/<language>/<catalog>.po; tools/extract-messages.sh makes their templates.
 ki18n_install(po)
-install(PROGRAMS io.github.carlsonjm.Tettegouche.desktop io.github.carlsonjm.Tettegouche.Files.desktop
-        io.github.carlsonjm.Tettegouche.Apps.desktop
+install(PROGRAMS data/io.github.carlsonjm.Tettegouche.desktop data/io.github.carlsonjm.Tettegouche.Files.desktop
+        data/io.github.carlsonjm.Tettegouche.Apps.desktop
         DESTINATION ${KDE_INSTALL_APPDIR})
 # Offered, not switched on: answering "Show in folder" is the product's choice,
 # made by placing this where D-Bus looks for services.
-configure_file(org.freedesktop.FileManager1.service.in org.freedesktop.FileManager1.service @ONLY)
+configure_file(data/org.freedesktop.FileManager1.service.in org.freedesktop.FileManager1.service @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.FileManager1.service
         DESTINATION ${KDE_INSTALL_DATADIR}/tettegouche)
 # The file chooser for applications' Open and Save, offered the same way: its
 # service and the desktop portal's file for it are installed aside, and the
 # product places them, with the portal setting that names Tettegouche for the
 # file chooser.
-configure_file(org.freedesktop.impl.portal.desktop.tettegouche.service.in
+configure_file(data/org.freedesktop.impl.portal.desktop.tettegouche.service.in
                org.freedesktop.impl.portal.desktop.tettegouche.service @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.tettegouche.service
-        tettegouche.portal
+        data/tettegouche.portal
         DESTINATION ${KDE_INSTALL_DATADIR}/tettegouche)
 # Widget Explorer prefers an icon named after the plugin ID over metadata.Icon.
 # The live panel dimple is drawn independently in applet/main.qml.
@@ -348,7 +348,7 @@ if(BUILD_TESTING)
     target_include_directories(file-browser-test PRIVATE src)
     target_link_libraries(file-browser-test PRIVATE KF6::Bookmarks KF6::I18n KF6::KIOCore KF6::KIOGui KF6::FileMetaData KF6::Service KF6::Solid Qt6::Test Qt6::Quick)
     target_compile_definitions(file-browser-test PRIVATE TRANSLATION_DOMAIN="tettegouche" FILES_PANE_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/qml/FilesPane.qml"
-        FILES_DESKTOP="${CMAKE_CURRENT_SOURCE_DIR}/io.github.carlsonjm.Tettegouche.Files.desktop"
+        FILES_DESKTOP="${CMAKE_CURRENT_SOURCE_DIR}/data/io.github.carlsonjm.Tettegouche.Files.desktop"
         FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     # A private bus that starts no desktop service: on an ordinary one, Recent
     # started KDE's activity service on the person's own record.

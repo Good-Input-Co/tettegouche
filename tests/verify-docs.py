@@ -105,6 +105,8 @@ def check_current_facts() -> None:
     for path in tracked_documents():
         if not path.startswith("docs/") or path.startswith("docs/archive/"):
             continue
+        if path == "docs/CHANGELOG.md":  # a changelog is dated by nature
+            continue
         text = (ROOT / path).read_text()
         if re.search(r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b", text, flags=re.IGNORECASE):
             errors.append(f"{path} contains a commit hash")

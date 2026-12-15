@@ -35,7 +35,7 @@ from Git history.
   presentation or lifecycle behavior.
 - Code comments explain code behavior or reasoning only: no agent conversation,
   handoffs, instructions, implementation history or authorship notes.
-- Run `./verify.sh` before treating a source, packaging, test, or documentation
+- Run `tests/verify.sh` before treating a source, packaging, test, or documentation
   change as complete.
 
 ## Git history
