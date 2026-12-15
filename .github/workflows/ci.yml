@@ -52,4 +52,4 @@ jobs:
         run: |
           chown -R user: "$GITHUB_WORKSPACE"
           runuser -u user -- env HOME=/home/user LANG=en_US.UTF-8 \
-            CMAKE_GENERATOR=Ninja ./verify.sh
+            CMAKE_GENERATOR=Ninja tests/verify.sh

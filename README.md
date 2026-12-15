@@ -352,12 +352,13 @@ qml/          Search and Files presentation
 applet/       panel entry, Ambient island, and configuration
 tests/        native, QML, private-session, packaging, and source checks
 docs/         current contracts and architecture
+data/         desktop entries and the file-manager service
 ```
 
 Run the repository checks before opening a pull request:
 
 ```bash
-./verify.sh
+tests/verify.sh
 ```
 
 GitHub runs the same checks on every pull request and on `main`, against the
@@ -384,6 +385,6 @@ Report a bug in this repository's [Issues](../../issues).
 Tettegouche is licensed under GPL-2.0-or-later.
 
 The project names and marks are not covered by that licence. See
-[TRADEMARKS.md](TRADEMARKS.md).
+[docs/TRADEMARKS.md](docs/TRADEMARKS.md).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/good-input-white.png"><img src="assets/readme/good-input-ink.png" alt="Good Input" width="140"></picture><br><i>Good software starts with good input.</i></p>
