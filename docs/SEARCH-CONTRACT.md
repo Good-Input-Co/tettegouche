@@ -92,7 +92,11 @@ site, a pill or a card's site opens it in the browser and Search goes. A
 favorite folder opens in the pills with a pill back out first. A card's name
 opens the shelf in the same room, as pills of its sites and folders, six rows
 to a page, with a way back and "Open all as a group", which opens every site
-in it, its folders' too, as one group in the browser. More than a page holds
+in it, its folders' too, as one group in the browser. A tab group saved
+whole in the browser is one pill, not a folder: its first site's mark, its
+name and how many sites it holds, with two cards of the group's colour
+peeking from behind as the browser draws a folded group; a tap opens its
+sites together as a group again and Search goes. More than a page holds
 is slid to, and a dot for each page sits at the end of the heading, as
 for the shelf cards. Every site's mark is the same size, 18: its picture, which the
 browser saves large so it stays sharp, or, where it saved none or the picture
@@ -107,7 +111,8 @@ Opened shelves and folders close again whenever Search opens.
   Space's favorites and shelves, each site with its address and, where it
   has one, its small picture; Search shows a globe where it has none. A site
   the browser shows on its bar as its picture alone ("o") is a round tile
-  in Search too, its name still read out to a screen reader. Search
+  in Search too, its name still read out to a screen reader. A saved
+  group is a folder marked "gr" with its colour ("c", #rrggbb). Search
   reads the file when it starts and again whenever the browser rewrites it,
   and never writes it. Only addresses a browser opens are offered.
 - Without the file, as on a machine without the browser, and for a section

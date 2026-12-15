@@ -44,14 +44,16 @@ private Q_SLOTS:
               QStringLiteral("{\"v\":1,\"all\":\"file:///kit/start.html\","
                              "\"favorites\":[{\"t\":\"YouTube\",\"u\":\"https://youtube.com/\",\"i\":\"%1\",\"o\":true},"
                              "{\"t\":\"Bad\",\"u\":\"javascript:alert(1)\"},"
-                             "{\"t\":\"News\",\"k\":[{\"t\":\"Herald\",\"u\":\"https://herald.example/\",\"i\":\"/gone.png\"}]}],"
+                             "{\"t\":\"News\",\"k\":[{\"t\":\"Herald\",\"u\":\"https://herald.example/\",\"i\":\"/gone.png\"}]},"
+                             "{\"t\":\"Trip\",\"gr\":1,\"c\":\"#3E8A78\",\"k\":[{\"t\":\"Map\",\"u\":\"https://map.example/\"},{\"t\":\"Bad\",\"u\":\"javascript:x\"}]},"
+                             "{\"t\":\"Empty\",\"gr\":1,\"c\":\"red;x\",\"k\":[]}],"
                              "\"shelves\":[{\"t\":\"Code Tools\",\"k\":[{\"t\":\"MDN\",\"u\":\"https://developer.mozilla.org/\"}]}]}")
                   .arg(icon)
                   .toUtf8());
         SavedSites sites(path);
         QVERIFY(sites.available());
         QVERIFY(sites.allSitesOffered());
-        QCOMPARE(sites.favorites().size(), 2);
+        QCOMPARE(sites.favorites().size(), 3);
         const QVariantMap youtube = sites.favorites().at(0).toMap();
         QCOMPARE(youtube.value(QStringLiteral("title")).toString(), QStringLiteral("YouTube"));
         QCOMPARE(youtube.value(QStringLiteral("icon")).toString(), QUrl::fromLocalFile(icon).toString());
@@ -61,6 +63,13 @@ private Q_SLOTS:
         const QVariantMap herald = news.value(QStringLiteral("items")).toList().at(0).toMap();
         QVERIFY(herald.value(QStringLiteral("icon")).toString().isEmpty());
         QVERIFY(!herald.value(QStringLiteral("iconOnly")).toBool());
+        // A saved group: one pill, its colour, and only the addresses a
+        // browser opens; a group with none is left out.
+        const QVariantMap trip = sites.favorites().at(2).toMap();
+        QVERIFY(trip.value(QStringLiteral("group")).toBool());
+        QVERIFY(!trip.value(QStringLiteral("folder")).toBool());
+        QCOMPARE(trip.value(QStringLiteral("colour")).toString(), QStringLiteral("#3E8A78"));
+        QCOMPARE(trip.value(QStringLiteral("urls")).toStringList(), QStringList{QStringLiteral("https://map.example/")});
         QCOMPARE(sites.shelves().size(), 1);
         QCOMPARE(sites.shelves().at(0).toMap().value(QStringLiteral("title")).toString(), QStringLiteral("Code Tools"));
     }

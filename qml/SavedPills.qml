@@ -13,6 +13,10 @@ pragma ComponentBehavior: Bound
 // apps' room, an opened shelf six in Recent files'. A pill leading back out
 // of a folder goes first where there is one. A site the browser shows as its
 // picture alone is a round tile of the pill's height, its name still read out.
+// A tab group saved from the browser is one pill, its first site's picture,
+// its name and how many sites it holds, with two cards of the group's colour
+// peeking from behind as the browser draws a folded group; a tap opens them
+// together as a group again.
 ListView {
     id: pills
     required property Item launcher
@@ -72,26 +76,37 @@ ListView {
         id: metrics
         font.pixelSize: 16
     }
-    function pillWidth(title, back, iconOnly) {
+    function pillWidth(title, back, iconOnly, count) {
         if (iconOnly && !back) return pillHeight
-        return 16 + (back ? 16 : faceSize) + 10 + Math.min(Math.ceil(metrics.advanceWidth(title || "")), nameWidth) + 16
+        return 16 + (back ? 16 : faceSize) + 10 + Math.min(Math.ceil(metrics.advanceWidth(title || "")), nameWidth)
+            + (count > 0 ? 8 + Math.ceil(countMetrics.advanceWidth(String(count))) : 0) + 16
     }
+    FontMetrics {
+        id: countMetrics
+        font.pixelSize: 14
+    }
+    // A saved group's pill starts 8 in, where its cards peek out.
+    readonly property real cardPeek: 8
     // The pills, page by page, each with its place: filled along a row and
     // then the next, a page once the rows are full.
     readonly property var pages: {
         const all = []
         if (backTitle.length > 0) all.push({back: true, title: backTitle, index: -1})
-        for (let at = 0; at < items.length; ++at) all.push({back: false, title: items[at].title, iconOnly: !!items[at].iconOnly, node: items[at], index: at})
+        for (let at = 0; at < items.length; ++at) all.push({back: false, title: items[at].title, iconOnly: !!items[at].iconOnly && !items[at].group,
+                                                         count: items[at].group ? (items[at].urls || []).length : 0,
+                                                         node: items[at], index: at})
         const room = width
         if (room <= 0) return []
         const found = []
         let page = [], row = 0, x = 0
         for (const pill of all) {
-            const w = Math.min(pillWidth(pill.title, pill.back, pill.iconOnly), room)
-            if (x > 0 && x + w > room) {
+            const lead = pill.count > 0 ? cardPeek : 0
+            const w = Math.min(pillWidth(pill.title, pill.back, pill.iconOnly, pill.count), room - lead)
+            if (x > 0 && x + lead + w > room) {
                 ++row
                 x = 0
             }
+            x += lead
             if (row >= rows) {
                 found.push(page)
                 page = []
@@ -148,6 +163,32 @@ ListView {
                     if (pill.modelData.back) pills.backChosen()
                     else pills.chosen(pill.modelData.node)
                 }
+                readonly property bool group: !pill.modelData.back && pill.modelData.count > 0
+                readonly property color groupColour: pill.group && (pill.modelData.node.colour || "").length > 0
+                    ? pill.modelData.node.colour : pills.tone.focusRing
+                Rectangle {
+                    visible: pill.group
+                    x: -8
+                    width: parent.width
+                    height: parent.height
+                    radius: height / 2
+                    color: Qt.rgba(pill.groupColour.r, pill.groupColour.g, pill.groupColour.b, 0.45)
+                }
+                Rectangle {
+                    visible: pill.group
+                    x: -4
+                    width: parent.width
+                    height: parent.height
+                    radius: height / 2
+                    color: Qt.rgba(pill.groupColour.r, pill.groupColour.g, pill.groupColour.b, 0.9)
+                }
+                // The group's own pill is solid, so the cards show only where they peek.
+                Rectangle {
+                    visible: pill.group
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: pills.tone.ground
+                }
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
@@ -178,11 +219,21 @@ ListView {
                     visible: !pill.modelData.iconOnly
                     x: 16 + (pill.modelData.back ? 16 : pills.faceSize) + 10
                     anchors.verticalCenter: parent.verticalCenter
-                    width: pill.width - x - 16
+                    width: pill.width - x - 16 - (pill.group ? countText.width + 8 : 0)
                     text: pill.modelData.title
                     color: pills.launcher.primaryText
                     font.pixelSize: 16
                     elide: Text.ElideRight
+                }
+                Text {
+                    id: countText
+                    visible: pill.group
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pill.group ? String(pill.modelData.count) : ""
+                    color: pills.launcher.secondaryText
+                    font.pixelSize: 14
                 }
                 HoverHandler {
                     id: pillHover
