@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Apps and Files have new app icons on the Good Input tile: Piano lit from
+  above with the dock's edge light, no outline. Files' folder is drawn as two
+  layers the shape of each other.
 - Files can be the system's file picker: where the desktop portal's settings
   name Tettegouche, an application's Open or Save opens Search on Files, its
   top line saying what the application wants and for which application, with
