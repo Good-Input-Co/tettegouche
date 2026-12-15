@@ -73,6 +73,10 @@ and Ambient keeps no history of finished work.
 - An activity appears, updates in place, and leaves when its source does. When
   a source is replaced, its generation number rejects actions meant for the
   old one.
+- Media shows once it has played three seconds without a break, so sound
+  that starts and stops within a moment, as a page's video starting by itself
+  does, never shows. From then on it stays while its player lasts, by the
+  rules here.
 - Paused resumable media stays three minutes, then leaves until it plays
   again, a phone's through KDE Connect included. A lost job leaves, and a stopped one
   leaves or gives its place to its end (§ Ends). A hidden
@@ -95,7 +99,13 @@ and Ambient keeps no history of finished work.
 ### MPRIS
 
 Discovery takes an initial snapshot and then follows owner, property, and seek
-events. A title, artist, album, artwork, duration or capability the player does
+events. A web page's short video that names nothing but the page, such as a
+streaming site's trailer or the preview under the pointer, is not media
+Ambient shows: its track is a web address, it gives no artist, album or art of
+its own, it is under three minutes long, and its page is not one made for
+watching, whose address names a watch, video, play, player, episode, movie or
+live page. A length not given yet does not count it short. Netflix names 30 s
+for an episode, so on a page made for watching the length is not read. A title, artist, album, artwork, duration or capability the player does
 not give stays empty. Artwork is shown from a local file, the web, or an image the player
 carries inline (`data:image/…`), which is how a player such as Elisa hands over
 a cover embedded in the track; anything else leaves the player's icon in its

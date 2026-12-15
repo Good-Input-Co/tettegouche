@@ -103,6 +103,7 @@ public:
         if (status != QLatin1String("Playing") && !(status == QLatin1String("Paused")
                 && control && player.value(QStringLiteral("CanPlay")).toBool())) return {};
         const auto meta = Ambient::map(player.value(QStringLiteral("Metadata")));
+        if (preview(meta)) return {};
         QVariantMap row{{QStringLiteral("id"), name}, {QStringLiteral("generation"), generation}, {QStringLiteral("kind"), QStringLiteral("media")},
             {QStringLiteral("state"), status == QLatin1String("Playing") ? QStringLiteral("playing") : QStringLiteral("paused")},
             {QStringLiteral("source"), root.value(QStringLiteral("Identity"), i18n("Media"))},
@@ -205,6 +206,30 @@ private Q_SLOTS:
         setPosition(value); Q_EMIT changed();
     }
 private:
+    // A web page's short video that names nothing but the page, as a
+    // streaming site's trailer or the preview under the pointer: a web
+    // address, no artist, album or art of its own, and under three minutes
+    // long, on a page not made for watching. It is never shown, playing or
+    // not. One whose length is not known yet is not counted a preview.
+    static bool preview(const QVariantMap &meta) {
+        constexpr qlonglong PreviewUs = 180000000;
+        const QUrl page(meta.value(QStringLiteral("xesam:url")).toString());
+        if (page.scheme() != QLatin1String("https") && page.scheme() != QLatin1String("http")) return false;
+        const auto artists = qdbus_cast<QStringList>(meta.value(QStringLiteral("xesam:artist")));
+        const bool named = std::any_of(artists.cbegin(), artists.cend(), [](const QString &a) { return !a.trimmed().isEmpty(); })
+            || !meta.value(QStringLiteral("xesam:album")).toString().trimmed().isEmpty()
+            || !artUrl(meta.value(QStringLiteral("mpris:artUrl"))).isEmpty();
+        const qlonglong length = meta.value(QStringLiteral("mpris:length")).toLongLong();
+        // A page made for watching, as a streaming site's player is, plays
+        // what was chosen, whatever length it reports: Netflix's names 30 s.
+        static const QStringList watching{QStringLiteral("watch"), QStringLiteral("video"), QStringLiteral("videos"),
+            QStringLiteral("play"), QStringLiteral("player"), QStringLiteral("episode"), QStringLiteral("movie"),
+            QStringLiteral("live")};
+        const auto parts = page.path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        const bool watchPage = std::any_of(parts.cbegin(), parts.cend(), [](const QString &part) {
+            return watching.contains(part, Qt::CaseInsensitive); });
+        return !named && !watchPage && length > 0 && length < PreviewUs;
+    }
     // Looked up once per entry and name the player gives, not on every
     // position or status change.
     QString icon() const {
