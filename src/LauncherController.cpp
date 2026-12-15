@@ -111,6 +111,11 @@ LauncherController::LauncherController(QQuickView *view,
     connect(&m_release, &QTimer::timeout, this, [this] {
         if (!m_view->isVisible()) m_view->releaseResources();
     });
+    // Search hidden by any way but close, as a launch does, while an
+    // application waits for a file: it is told nothing was chosen.
+    connect(m_view, &QWindow::visibleChanged, this, [this](bool visible) {
+        if (!visible && !m_opening && !m_pick.isEmpty()) endPick(1);
+    });
     m_guestWait.setSingleShot(true);
     m_guestWait.setInterval(GuestWait);
     connect(&m_guestWait, &QTimer::timeout, this, [this] {
@@ -751,6 +756,9 @@ bool LauncherController::leaveFor(const QStringList &settings)
 
 void LauncherController::close()
 {
+    // Put away while an application waits for a file: it is told nothing
+    // was chosen.
+    if (!m_pick.isEmpty()) endPick(1);
     m_opening = false;
     m_guestWait.stop();
     m_whenShown.clear();
@@ -761,6 +769,88 @@ void LauncherController::close()
     m_runnerManager->matchSessionComplete();
     m_view->hide();
     finishOrDeferQuit();
+}
+
+void LauncherController::pickFiles(const QVariantMap &request)
+{
+    const QString handle = request.value(QStringLiteral("handle")).toString();
+    if (handle.isEmpty()) return;
+    if (!m_pick.isEmpty()) endPick(1);
+    if (!m_fileBrowser) {
+        Q_EMIT pickAnswered(handle, 2, {}, -1);
+        return;
+    }
+    m_pick = request;
+    const bool folders = request.value(QStringLiteral("directory")).toBool();
+    m_fileBrowser->setPicking(true, folders);
+    choosePickFilter(request.value(QStringLiteral("filter"), -1).toInt());
+    Q_EMIT pickChanged();
+    // Always Search's own Files sheet, even while Files has a window.
+    if (!openOrOpening()) open();
+    whenShown([this, handle] {
+        if (m_pick.value(QStringLiteral("handle")).toString() != handle) return;
+        const QString folder = m_pick.value(QStringLiteral("folder")).toString();
+        if (!folder.isEmpty()) m_fileBrowser->navigate(folder);
+        // Trash and a search are no place to save, so Home stands in.
+        else if (m_pick.value(QStringLiteral("kind")).toString() != QLatin1String("open")
+                     ? !m_fileBrowser->inFolder() : m_fileBrowser->placeKind() == QLatin1String("trash"))
+            m_fileBrowser->navigate(QDir::homePath());
+        Q_EMIT drawerRequested(QStringLiteral("files"));
+    });
+}
+
+void LauncherController::withdrawPick(const QString &handle)
+{
+    if (m_pick.value(QStringLiteral("handle")).toString() != handle) return;
+    m_pick.clear();
+    if (m_fileBrowser) m_fileBrowser->setPicking(false);
+    Q_EMIT pickChanged();
+    if (openOrOpening()) close();
+}
+
+void LauncherController::finishPick(const QStringList &paths, int filter)
+{
+    if (m_pick.isEmpty() || paths.isEmpty()) return;
+    endPick(0, paths, filter);
+    close();
+}
+
+void LauncherController::cancelPick()
+{
+    if (m_pick.isEmpty()) return;
+    endPick(1);
+    close();
+}
+
+void LauncherController::choosePickFilter(int filter)
+{
+    if (!m_fileBrowser || m_pick.isEmpty()) return;
+    const QVariantList filters = m_pick.value(QStringLiteral("filters")).toList();
+    if (filter < 0 || filter >= filters.size()) {
+        m_fileBrowser->setAccepted({}, {});
+        filter = -1;
+    } else {
+        const QVariantMap chosen = filters.at(filter).toMap();
+        m_fileBrowser->setAccepted(chosen.value(QStringLiteral("patterns")).toStringList(),
+                                   chosen.value(QStringLiteral("mimeTypes")).toStringList());
+    }
+    if (m_pick.value(QStringLiteral("filter")).toInt() == filter) return;
+    m_pick.insert(QStringLiteral("filter"), filter);
+    Q_EMIT pickChanged();
+}
+
+bool LauncherController::pickTaken(const QString &path) const
+{
+    return QFileInfo::exists(path);
+}
+
+void LauncherController::endPick(uint response, const QStringList &paths, int filter)
+{
+    const QString handle = m_pick.value(QStringLiteral("handle")).toString();
+    m_pick.clear();
+    if (m_fileBrowser) m_fileBrowser->setPicking(false);
+    Q_EMIT pickChanged();
+    Q_EMIT pickAnswered(handle, response, paths, filter);
 }
 
 void LauncherController::carryOut(const QStringList &paths, const QRectF &sheet, QObject *from)

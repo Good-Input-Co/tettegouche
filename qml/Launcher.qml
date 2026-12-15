@@ -60,6 +60,11 @@ Item {
     readonly property bool notesGrowing: modeGrowing && modeShown === "notes"
     readonly property bool notesHandoff: modeHandoff && modeShown === "notes"
     property bool filesMode: false
+    // An application's Open or Save that Files answers: Search shows only
+    // Files, with what the application wants on its top line in place of
+    // the modes.
+    readonly property var pick: root.launcherController.pick
+    readonly property bool picking: !!root.pick && !!root.pick.handle
     // Search's Helpers chip: its first screen shows every Helper Split Rock's
     // Core lists, and what is typed there finds only Helpers. Offered only
     // while Core lists some.
@@ -806,7 +811,9 @@ Item {
         })
     }
     function goBack() {
-        if (root.choosingFolder) root.cancelFolder()
+        // Choosing for an application, there is nothing to go back to.
+        if (root.picking) root.launcherController.cancelPick()
+        else if (root.choosingFolder) root.cancelFolder()
         else {
             root.setDrawerOpen(false)
             if (root.modeOpen) root.closeMode()
@@ -1395,6 +1402,15 @@ Item {
             }
             const files = mode === "files"
             if (files && !root.fileBrowser) return
+            // An application asks for a file: Files at Search's own size,
+            // whatever was open.
+            if (files && root.picking) {
+                if (root.modeOpen) root.closeMode()
+                if (!root.drawerOpen || !root.filesMode) root.setDrawerOpen(true, "files")
+                root.launcherController.setDrawerExpanded(false)
+                root.openedStraight = "files"
+                return
+            }
             if (root.drawerOpen && root.filesMode === files) root.launcherController.close()
             else {
                 root.setDrawerOpen(true, files ? "files" : "apps")
@@ -1826,7 +1842,7 @@ Item {
                 DragHandler {
                     id: drawerDrag
                     property string gestureMode: "apps"
-                    enabled: root.drawerOpen
+                    enabled: root.drawerOpen && !root.picking
                     margin: 4
                     target: null
                     xAxis.enabled: false
@@ -1897,6 +1913,11 @@ Item {
                     card: !root.launcherController.drawerExpanded
                     keysReach: root.keysReach
                     carryArea: sheet
+                    pick: root.picking ? root.pick : null
+                    taken: path => root.launcherController.pickTaken(path)
+                    onPicked: (paths, filter) => root.launcherController.finishPick(paths, filter)
+                    onPickCancelled: root.launcherController.cancelPick()
+                    onPickFilterChosen: filter => root.launcherController.choosePickFilter(filter)
                     onCarryOut: paths => {
                         const at = sheet.mapToItem(null, 0, 0)
                         root.launcherController.carryOut(paths, Qt.rect(at.x, at.y, sheet.width, sheet.height))

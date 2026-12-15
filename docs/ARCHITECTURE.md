@@ -79,6 +79,14 @@ name until it quits, and leaves after five seconds if no request has shown it.
 If a launcher already runs, the process D-Bus starts forwards each request to it
 and leaves after three idle seconds.
 
+Every launcher also takes `org.freedesktop.impl.portal.desktop.tettegouche`,
+the desktop portal's file chooser, at `/org/freedesktop/portal/desktop`. With
+none running, D-Bus starts one hidden with `--portal`, which then waits ready as
+`--ready` does. One that finds a launcher already running leaves when that
+launcher answers under the name; a launcher from before the file chooser, as
+runs just after an update, is asked to leave once hidden and idle, and the
+process D-Bus started takes its place. Each request's reply is held until Files answers it.
+
 The launcher is a top-layer surface, not an overlay one. KWin keeps the
 on-screen keyboard in the overlay layer; an overlay launcher mapped after it
 would stack above the keys, and its full-screen backdrop would take every touch

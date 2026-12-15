@@ -116,6 +116,7 @@ add_library(tettegouche-launcher STATIC
     src/FileDetails.cpp src/FileDetails.h
     src/FileThumbnails.cpp src/FileThumbnails.h
     src/TransferActivityBridge.cpp src/TransferActivityBridge.h
+    src/FileChooserPortal.cpp src/FileChooserPortal.h
 )
 target_include_directories(tettegouche-launcher PUBLIC src)
 target_link_libraries(tettegouche-launcher PUBLIC
@@ -242,6 +243,15 @@ install(PROGRAMS data/io.github.carlsonjm.Tettegouche.desktop data/io.github.car
 configure_file(data/org.freedesktop.FileManager1.service.in org.freedesktop.FileManager1.service @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.FileManager1.service
         DESTINATION ${KDE_INSTALL_DATADIR}/tettegouche)
+# The file chooser for applications' Open and Save, offered the same way: its
+# service and the desktop portal's file for it are installed aside, and the
+# product places them, with the portal setting that names Tettegouche for the
+# file chooser.
+configure_file(data/org.freedesktop.impl.portal.desktop.tettegouche.service.in
+               org.freedesktop.impl.portal.desktop.tettegouche.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.tettegouche.service
+        data/tettegouche.portal
+        DESTINATION ${KDE_INSTALL_DATADIR}/tettegouche)
 # Widget Explorer prefers an icon named after the plugin ID over metadata.Icon.
 # The live panel dimple is drawn independently in applet/main.qml.
 install(FILES assets/co.goodinput.tettegouche-logo.png
@@ -365,6 +375,12 @@ if(BUILD_TESTING)
         --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:launcher-controller-test>)
     set_tests_properties(launcher-controller-test PROPERTIES TIMEOUT 60
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+    qt_add_executable(file-chooser-portal-test tests/FileChooserPortalTest.cpp)
+    target_link_libraries(file-chooser-portal-test PRIVATE tettegouche-launcher Qt6::Test)
+    # A private bus: the portal takes its name there, never on the desktop's.
+    add_test(NAME file-chooser-portal-test COMMAND dbus-run-session
+        --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:file-chooser-portal-test>)
+    set_tests_properties(file-chooser-portal-test PROPERTIES TIMEOUT 60)
     qt_add_executable(saved-sites-test tests/SavedSitesTest.cpp src/SavedSites.cpp src/SavedSites.h)
     target_include_directories(saved-sites-test PRIVATE src)
     target_link_libraries(saved-sites-test PRIVATE Qt6::Core Qt6::Test)

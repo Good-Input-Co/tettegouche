@@ -5,6 +5,11 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Files can be the system's file picker: where the desktop portal's settings
+  name Tettegouche, an application's Open or Save opens Search on Files, its
+  top line saying what the application wants and for which application, with
+  the application's file types in a pill, the name to save as, and Cancel
+  with Open or Save. Saving over a file asks first.
 - Recent-file cards in Search give their two lines the room their font needs,
   so the last line is no longer cut off at the card's foot.
 - In Files, drives in the places take the icon theme's one-colour drawing in

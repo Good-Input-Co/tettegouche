@@ -7,6 +7,7 @@
 #include "AskClient.h"
 #include "CoreFactProvider.h"
 #include "FileBrowser.h"
+#include "FileChooserPortal.h"
 #include "FileDetails.h"
 #include "FileThumbnails.h"
 #include "LauncherController.h"
@@ -34,6 +35,7 @@
 
 #include <QCursor>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QElapsedTimer>
 #include <QFile>
@@ -191,6 +193,34 @@ bool forwardOrTakeOver(QLockFile &lock, const QString &method, const QVariantLis
     return false;
 }
 
+// Started by D-Bus to answer as the file chooser while another process holds
+// the launcher's lock. A launcher answers under that name itself, and one
+// still starting soon will; one from before the file chooser, as runs just
+// after an update, never will. That one is asked to leave, which it does once
+// hidden and idle, and this process takes its place. True when the lock was
+// taken and this process is now the launcher.
+bool takeOverAsFileChooser(QLockFile &lock)
+{
+    QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
+    const QString name = QString::fromLatin1(FileChooserPortal::ServiceName);
+    const auto answered = [bus, &name] { return bus && bus->isServiceRegistered(name).value(); };
+    QElapsedTimer waited;
+    waited.start();
+    while (waited.elapsed() < 2000) {
+        if (answered()) return false;
+        if (lock.tryLock(0)) return true;
+        QThread::msleep(100);
+    }
+    launcherCall(QStringLiteral("leaveFor"), {QStringList{QStringLiteral("--portal")}});
+    waited.restart();
+    while (waited.elapsed() < 10000) {
+        if (lock.tryLock(0)) return true;
+        if (answered()) return false;
+        QThread::msleep(100);
+    }
+    return false;
+}
+
 // The words after a flag such as --modes=apps,files, in order.
 QStringList listAfter(const QStringList &arguments, const QString &flag)
 {
@@ -331,6 +361,9 @@ int main(int argc, char **argv)
     const bool fileManager = arguments.contains(QStringLiteral("--file-manager"));
     // Started as Plasma starts, to wait hidden for the first touch.
     const bool ready = arguments.contains(QStringLiteral("--ready"));
+    // Started by D-Bus to answer an application's Open or Save, hidden
+    // until the request comes.
+    const bool portal = arguments.contains(QStringLiteral("--portal"));
 
     const QByteArray runtime = qgetenv("XDG_RUNTIME_DIR");
     QLockFile instanceLock(QString::fromLocal8Bit(runtime)
@@ -340,21 +373,25 @@ int main(int argc, char **argv)
         if (fileManager) return answerForRunningLauncher(application);
         // One already runs, or is on its way: it is the one kept ready.
         if (ready) return 0;
-        QString method = toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle");
-        QVariantList request;
-        if (!showFile.isEmpty()) { method = QStringLiteral("showFile"); request = {showFile}; }
-        else if (!folder.isEmpty()) { method = QStringLiteral("showFolder"); request = {folder}; }
-        else if (filesWindow) method = QStringLiteral("openFilesWindow");
-        else if (!drive.isEmpty()) { method = QStringLiteral("showDrive"); request = {drive}; }
-        else if (!reveal.isEmpty()) { method = QStringLiteral("revealItems"); request = {reveal}; }
-        else if (!properties.isEmpty()) { method = QStringLiteral("showItemProperties"); request = {QStringList{properties}}; }
-        else if (!drawer.isEmpty()) { method = QStringLiteral("openDrawer"); request = {drawer}; }
-        else if (!typed.isEmpty()) { method = QStringLiteral("typeToSearch"); request = {typed}; }
-        // This forwarding process exits once its request is delivered: it
-        // waits for delivery, not an asynchronous call whose connection may
-        // disappear before dispatch. A launcher on its way out lets go of the
-        // lock; this process then takes its place.
-        if (!forwardOrTakeOver(instanceLock, method, request)) return 0;
+        if (portal) {
+            if (!takeOverAsFileChooser(instanceLock)) return 0;
+        } else {
+            QString method = toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle");
+            QVariantList request;
+            if (!showFile.isEmpty()) { method = QStringLiteral("showFile"); request = {showFile}; }
+            else if (!folder.isEmpty()) { method = QStringLiteral("showFolder"); request = {folder}; }
+            else if (filesWindow) method = QStringLiteral("openFilesWindow");
+            else if (!drive.isEmpty()) { method = QStringLiteral("showDrive"); request = {drive}; }
+            else if (!reveal.isEmpty()) { method = QStringLiteral("revealItems"); request = {reveal}; }
+            else if (!properties.isEmpty()) { method = QStringLiteral("showItemProperties"); request = {QStringList{properties}}; }
+            else if (!drawer.isEmpty()) { method = QStringLiteral("openDrawer"); request = {drawer}; }
+            else if (!typed.isEmpty()) { method = QStringLiteral("typeToSearch"); request = {typed}; }
+            // This forwarding process exits once its request is delivered: it
+            // waits for delivery, not an asynchronous call whose connection may
+            // disappear before dispatch. A launcher on its way out lets go of the
+            // lock; this process then takes its place.
+            if (!forwardOrTakeOver(instanceLock, method, request)) return 0;
+        }
     }
 
     const QStringList runners = applicationRunnerIds();
@@ -636,6 +673,16 @@ int main(int argc, char **argv)
         else if (method == QLatin1String("revealItems")) controller.revealItems(locations);
         else if (method == QLatin1String("showItemProperties")) controller.showItemProperties(locations);
     });
+    // Every launcher answers as the file chooser under its own name, which
+    // the desktop portal uses only where its settings name Tettegouche for
+    // it; with no launcher running, D-Bus starts one with --portal.
+    FileChooserPortal fileChooser([&controller](const QVariantMap &request) { controller.pickFiles(request); },
+                                  [&controller](const QString &handle) { controller.withdrawPick(handle); });
+    QObject::connect(&controller, &LauncherController::pickAnswered, &fileChooser,
+                     [&fileChooser](const QString &handle, uint response, const QStringList &paths, int filter) {
+        fileChooser.answer(handle, response, paths, filter);
+    });
+    if (!fileChooser.publish(session)) qInfo("tettegouche: another program answers as the file chooser");
     if (fileManager) {
         session.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), &fileManagerService,
                                QDBusConnection::ExportScriptableSlots);
@@ -643,7 +690,7 @@ int main(int argc, char **argv)
         QTimer::singleShot(5000, &controller, &LauncherController::leaveIfUnused);
     }
 
-    QTimer::singleShot(0, &controller, [&controller, showFile, drawer, folder, filesWindow, drive, reveal, properties, fileManager, toType, typed, ready] {
+    QTimer::singleShot(0, &controller, [&controller, showFile, drawer, folder, filesWindow, drive, reveal, properties, fileManager, toType, typed, ready, portal] {
         if (!showFile.isEmpty()) controller.showFile(showFile);
         else if (!folder.isEmpty()) controller.showFolder(folder);
         else if (filesWindow) controller.openFilesWindow();
@@ -653,7 +700,7 @@ int main(int argc, char **argv)
         else if (!drawer.isEmpty()) controller.openDrawer(drawer);
         else if (!typed.isEmpty()) controller.typeToSearch(typed);
         else if (toType) controller.toggleToType();
-        else if (ready) controller.warmUp();
+        else if (ready || portal) controller.warmUp();
         else if (!fileManager) controller.open();
     });
     const int result = application.exec();

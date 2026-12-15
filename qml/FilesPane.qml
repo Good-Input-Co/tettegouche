@@ -36,6 +36,68 @@ Item {
     // a drag another application can take.
     property Item carryArea: null
     signal carryOut(var paths)
+    // An application's Open or Save that Files answers, as Search's
+    // controller gives it (FileChooserPortal::readRequest), or null. The
+    // bottom row then offers the types it accepts, a name to save as, and
+    // Cancel with Open or Save; opening a file picks it.
+    property var pick: null
+    readonly property bool picking: !!pick && !!pick.handle
+    readonly property bool saving: picking && pick.kind === "save"
+    readonly property bool choosingFolder: picking && !!pick.directory
+    // Whether a path is taken, asked before Save replaces it.
+    property var taken: null
+    signal picked(var paths, int filter)
+    signal pickCancelled()
+    signal pickFilterChosen(int filter)
+    function entryFor(path) { return pane.browser ? pane.browser.entries.find(e => e.path === path) : undefined }
+    // The files chosen, never a folder, or the folder to choose.
+    readonly property var pickedFiles: (pane.selectedPaths || []).filter(p => { const e = pane.entryFor(p); return !!e && !e.directory })
+    readonly property string pickedFolder: {
+        if (!pane.choosingFolder || !pane.browser) return ""
+        const e = pane.entryFor(pane.selectedPath)
+        return e && e.directory ? e.path : pane.browser.folder
+    }
+    readonly property bool canAcceptPick: !pane.picking ? false
+        : pane.saving ? saveName.text.trim().length > 0 && !!pane.browser && pane.browser.inFolder
+        : pane.choosingFolder ? pane.pickedFolder.length > 0
+        : pane.pickedFiles.length > 0
+    function acceptPick() {
+        if (!pane.canAcceptPick) return
+        const filter = pane.pick.filter === undefined ? -1 : pane.pick.filter
+        if (pane.saving) {
+            const name = saveName.text.trim()
+            if (name.indexOf("/") >= 0) return
+            const path = pane.browser.folder.replace(/\/$/, "") + "/" + name
+            // A name already there is replaced only once the person says so.
+            if (pane.taken && pane.taken(path)) { replaceConfirm.path = path; replaceConfirm.open(); return }
+            pane.picked([path], filter)
+        } else if (pane.choosingFolder) {
+            pane.picked([pane.pickedFolder], -1)
+        } else {
+            pane.picked(pane.pick.multiple ? pane.pickedFiles : [pane.pickedFiles[0]], filter)
+        }
+    }
+    // The name to save as, chosen up to its ending so typing replaces the
+    // name and keeps the type.
+    function startName(name) {
+        saveName.text = name || ""
+        const dot = saveName.text.lastIndexOf(".")
+        saveName.select(0, dot > 0 ? dot : saveName.text.length)
+    }
+    onPickChanged: {
+        const p = pane.pick
+        if (!p || p.kind !== "save" || p.handle === startedFor) return
+        startedFor = p.handle
+        startName(p.name)
+        Qt.callLater(saveName.forceActiveFocus)
+    }
+    property string startedFor: ""
+    // A file chosen while saving lends its name.
+    onSelectedPathChanged: {
+        if (!pane.saving || !pane.selectedPath) return
+        const e = pane.entryFor(pane.selectedPath)
+        if (e && !e.directory) pane.startName(e.name)
+    }
     // Files another application is carrying over Files, and where they
     // would be copied: a folder under them, else the folder shown.
     property bool incoming: false
@@ -453,6 +515,96 @@ Item {
             Accessible.name: words.i18n("Show hidden files")
             onTriggered: pane.browser.hidden = !pane.browser.hidden
         }
+    }
+    // The bottom row's buttons while choosing for an application: a pill
+    // 40 high, Ghost White for Open or Save, the mode key's wash otherwise.
+    component PickButton: Item {
+        id: pickButton
+        property string label
+        property bool main: false
+        property bool chevron: false
+        signal activated()
+        implicitWidth: pickLabel.implicitWidth + (chevron ? 42 : 32)
+        implicitHeight: 40
+        Layout.preferredWidth: implicitWidth
+        Layout.preferredHeight: 40
+        opacity: enabled ? 1 : 0.45
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: if (enabled) activated()
+        Keys.onReturnPressed: if (enabled) activated()
+        Keys.onEnterPressed: if (enabled) activated()
+        Keys.onSpacePressed: if (enabled) activated()
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: pickButton.main
+                ? (pickTap.pressed ? tone.lightPressed : tone.mainFill)
+                : (pickTap.pressed ? tone.controlPressed : pickHover.hovered ? Qt.tint(tone.modeKeyFill, tone.modeHover) : tone.modeKeyFill)
+            border.width: pickButton.activeFocus ? 1.5 : 0
+            border.color: tone.focusRing
+        }
+        Text {
+            id: pickLabel
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            text: pickButton.label
+            color: pickButton.main ? tone.mainText : tone.text
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+        }
+        SuiteIcon {
+            visible: pickButton.chevron
+            glyph: "chevron-down"
+            width: 14
+            height: 14
+            x: parent.width - 16 - width / 2 - 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        HoverHandler {
+            id: pickHover
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+            cursorShape: Qt.PointingHandCursor
+        }
+        TapHandler {
+            id: pickTap
+            enabled: pickButton.enabled
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: pickButton.activated()
+        }
+    }
+    // The types an application takes, chosen from the type pill.
+    SheetMenu {
+        id: typeMenu
+        objectName: "files-pick-types"
+        bounds: pane
+        bottomMargin: pane.keysReach
+        keysReach: pane.keysReach
+        Repeater {
+            model: pane.picking && pane.pick.filters ? pane.pick.filters : []
+            SheetMenuItem {
+                required property var modelData
+                required property int index
+                menu: typeMenu
+                width: parent ? parent.width : implicitWidth
+                text: modelData.name
+                checkable: true
+                checked: !!pane.pick && pane.pick.filter === index
+                onTriggered: pane.pickFilterChosen(index)
+            }
+        }
+    }
+    // Saving over a file already there is said plainly first.
+    SheetConfirm {
+        id: replaceConfirm
+        objectName: "files-pick-replace"
+        property string path: ""
+        readonly property string name: path.split("/").pop()
+        title: words.i18n("Replace “%1”?", name)
+        body: words.i18n("A file with this name is already in this folder. Saving replaces it.")
+        action: words.i18n("Replace")
+        onAccepted: pane.picked([path], pane.pick && pane.pick.filter !== undefined ? pane.pick.filter : -1)
     }
     // The folder's order, opened from the actions sheet where it was.
     SheetMenu {
@@ -1268,12 +1420,12 @@ Item {
                     PillAction { objectName: "search-inside"; text: words.i18n("Search inside folders"); visible: pane.browser && pane.browser.searchOffered && !(pane.selectedPaths && pane.selectedPaths.length>0); onClicked: pane.browser.searchInside(pane.browser.filter) }
                     // While files are chosen, what can be done with them.
                     PillAction { objectName: "done-selecting"; text: words.i18nc("stop choosing several files", "Done"); Accessible.name: words.i18n("Done selecting"); visible: pane.browser && pane.browser.selecting; onClicked: pane.clearSelection() }
-                    PillAction { objectName: "selection-restore"; text: words.i18n("Restore"); visible: pane.inTrash && pane.selectedPaths.length>0; onClicked: pane.browser.restoreSelected() }
-                    PillAction { objectName: "selection-delete"; text: words.i18n("Delete for good"); visible: pane.inTrash && pane.selectedPaths.length>0; onClicked: deleteConfirm.open() }
-                    PillAction { objectName: "selection-copy"; text: words.i18n("Copy"); visible: !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: pane.browser.copySelected() }
-                    PillAction { objectName: "selection-cut"; text: words.i18n("Cut"); visible: !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: pane.browser.cutSelected() }
-                    PillAction { objectName: "selection-rename"; text: words.i18n("Rename"); visible: !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length===1; onClicked: pane.renameForm() }
-                    PillAction { objectName: "selection-trash"; text: words.i18n("Move to Trash"); visible: !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: trashConfirm.open() }
+                    PillAction { objectName: "selection-restore"; text: words.i18n("Restore"); visible: !pane.picking && pane.inTrash && pane.selectedPaths.length>0; onClicked: pane.browser.restoreSelected() }
+                    PillAction { objectName: "selection-delete"; text: words.i18n("Delete for good"); visible: !pane.picking && pane.inTrash && pane.selectedPaths.length>0; onClicked: deleteConfirm.open() }
+                    PillAction { objectName: "selection-copy"; text: words.i18n("Copy"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: pane.browser.copySelected() }
+                    PillAction { objectName: "selection-cut"; text: words.i18n("Cut"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: pane.browser.cutSelected() }
+                    PillAction { objectName: "selection-rename"; text: words.i18n("Rename"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length===1; onClicked: pane.renameForm() }
+                    PillAction { objectName: "selection-trash"; text: words.i18n("Move to Trash"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: trashConfirm.open() }
                     Item {
                         objectName: "file-operation-status"
                         Layout.minimumWidth: 0
@@ -1303,12 +1455,12 @@ Item {
                         }
                     }
                     // Paste only while something waits on the clipboard.
-                    PillAction { objectName: "paste-here"; text: words.i18n("Paste"); visible: pane.browser && pane.browser.canPaste && pane.browser.canWrite && !(pane.selectedPaths && pane.selectedPaths.length>0); enabled: pane.browser && !pane.browser.busy; onClicked: pane.browser.paste() }
+                    PillAction { objectName: "paste-here"; text: words.i18n("Paste"); visible: !pane.picking && pane.browser && pane.browser.canPaste && pane.browser.canWrite && !(pane.selectedPaths && pane.selectedPaths.length>0); enabled: pane.browser && !pane.browser.busy; onClicked: pane.browser.paste() }
                     // With files chosen, their own menu.
                     PillAction {
                         id: moreActions
                         objectName: "more-actions"
-                        visible: pane.selectedPaths && pane.selectedPaths.length > 0
+                        visible: !pane.picking && pane.selectedPaths && pane.selectedPaths.length > 0
                         text: words.i18n("More actions")
                         glyph: "shuffle-more"; Accessible.name: text
                         Layout.preferredWidth: 42
@@ -1686,6 +1838,16 @@ Item {
                         onTapped: {
                             if(held)return
                             if(pane.browser.selecting) { pane.browser.toggleSelected(modelData.path); return }
+                            // Choosing for an application, a tap picks a file out
+                            // and a second tap on it opens it, as a double-click
+                            // does; a folder still opens at once.
+                            if(pane.picking && !modelData.directory) {
+                                const again=pane.selectedPath===modelData.path && Date.now()-pane.openedAt<Qt.styleHints.mouseDoubleClickInterval
+                                pane.browser.selectedPath=modelData.path
+                                pane.openedAt=Date.now()
+                                if(again)pane.browser.openSelected()
+                                return
+                            }
                             if(Date.now()-pane.openedAt<Qt.styleHints.mouseDoubleClickInterval)return
                             pane.browser.selectedPath=modelData.path
                             pane.openedAt=Date.now()
@@ -1796,7 +1958,7 @@ Item {
                 // choosing a file in the bottom row never shrinks the grid
                 // under the pointer, hiding that file or taking the second
                 // click of a double-click.
-                visible: !pane.compact
+                visible: !pane.compact && !pane.picking
                 readonly property bool chosen: pane.selectedPath.length > 0 || (!!pane.selectedPaths && pane.selectedPaths.length > 0)
                 Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
                 PillAction {
@@ -1806,6 +1968,85 @@ Item {
                     text: pane.browser && pane.browser.opening ? words.i18n("Opening…") : words.i18n("Open")
                     enabled: parent.chosen && pane.selectedPath.length>0 && !pane.browser.busy && !pane.browser.opening
                     onClicked: pane.browser.openSelected()
+                }
+            }
+            // Choosing for an application: the types it takes and the file
+            // picked, or the name to save as, then Cancel and Open or Save.
+            RowLayout {
+                id: pickRow
+                objectName: "files-pick-row"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 40
+                Layout.topMargin: 4
+                visible: pane.picking
+                spacing: 8
+                readonly property var filters: pane.picking && pane.pick.filters ? pane.pick.filters : []
+                readonly property int filter: pane.picking && pane.pick.filter !== undefined ? pane.pick.filter : -1
+                PickButton {
+                    id: typePill
+                    objectName: "files-pick-type"
+                    visible: !pane.saving && !pane.choosingFolder && pickRow.filters.length > 0
+                    label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")
+                    chevron: pickRow.filters.length > 1
+                    enabled: pickRow.filters.length > 1
+                    Accessible.role: Accessible.ButtonMenu
+                    onActivated: typeMenu.openUnder(typePill)
+                }
+                Text {
+                    objectName: "files-pick-name"
+                    visible: !pane.saving
+                    Layout.fillWidth: true
+                    Layout.leftMargin: typePill.visible ? 6 : 0
+                    text: pane.choosingFolder ? (pane.pickedFolder.length ? pane.pickedFolder.split("/").pop() || "/" : "")
+                        : pane.pickedFiles.length > 1 ? words.i18np("1 chosen", "%1 chosen", pane.pickedFiles.length)
+                        : pane.pickedFiles.length ? pane.pickedFiles[0].split("/").pop() : ""
+                    elide: Text.ElideMiddle
+                    color: tone.secondaryText
+                    font.pixelSize: 14
+                }
+                Rectangle {
+                    objectName: "files-pick-field"
+                    visible: pane.saving
+                    Layout.fillWidth: true
+                    Layout.rightMargin: 2
+                    Layout.preferredHeight: 40
+                    radius: height / 2
+                    color: tone.fieldFill
+                    TextInput {
+                        id: saveName
+                        objectName: "files-pick-save-name"
+                        anchors.fill: parent
+                        anchors.leftMargin: 18
+                        anchors.rightMargin: 18
+                        verticalAlignment: TextInput.AlignVCenter
+                        clip: true
+                        // As the name is chosen up to its ending, the name is
+                        // bright and the ending it keeps dim; no wash behind.
+                        color: selectedText.length > 0 ? tone.secondaryText : tone.text
+                        selectionColor: "transparent"
+                        selectedTextColor: tone.text
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                        selectByMouse: true
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: words.i18n("Name")
+                        Keys.onReturnPressed: pane.acceptPick()
+                        Keys.onEnterPressed: pane.acceptPick()
+                    }
+                }
+                PickButton {
+                    objectName: "files-pick-cancel"
+                    label: words.i18n("Cancel")
+                    onActivated: pane.pickCancelled()
+                }
+                PickButton {
+                    objectName: "files-pick-accept"
+                    label: pane.picking && pane.pick.accept ? pane.pick.accept
+                        : pane.saving || (pane.picking && pane.pick.kind === "saveFiles") ? words.i18n("Save")
+                        : pane.choosingFolder ? words.i18n("Choose") : words.i18n("Open")
+                    main: true
+                    enabled: pane.canAcceptPick
+                    onActivated: pane.acceptPick()
                 }
             }
         }
@@ -1844,6 +2085,13 @@ Item {
             }
         }
         function onApplicationChoiceNeeded(path) { pane.showOpenWith(path) }
+        // A file opened while choosing for an application is the one
+        // chosen; saving, its name is the name to save as.
+        function onPickRequested(paths) {
+            if (!pane.picking || pane.choosingFolder) return
+            if (pane.saving) { pane.startName(paths[0].split("/").pop()); pane.acceptPick(); return }
+            pane.picked(pane.pick.multiple ? paths : [paths[0]], pane.pick.filter === undefined ? -1 : pane.pick.filter)
+        }
     }
     Rectangle {
         objectName: "files-drag-label"
