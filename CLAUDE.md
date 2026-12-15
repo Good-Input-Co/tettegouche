@@ -7,4 +7,4 @@
 - `src/KadunceClient.h` names Kadunce's D-Bus interface, `co.goodinput.Kadunce`,
   for every call Search makes to it. Changing that namespace is coordinated
   across all the suite's repositories and versioned, never a local cleanup.
-- `./verify.sh` needs a local session with the Qt and KDE development stack.
+- `tests/verify.sh` needs a local session with the Qt and KDE development stack.
