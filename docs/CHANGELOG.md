@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Switching between Notes and Apps or Files no longer bounces: the field
+  and what is under it stay put on the way.
 - Search is one width in every state: resting with the field alone it no
   longer starts narrower and widens when a mode opens. Files and Apps rows
   lose their spare air at every zoom (Files 132 to 116, Apps 136 to 118 at

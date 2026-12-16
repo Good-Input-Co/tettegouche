@@ -44,7 +44,9 @@ Rectangle {
     readonly property real restY: idle && !firstRow.fits && !launcher.helpersShown && !launcher.peopleShown
         ? Math.max(0, Math.round((parent.height - height) / 2)) : 0
     x: 0
-    y: Math.round(restY * (1 - launcher.drawerProgress) * (1 - launcher.modeProgress))
+    // Whichever of a drawer and a mode is further open holds it up, so
+    // passing from one to the other (Files to Notes) never dips it.
+    y: Math.round(restY * (1 - Math.max(launcher.drawerProgress, launcher.modeProgress)))
     Behavior on y {
         enabled: (launcher.drawerProgress <= 0 || launcher.drawerProgress >= 1)
             && (launcher.modeProgress <= 0 || launcher.modeProgress >= 1)
