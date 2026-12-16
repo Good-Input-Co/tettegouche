@@ -112,6 +112,9 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: words.i18n("Clear search")
         Accessible.onPressAction: { launcher.searchEngaged = true; query.text = ""; query.forceActiveFocus() }
+        QQC2.ToolTip.visible: clearHover.hovered && visible
+        QQC2.ToolTip.text: words.i18n("Clear search")
+        QQC2.ToolTip.delay: 600
         anchors.right: parent.right
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter

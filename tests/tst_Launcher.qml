@@ -3632,6 +3632,23 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }
+    // Each window button names itself, and the name is what its tooltip
+    // shows under a pointer: Expand or Make smaller, Pop out by what it
+    // opens, and Close Search.
+    function test_windowButtonsSayTheirNames() {
+        launcher.fileBrowser=filesMock
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        const expand=findChild(launcher,"window-expand")
+        const popOut=findChild(launcher,"window-pop-out")
+        const close=findChild(launcher,"window-close")
+        tryVerify(() => expand.visible && popOut.visible && close.visible)
+        compare(expand.name,"Expand")
+        compare(popOut.name,"Open Files in its own window")
+        compare(close.name,"Close Search")
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
     function test_filesRow() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""

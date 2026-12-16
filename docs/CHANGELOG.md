@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Search's window buttons, Expand, Pop out and Close, and the field's Clear
+  name themselves in a tooltip under a mouse or touchpad.
 - Ask's Helpers stand in the order they are used: the everyday ones first,
   then the now and then, Layouts after Health check. A last tile, Settings,
   opens Shuffle Settings, or System Settings without it.

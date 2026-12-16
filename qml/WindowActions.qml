@@ -4,13 +4,15 @@
 */
 
 import QtQuick
+import QtQuick.Controls as C
 import org.kde.ki18n
 import org.kde.kirigami as Kirigami
 
 // The window's buttons, at the right of Search's row of modes (and of Notes'
 // own header): Expand, which grows Search to fill the screen and brings it back, Pop out,
 // which gives what is open a window of its own, and Close, which puts Search
-// away, last as a window's is. All are round, 30 in a 42 touch, as the eye is.
+// away, last as a window's is. All are round, 30 in a 42 touch, as the eye is,
+// and each says its name in a tooltip under a pointer.
 Row {
     id: actions
     // Names each button for tests and tools: "<prefix>-expand",
@@ -77,6 +79,9 @@ Row {
         }
         Accessible.role: Accessible.Button
         Accessible.name: corner.name
+        C.ToolTip.visible: hover.hovered && corner.visible && corner.name.length > 0
+        C.ToolTip.text: corner.name
+        C.ToolTip.delay: 600
         Accessible.onPressAction: corner.activated()
         Keys.onReturnPressed: corner.activated()
         Keys.onEnterPressed: corner.activated()
