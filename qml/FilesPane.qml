@@ -137,13 +137,16 @@ Item {
     // The place being renamed, by its id.
     property string renamePlaceId: ""
     FontMetrics { id: placeFont }
+    FontMetrics { id: noteFont; font.pixelSize: 13 }
+    // False where Fold is its glyph alone, as Files' own window has it.
+    property bool foldWorded: true
     // Dragged to a width, the places keep it; otherwise they fit their names.
     readonly property real placesOpenWidth: {
         if (browser && browser.placesWidth > 0) return browser.placesWidth
         const places = browser ? browser.places : []
         let widest = 0, eject = false
         for (let i = 0; i < places.length; ++i) {
-            widest = Math.max(widest, placeFont.advanceWidth(places[i].label || ""))
+            widest = Math.max(widest, placeFont.advanceWidth(places[i].label || ""), noteFont.advanceWidth(places[i].note || ""))
             if (places[i].canEject === true) eject = true
         }
         // In from the edge, the icon, the gap to the name, and the eject
@@ -1088,7 +1091,7 @@ Item {
                 // Fold keeps its word while there is room for it and the +
                 // beside it; narrower, it is a circle too.
                 readonly property real labelled: 12 + 18 + 8 + foldLabel.implicitWidth + 16
-                readonly property bool worded: !pane.iconsOnly && width >= 7 + labelled + 4 + 40 + 7
+                readonly property bool worded: pane.foldWorded && !pane.iconsOnly && width >= 7 + labelled + 4 + 40 + 7
                 C.Button {
                     id: fold
                     objectName: "files-places-fold"
