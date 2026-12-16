@@ -1968,24 +1968,26 @@ Item {
                     }
                 }
             }
-            RowLayout {
-                id: openRow
-                objectName: "files-open-row"
-                // Over the grid's foot, not under it: the grid keeps its whole
-                // height. Its words and Open show only once something is
-                // chosen; with nothing chosen, a tap or a double-click opens a
-                // file and the row would offer nothing. The grid's size never
-                // changes as a file is chosen, so choosing one in the bottom
-                // row never moves it from under the pointer or takes the
-                // second click of a double-click, and the grid scrolls far
-                // enough for its last row to clear the row.
-                parent: files
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 42
+            // Over the grid's foot, not under it: it takes no room in the
+            // column, so the grid keeps its whole height. Its words and Open
+            // show only once something is chosen; with nothing chosen, a tap
+            // or a double-click opens a file and the row would offer nothing.
+            // The grid's size never changes as a file is chosen, so choosing
+            // one in the bottom row never moves it from under the pointer or
+            // takes the second click of a double-click, and the grid scrolls
+            // far enough for its last row to clear the row.
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 0
                 z: 2
                 visible: !pane.compact && !pane.picking
+                RowLayout {
+                id: openRow
+                objectName: "files-open-row"
+                width: parent.width
+                height: 42
+                // On the grid's foot, the column's spacing above.
+                y: -height - 12
                 readonly property bool chosen: pane.selectedPath.length > 0 || (!!pane.selectedPaths && pane.selectedPaths.length > 0)
                 Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
                 PillAction {
@@ -1996,6 +1998,7 @@ Item {
                     enabled: parent.chosen && pane.selectedPath.length>0 && !pane.browser.busy && !pane.browser.opening
                     onClicked: pane.browser.openSelected()
                 }
+            }
             }
             // Choosing for an application: the types it takes and the file
             // picked, or the name to save as, then Cancel and Open or Save.

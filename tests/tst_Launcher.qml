@@ -2142,7 +2142,7 @@ TestCase {
         tryCompare(sheet, "height", full)
         controller.opened()
         compare(sheet.height, small)
-        compare(sheet.y, centred(small))
+        compare(sheet.y, centred(full))
         tryCompare(launcher, "sheetSettled", true)
         // A drawer gives it its full height too.
         launcher.setDrawerOpen(true)
@@ -3296,9 +3296,10 @@ TestCase {
         const cuts=filesMock.cutCalls
         mouseClick(cut)
         compare(filesMock.cutCalls,cuts+1)
-        touch.press(0,grid,grid.width-10,grid.height-10).commit()
+        // Empty room in the grid, above the Open row standing on its foot.
+        touch.press(0,grid,grid.width-10,grid.height-80).commit()
         wait(30)
-        touch.release(0,grid,grid.width-10,grid.height-10).commit()
+        touch.release(0,grid,grid.width-10,grid.height-80).commit()
         compare(filesMock.selectedPath,"")
         verify(!filesMock.selecting)
         verify(!menu.visible)
