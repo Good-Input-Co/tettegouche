@@ -86,7 +86,7 @@ Item {
         "health": "heart-pulse",
         "changes": "undo-2",
         "tidy": "folder-down",
-        "connect": "plug",
+        "settings": "settings",
         "restore": "history",
         "community": "users",
         "layouts": "panels-top-left",

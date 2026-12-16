@@ -471,15 +471,27 @@ int main(int argc, char **argv)
             || layoutsTile.value(QStringLiteral("title")).toString() != QStringLiteral("Layouts")
             || !layoutsTile.value(QStringLiteral("more")).toBool()) return 404;
         if (!core.openHelper(QStringLiteral("layouts")) || islands != 2 || !helpersOpened.isEmpty()) return 405;
-        // Where Core lists Connect a device, Layouts comes right after it.
-        const QVariantMap connectTile{{QStringLiteral("id"), QStringLiteral("connect")}, {QStringLiteral("title"), QStringLiteral("Connect a device")},
-            {QStringLiteral("icon"), QStringLiteral("preferences-system-bluetooth")}, {QStringLiteral("keywords"), QStringList{QStringLiteral("connect")}}};
-        core.setCoreActions([&health, &connectTile, &tidy] { return QList<QVariantMap>{health, connectTile, tidy}; },
-                            [&helpersOpened](const QString &id, const QString &) { helpersOpened.append(id); });
-        if (core.helpers().size() != 4 || core.helpers().at(2).toMap().value(QStringLiteral("id")).toString() != QStringLiteral("layouts"))
+        // With a settings app, Settings stands after Health check and Layouts
+        // after it; Shuffle Settings where it is installed.
+        QStringList appsOpened;
+        core.setApplications([](const QString &name) {
+            return name == QLatin1String("systemsettings") ? QVariantMap{{QStringLiteral("id"), QStringLiteral("systemsettings.desktop")}}
+                                                            : QVariantMap();
+        }, [&appsOpened](const QString &id) { appsOpened.append(id); return true; });
+        QStringList order;
+        for (const auto &tile : core.helpers()) order.append(tile.toMap().value(QStringLiteral("id")).toString());
+        if (order != QStringList{QStringLiteral("health"), QStringLiteral("settings"), QStringLiteral("layouts"), QStringLiteral("tidy")})
             return 414;
-        core.setCoreActions([&health, &tidy] { return QList<QVariantMap>{health, tidy}; },
-                            [&helpersOpened](const QString &id, const QString &) { helpersOpened.append(id); });
+        if (!core.openHelper(QStringLiteral("settings")) || appsOpened != QStringList{QStringLiteral("systemsettings.desktop")}
+            || !helpersOpened.isEmpty()) return 415;
+        core.setApplications([](const QString &name) {
+            return name == QLatin1String("co.goodinput.Shuffle.Settings")
+                ? QVariantMap{{QStringLiteral("id"), QStringLiteral("co.goodinput.Shuffle.Settings.desktop")}} : QVariantMap();
+        }, [&appsOpened](const QString &id) { appsOpened.append(id); return true; });
+        if (!core.openHelper(QStringLiteral("settings")) || appsOpened.last() != QStringLiteral("co.goodinput.Shuffle.Settings.desktop"))
+            return 416;
+        core.setApplications({}, {});
+        if (core.helpers().size() != 3 || core.openHelper(QStringLiteral("settings"))) return 417;
         keeps = false;
         if (core.helpers().size() != 2 || core.openHelper(QStringLiteral("layouts")) || islands != 2) return 406;
         keeps = true;

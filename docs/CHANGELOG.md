@@ -6,8 +6,8 @@ history carries the implementation detail.
 ## Unreleased
 
 - Ask's Helpers stand in the order they are used: the everyday ones first,
-  then the now and then, with Layouts after Connect a device, a Helper of
-  Split Rock's with its own plug glyph.
+  then the now and then. A Settings tile after Health check opens Shuffle
+  Settings, or System Settings without it, and Layouts follows it.
 - Where every Helper fits in two rows, Ask shares them evenly between the
   two and widens the tiles to fill Search's width.
 - Ask's field reads "Find a Helper or Ask a question", leading with what

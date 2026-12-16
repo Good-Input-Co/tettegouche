@@ -682,9 +682,8 @@ public:
     }
     // Every upkeep card Core lists, in Core's own order: its id, title, the
     // line under it, its icon and whether Core shows it behind the row's
-    // More. Layouts follows Connect a device where Core lists it, or them
-    // all, behind More, where Core keeps layouts; Quick actions comes last.
-    // None without Core.
+    // More. Settings follows Health check, then Layouts, behind More, where
+    // Core keeps layouts; Quick actions comes last. None without Core.
     QVariantList helpers() const {
         QVariantList listed;
         for (const auto &action : m_coreActions ? m_coreActions() : QList<QVariantMap>{}) {
@@ -696,19 +695,29 @@ public:
                                       {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()},
                                       {QStringLiteral("more"), action.value(QStringLiteral("more")).toBool()}});
         }
-        if (!listed.isEmpty() && m_openLayouts && m_keepsLayouts && m_keepsLayouts()) {
-            // Right after Connect a device, where Core lists it; last
-            // otherwise.
-            qsizetype at = listed.size();
+        // Settings, a door rather than a Helper, stands after Health check:
+        // Shuffle Settings where it is installed, System Settings otherwise.
+        const auto after = [&listed](const QString &id) {
             for (qsizetype i = 0; i < listed.size(); ++i) {
-                if (listed.at(i).toMap().value(QStringLiteral("id")).toString() == QLatin1String("connect")) at = i + 1;
+                if (listed.at(i).toMap().value(QStringLiteral("id")).toString() == id) return i + 1;
             }
-            listed.insert(at, QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
-                                          {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
-                                          {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
-                                          {QStringLiteral("icon"), QString()},
-                                          {QStringLiteral("more"), true}});
-        }
+            return listed.size();
+        };
+        if (!listed.isEmpty() && !settingsApplication().isEmpty())
+            listed.insert(after(QStringLiteral("health")),
+                          QVariantMap{{QStringLiteral("id"), QStringLiteral("settings")},
+                                      {QStringLiteral("title"), i18nc("@title the settings app", "Settings")},
+                                      {QStringLiteral("sub"), i18nc("@info under Settings", "Every setting, in one place")},
+                                      {QStringLiteral("icon"), QString()},
+                                      {QStringLiteral("more"), false}});
+        // Layouts right after Settings, or after them all.
+        if (!listed.isEmpty() && m_openLayouts && m_keepsLayouts && m_keepsLayouts())
+            listed.insert(after(QStringLiteral("settings")),
+                          QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
+                                      {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
+                                      {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
+                                      {QStringLiteral("icon"), QString()},
+                                      {QStringLiteral("more"), true}});
         if (!listed.isEmpty() && m_openQuickActionsIsland)
             listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("quickActions")},
                                       {QStringLiteral("title"), i18nc("@title what Search does from typed words", "Quick actions")},
@@ -728,6 +737,10 @@ public:
             if (!m_openLayouts || !keeps) return false;
             m_openLayouts();
             return true;
+        }
+        if (id == QLatin1String("settings")) {
+            const QString app = settingsApplication();
+            return !app.isEmpty() && m_openApplication && m_openApplication(app);
         }
         if (id == QLatin1String("quickActions")) {
             if (!m_openQuickActionsIsland) return false;
@@ -763,6 +776,17 @@ public:
                          std::function<bool(const QString &)> open) {
         m_findApplication = std::move(find);
         m_openApplication = std::move(open);
+    }
+    // The settings app the Settings tile opens, by its storage id: Shuffle
+    // Settings where it is installed, System Settings otherwise; empty with
+    // neither.
+    QString settingsApplication() const {
+        if (!m_findApplication) return {};
+        for (const auto &name : {QStringLiteral("co.goodinput.Shuffle.Settings"), QStringLiteral("systemsettings")}) {
+            const auto id = m_findApplication(name).value(QStringLiteral("id")).toString();
+            if (!id.isEmpty()) return id;
+        }
+        return {};
     }
     void showWindowsWords(const QString &query) {
         m_windowsWords.removeRows(0, m_windowsWords.rowCount());
