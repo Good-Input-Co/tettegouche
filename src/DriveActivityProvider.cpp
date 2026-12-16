@@ -50,8 +50,10 @@ DriveActivityProvider::DriveActivityProvider(const QDBusConnection &bus, QObject
 void DriveActivityProvider::deviceAdded(const QString &udi) {
     Solid::Device device(udi);
     auto *access = device.as<Solid::StorageAccess>();
-    // A whole drive with no volume to open may be blank.
-    if (!access && udi.startsWith(UDisksBlocks) && device.is<Solid::StorageDrive>()) {
+    // A block device with no volume to open may be a blank disk. Solid gives
+    // a blank one only its Block interface (no StorageDrive, and it calls it
+    // a system device), so UDisks' own Drive decides, in blankDisk.
+    if (!access && udi.startsWith(UDisksBlocks)) {
         checkBlank(udi);
         return;
     }
