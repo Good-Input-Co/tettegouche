@@ -682,8 +682,9 @@ public:
     }
     // Every upkeep card Core lists, in Core's own order: its id, title, the
     // line under it, its icon and whether Core shows it behind the row's
-    // More. Layouts follows them, behind More, where Core keeps layouts, and
-    // Quick actions comes last. None without Core.
+    // More. Layouts follows Connect a device where Core lists it, or them
+    // all, behind More, where Core keeps layouts; Quick actions comes last.
+    // None without Core.
     QVariantList helpers() const {
         QVariantList listed;
         for (const auto &action : m_coreActions ? m_coreActions() : QList<QVariantMap>{}) {
@@ -695,12 +696,19 @@ public:
                                       {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()},
                                       {QStringLiteral("more"), action.value(QStringLiteral("more")).toBool()}});
         }
-        if (!listed.isEmpty() && m_openLayouts && m_keepsLayouts && m_keepsLayouts())
-            listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
-                                      {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
-                                      {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
-                                      {QStringLiteral("icon"), QString()},
-                                      {QStringLiteral("more"), true}});
+        if (!listed.isEmpty() && m_openLayouts && m_keepsLayouts && m_keepsLayouts()) {
+            // Right after Connect a device, where Core lists it; last
+            // otherwise.
+            qsizetype at = listed.size();
+            for (qsizetype i = 0; i < listed.size(); ++i) {
+                if (listed.at(i).toMap().value(QStringLiteral("id")).toString() == QLatin1String("connect")) at = i + 1;
+            }
+            listed.insert(at, QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
+                                          {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
+                                          {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
+                                          {QStringLiteral("icon"), QString()},
+                                          {QStringLiteral("more"), true}});
+        }
         if (!listed.isEmpty() && m_openQuickActionsIsland)
             listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("quickActions")},
                                       {QStringLiteral("title"), i18nc("@title what Search does from typed words", "Quick actions")},

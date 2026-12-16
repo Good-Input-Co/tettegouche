@@ -471,6 +471,15 @@ int main(int argc, char **argv)
             || layoutsTile.value(QStringLiteral("title")).toString() != QStringLiteral("Layouts")
             || !layoutsTile.value(QStringLiteral("more")).toBool()) return 404;
         if (!core.openHelper(QStringLiteral("layouts")) || islands != 2 || !helpersOpened.isEmpty()) return 405;
+        // Where Core lists Connect a device, Layouts comes right after it.
+        const QVariantMap connectTile{{QStringLiteral("id"), QStringLiteral("connect")}, {QStringLiteral("title"), QStringLiteral("Connect a device")},
+            {QStringLiteral("icon"), QStringLiteral("preferences-system-bluetooth")}, {QStringLiteral("keywords"), QStringList{QStringLiteral("connect")}}};
+        core.setCoreActions([&health, &connectTile, &tidy] { return QList<QVariantMap>{health, connectTile, tidy}; },
+                            [&helpersOpened](const QString &id, const QString &) { helpersOpened.append(id); });
+        if (core.helpers().size() != 4 || core.helpers().at(2).toMap().value(QStringLiteral("id")).toString() != QStringLiteral("layouts"))
+            return 414;
+        core.setCoreActions([&health, &tidy] { return QList<QVariantMap>{health, tidy}; },
+                            [&helpersOpened](const QString &id, const QString &) { helpersOpened.append(id); });
         keeps = false;
         if (core.helpers().size() != 2 || core.openHelper(QStringLiteral("layouts")) || islands != 2) return 406;
         keeps = true;

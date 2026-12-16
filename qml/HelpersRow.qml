@@ -50,14 +50,12 @@ Item {
         && labelHeight + allRows * tileHeight + (allRows - 1) * tileGap <= roomHeight
     // The first row, and what waits behind More: those Core marks for it,
     // and any the first row has no room for, More taking the last place.
-    // With room for all, the first row is full and the rest follow it.
+    // With room for all, every tile stands in the list's own order, the
+    // first row full and the rest following it.
     readonly property var split: {
         const first = helpers.filter(h => !h.more)
         const rest = helpers.filter(h => !!h.more)
-        if (allShown) {
-            const all = first.concat(rest)
-            return {first: all.slice(0, perRow), rest: all.slice(perRow)}
-        }
+        if (allShown) return {first: helpers.slice(0, perRow), rest: helpers.slice(perRow)}
         if (rest.length === 0 && first.length <= perRow) return {first: first, rest: []}
         const room = perRow - 1
         return {first: first.slice(0, room), rest: first.slice(room).concat(rest)}
@@ -88,6 +86,7 @@ Item {
         "health": "heart-pulse",
         "changes": "undo-2",
         "tidy": "folder-down",
+        "connect": "plug",
         "restore": "history",
         "community": "users",
         "layouts": "panels-top-left",

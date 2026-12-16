@@ -149,7 +149,9 @@ subtle paper, 96 by 88 and 12 apart, glyph and name centred together in the
 tile. The tiles stand as one block centred under the field, the label over
 its left edge. The first row holds what fits at that
 size; those Core marks for later, any the row has no room for and Layouts,
-where Core keeps layouts, wait behind a last tile, More. More adds rows of
+where Core keeps layouts, wait behind a last tile, More. Layouts stands right
+after Connect a device, where Core lists it, and after them all otherwise;
+where every tile fits, each stands in that order. More adds rows of
 the same tiles under the first, from the block's left edge and 12 apart, as
 many as they take, and turns into Less; the sheet grows to hold them, and each time the
 Helpers show More starts closed. Layouts' tile opens its island in the band,
