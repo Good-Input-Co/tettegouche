@@ -1582,16 +1582,40 @@ Item {
         // The resting clearance, never so low that less than the modes, the
         // field and a little under them would show above the bottom of the room.
         readonly property real clearTop: Math.min(root.restingClear,
-            root.launcherController.availableArea.height - 10 - holdHeight)
-        // Floating, what is below its place down to 10 above the bottom of the
-        // room: growing past it, what it holds scrolls inside.
-        readonly property real roomBelow: root.launcherController.availableArea.y
-            + root.launcherController.availableArea.height - 10 - y
+            root.launcherController.availableArea.height - 10 - Math.min(freeHeight, 160))
+        // Floating, what is below its place down to its lowest line: as far
+        // above the screen's bottom as its top is below the screen's top, so
+        // the space above and below it match, and never within 10 of the
+        // bottom of the room. Resting, a mode or typing all end there, and
+        // what does not fit scrolls inside. Expand fills the room.
+        readonly property real roomBelow: (root.launcherController.drawerExpanded
+                ? root.launcherController.availableArea.y + root.launcherController.availableArea.height - 10
+                : Math.min(root.launcherController.availableArea.y
+                               + root.launcherController.availableArea.height - 10,
+                           root.height - y))
+            - y
+        // With the keys up, what is under the field shows in whole sections
+        // only: the room above the keys ends under the last section it holds
+        // whole, or under the field where it holds none, so a heading never
+        // shows without what it heads. Typing, a mode or a drawer keep their
+        // own scrolling.
+        readonly property bool wholeSections: root.keysUp && resting && firstRow.sections > 0
+            && !root.helpersShown && !root.peopleShown
+        readonly property real fieldOnlyHeight: 2 * root.contentInset + root.modeRowReach + root.fieldHeight
+        readonly property real sectionsChrome: fieldOnlyHeight + firstRow.gap
+        function whole(h, room) {
+            const above = Math.min(h, room)
+            if (!wholeSections || above >= ownHeight - 0.5) return h
+            const reach = firstRow.fitReach(above - sectionsChrome)
+            return reach > 0 ? sectionsChrome + reach : Math.min(h, fieldOnlyHeight)
+        }
         // With the keys up, it keeps its place and its lower edge stops
         // above them. Only keys that would leave less than the modes, the
         // field and a little under it lift it, by no more than that, as they
-        // rise.
-        readonly property real holdHeight: Math.min(freeHeight, 160)
+        // rise; with sections under the field, by as much as the first of
+        // them needs to show whole.
+        readonly property real holdHeight: Math.min(freeHeight,
+            wholeSections ? Math.max(160, sectionsChrome + firstRow.firstReach) : 160)
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
             : root.launcherController.availableArea.x
@@ -1614,10 +1638,10 @@ Item {
                 ? Math.max(1, root.launcherController.availableArea.width - 20)
                 : Math.min(small ? smallWidth : universalWidth, root.launcherController.availableArea.width - 40)
         readonly property real targetHeight: root.launcherController.guestSizesItself
-            ? Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y))
+            ? whole(Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y)), keysLine - y)
             : root.launcherController.guestMode
-            ? Math.max(Math.min(restHeight, 160), Math.min(restHeight, keysLine - highest))
-            : Math.min(freeHeight, roomBelow, Math.max(holdHeight, keysLine - y))
+            ? whole(Math.max(Math.min(restHeight, 160), Math.min(restHeight, keysLine - highest)), keysLine - highest)
+            : whole(Math.min(freeHeight, roomBelow, Math.max(holdHeight, keysLine - y)), keysLine - y)
         width: targetWidth
         height: targetHeight
         // Sizing itself in Spread, Search says its size: Kadunce stands the

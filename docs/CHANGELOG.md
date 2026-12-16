@@ -7,8 +7,15 @@ history carries the implementation detail.
 
 - Floating, Search never rests higher than a maximized window's title bar,
   toolbar and tab row reach, so it opens just under a browser's tabs rather
-  than over them; growing, it stops 10 above the bottom of the screen and what
-  it holds scrolls.
+  than over them. Its lowest line is as far above the screen's bottom as its
+  top is below the screen's top: at its largest size, typing and every mode
+  end there, and what does not fit scrolls, a second row of shelves peeking
+  out.
+- With the on-screen keys up, Search shows whole sections only, lifting for
+  the first where it must, or the field alone; a heading never shows without
+  what it heads.
+- In Spread, one row of favorites takes just that row, so Shelves follow
+  without a gap.
 - Files can be the system's file picker: where the desktop portal's settings
   name Tettegouche, an application's Open or Save opens Search on Files, its
   top line saying what the application wants and for which application, with

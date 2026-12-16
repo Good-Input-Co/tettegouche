@@ -2023,9 +2023,18 @@ TestCase {
         verify(sheet.centredTop < 95)
         compare(sheet.y, area.y + 95)
         const fieldY = field.mapToItem(null, 0, 0).y
+        // Growing, it ends as far above the screen's bottom as it starts
+        // below its top.
         query.text = "x"
-        tryCompare(sheet, "height", area.y + area.height - 10 - sheet.y)
+        tryCompare(sheet, "height", Math.min(area.y + area.height - 10, launcher.height - sheet.y) - sheet.y)
+        compare(launcher.height - sheet.y - sheet.height, sheet.y)
         compare(sheet.y, area.y + 95)
+        // A mode ends on the same line.
+        launcher.setDrawerOpen(true)
+        tryCompare(launcher, "drawerProgress", 1)
+        compare(sheet.y + sheet.height, launcher.height - sheet.y)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
         compare(field.mapToItem(null, 0, 0).y, fieldY)
         query.text = ""
         tryCompare(sheet, "height", 328)
@@ -2228,6 +2237,9 @@ TestCase {
         controller.opened()
         waitForOpen()
         tryCompare(shelves, "cardRows", 2)
+        // One row of favorites takes just that row in Spread too.
+        compare(findChild(launcher, "saved-favorites").rowsUsed, 1)
+        compare(findChild(launcher, "first-row").favoritesHeight, 52)
         controller.guestMode = false
         savedStub.reset()
     }
@@ -3838,13 +3850,47 @@ TestCase {
         controller.guestMode = true
         tryCompare(sheet, "y", controller.guestY)
         launcher.keysRect = tallKeys
-        // A guest stays where Kadunce put it and shortens instead.
-        tryCompare(sheet, "height", 360 - controller.guestY)
-        compare(sheet.y, controller.guestY)
-        compare(sheet.x, controller.guestX)
+        // A guest stays where Kadunce put it and shortens instead, to whole
+        // sections: here no section fits whole, so only the field shows.
+        tryCompare(sheet, "height", sheet.fieldOnlyHeight)
+        verify(sheet.height <= 360 - controller.guestY)
+        tryCompare(sheet, "y", controller.guestY)
+        tryCompare(sheet, "x", controller.guestX)
         launcher.keysRect = Qt.rect(0, 0, 0, 0)
         tryCompare(sheet, "height", controller.guestHeight)
         controller.guestMode = false
+    }
+    // Resting with the keys up, what is under the field shows in whole
+    // sections, never a heading without what it heads: Search lifts as far
+    // as the first section needs, and where even that cannot fit above the
+    // keys, only the field shows.
+    function test_keysShowWholeSections() {
+        launcher.fileBrowser = filesMock
+        fillRecent(20)
+        launcher.recentFiles = false
+        controller.opened()
+        waitForOpen()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const row = findChild(launcher, "first-row")
+        tryCompare(sheet, "height", 328)
+        const restY = sheet.y
+        // Recent apps and Shelves would fit only in part: Recent apps show whole.
+        launcher.savedSites = savedStub
+        tryCompare(row, "sections", 3)
+        launcher.keysRect = tallKeys
+        const chrome = sheet.sectionsChrome
+        tryCompare(sheet, "height", chrome + row.firstReach)
+        tryVerify(() => bottomOf(sheet) <= 360.5)
+        // Keys that leave less than the first section lift Search for it.
+        launcher.keysRect = Qt.rect(0, 366, 1000, 434)
+        tryCompare(sheet, "height", chrome + row.firstReach)
+        tryVerify(() => sheet.y < restY && bottomOf(sheet) <= 342.5)
+        // Keys that leave no room for it even lifted: the field alone.
+        launcher.keysRect = Qt.rect(0, 200, 1000, 600)
+        tryCompare(sheet, "height", sheet.fieldOnlyHeight)
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        launcher.savedSites = null
+        launcher.recentFiles = true
     }
     function test_keysKeepDrawersAbove() {
         const sheet = findChild(launcher, "launcher-sheet")
