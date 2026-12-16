@@ -64,6 +64,7 @@ class FileBrowser : public QObject
 {
     Q_OBJECT
     friend class ActivityProviderTest;
+    friend class FileBrowserTest;
     Q_PROPERTY(QVariantList entries READ entries NOTIFY changed)
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY changed)
     Q_PROPERTY(QVariantList places READ places NOTIFY placesChanged)
