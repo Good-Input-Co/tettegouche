@@ -60,6 +60,10 @@ Item {
     readonly property bool notesGrowing: modeGrowing && modeShown === "notes"
     readonly property bool notesHandoff: modeHandoff && modeShown === "notes"
     property bool filesMode: false
+    // A drawer's page as it shows: leaving for a mode, gone by the mode's
+    // halfway, so the two pages never show over each other.
+    readonly property real drawerLeaving: drawerOpen ? drawerProgress
+        : drawerProgress * Math.max(0, 1 - 2 * modeProgress)
     // An application's Open or Save that Files answers: Search shows only
     // Files, with what the application wants on its top line in place of
     // the modes.
@@ -1957,7 +1961,10 @@ Item {
                 z: 5
                 quickNote: root.quickNote
                 keysUp: root.keysUp
-                progress: root.notesProgress
+                // Leaving for a drawer, it is gone by the drawer's halfway,
+                // so the two pages never show over each other.
+                progress: root.modeOpen ? root.notesProgress
+                    : root.notesProgress * Math.max(0, 1 - 2 * root.drawerProgress)
                 resizing: sheetResize.running
                 fieldRest: Qt.rect(searchField.x, searchField.y, searchField.width, searchField.height)
                 growing: root.modeGrowing
@@ -2003,7 +2010,7 @@ Item {
                 x: 0; y: searchField.y + searchField.height + drawerHandle.sectionGap
                 width: parent.width; height: Math.max(0,parent.height-y)
                 visible: root.filesMode && root.drawerProgress>0.01
-                opacity: root.drawerProgress
+                opacity: root.drawerLeaving
             }
             // Choosing for a new folder: what to do, Cancel, and Make folder
             // once two are chosen.

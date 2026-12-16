@@ -279,7 +279,7 @@ Item {
     width: parent.width
     height: Math.max(0, parent.height - y)
     clip: true
-    opacity: launcher.drawerProgress
+    opacity: launcher.drawerLeaving
     visible: !launcher.filesMode && launcher.drawerProgress > 0.01
         && !launcher.applicationLaunchPending
     z: 3

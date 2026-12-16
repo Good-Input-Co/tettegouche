@@ -1639,6 +1639,21 @@ Item {
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 cellWidth: width/Math.max(1,Math.floor(width/pane.tile.cell)); cellHeight: pane.tile.height
                 bottomMargin: openRow.visible ? openRow.height + 12 : 0
+                // What has scrolled up fades under the path row.
+                Rectangle {
+                    objectName: "files-top-fade"
+                    parent: files
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: 24
+                    z: 1
+                    visible: files.contentY > files.originY + 1
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: tone.surface }
+                        GradientStop { position: 1; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+                    }
+                }
                 // What goes on below fades at its foot, as on the first
                 // screen; with something chosen, the Open row stands on it.
                 Rectangle {
