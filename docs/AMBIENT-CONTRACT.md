@@ -157,6 +157,15 @@ the freedesktop `device.added` category with Open in Files, which the history
 keeps and Temperance's ticker does not play. Unplugged, it leaves, and its
 notice is closed.
 
+A whole drive plugged in with nothing on it yet, no partition table, no
+partition and no file system, encryption or volume group of its own, waits the
+same way, named by its maker and model, with Format in place of Open; its
+notice says it is not formatted and offers Format. UDisks2 says what is on it.
+Format opens Shuffle Settings at its drives where Shuffle is installed, and
+otherwise KDE Partition Manager or GNOME Disks, whichever is; with none of them,
+nothing opens. The island never formats anything itself: an island announces,
+and choosing a file system and erasing happen in a window.
+
 ### Shared screen
 
 While a screen is shared or recorded, Plasma's portal shows a status notifier

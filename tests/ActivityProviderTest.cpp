@@ -1,5 +1,6 @@
 #include "ActivityModel.h"
 #include "ActivityUtils.h"
+#include "DriveRules.h"
 #include "TransferActivityBridge.h"
 #include "FileBrowser.h"
 #include <notification.h>
@@ -891,6 +892,63 @@ private Q_SLOTS:
             QVERIFY(model.activities().isEmpty());
             QTRY_COMPARE(notifications.notices.size(),3);
         }
+    }
+
+    // A whole drive with nothing on it, such as a new one out of its box,
+    // counts as blank; one with a partition table, a file system or LVM, a
+    // hidden one and the computer's own never do. Its island and its notice
+    // offer Format, and choosing it asks for formatting, not Files.
+    void blankDriveOffersFormat() {
+        const QStringList bare{QStringLiteral("org.freedesktop.UDisks2.Block")};
+        const QVariantMap block{{QStringLiteral("IdUsage"),QString()},{QStringLiteral("Size"),quint64(2000398934016)}};
+        const QVariantMap usb{{QStringLiteral("ConnectionBus"),QStringLiteral("usb")},{QStringLiteral("Removable"),false},
+                              {QStringLiteral("Vendor"),QStringLiteral("OWC ")},{QStringLiteral("Model"),QStringLiteral("Express 1M2")}};
+        QVERIFY(DriveRules::blankDisk(bare,block,usb));
+        QCOMPARE(DriveRules::driveModel(usb),QStringLiteral("OWC Express 1M2"));
+        QVERIFY(!DriveRules::blankDisk(bare+QStringList{QStringLiteral("org.freedesktop.UDisks2.PartitionTable")},block,usb));
+        QVERIFY(!DriveRules::blankDisk(bare+QStringList{QStringLiteral("org.freedesktop.UDisks2.Filesystem")},block,usb));
+        auto lvm=block; lvm[QStringLiteral("IdUsage")]=QStringLiteral("raid");
+        QVERIFY(!DriveRules::blankDisk(bare,lvm,usb));
+        auto hidden=block; hidden[QStringLiteral("HintIgnore")]=true;
+        QVERIFY(!DriveRules::blankDisk(bare,hidden,usb));
+        QVERIFY(!DriveRules::blankDisk(bare,block,{{QStringLiteral("ConnectionBus"),QString()},{QStringLiteral("Removable"),false}}));
+
+        auto fakes=QDBusConnection::connectToBus(QDBusConnection::SessionBus,QStringLiteral("fake-blank-notifications"));
+        FakeNotifications notifications;
+        QVERIFY(fakes.registerObject(QStringLiteral("/org/freedesktop/Notifications"),&notifications,
+                                     QDBusConnection::ExportAllSlots|QDBusConnection::ExportAllSignals));
+        QVERIFY(fakes.registerService(QStringLiteral("org.freedesktop.Notifications")));
+        const auto release=qScopeGuard([&] {
+            fakes.unregisterService(QStringLiteral("org.freedesktop.Notifications"));
+            fakes.unregisterObject(QStringLiteral("/org/freedesktop/Notifications"));
+        });
+        DriveActivityProvider::Drive blank{QStringLiteral("/org/freedesktop/UDisks2/block_devices/sdz"),
+            QStringLiteral("OWC Express 1M2"),QStringLiteral("drive-harddisk"),qint64(2000398934016)};
+        blank.unformatted=true;
+        const auto id=QStringLiteral("drive:")+blank.udi;
+        constexpr int Linger=300;
+        DriveActivityProvider drives(QDBusConnection::sessionBus(),nullptr,Linger,false);
+        QSignalSpy opens(&drives,&DriveActivityProvider::openRequested);
+        QSignalSpy formats(&drives,&DriveActivityProvider::formatRequested);
+        drives.plugged(blank);
+        const auto row=drives.activities().first().toMap();
+        QVERIFY(row.value(QStringLiteral("unformatted")).toBool());
+        drives.open(id);
+        QCOMPARE(formats.size(),1);
+        QCOMPARE(formats.first().first().toString(),blank.udi);
+        QCOMPARE(opens.size(),0);
+
+        drives.plugged(blank);
+        QTRY_COMPARE_WITH_TIMEOUT(notifications.notices.size(),1,2000);
+        const auto notice=notifications.notices.first();
+        QCOMPARE(notice.body,QStringLiteral("2.0 TB, not formatted"));
+        QVERIFY(notice.actions.contains(QStringLiteral("Format")));
+        QTest::qWait(50);
+        Q_EMIT notifications.ActionInvoked(1,QStringLiteral("open"));
+        QTRY_COMPARE(formats.size(),2);
+        QCOMPARE(opens.size(),0);
+        drives.unplugged(blank.udi);
+        QTRY_COMPARE(notifications.closed,QList<uint>{1});
     }
 
     // In the panel, the notification server runs in the same process as

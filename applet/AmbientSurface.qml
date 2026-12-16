@@ -383,7 +383,9 @@ Item {
     readonly property string driveName: driveShown ? driveShown.title || words.i18n("Drive") : ""
     readonly property string driveSize: driveShown && known(driveShown.sizeBytes) && driveShown.sizeBytes > 0
         ? formatBytes(driveShown.sizeBytes) : ""
-    readonly property string openLabel: words.i18n("Open")
+    // A drive with nothing on it offers Format, which opens where it can be.
+    readonly property bool driveBlank: !!(driveShown && driveShown.unformatted)
+    readonly property string openLabel: driveBlank ? words.i18n("Format") : words.i18n("Open")
 
     // The screen being shared or recorded: who receives it, and Stop.
     readonly property var screens: activities.filter(activity => activity.kind === "screen")
@@ -743,7 +745,8 @@ Item {
         if (kind === "waiting") return waitingQuestion
             ? words.i18n("%1 is waiting: %2, show it", waitingName, waitingQuestion)
             : words.i18n("%1 is waiting, show it", waitingName);
-        if (kind === "drive") return words.i18n("%1, open in Files", driveName);
+        if (kind === "drive") return driveBlank ? words.i18n("%1, not formatted, format", driveName)
+            : words.i18n("%1, open in Files", driveName);
         if (kind === "note") return words.i18n("New quick note");
         if (kind === "layouts") return words.i18n("Layouts, open");
         if (kind === "desktop") return desktopShowing ? words.i18n("Bring the windows back") : words.i18n("Show desktop");
@@ -1413,7 +1416,9 @@ Item {
     }
 
     // A drive plugged in that nothing has mounted: what it is, how big, and
-    // Open. The whole island is one tap: Files opens the drive.
+    // Open. The whole island is one tap: Files opens the drive. A drive with
+    // nothing on it says Format instead, and the tap opens where it can be
+    // formatted.
     BandIsland {
         id: driveIsland
         kind: "drive"
@@ -1474,7 +1479,8 @@ Item {
                 scale: openArea.pressed ? 1.06 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: words.i18n("Open %1 in Files", surface.driveName)
+                Accessible.name: surface.driveBlank ? words.i18n("Format %1", surface.driveName)
+                    : words.i18n("Open %1 in Files", surface.driveName)
                 Accessible.onPressAction: surface.open("drive")
                 Keys.onReturnPressed: surface.open("drive")
                 Keys.onEnterPressed: surface.open("drive")

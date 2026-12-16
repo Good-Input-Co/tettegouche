@@ -5,6 +5,10 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- A new drive with nothing on it, not even a partition table, now gets an
+  island when it is plugged in: its maker and model with Format, which opens
+  Shuffle Settings at its drives, or KDE Partition Manager or GNOME Disks on
+  plain Plasma. Before, such a drive showed nowhere.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list

@@ -93,6 +93,7 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
         active();
     }
     connect(&m_drives, &DriveActivityProvider::openRequested, this, &ActivityModel::driveOpenRequested);
+    connect(&m_drives, &DriveActivityProvider::formatRequested, this, &ActivityModel::driveFormatRequested);
     connect(&m_jobs, &DesktopJobProvider::finished, this, [this](const QVariantMap &job) {
         m_notices.report(job);
         const auto id = job.value(QStringLiteral("id")).toString();
