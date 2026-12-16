@@ -35,16 +35,33 @@ needs; with one, it is as tall as that
 section; with both, it is its full height. Floating, Search is one size
 on every display, 840 wide and at most as tall as both sections, 704, so a large
 desktop screen shows it no bigger than a tablet does; only a smaller screen
-trims it. It stands where its full height is centred on the screen, so
-typing, a drawer or a mode grows it to that height downward and the field
-stays where it is; with the field alone under the modes it is centred, and
-grows evenly up and down. The on-screen keys never move it, nor does Shuffle's
+trims it. It stands where its full height is centred on the screen, but
+never higher than 95 below the top of the room, where a maximized window's
+title bar, toolbar and tab row end, so it opens just under them rather than
+over them. With sections under the field, typing, a drawer or a mode keep the
+size it rests at, never below Medium's 416, so no mode grows it past its
+resting size; the field stays where it is. With the field alone under the modes it is centred,
+and grows evenly up and down. Floating, its lowest line is as far above the
+screen's bottom as its top is below the screen's top, and never within 10 of
+the bottom of the room: resting at its largest size, typing and every mode end
+there, and what does not fit scrolls inside under a fade, so a second row of
+shelves peeks out. The clearance never leaves less than 160 of it, the modes,
+the field and a little under them, above the room's bottom. The on-screen keys
+never move it, nor does Shuffle's
 dock giving its band up to them: while they are up
 its lower edge stops 24 above them, the space it keeps inside its own edges,
 and what it holds scrolls there, fading at its foot while more lies below.
-The modes stay too, so the field holds still as you type. Only keys that
-would leave less than 160 of it, the modes, the field and a little under
-them, lift it, by no more than that, as they rise. Growing, shrinking or
+The modes stay too, so the field holds still as you type. Resting with the
+keys up, what is under the field shows in whole sections only, ending under
+the last one that fits above them, so a heading never shows without what it
+heads. The sections are chosen once, for where the keys will settle, and
+Search goes to that size in one motion timed with theirs. Only keys that would
+leave less than 160 of it, the modes, the field
+and a little under them, or 340 with a mode open, enough for a row of what
+the mode holds, or less than the first section whole, lift it, by no
+more than that, as they rise; where even that does not fit, only the field
+shows. In Spread, Search keeps its place and shows the field alone where no
+section fits whole. Growing, shrinking or
 Expand moves only the sheet's edge: what it holds is laid out once at the
 size the sheet is going to, which growing uncovers and shrinking closes in
 on, so nothing inside lays itself out again on each frame. It opens at its resting
@@ -74,8 +91,9 @@ each file it opens, and Plasma's privacy setting decides what is kept.
 Floating, each section takes only the rows it fills, within its limits:
 Favorites one or two rows of pills, Shelves and Recent files one or two rows
 of cards, so Search rests no taller than what it shows, and an opened shelf
-keeps its shelves' room. In Spread every section keeps its full room, since
-Search there takes its place beside the middle card on purpose.
+keeps its shelves' room. In Spread, Shelves and Recent files keep two rows,
+since Search there takes its place beside the middle card on purpose; one row
+of favorites takes just that row there too.
 Floating, Favorites share Recent apps' edges: the first pill starts where the
 first app's icon does, and the row ends where the last app's icon does.
 

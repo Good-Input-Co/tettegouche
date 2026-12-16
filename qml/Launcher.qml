@@ -558,6 +558,13 @@ Item {
         NumberAnimation { id: keysMotion; duration: root.ms(220); easing.type: Easing.OutCubic }
     }
 
+    // Floating, the least Search rests below the top of the room: a
+    // maximized window stands one 10 gutter below it, and its title bar,
+    // toolbar and tab row end 79 further down, so Search lands 6 under them
+    // rather than over its tabs. Where its centred place is lower, it rests
+    // there.
+    property real restingClear: 95
+
     // How far below its place the sheet still is as it opens.
     property real openingRise: 0
     // True from Search being asked to open until the sheet is in its place.
@@ -1489,15 +1496,25 @@ Item {
         // Resting, the sheet is as tall as what its first screen shows: the
         // field alone, one section of what was used lately, or both, as far
         // as the screen allows. Typing, a drawer or a mode gives it its
-        // working height. With anything under the field it rests where its
-        // working height is centred, so the field stays where it is as the
-        // sheet grows downward; with the field alone it is centred at rest.
+        // working height: with sections under the field, the size it rests
+        // at, never below Medium, so a mode never grows Search past its
+        // resting size; with the field alone, its largest size. With anything
+        // under the field it rests where its working height is centred, so
+        // the field stays where it is as the sheet grows downward; with the
+        // field alone it is centred at rest.
         readonly property real restingHeight: Math.min(root.launcherController.availableArea.height - 40,
             2 * root.contentInset + root.modeRowReach + root.fieldHeight
                 + (root.helpersShown ? helpersRow.gap + helpersRow.naturalHeight
                     : firstRow.sections > 0 ? firstRow.gap + firstRow.naturalHeight : 0))
-        readonly property real fullHeight: Math.max(restingHeight,
-            Math.min(root.launcherController.availableArea.height - 40, universalHeight))
+        readonly property real fullHeight: firstRow.sections > 0
+            ? Math.max(Math.min(root.launcherController.availableArea.height - 40, 416), sectionsRest)
+            : Math.max(restingHeight, Math.min(root.launcherController.availableArea.height - 40, universalHeight))
+        // The size the sections rest at floating, whatever else shows.
+        readonly property real sectionsRest: Math.min(root.launcherController.availableArea.height - 40,
+            !sectionsOver ? sectionsHeight
+                : root.whenFull === "tall" ? universalHeight : sectionsMedium)
+        readonly property real sectionsMedium: Math.min(universalHeight,
+            Math.max(416, mediumChrome + firstRow.wholeReach(416 - mediumChrome)))
         readonly property bool resting: query.text.length === 0 && !root.drawerOpen && root.modeShown === ""
             && !root.peopleShown
         // Floating, Search rests as tall as the sections under the field
@@ -1512,8 +1529,9 @@ Item {
         // top and bottom, with the sections scrolling inside; floating, 416,
         // where the sections need more than the largest size and Settings
         // keeps Search compact. The Helpers rest at Medium too, all of them
-        // shown where it has room; the field alone keeps the height of what
-        // it holds. Only a screen too small for it trims it.
+        // shown where it has room, and end under the last row of them; the
+        // field alone keeps the height of what it holds. Only a screen too
+        // small for it trims it.
         readonly property bool medium: resting && !small
             && !(root.helpersShown && helpersRow.expanded && !helpersRow.allShown)
             && (root.helpersShown || root.launcherController.guestSizesItself
@@ -1521,8 +1539,10 @@ Item {
         readonly property real mediumHeight: root.launcherController.guestSizesItself
             && root.launcherController.guestCardHeight > 0
             ? root.launcherController.guestCardHeight
-            : Math.min(root.helpersShown ? 416 : Math.min(universalHeight, Math.max(416, mediumChrome + firstRow.wholeReach(416 - mediumChrome))),
+            : Math.min(root.helpersShown ? helpersMedium : sectionsMedium,
                 root.launcherController.availableArea.height - 40)
+        readonly property real helpersMedium: Math.min(416, 2 * root.contentInset + root.modeRowReach
+            + root.fieldHeight + helpersRow.gap + helpersRow.naturalHeight)
         // Floating, what stands above the sections; Medium grows past 416 to
         // end under the last section it starts, never cutting one through.
         readonly property real mediumChrome: 2 * root.contentInset + root.modeRowReach + root.fieldHeight + firstRow.gap
@@ -1553,6 +1573,13 @@ Item {
         // them as its own content is from its edges, 24, eased in with them.
         readonly property real keysLine: root.height - root.keysReach
             - Math.min(root.contentInset - 10, root.keysReach)
+        // The same line where the keys are going, not where they are in their
+        // motion: whole sections are chosen once, for where the keys settle.
+        readonly property real keysReachTo: root.keysUp ? root.height - root.keysRect.y + 10 : 0
+        readonly property real keysLineTo: root.height - keysReachTo
+            - Math.min(root.contentInset - 10, keysReachTo)
+        readonly property real yTo: root.launcherController.guestMode ? highest
+            : Math.max(highest, Math.min(home, keysLineTo - holdHeight))
         readonly property real highest: root.launcherController.guestMode
             ? root.launcherController.guestY
             : root.launcherController.availableArea.y
@@ -1565,15 +1592,54 @@ Item {
             Math.min(restHeight, root.height - highest))
         readonly property real placeHeight: small ? freeHeight
             : Math.max(freeHeight, Math.max(Math.min(fullHeight, 160), Math.min(fullHeight, root.height - highest)))
+        // Where its place height is centred in the room, never so low that
+        // its height then would come within 10 of the room's bottom.
+        readonly property real centredTop: Math.max(0,
+            Math.min(Math.round((root.launcherController.availableArea.height - placeHeight) / 2),
+                     root.launcherController.availableArea.height - freeHeight - 10))
         readonly property real home: root.launcherController.availableArea.y
-            + (root.launcherController.drawerExpanded ? 10
-                : Math.max(0, Math.min(Math.round((root.launcherController.availableArea.height - placeHeight) / 2),
-                                       root.launcherController.availableArea.height - freeHeight - 10)))
+            + (root.launcherController.drawerExpanded ? 10 : Math.max(centredTop, clearTop))
+        // The resting clearance, never so low that less than the modes, the
+        // field and a little under them would show above the bottom of the room.
+        readonly property real clearTop: Math.min(root.restingClear,
+            root.launcherController.availableArea.height - 10 - Math.min(freeHeight, 160))
+        // Floating, what is below its place down to its lowest line: as far
+        // above the screen's bottom as its top is below the screen's top, so
+        // the space above and below it match, and never within 10 of the
+        // bottom of the room. Resting, a mode or typing all end there, and
+        // what does not fit scrolls inside. Expand fills the room.
+        readonly property real roomBelow: (root.launcherController.drawerExpanded
+                ? root.launcherController.availableArea.y + root.launcherController.availableArea.height - 10
+                : Math.min(root.launcherController.availableArea.y
+                               + root.launcherController.availableArea.height - 10,
+                           root.height - y))
+            - y
+        // With the keys up, what is under the field shows in whole sections
+        // only: the room above the keys ends under the last section it holds
+        // whole, or under the field where it holds none, so a heading never
+        // shows without what it heads. Typing, a mode or a drawer keep their
+        // own scrolling.
+        readonly property bool wholeSections: root.keysUp && resting && firstRow.sections > 0
+            && !root.helpersShown && !root.peopleShown
+        readonly property real fieldOnlyHeight: 2 * root.contentInset + root.modeRowReach + root.fieldHeight
+        readonly property real sectionsChrome: fieldOnlyHeight + firstRow.gap
+        function whole(h, room) {
+            const above = room
+            if (!wholeSections || above >= ownHeight - 0.5) return h
+            const reach = firstRow.fitReach(above - sectionsChrome)
+            return reach > 0 ? sectionsChrome + reach : Math.min(h, fieldOnlyHeight)
+        }
         // With the keys up, it keeps its place and its lower edge stops
         // above them. Only keys that would leave less than the modes, the
         // field and a little under it lift it, by no more than that, as they
-        // rise.
-        readonly property real holdHeight: Math.min(freeHeight, 160)
+        // rise; with sections under the field, by as much as the first of
+        // them needs to show whole.
+        readonly property real holdHeight: Math.min(freeHeight,
+            wholeSections ? Math.max(160, sectionsChrome + firstRow.firstReach)
+                : root.drawerOpen || root.modeShown !== "" ? modeHoldHeight : 160)
+        // With a mode open, enough for its own row under the field and a row
+        // of what it holds.
+        readonly property real modeHoldHeight: 340
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
             : root.launcherController.availableArea.x
@@ -1596,10 +1662,10 @@ Item {
                 ? Math.max(1, root.launcherController.availableArea.width - 20)
                 : Math.min(small ? smallWidth : universalWidth, root.launcherController.availableArea.width - 40)
         readonly property real targetHeight: root.launcherController.guestSizesItself
-            ? Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y))
+            ? whole(Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y)), keysLineTo - y)
             : root.launcherController.guestMode
-            ? Math.max(Math.min(restHeight, 160), Math.min(restHeight, keysLine - highest))
-            : Math.min(freeHeight, Math.max(holdHeight, keysLine - y))
+            ? whole(Math.max(Math.min(restHeight, 160), Math.min(restHeight, keysLine - highest)), keysLineTo - highest)
+            : whole(Math.min(freeHeight, roomBelow, Math.max(holdHeight, keysLine - y)), keysLineTo - yTo)
         width: targetWidth
         height: targetHeight
         // Sizing itself in Spread, Search says its size: Kadunce stands the
@@ -1622,7 +1688,10 @@ Item {
         Behavior on y { enabled: root.launcherController.guestMode; NumberAnimation { duration: root.ms(220); easing.type: Easing.OutCubic } }
         Behavior on width { enabled: root.sheetSettled; NumberAnimation { id: sheetWiden; duration: root.ms(220); easing.type: Easing.OutCubic } }
         // The keys' own easing already moves the sheet; chasing it would lag.
-        Behavior on height { enabled: root.sheetSettled && !keysMotion.running; NumberAnimation { id: sheetResize; duration: root.ms(220); easing.type: Easing.OutCubic } }
+        // With the keys moving, the edge follows them frame by frame; showing
+        // whole sections, it goes to its one size in a single motion timed
+        // with theirs.
+        Behavior on height { enabled: root.sheetSettled && (!keysMotion.running || sheet.wholeSections); NumberAnimation { id: sheetResize; duration: root.ms(220); easing.type: Easing.OutCubic } }
         // Floating, it is a note that closes; in Spread, a card's paper.
         radius: root.launcherController.guestMode ? root.paperRadius : root.noteRadius
         color: root.surfaceColor
@@ -1718,7 +1787,11 @@ Item {
                 id: helpersRow
                 launcher: root
                 // Under the field at Medium: what is left of its height.
-                roomHeight: sheet.mediumHeight - 2 * root.contentInset - root.modeRowReach - root.fieldHeight - gap
+                // Medium's 416, or the card's height in Spread, whichever it rests at.
+                roomHeight: (root.launcherController.guestSizesItself && root.launcherController.guestCardHeight > 0
+                        ? root.launcherController.guestCardHeight
+                        : Math.min(416, root.launcherController.availableArea.height - 40))
+                    - 2 * root.contentInset - root.modeRowReach - root.fieldHeight - gap
                 tone: tone
                 words: words
                 searchField: searchField

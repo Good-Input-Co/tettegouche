@@ -42,6 +42,7 @@ TestCase {
         controller.notesLaunches = 0
         controller.guestLaunches = 0
         controller.availableArea = Qt.rect(0, 0, 1000, 740)
+        launcher.restingClear = 0
         controller.drawerExpanded = false
         controller.expansionChosen = false
         controller.guestMode = false
@@ -2002,6 +2003,81 @@ TestCase {
     // What is on sets how tall Search rests, as Settings' map shows it: the
     // field alone 148, Recent apps 328, Recent files 524, both its largest.
     // Typing gives the sheet its full height, still centred.
+    // Floating, Search rests no higher than a maximized window's top rows
+    // reach, 95 below the top of the room, where its centred place is higher.
+    // Typing grows it downward from there and the field stays where it is;
+    // what does not fit above the bottom of the room scrolls inside. A lower
+    // centred place, and Expand, are unchanged.
+    function test_restsBelowTheTop() {
+        launcher.fileBrowser = filesMock
+        fillRecent(20)
+        launcher.restingClear = 95
+        controller.opened()
+        waitForOpen()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const field = findChild(launcher, "search-field")
+        const query = findChild(launcher, "search-query")
+        const area = controller.availableArea
+        // Both sections: centred, it would stand 20 down; it rests at 95.
+        verify(sheet.centredTop < 95)
+        tryCompare(sheet, "y", area.y + 95)
+        // It ends as far above the screen's bottom as it starts below its
+        // top, and what does not fit scrolls.
+        tryCompare(sheet, "height", Math.min(area.y + area.height - 10, launcher.height - sheet.y) - sheet.y)
+        compare(launcher.height - sheet.y - sheet.height, sheet.y)
+        const fieldY = field.mapToItem(null, 0, 0).y
+        const rests = sheet.height
+        // Typing and a mode end on the same line, the field where it was.
+        query.text = "x"
+        wait(300)
+        compare(sheet.height, rests)
+        compare(sheet.y, area.y + 95)
+        compare(field.mapToItem(null, 0, 0).y, fieldY)
+        query.text = ""
+        launcher.setDrawerOpen(true)
+        tryCompare(launcher, "drawerProgress", 1)
+        compare(sheet.y + sheet.height, launcher.height - sheet.y)
+        // Expand still fills the screen.
+        controller.setDrawerExpanded(true, true)
+        tryCompare(sheet, "y", area.y + 10)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+        controller.drawerExpanded = false
+        // A centred place lower than the clearance stays centred.
+        launcher.recentApps = false
+        launcher.recentFiles = false
+        tryCompare(sheet, "height", 2 * 24 + 56 + 44)
+        compare(sheet.y, area.y + Math.round((area.height - sheet.height) / 2))
+        launcher.recentApps = true
+        launcher.recentFiles = true
+        launcher.restingClear = 0
+    }
+    function test_modesKeepRestingSize() {
+        launcher.fileBrowser = filesMock
+        fillRecent(20)
+        controller.opened()
+        waitForOpen()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const query = findChild(launcher, "search-query")
+        const rests = sheet.height
+        query.text = "x"
+        tryCompare(sheet, "height", Math.max(rests, 416))
+        query.text = ""
+        launcher.setDrawerOpen(true)
+        tryCompare(launcher, "drawerProgress", 1)
+        compare(sheet.height, Math.max(rests, 416))
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+        // One section: modes take Medium.
+        launcher.recentFiles = false
+        tryCompare(sheet, "height", 328)
+        query.text = "x"
+        tryCompare(sheet, "height", 416)
+        query.text = ""
+        launcher.recentFiles = true
+        compare(sheet.helpersMedium, Math.min(416, 2 * 24 + 56 + 44 + findChild(launcher, "helpers-row").gap
+            + findChild(launcher, "helpers-row").naturalHeight))
+    }
     function test_firstRowSections() {
         launcher.fileBrowser = filesMock
         fillRecent(20)
@@ -2187,6 +2263,9 @@ TestCase {
         controller.opened()
         waitForOpen()
         tryCompare(shelves, "cardRows", 2)
+        // One row of favorites takes just that row in Spread too.
+        compare(findChild(launcher, "saved-favorites").rowsUsed, 1)
+        compare(findChild(launcher, "first-row").favoritesHeight, 52)
         controller.guestMode = false
         savedStub.reset()
     }
@@ -2973,6 +3052,9 @@ TestCase {
     }
 
     function test_filesClickAfterScroll() {
+        // The field alone, so Files opens at Search's largest size.
+        launcher.recentApps = false
+        launcher.recentFiles = false
         const before = filesMock.entries
         let many = []
         for (let i = 0; i < 60; ++i)
@@ -2998,6 +3080,8 @@ TestCase {
         filesMock.entries = before
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_filesDrawer() {
         launcher.fileBrowser=filesMock
@@ -3755,9 +3839,11 @@ TestCase {
         results.clear()
         for (let i = 0; i < 12; ++i)
             results.append({display: "Window " + i, decoration: "preferences-system-windows", subtext: "Settings"})
+        launcher.recentApps = false
+        launcher.recentFiles = false
         query.text = "window"
-        // Both sections on, Search rests as tall as they are, as far as the
-        // screen allows, and keeps that height for the results.
+        // With the field alone, the results take Search's largest size, as
+        // far as the screen allows.
         tryCompare(sheet, "height", 700)
         tryCompare(sheet, "y", 20)
         const fieldAt = field.mapToItem(launcher, 0, 0).y
@@ -3791,19 +3877,55 @@ TestCase {
         compare(field.mapToItem(launcher, 0, 0).y, fieldAt)
         query.text = ""
         results.clear()
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_keysKeepGuestInItsRoom() {
         const sheet = findChild(launcher, "launcher-sheet")
         controller.guestMode = true
         tryCompare(sheet, "y", controller.guestY)
         launcher.keysRect = tallKeys
-        // A guest stays where Kadunce put it and shortens instead.
-        tryCompare(sheet, "height", 360 - controller.guestY)
-        compare(sheet.y, controller.guestY)
-        compare(sheet.x, controller.guestX)
+        // A guest stays where Kadunce put it and shortens instead, to whole
+        // sections: here no section fits whole, so only the field shows.
+        tryCompare(sheet, "height", sheet.fieldOnlyHeight)
+        verify(sheet.height <= 360 - controller.guestY)
+        tryCompare(sheet, "y", controller.guestY)
+        tryCompare(sheet, "x", controller.guestX)
         launcher.keysRect = Qt.rect(0, 0, 0, 0)
         tryCompare(sheet, "height", controller.guestHeight)
         controller.guestMode = false
+    }
+    // Resting with the keys up, what is under the field shows in whole
+    // sections, never a heading without what it heads: Search lifts as far
+    // as the first section needs, and where even that cannot fit above the
+    // keys, only the field shows.
+    function test_keysShowWholeSections() {
+        launcher.fileBrowser = filesMock
+        fillRecent(20)
+        launcher.recentFiles = false
+        controller.opened()
+        waitForOpen()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const row = findChild(launcher, "first-row")
+        tryCompare(sheet, "height", 328)
+        const restY = sheet.y
+        // Recent apps and Shelves would fit only in part: Recent apps show whole.
+        launcher.savedSites = savedStub
+        tryCompare(row, "sections", 3)
+        launcher.keysRect = tallKeys
+        const chrome = sheet.sectionsChrome
+        tryCompare(sheet, "height", chrome + row.firstReach)
+        tryVerify(() => bottomOf(sheet) <= 360.5)
+        // Keys that leave less than the first section lift Search for it.
+        launcher.keysRect = Qt.rect(0, 366, 1000, 434)
+        tryCompare(sheet, "height", chrome + row.firstReach)
+        tryVerify(() => sheet.y < restY && bottomOf(sheet) <= 342.5)
+        // Keys that leave no room for it even lifted: the field alone.
+        launcher.keysRect = Qt.rect(0, 200, 1000, 600)
+        tryCompare(sheet, "height", sheet.fieldOnlyHeight)
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        launcher.savedSites = null
+        launcher.recentFiles = true
     }
     function test_keysKeepDrawersAbove() {
         const sheet = findChild(launcher, "launcher-sheet")
@@ -3825,6 +3947,9 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
         // Files keeps its folder, path and actions; tabs and Open step aside.
+        // With the field alone, Files opens at Search's largest size.
+        launcher.recentApps = false
+        launcher.recentFiles = false
         launcher.fileBrowser = filesMock
         filesMock.selecting = false
         filesMock.selectedPath = ""
@@ -3850,10 +3975,12 @@ TestCase {
         const actionRow = findChild(launcher, "files-actions")
         // One row under search: the path, then the actions at its end.
         compare(actionRow.mapToItem(launcher, 0, 0).y, navigation.mapToItem(launcher, 0, 0).y)
+        const filesY = sheet.y
         launcher.keysRect = tallKeys
-        // Files, not expanded, keeps its place too: only its foot rises.
-        tryCompare(sheet, "height", 340)
-        compare(sheet.y, 20)
+        // Files, not expanded, keeps its place too: only its foot rises, to
+        // 24 above the keys.
+        tryCompare(sheet, "height", 360 - filesY)
+        compare(sheet.y, filesY)
         const pane = findChild(launcher, "files-pane")
         verify(pane.compact)
         verify(!tabs.visible && !openRow.visible)
@@ -3883,6 +4010,25 @@ TestCase {
         filesMock.tabs = [{label:"Home",path:"/home/test"}]
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
+        launcher.recentApps = true
+        launcher.recentFiles = true
+        // Resting lower, under a maximized window's top rows, Files lifts
+        // with the tallest keys so a row of files still shows.
+        launcher.restingClear = 95
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        launcher.setDrawerOpen(true, "files")
+        tryCompare(launcher, "drawerProgress", 1)
+        wait(300)
+        const placed = sheet.y
+        verify(placed >= 95)
+        launcher.keysRect = tallKeys
+        tryVerify(() => sheet.y < placed && bottomOf(sheet) <= 360.5)
+        tryVerify(() => findChild(launcher, "files-grid").height >= 100)
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        tryCompare(sheet, "y", placed)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+        launcher.restingClear = 0
     }
     function test_filesSearchInsideAndRecent() {
         launcher.fileBrowser = filesMock

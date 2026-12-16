@@ -313,14 +313,14 @@ Flickable {
     // Floating, each section takes only the rows it fills, within its
     // limits: Favorites one or two rows of pills, Shelves and Recent files
     // one or two rows of cards, and Search ends under the last. In Spread,
-    // where Search takes the place beside the middle card, each keeps its
-    // full room.
+    // where Search takes the place beside the middle card, Shelves and
+    // Recent files keep two rows; Favorites take only the rows they fill.
     readonly property bool fitted: !launcher.launcherController || !launcher.launcherController.guestMode
     // Favorites take Recent apps' room and Shelves Recent files', so any
     // two of them fill Search's largest size as the first two do.
-    // Floating, one row of favorites takes just its pills and the gap above
-    // them, so the next heading follows as closely as any section does.
-    readonly property real favoritesHeight: fitted && savedFavorites.rowsUsed === 1 ? 52 : appHeight
+    // One row of favorites takes just its pills and the gap above them, so
+    // the next heading follows as closely as any section does.
+    readonly property real favoritesHeight: savedFavorites.rowsUsed === 1 ? 52 : appHeight
     // Floating, Favorites start where the first Recent app's icon does and
     // end where the last one's does, so the two rows share their edges.
     readonly property real appIconInset: (appWidth - 56) / 2
@@ -376,6 +376,27 @@ Flickable {
             ++count
         }
         return end
+    }
+    // Where the last section that ends within `room` ends, 0 where even the
+    // first does not: with the keys up, Search shows whole sections only.
+    function fitReach(room) {
+        let y = 0, end = 0, count = 0
+        for (const id of order) {
+            if (!shown(id)) continue
+            if (count > 0) y += gap
+            y += reachOf(id, filesReach)
+            if (y > room + 0.5) break
+            end = y
+            ++count
+        }
+        return end
+    }
+    // How tall the first section is.
+    readonly property real firstReach: {
+        for (const id of order) {
+            if (shown(id)) return reachOf(id, filesReach)
+        }
+        return 0
     }
     // Where each section starts, the files as they are laid out.
     readonly property var places: {

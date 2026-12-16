@@ -9,6 +9,20 @@ history carries the implementation detail.
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list
   and panel, is the Apps tile in place of the lake photograph.
+- Floating, Search never rests higher than a maximized window's title bar,
+  toolbar and tab row reach, so it opens just under a browser's tabs rather
+  than over them. Its lowest line is as far above the screen's bottom as its
+  top is below the screen's top: at its largest size, typing and every mode
+  end there, and what does not fit scrolls, a second row of shelves peeking
+  out.
+- With the on-screen keys up, Search shows whole sections only, lifting for
+  the first where it must, or the field alone; a heading never shows without
+  what it heads.
+- With sections under the field, Apps, Files, Notes and typing keep the size
+  Search rests at, never below Medium, rather than growing past it; Ask's
+  Helpers end under their last row.
+- In Spread, one row of favorites takes just that row, so Shelves follow
+  without a gap.
 - Files can be the system's file picker: where the desktop portal's settings
   name Tettegouche, an application's Open or Save opens Search on Files, its
   top line saying what the application wants and for which application, with
