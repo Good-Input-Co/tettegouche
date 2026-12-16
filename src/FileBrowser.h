@@ -614,7 +614,7 @@ public:
             if (root == "/") return false;
             for (auto it = roots.constFind(device); it != roots.cend() && it.key() == device; ++it) {
                 const auto &other = it.value();
-                if (other != root && (other == "/" || root.startsWith(other + '/'))) return true;
+                if (other != root && (other == "/" || root.startsWith(QByteArray(other + '/')))) return true;
             }
             return false;
         };
