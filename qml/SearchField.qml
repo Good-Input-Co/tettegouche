@@ -247,7 +247,7 @@ Rectangle {
             visible: query.text.length === 0
             text: launcher.drawerOpen
                 ? (launcher.filesMode ? words.i18n("Find a file") : words.i18n("Find an app"))
-                : launcher.askShown ? words.i18n("Ask a question, or find a Helper")
+                : launcher.askShown ? words.i18n("Find a Helper or Ask a question")
                 : launcher.helpersShown ? words.i18n("Look over the computer, free up space…")
                 : launcher.peopleShown ? words.i18n("Find a person")
                 : words.i18n("Just type")

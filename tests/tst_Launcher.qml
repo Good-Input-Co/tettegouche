@@ -5839,7 +5839,7 @@ TestCase {
         tryVerify(() => pill.x + pill.width <= pill.parent.width)
         mouseClick(pill, pill.width / 2, pill.height / 2)
         verify(launcher.helpersShown && launcher.askShown)
-        compare(findChild(launcher, "just-type-placeholder").text, "Ask a question, or find a Helper")
+        compare(findChild(launcher, "just-type-placeholder").text, "Find a Helper or Ask a question")
         launcher.query.text = "my wifi keeps dropping"
         compare(askStub.typed[askStub.typed.length - 1], "my wifi keeps dropping")
         const answer = findChild(launcher, "ask-answer")

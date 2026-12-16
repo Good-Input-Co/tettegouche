@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Ask's field reads "Find a Helper or Ask a question", leading with what
+  it does most, as the other tabs' fields do.
 - Search's buttons at the top right keep their places on every screen:
   where a screen has no Expand or Pop out, its place stays empty, so Close
   never moves.
