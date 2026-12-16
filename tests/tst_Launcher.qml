@@ -2647,8 +2647,8 @@ TestCase {
         const sheet = findChild(launcher, "launcher-sheet")
         tryCompare(sheet, "height", 2 * 24 + 56 + 44)
         tryCompare(field, "y", 0)
-        // and only as wide as the field and 24 on each side.
-        tryCompare(sheet, "width", Math.min(640, controller.availableArea.width - 40))
+        // and as wide as in every other state.
+        tryCompare(sheet, "width", Math.min(840, controller.availableArea.width - 40))
         compare(field.width, sheet.width - 2 * 24)
         launcher.forceActiveFocus()
         for (let i = 0; i < 6 && !apps.activeFocus; ++i) keyClick(Qt.Key_Tab)

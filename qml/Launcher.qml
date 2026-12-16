@@ -1565,9 +1565,6 @@ Item {
         readonly property real universalHeight: 2 * root.contentInset + 56 + root.fieldHeight
             + firstRow.gap + firstRow.headHeight + firstRow.appHeight
             + firstRow.gap + firstRow.headHeight + 2 * firstRow.cardHeight + firstRow.cardGap
-        // With nothing under the field, the sheet is only as wide as the
-        // field needs: 592 and the 24 on each side.
-        readonly property real smallWidth: 640
         readonly property bool small: resting && firstRow.sections === 0 && !root.helpersShown
         // The line the sheet keeps above while the keys are up: as far from
         // them as its own content is from its edges, 24, eased in with them.
@@ -1655,7 +1652,7 @@ Item {
             ? Math.max(highest, Math.min(keysLine - height, root.launcherController.guestY))
             : Math.max(highest, Math.min(home, keysLine - holdHeight))
         // The size it is going to, which what it holds is laid out at.
-        readonly property real ownWidth: Math.min(small ? smallWidth : universalWidth,
+        readonly property real ownWidth: Math.min(universalWidth,
             root.launcherController.availableArea.width - 40)
         readonly property real targetWidth: root.launcherController.guestSizesItself
             ? ownWidth
@@ -1663,7 +1660,7 @@ Item {
             ? root.launcherController.guestWidth
             : root.launcherController.drawerExpanded
                 ? Math.max(1, root.launcherController.availableArea.width - 20)
-                : Math.min(small ? smallWidth : universalWidth, root.launcherController.availableArea.width - 40)
+                : Math.min(universalWidth, root.launcherController.availableArea.width - 40)
         readonly property real targetHeight: root.launcherController.guestSizesItself
             ? whole(Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y)), keysLineTo - y)
             : root.launcherController.guestMode

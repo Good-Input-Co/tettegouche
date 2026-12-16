@@ -5,6 +5,13 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Search is one width in every state: resting with the field alone it no
+  longer starts narrower and widens when a mode opens. Files and Apps rows
+  lose their spare air at every zoom (Files 132 to 116, Apps 136 to 118 at
+  the usual size) with columns and icons unchanged. Notes rows are one line,
+  56 tall, the title and where and when side by side; only the chosen filter
+  is lit on a touch screen; New note stands at the end of the filters' row
+  instead of over the last note.
 - Files no longer lists a folder bound into a second place, such as a Steam
   library's compatdata or shadercache, as a drive.
 - Search's tabs no longer borrow the start page's size. Typing, Apps, Files

@@ -163,11 +163,13 @@ Item {
         return rawOperationStatus === words.i18n("Done") ? "" : rawOperationStatus;
     }
     // Tiles in four sizes, from a pinch, Ctrl with + or −, or Ctrl and the wheel.
+    // Every size keeps one rhythm: 12 above the icon, 4 to the name and to
+    // its kind, 12 under them, so zooming changes size, never the air.
     readonly property var tileLevels: [
-        {cell: 104, height: 108, icon: 36},
-        {cell: 140, height: 132, icon: 52},
-        {cell: 184, height: 176, icon: 84},
-        {cell: 240, height: 228, icon: 128}
+        {cell: 104, height: 100, icon: 36},
+        {cell: 140, height: 116, icon: 52},
+        {cell: 184, height: 148, icon: 84},
+        {cell: 240, height: 192, icon: 128}
     ]
     readonly property var tile: tileLevels[Math.max(0,
         (browser ? Math.max(0, Math.min(3, browser.tileSize)) : 1) - (card ? 1 : 0))]
@@ -1812,7 +1814,7 @@ Item {
                     }
                     Column {
                         anchors.top: parent.top; anchors.topMargin: 12
-                        width: parent.width-16; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
+                        width: parent.width-16; anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
                         // A hidden file, shown by the eye, is dimmed.
                         opacity: modelData.hidden ? 0.45 : 1
                         Item {

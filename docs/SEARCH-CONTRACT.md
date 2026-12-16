@@ -30,8 +30,8 @@ files rather than smaller ones. Sizes and spacing follow Kadunce's
 `docs/ITASCA-VISUAL-LANGUAGE.md`.
 
 How tall Search rests depends on which sections are on: with neither, the
-sheet holds the modes and the field alone, and is only as wide as the field
-needs; with one, it is as tall as that
+sheet holds the modes and the field alone, as wide as in every other state;
+with one, it is as tall as that
 section; with both, it is its full height. Floating, Search is one size
 on every display, 840 wide and at most as tall as both sections, 704, so a large
 desktop screen shows it no bigger than a tablet does; only a smaller screen
