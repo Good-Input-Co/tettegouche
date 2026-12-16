@@ -79,13 +79,15 @@ QtObject {
     // something to read, sunk is somewhere to put something. Each is one
     // flat shade with two hairlines, light from above; no shadow or grain.
     // A raised key: one step above its ground.
-    readonly property color keyFill: dark ? suite("#2A2A2A") : "#ffffff"
-    readonly property color keyTopLine: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0)
-    readonly property color keyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.14)
+    // Lines strong enough to carry the light on a bright screen (16 Dec):
+    // a 1 px lit top edge, a 2 px shaded base and a 1 px line under the key.
+    readonly property color keyFill: dark ? suite("#2E2E2E") : "#ffffff"
+    readonly property color keyTopLine: dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0)
+    readonly property color keyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.20)
     // The chosen pill, such as the mode shown: the raised key a step brighter.
     readonly property color modeKeyFill: dark ? suite("#3A3A3A") : "#ffffff"
-    readonly property color modeKeyTopLine: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0)
-    readonly property color modeKeyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.16)
+    readonly property color modeKeyTopLine: keyTopLine
+    readonly property color modeKeyBottomLine: keyBottomLine
     readonly property color modeText: dark ? "#94ffffff" : wash(0.58)
     readonly property color modeTextHover: dark ? "#dbffffff" : wash(0.85)
     readonly property color modeHover: dark ? "#0dffffff" : wash(0.04)
@@ -94,8 +96,11 @@ QtObject {
     // top edge and catching the light along its bottom. It holds the same
     // well while it has the keys; the glyph and words brighten instead.
     readonly property color fieldFill: dark ? suite("#0E0E0E") : over(0.05)
-    readonly property color fieldTopLine: dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.10)
-    readonly property color fieldBottomLine: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.9)
+    // A 3 px shaded top inside, a 1 px line above it and a lit lip below.
+    readonly property color fieldTopLine: dark ? Qt.rgba(0, 0, 0, 0.85) : Qt.rgba(0, 0, 0, 0.16)
+    readonly property color fieldSoftLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.07)
+    readonly property color fieldAboveLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.12)
+    readonly property color fieldBottomLine: dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.9)
     readonly property color fieldHoverFill: dark ? suite("#121212") : over(0.07)
     // The main button: Ghost White, with only its bottom line.
     readonly property color mainFill: dark ? "#F8F8FF" : themeInk

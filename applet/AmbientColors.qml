@@ -31,17 +31,24 @@ QtObject {
     readonly property color waitingText: dark ? "#F5B83D" : "#9A6700"
 
     // Itasca 2.0 depth: raised is something to press, sunk takes input,
-    // flat is to read. One flat shade and two hairlines, no shadow.
-    readonly property color keyFill: dark ? "#2A2A2A" : "#FFFFFF"
-    readonly property color keyTopLine: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0)
-    readonly property color keyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.14)
+    // flat is to read. Flat shades and lines on the object itself, no
+    // shadow. Lines strong enough to carry the light on a bright screen
+    // (J, 16 Dec): a key has a 1 px lit top edge, a 2 px shaded base and a
+    // 1 px line under it; a well a 3 px shaded top inside, a 1 px line above
+    // it and a 1 px lit lip below it.
+    readonly property color keyFill: dark ? "#2E2E2E" : "#FFFFFF"
+    readonly property color keyTopLine: dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0)
+    readonly property color keyBottomLine: dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.20)
+    readonly property color keyUnderLine: Qt.rgba(0, 0, 0, 0.35)
     // The chosen key, a step brighter.
     readonly property color chosenKeyFill: dark ? "#3A3A3A" : "#FFFFFF"
-    readonly property color chosenKeyTopLine: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0)
+    readonly property color chosenKeyTopLine: keyTopLine
     // A sunk well, such as a field or a track.
     readonly property color sunkFill: dark ? "#0E0E0E" : over(0.05)
-    readonly property color sunkTopLine: dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.10)
-    readonly property color sunkBottomLine: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.9)
+    readonly property color sunkShade: dark ? Qt.rgba(0, 0, 0, 0.85) : Qt.rgba(0, 0, 0, 0.16)
+    readonly property color sunkShadeSoft: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.07)
+    readonly property color sunkAboveLine: dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.12)
+    readonly property color sunkLip: dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.9)
     // The main button: Ghost White, with only its bottom line.
     readonly property color mainFill: dark ? "#F8F8FF" : themeInk
     readonly property color mainText: dark ? "#141414" : ground

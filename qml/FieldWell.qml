@@ -21,6 +21,9 @@ Item {
         fill: well.hovered && !well.lit ? well.colors.fieldHoverFill : well.colors.fieldFill
         topLine: well.colors.fieldTopLine
         bottomLine: well.colors.fieldBottomLine
+        sunk: true
+        softLine: well.colors.fieldSoftLine
+        aboveLine: well.colors.fieldAboveLine
     }
     HoverHandler {
         id: hover

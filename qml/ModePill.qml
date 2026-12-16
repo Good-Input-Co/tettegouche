@@ -57,6 +57,8 @@ Item {
                     : pillHover.hovered ? Qt.tint(tone.keyFill, tone.modeHover) : tone.keyFill)
             topLine: pill.light ? Qt.rgba(1, 1, 1, 0) : tone.keyTopLine
             bottomLine: pill.light ? tone.mainBottomLine : tone.keyBottomLine
+            underLine: pill.light ? "transparent" : Qt.rgba(0, 0, 0, 0.35)
+            baseWidth: pill.light ? 1 : 2
         }
         Row {
             id: pillRow

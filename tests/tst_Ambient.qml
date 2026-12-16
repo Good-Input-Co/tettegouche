@@ -1608,7 +1608,7 @@ TestCase {
         colors(surface).theme = darkStyle;
         // Itasca 2.0: the dot is a raised key, the style's own key colour.
         const dot = findChild(surface, "ambient-note-dot-face");
-        tryVerify(() => Qt.colorEqual(dot.fill, "#2A2A2A"));
+        tryVerify(() => Qt.colorEqual(dot.fill, "#2E2E2E"));
         colors(surface).theme = lightStyle;
         tryVerify(() => Qt.colorEqual(dot.fill, "#FFFFFF"));
         verify(Qt.colorEqual(findChild(surface, "ambient-note-title").color, "#102729"));
