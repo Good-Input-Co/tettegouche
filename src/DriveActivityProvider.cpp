@@ -10,6 +10,7 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QLocale>
+#include <QTimer>
 #include <Solid/DeviceNotifier>
 #include <Solid/PortableMediaPlayer>
 #include <Solid/StorageAccess>
@@ -22,6 +23,9 @@ const QString Path = QStringLiteral("/org/freedesktop/Notifications");
 const QString Prefix = QStringLiteral("drive:");
 const QString UDisks = QStringLiteral("org.freedesktop.UDisks2");
 const QString UDisksBlocks = QStringLiteral("/org/freedesktop/UDisks2/block_devices/");
+// How long a new volume is given to be mounted by something else before its
+// island shows.
+constexpr int SettleMs = 2000;
 // UDisks2's GetManagedObjects answer: each object's interfaces and their
 // properties.
 using Interfaces = QMap<QString, QVariantMap>;
@@ -61,12 +65,20 @@ void DriveActivityProvider::deviceAdded(const QString &udi) {
             || !DriveRules::storage().matches(device) || !DriveRules::removable(device)) return;
     const auto hidden = DriveRules::hiddenInDolphin();
     if (hidden.removable || hidden.devices.contains(udi)) return;
-    m_held.insert(udi, device);
-    connect(access, &Solid::StorageAccess::accessibilityChanged, this, [this, udi](bool accessible) {
-        if (accessible) mounted(udi);
+    // A volume that something mounts as it arrives (the automounter, or
+    // Settings finishing a format) needs no island: wait a moment, so one
+    // doesn't flash up and leave again.
+    QTimer::singleShot(SettleMs, this, [this, udi] {
+        Solid::Device device(udi);
+        auto *access = device.as<Solid::StorageAccess>();
+        if (!access || access->isAccessible()) return;
+        m_held.insert(udi, device);
+        connect(access, &Solid::StorageAccess::accessibilityChanged, this, [this, udi](bool accessible) {
+            if (accessible) mounted(udi);
+        });
+        const auto *volume = device.as<Solid::StorageVolume>();
+        plugged({udi, DriveRules::name(device), device.icon(), volume ? qint64(volume->size()) : -1});
     });
-    const auto *volume = device.as<Solid::StorageVolume>();
-    plugged({udi, DriveRules::name(device), device.icon(), volume ? qint64(volume->size()) : -1});
 }
 
 void DriveActivityProvider::checkBlank(const QString &udi) {

@@ -9,6 +9,10 @@ history carries the implementation detail.
   island when it is plugged in: its maker and model with Format, which opens
   Shuffle Settings at its drives, or KDE Partition Manager or GNOME Disks on
   plain Plasma. Before, such a drive showed nowhere.
+- A drive's island waits two seconds before it shows, so a drive that is
+  mounted as it arrives (by the automounter, or as a format finishes) no
+  longer flashes an island that leaves again.
+- `--folder PATH --window` opens the folder in Files' own window.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list

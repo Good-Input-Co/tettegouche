@@ -274,6 +274,9 @@ public Q_SLOTS:
     // given, as a pinned Files on the dock does: its own window, brought
     // forward where one is open.
     Q_SCRIPTABLE void openFilesWindow();
+    // Files in its own window, at a folder: as Settings asks for a drive it
+    // has just formatted.
+    Q_SCRIPTABLE void openFilesWindowAt(const QString &location);
     // Items shown chosen in their folder, as "Show in folder" asks; any outside
     // the first one's folder are left out.
     Q_SCRIPTABLE void revealItems(const QStringList &locations);
