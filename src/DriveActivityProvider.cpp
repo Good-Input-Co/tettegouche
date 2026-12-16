@@ -6,7 +6,9 @@
 #include <QDBusMessage>
 #include <QDBusMetaType>
 #include <QDBusObjectPath>
+#include <QDBusConnection>
 #include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QLocale>
 #include <Solid/DeviceNotifier>
 #include <Solid/PortableMediaPlayer>
@@ -84,8 +86,13 @@ void DriveActivityProvider::checkBlank(const QString &udi) {
         const auto model = DriveRules::driveModel(drive);
         Solid::Device device(udi);
         m_held.insert(udi, device);
-        plugged({udi, model.isEmpty() ? i18n("New drive") : model, device.icon(),
-                 qint64(blockProps.value(QStringLiteral("Size")).toULongLong()), true});
+        Drive blank;
+        blank.udi = udi;
+        blank.label = model.isEmpty() ? i18n("New drive") : model;
+        blank.icon = device.icon();
+        blank.sizeBytes = qint64(blockProps.value(QStringLiteral("Size")).toULongLong());
+        blank.unformatted = true;
+        plugged(blank);
     });
 }
 
