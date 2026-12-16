@@ -30,19 +30,29 @@ Row {
         id: words
         translationDomain: "tettegouche"
     }
-    Corner {
-        objectName: actions.prefix + "-expand"
-        visible: actions.expandShown
-        glyph: actions.expanded ? "shuffle-make-smaller" : "shuffle-expand"
-        name: actions.expanded ? words.i18n("Make smaller") : words.i18n("Expand")
-        onActivated: actions.expand()
+    // Each button keeps its place on every screen, empty where that screen
+    // has none, so the row never reshuffles from one screen to the next.
+    Item {
+        width: expandCorner.width; height: expandCorner.height
+        Corner {
+            id: expandCorner
+            objectName: actions.prefix + "-expand"
+            visible: actions.expandShown
+            glyph: actions.expanded ? "shuffle-make-smaller" : "shuffle-expand"
+            name: actions.expanded ? words.i18n("Make smaller") : words.i18n("Expand")
+            onActivated: actions.expand()
+        }
     }
-    Corner {
-        objectName: actions.prefix + "-pop-out"
-        visible: actions.popOutShown
-        glyph: "shuffle-pop-out"
-        name: actions.popOutName
-        onActivated: actions.popOut()
+    Item {
+        width: popOutCorner.width; height: popOutCorner.height
+        Corner {
+            id: popOutCorner
+            objectName: actions.prefix + "-pop-out"
+            visible: actions.popOutShown
+            glyph: "shuffle-pop-out"
+            name: actions.popOutName
+            onActivated: actions.popOut()
+        }
     }
     Corner {
         objectName: actions.prefix + "-close"

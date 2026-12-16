@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Search's buttons at the top right keep their places on every screen:
+  where a screen has no Expand or Pop out, its place stays empty, so Close
+  never moves.
 - Switching between Notes and Apps or Files no longer bounces, nor does
   opening Apps from the field alone: the field and what is under it stay
   put on the way, and the page leaving is gone before the new one is half
