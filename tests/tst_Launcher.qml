@@ -74,6 +74,8 @@ TestCase {
         property bool filesWindowShows: true
         property int filesWindows: 0
         function popOutFilesWindow() { filesWindows++; if (filesWindowShows) filesWindowOpen = true; return filesWindowShows }
+        property int appsWindows: 0
+        function popOutAppsWindow() { appsWindows++; return true }
         property int filesLaunches: 0
         function beginGuestFilesLaunch() { filesLaunches++; return guestMode }
         property rect availableArea: Qt.rect(0, 0, 1000, 740)
@@ -3635,6 +3637,21 @@ TestCase {
     // Each window button names itself, and the name is what its tooltip
     // shows under a pointer: Expand or Make smaller, Pop out by what it
     // opens, and Close Search.
+    // Apps pops out too: Pop out in Apps opens Apps' own window with what
+    // was typed, and Search closes.
+    function test_appsPopsOut() {
+        launcher.setDrawerOpen(true,"apps")
+        tryCompare(launcher,"drawerProgress",1)
+        const popOut=findChild(launcher,"window-pop-out")
+        tryVerify(() => popOut.visible)
+        compare(popOut.name,"Open Apps in its own window")
+        const before=controller.closes
+        mouseClick(popOut,popOut.width/2,popOut.height/2)
+        compare(controller.appsWindows,1)
+        verify(controller.closes > before)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
     function test_windowButtonsSayTheirNames() {
         launcher.fileBrowser=filesMock
         launcher.setDrawerOpen(true,"files")

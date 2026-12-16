@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Apps pops out into a window of its own, as Files does: the same tiles
+  under Search's field, staying open as you start apps.
 - Search's window buttons, Expand, Pop out and Close, and the field's Clear
   name themselves in a tooltip under a mouse or touchpad.
 - Ask's Helpers stand in the order they are used: the everyday ones first,

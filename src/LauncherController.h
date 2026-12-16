@@ -213,6 +213,10 @@ public:
     // The Files window last used brought forward, minimized or not; a new
     // one where none is open.
     Q_INVOKABLE bool showFilesWindow();
+    // Apps in a window of its own, sharing Search's list of applications:
+    // one window, brought forward again where it is already open.
+    Q_INVOKABLE bool popOutAppsWindow();
+    bool appsWindowOpen() const;
     // How a Files window gets a Files of its own; without it, there is one
     // window, sharing Search's.
     void setFileBrowserMaker(std::function<std::unique_ptr<FileBrowser>()> make) { m_makeFileBrowser = std::move(make); }
@@ -481,6 +485,7 @@ private:
     std::vector<std::unique_ptr<FilesWindow>> m_filesWindows;
     QPointer<QQuickView> m_lastFilesWindow;
     std::function<std::unique_ptr<FileBrowser>()> m_makeFileBrowser;
+    std::unique_ptr<QQuickView> m_appsWindow;
     QString m_launcherApplicationId;
     QStringList m_startedWith;
     QString m_program;

@@ -1113,6 +1113,50 @@ bool LauncherController::popOutFilesWindow()
     return true;
 }
 
+bool LauncherController::appsWindowOpen() const
+{
+    return m_appsWindow && m_appsWindow->isVisible();
+}
+
+bool LauncherController::popOutAppsWindow()
+{
+    m_lateQuit.stop();
+    if (appsWindowOpen()) {
+        m_appsWindow->showNormal();
+        m_appsWindow->raise();
+        m_appsWindow->requestActivate();
+        return true;
+    }
+    if (!m_appsWindow) {
+        auto view = std::make_unique<QQuickView>(m_view->engine(), nullptr);
+        view->setTitle(i18n("Apps"));
+        view->setIcon(QIcon::fromTheme(QStringLiteral("view-app-grid-symbolic"), QIcon::fromTheme(QStringLiteral("applications-all"))));
+        view->setResizeMode(QQuickView::SizeRootObjectToView);
+        view->setMinimumSize(QSize(420, 320));
+        view->setInitialProperties({
+            {QStringLiteral("applicationCatalog"), QVariant::fromValue<QObject *>(m_catalog)},
+            {QStringLiteral("launcherController"), QVariant::fromValue<QObject *>(this)},
+        });
+        view->setSource(QUrl(QStringLiteral("qrc:/qml/AppsWindow.qml")));
+        if (view->status() == QQuickView::Error) return false;
+        connect(view->rootObject(), SIGNAL(dismissed()), view.get(), SLOT(close()));
+        connect(view.get(), &QWindow::visibleChanged, this, [this](bool visible) {
+            // The last closed with Search gone too, the launcher's work is done.
+            if (!visible && !m_view->isVisible()) finishOrDeferQuit();
+        });
+        m_appsWindow = std::move(view);
+    }
+    const QRect area = availableArea();
+    const QSize size = m_guestMode && m_guestCardRect.isValid()
+        ? m_guestCardRect.size()
+        : QSize(qRound(area.width() * 0.64), qRound(area.height() * 0.64));
+    m_appsWindow->resize(size.expandedTo(m_appsWindow->minimumSize()));
+    m_appsWindow->setScreen(placedScreen());
+    m_appsWindow->show();
+    m_appsWindow->requestActivate();
+    return true;
+}
+
 bool LauncherController::beginGuestFilesLaunch()
 {
     return prepareGuestIdentity(QString::fromLatin1(FilesApplicationId));
@@ -1390,8 +1434,9 @@ void LauncherController::handOn(const QList<QUrl> &urls)
 void LauncherController::finishOrDeferQuit(bool keepReady)
 {
     m_quitAfterFiles = true;
-    // Files' own window keeps the launcher, and with it Files, running.
-    if (filesWindowOpen()) return;
+    // Files' and Apps' own windows keep the launcher, and with it Files,
+    // running.
+    if (filesWindowOpen() || appsWindowOpen()) return;
     if (m_carrying || filesWorking()) return;
     // Closed, the launcher stays ready, hidden, so the next open shows at
     // once; it gives back what it drew with. One whose program was

@@ -13,8 +13,11 @@ widget's setting "modeOrder" gives; the dot always leads. One raised highlight
 sits under the mode shown and glides to the next as a tap moves straight to
 it; the dot comes back here with what was typed, the highlight fading where it
 was. The setting "showFilesPill" off leaves Files off the row. The window's own buttons end that row: Expand while Apps,
-Files or Notes is open, Pop out in Files and Notes, and Close, last; at rest,
-Close alone. The field is the same on every screen: a pill
+Files or Notes is open, Pop out in Apps, Files and Notes, and Close, last; at
+rest, Close alone. Pop out in Apps opens Apps' own window: Search's field,
+with what was typed, over the same tiles, under the window's own title bar;
+an application started there leaves the window open, and Esc with nothing
+typed closes it. The field is the same on every screen: a pill
 44 tall on the row's own edges, the dot's pill starting where it starts and
 Close ending where it ends, 16 below the row, with 24 between everything and
 the sheet's edge, so only what is under it changes. Every search is that

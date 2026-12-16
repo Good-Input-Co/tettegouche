@@ -963,6 +963,16 @@ Item {
         else root.launcherController.close()
     }
 
+    // Pop out, in Apps: Apps in a window of its own, with what was typed, and
+    // Search closes.
+    function popOutApps() {
+        if (!root.drawerOpen || root.filesMode || root.picking) return
+        const typed = query.text
+        root.applicationCatalog.filterText = typed
+        if (!root.launcherController.popOutAppsWindow()) return
+        root.launcherController.close()
+    }
+
     // A mode opens in Search's window with the drawer's motion and the
     // window keeps its size: Notes turns the field into the board's find
     // field, or into the page of the note Start begins or resumes.

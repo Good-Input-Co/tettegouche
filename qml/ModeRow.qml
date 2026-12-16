@@ -390,10 +390,11 @@ Item {
         enabled: !launcher.modeOpen || (launcher.notesOpen && !launcher.modeGrowing)
         expanded: launcher.launcherController.drawerExpanded
         expandShown: (launcher.drawerOpen || launcher.notesOpen) && !launcher.picking
-        popOutShown: !launcher.picking && (launcher.drawerOpen && launcher.filesMode && launcher.filesWindowOffered) || launcher.notesOpen
-        popOutName: launcher.notesOpen ? words.i18n("Open in Notes") : words.i18n("Open Files in its own window")
+        popOutShown: !launcher.picking && (launcher.drawerOpen && (!launcher.filesMode || launcher.filesWindowOffered)) || launcher.notesOpen
+        popOutName: launcher.notesOpen ? words.i18n("Open in Notes")
+            : launcher.filesMode ? words.i18n("Open Files in its own window") : words.i18n("Open Apps in its own window")
         onExpand: launcher.toggleExpanded()
-        onPopOut: launcher.notesOpen ? launcher.growNotes() : launcher.popOutFiles()
+        onPopOut: launcher.notesOpen ? launcher.growNotes() : launcher.filesMode ? launcher.popOutFiles() : launcher.popOutApps()
         onDismiss: launcher.launcherController.close()
     }
 }
