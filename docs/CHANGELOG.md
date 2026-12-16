@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Files no longer lists a folder bound into a second place, such as a Steam
+  library's compatdata or shadercache, as a drive.
 - Search's tabs no longer borrow the start page's size. Typing, Apps, Files
   and Notes open at one working size, Search's largest, whatever the start
   page shows; Ask and People stay as tall as what they hold, up to it. The

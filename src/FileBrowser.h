@@ -601,10 +601,28 @@ public:
         // Linux mount metadata only: never stat/statvfs mounted filesystems.
         // A disconnected network/FUSE volume can block those calls indefinitely.
         section = QStringLiteral("drives");
+        // A folder of a filesystem already mounted elsewhere, bound in a
+        // second place (as Steam libraries bind compatdata), is not a drive:
+        // its root sits under the root another mount of the same
+        // filesystem shows.
+        QMultiHash<QByteArray, QByteArray> roots;
+        for (const auto &line : mounts.split('\n')) {
+            const auto fields = line.split(' ');
+            if (fields.size() >= 6) roots.insert(fields[2], fields[3]);
+        }
+        const auto bound = [&roots](const QByteArray &device, const QByteArray &root) {
+            if (root == "/") return false;
+            for (auto it = roots.constFind(device); it != roots.cend() && it.key() == device; ++it) {
+                const auto &other = it.value();
+                if (other != root && (other == "/" || root.startsWith(other + '/'))) return true;
+            }
+            return false;
+        };
         QStringList seen;
         for (const auto &line : mounts.split('\n')) {
             const auto fields = line.split(' ');
             if (fields.size() < 6) continue;
+            if (bound(fields[2], fields[3])) continue;
             QByteArray mount = fields[4];
             mount.replace("\\040", " "); mount.replace("\\011", "\t");
             mount.replace("\\012", "\n"); mount.replace("\\134", "\\");
