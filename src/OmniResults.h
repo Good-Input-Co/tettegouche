@@ -682,8 +682,8 @@ public:
     }
     // Every upkeep card Core lists, in Core's own order: its id, title, the
     // line under it, its icon and whether Core shows it behind the row's
-    // More. Settings follows Health check, then Layouts, behind More, where
-    // Core keeps layouts; Quick actions comes last. None without Core.
+    // More. Layouts follows Health check, behind More, where Core keeps
+    // layouts; then Quick actions, and Settings last. None without Core.
     QVariantList helpers() const {
         QVariantList listed;
         for (const auto &action : m_coreActions ? m_coreActions() : QList<QVariantMap>{}) {
@@ -695,24 +695,15 @@ public:
                                       {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()},
                                       {QStringLiteral("more"), action.value(QStringLiteral("more")).toBool()}});
         }
-        // Settings, a door rather than a Helper, stands after Health check:
-        // Shuffle Settings where it is installed, System Settings otherwise.
+        // Layouts right after Health check, or after them all.
         const auto after = [&listed](const QString &id) {
             for (qsizetype i = 0; i < listed.size(); ++i) {
                 if (listed.at(i).toMap().value(QStringLiteral("id")).toString() == id) return i + 1;
             }
             return listed.size();
         };
-        if (!listed.isEmpty() && !settingsApplication().isEmpty())
-            listed.insert(after(QStringLiteral("health")),
-                          QVariantMap{{QStringLiteral("id"), QStringLiteral("settings")},
-                                      {QStringLiteral("title"), i18nc("@title the settings app", "Settings")},
-                                      {QStringLiteral("sub"), i18nc("@info under Settings", "Every setting, in one place")},
-                                      {QStringLiteral("icon"), QString()},
-                                      {QStringLiteral("more"), false}});
-        // Layouts right after Settings, or after them all.
         if (!listed.isEmpty() && m_openLayouts && m_keepsLayouts && m_keepsLayouts())
-            listed.insert(after(QStringLiteral("settings")),
+            listed.insert(after(QStringLiteral("health")),
                           QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
                                       {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
                                       {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
@@ -722,6 +713,14 @@ public:
             listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("quickActions")},
                                       {QStringLiteral("title"), i18nc("@title what Search does from typed words", "Quick actions")},
                                       {QStringLiteral("sub"), i18nc("@info under Quick actions", "What to type to get things done")},
+                                      {QStringLiteral("icon"), QString()},
+                                      {QStringLiteral("more"), true}});
+        // Settings, a door rather than a Helper, comes last: Shuffle Settings
+        // where it is installed, System Settings otherwise.
+        if (!listed.isEmpty() && !settingsApplication().isEmpty())
+            listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("settings")},
+                                      {QStringLiteral("title"), i18nc("@title the settings app", "Settings")},
+                                      {QStringLiteral("sub"), i18nc("@info under Settings", "Every setting, in one place")},
                                       {QStringLiteral("icon"), QString()},
                                       {QStringLiteral("more"), true}});
         return listed;

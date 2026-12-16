@@ -6,8 +6,8 @@ history carries the implementation detail.
 ## Unreleased
 
 - Ask's Helpers stand in the order they are used: the everyday ones first,
-  then the now and then. A Settings tile after Health check opens Shuffle
-  Settings, or System Settings without it, and Layouts follows it.
+  then the now and then, Layouts after Health check. A last tile, Settings,
+  opens Shuffle Settings, or System Settings without it.
 - Where every Helper fits in two rows, Ask shares them evenly between the
   two and widens the tiles to fill Search's width.
 - Ask's field reads "Find a Helper or Ask a question", leading with what

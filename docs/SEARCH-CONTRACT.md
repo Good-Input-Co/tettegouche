@@ -149,14 +149,14 @@ subtle paper, 96 by 88 and 12 apart, glyph and name centred together in the
 tile. The tiles stand as one block centred under the field, the label over
 its left edge. The first row holds what fits at that
 size; those Core marks for later, any the row has no room for and Layouts,
-where Core keeps layouts, wait behind a last tile, More. Settings, a door to
-Shuffle Settings where it is installed and System Settings otherwise, stands
-after Health check, and Layouts right after it; where every tile fits, each
-stands in that order. More adds rows of
+where Core keeps layouts, wait behind a last tile, More. Layouts stands right
+after Health check, and Settings, a door to Shuffle Settings where it is
+installed and System Settings otherwise, comes last; where every tile fits,
+each stands in that order. More adds rows of
 the same tiles under the first, from the block's left edge and 12 apart, as
 many as they take, and turns into Less; the sheet grows to hold them, and each time the
 Helpers show More starts closed. Layouts' tile opens its island in the band,
-as Layouts found by its words does. Quick actions is the last tile, after
+as Layouts found by its words does. Quick actions comes after
 Layouts and behind More, while quick actions are offered, and opens as
 Layouts does: Search closes and the Quick actions island grows from the
 band's end, titled "Quick actions · what to type in Search". Each action

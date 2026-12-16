@@ -466,13 +466,14 @@ int main(int argc, char **argv)
         if (tiles.size() != 3) return 402;
         if (tiles.at(0).toMap().value(QStringLiteral("more")).toBool() || !tiles.at(1).toMap().value(QStringLiteral("more")).toBool())
             return 403;
-        const auto layoutsTile = tiles.at(2).toMap();
+        // Layouts stands right after Health check.
+        const auto layoutsTile = tiles.at(1).toMap();
         if (layoutsTile.value(QStringLiteral("id")).toString() != QStringLiteral("layouts")
             || layoutsTile.value(QStringLiteral("title")).toString() != QStringLiteral("Layouts")
             || !layoutsTile.value(QStringLiteral("more")).toBool()) return 404;
         if (!core.openHelper(QStringLiteral("layouts")) || islands != 2 || !helpersOpened.isEmpty()) return 405;
-        // With a settings app, Settings stands after Health check and Layouts
-        // after it; Shuffle Settings where it is installed.
+        // With a settings app, Settings comes last; Shuffle Settings where it
+        // is installed.
         QStringList appsOpened;
         core.setApplications([](const QString &name) {
             return name == QLatin1String("systemsettings") ? QVariantMap{{QStringLiteral("id"), QStringLiteral("systemsettings.desktop")}}
@@ -480,7 +481,7 @@ int main(int argc, char **argv)
         }, [&appsOpened](const QString &id) { appsOpened.append(id); return true; });
         QStringList order;
         for (const auto &tile : core.helpers()) order.append(tile.toMap().value(QStringLiteral("id")).toString());
-        if (order != QStringList{QStringLiteral("health"), QStringLiteral("settings"), QStringLiteral("layouts"), QStringLiteral("tidy")})
+        if (order != QStringList{QStringLiteral("health"), QStringLiteral("layouts"), QStringLiteral("tidy"), QStringLiteral("settings")})
             return 414;
         if (!core.openHelper(QStringLiteral("settings")) || appsOpened != QStringList{QStringLiteral("systemsettings.desktop")}
             || !helpersOpened.isEmpty()) return 415;
