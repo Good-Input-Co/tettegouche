@@ -41,7 +41,10 @@ Rectangle {
     // taller than it needs, with nothing under it, it rests in
     // the middle, and rises as a drawer or a mode opens. The
     // Helpers' row sits under it, so it stays at the top for them.
-    readonly property real restY: idle && !firstRow.fits && !launcher.helpersShown && !launcher.peopleShown
+    // Floating, the sheet fits the field, so it keeps to the top: centring
+    // it in a sheet still growing into a drawer dipped it on the way.
+    readonly property real restY: launcher.launcherController.guestMode
+        && idle && !firstRow.fits && !launcher.helpersShown && !launcher.peopleShown
         ? Math.max(0, Math.round((parent.height - height) / 2)) : 0
     x: 0
     // Whichever of a drawer and a mode is further open holds it up, so
