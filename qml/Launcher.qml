@@ -1961,10 +1961,11 @@ Item {
                 z: 5
                 quickNote: root.quickNote
                 keysUp: root.keysUp
-                // Leaving for a drawer, it is gone by the drawer's halfway,
-                // so the two pages never show over each other.
-                progress: root.modeOpen ? root.notesProgress
-                    : root.notesProgress * Math.max(0, 1 - 2 * root.drawerProgress)
+                progress: root.notesProgress
+                // Leaving for a drawer, it is out of sight by the drawer's
+                // halfway, so the two pages never show over each other; it
+                // still holds the cursor until Search's field takes it.
+                opacity: root.modeOpen ? 1 : Math.max(0, 1 - 2 * root.drawerProgress)
                 resizing: sheetResize.running
                 fieldRest: Qt.rect(searchField.x, searchField.y, searchField.width, searchField.height)
                 growing: root.modeGrowing
