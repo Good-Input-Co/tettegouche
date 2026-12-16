@@ -4475,11 +4475,12 @@ TestCase {
         const right = item => item.mapToItem(launcher, item.width, 0).x
         const top = item => item.mapToItem(launcher, 0, 0).y
         verify(expand.visible && close.visible)
-        compare(popOut.visible, data.mode === "files")
+        // Both drawers pop out into a window of their own.
+        verify(popOut.visible)
         // In the row of modes, above search, at its other end.
         verify(top(expand) + expand.height <= top(field))
         verify(Math.abs(top(expand) + expand.height / 2 - top(dot) - dot.height / 2) < 1)
-        verify(right(expand) <= left(data.mode === "files" ? popOut : close) + 0.5)
+        verify(right(expand) <= left(popOut) + 0.5)
         verify(Math.abs(right(close) - right(field.parent)) < 1)
         compare(close.Accessible.name, "Close Search")
         compare(controller.drawerExpanded, false)
