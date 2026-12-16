@@ -38,8 +38,9 @@ desktop screen shows it no bigger than a tablet does; only a smaller screen
 trims it. It stands where its full height is centred on the screen, but
 never higher than 95 below the top of the room, where a maximized window's
 title bar, toolbar and tab row end, so it opens just under them rather than
-over them; typing, a drawer or a mode grows it to that height downward and the
-field stays where it is. With the field alone under the modes it is centred,
+over them. With sections under the field, typing, a drawer or a mode keep the
+size it rests at, never below Medium's 416, so no mode grows it past its
+resting size; the field stays where it is. With the field alone under the modes it is centred,
 and grows evenly up and down. Floating, its lowest line is as far above the
 screen's bottom as its top is below the screen's top, and never within 10 of
 the bottom of the room: resting at its largest size, typing and every mode end
@@ -53,7 +54,9 @@ and what it holds scrolls there, fading at its foot while more lies below.
 The modes stay too, so the field holds still as you type. Resting with the
 keys up, what is under the field shows in whole sections only, ending under
 the last one that fits above them, so a heading never shows without what it
-heads. Only keys that would leave less than 160 of it, the modes, the field
+heads. The sections are chosen once, for where the keys will settle, and
+Search goes to that size in one motion timed with theirs. Only keys that would
+leave less than 160 of it, the modes, the field
 and a little under them, or less than the first section whole, lift it, by no
 more than that, as they rise; where even that does not fit, only the field
 shows. In Spread, Search keeps its place and shows the field alone where no

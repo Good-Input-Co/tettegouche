@@ -2011,7 +2011,6 @@ TestCase {
     function test_restsBelowTheTop() {
         launcher.fileBrowser = filesMock
         fillRecent(20)
-        launcher.recentFiles = false
         launcher.restingClear = 95
         controller.opened()
         waitForOpen()
@@ -2019,38 +2018,65 @@ TestCase {
         const field = findChild(launcher, "search-field")
         const query = findChild(launcher, "search-query")
         const area = controller.availableArea
-        tryCompare(sheet, "height", 328)
+        // Both sections: centred, it would stand 20 down; it rests at 95.
         verify(sheet.centredTop < 95)
-        compare(sheet.y, area.y + 95)
-        const fieldY = field.mapToItem(null, 0, 0).y
-        // Growing, it ends as far above the screen's bottom as it starts
-        // below its top.
-        query.text = "x"
+        tryCompare(sheet, "y", area.y + 95)
+        // It ends as far above the screen's bottom as it starts below its
+        // top, and what does not fit scrolls.
         tryCompare(sheet, "height", Math.min(area.y + area.height - 10, launcher.height - sheet.y) - sheet.y)
         compare(launcher.height - sheet.y - sheet.height, sheet.y)
+        const fieldY = field.mapToItem(null, 0, 0).y
+        const rests = sheet.height
+        // Typing and a mode end on the same line, the field where it was.
+        query.text = "x"
+        wait(300)
+        compare(sheet.height, rests)
         compare(sheet.y, area.y + 95)
-        // A mode ends on the same line.
+        compare(field.mapToItem(null, 0, 0).y, fieldY)
+        query.text = ""
         launcher.setDrawerOpen(true)
         tryCompare(launcher, "drawerProgress", 1)
         compare(sheet.y + sheet.height, launcher.height - sheet.y)
-        launcher.setDrawerOpen(false)
-        tryCompare(launcher, "drawerProgress", 0)
-        compare(field.mapToItem(null, 0, 0).y, fieldY)
-        query.text = ""
-        tryCompare(sheet, "height", 328)
-        // The field alone is centred lower than that, and stays centred.
-        launcher.recentApps = false
-        tryCompare(sheet, "height", 2 * 24 + 56 + 44)
-        compare(sheet.y, area.y + Math.round((area.height - sheet.height) / 2))
-        launcher.recentApps = true
-        launcher.setDrawerOpen(true)
+        // Expand still fills the screen.
         controller.setDrawerExpanded(true, true)
         tryCompare(sheet, "y", area.y + 10)
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
         controller.drawerExpanded = false
+        // A centred place lower than the clearance stays centred.
+        launcher.recentApps = false
+        launcher.recentFiles = false
+        tryCompare(sheet, "height", 2 * 24 + 56 + 44)
+        compare(sheet.y, area.y + Math.round((area.height - sheet.height) / 2))
+        launcher.recentApps = true
         launcher.recentFiles = true
         launcher.restingClear = 0
+    }
+    function test_modesKeepRestingSize() {
+        launcher.fileBrowser = filesMock
+        fillRecent(20)
+        controller.opened()
+        waitForOpen()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const query = findChild(launcher, "search-query")
+        const rests = sheet.height
+        query.text = "x"
+        tryCompare(sheet, "height", Math.max(rests, 416))
+        query.text = ""
+        launcher.setDrawerOpen(true)
+        tryCompare(launcher, "drawerProgress", 1)
+        compare(sheet.height, Math.max(rests, 416))
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+        // One section: modes take Medium.
+        launcher.recentFiles = false
+        tryCompare(sheet, "height", 328)
+        query.text = "x"
+        tryCompare(sheet, "height", 416)
+        query.text = ""
+        launcher.recentFiles = true
+        compare(sheet.helpersMedium, Math.min(416, 2 * 24 + 56 + 44 + findChild(launcher, "helpers-row").gap
+            + findChild(launcher, "helpers-row").naturalHeight))
     }
     function test_firstRowSections() {
         launcher.fileBrowser = filesMock
@@ -3026,6 +3052,9 @@ TestCase {
     }
 
     function test_filesClickAfterScroll() {
+        // The field alone, so Files opens at Search's largest size.
+        launcher.recentApps = false
+        launcher.recentFiles = false
         const before = filesMock.entries
         let many = []
         for (let i = 0; i < 60; ++i)
@@ -3051,6 +3080,8 @@ TestCase {
         filesMock.entries = before
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_filesDrawer() {
         launcher.fileBrowser=filesMock
@@ -3808,9 +3839,11 @@ TestCase {
         results.clear()
         for (let i = 0; i < 12; ++i)
             results.append({display: "Window " + i, decoration: "preferences-system-windows", subtext: "Settings"})
+        launcher.recentApps = false
+        launcher.recentFiles = false
         query.text = "window"
-        // Both sections on, Search rests as tall as they are, as far as the
-        // screen allows, and keeps that height for the results.
+        // With the field alone, the results take Search's largest size, as
+        // far as the screen allows.
         tryCompare(sheet, "height", 700)
         tryCompare(sheet, "y", 20)
         const fieldAt = field.mapToItem(launcher, 0, 0).y
@@ -3844,6 +3877,8 @@ TestCase {
         compare(field.mapToItem(launcher, 0, 0).y, fieldAt)
         query.text = ""
         results.clear()
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_keysKeepGuestInItsRoom() {
         const sheet = findChild(launcher, "launcher-sheet")
@@ -3912,6 +3947,9 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
         // Files keeps its folder, path and actions; tabs and Open step aside.
+        // With the field alone, Files opens at Search's largest size.
+        launcher.recentApps = false
+        launcher.recentFiles = false
         launcher.fileBrowser = filesMock
         filesMock.selecting = false
         filesMock.selectedPath = ""
@@ -3937,10 +3975,12 @@ TestCase {
         const actionRow = findChild(launcher, "files-actions")
         // One row under search: the path, then the actions at its end.
         compare(actionRow.mapToItem(launcher, 0, 0).y, navigation.mapToItem(launcher, 0, 0).y)
+        const filesY = sheet.y
         launcher.keysRect = tallKeys
-        // Files, not expanded, keeps its place too: only its foot rises.
-        tryCompare(sheet, "height", 340)
-        compare(sheet.y, 20)
+        // Files, not expanded, keeps its place too: only its foot rises, to
+        // 24 above the keys.
+        tryCompare(sheet, "height", 360 - filesY)
+        compare(sheet.y, filesY)
         const pane = findChild(launcher, "files-pane")
         verify(pane.compact)
         verify(!tabs.visible && !openRow.visible)
@@ -3970,6 +4010,8 @@ TestCase {
         filesMock.tabs = [{label:"Home",path:"/home/test"}]
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_filesSearchInsideAndRecent() {
         launcher.fileBrowser = filesMock

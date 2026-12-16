@@ -14,6 +14,9 @@ history carries the implementation detail.
 - With the on-screen keys up, Search shows whole sections only, lifting for
   the first where it must, or the field alone; a heading never shows without
   what it heads.
+- With sections under the field, Apps, Files, Notes and typing keep the size
+  Search rests at, never below Medium, rather than growing past it; Ask's
+  Helpers end under their last row.
 - In Spread, one row of favorites takes just that row, so Shelves follow
   without a gap.
 - Files can be the system's file picker: where the desktop portal's settings
