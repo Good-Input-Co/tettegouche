@@ -11,6 +11,9 @@ history carries the implementation detail.
 - A folder on a drive starts its path at the drive, by its name, not at
   / › run › media. The system's own root no longer shows as a drive, and a
   drive's free space fits beside its eject button.
+- Choosing a file for an application, the places show their names, and the
+  chooser stands centred over the window that asked, as far as the room
+  allows, rather than in the middle of the display.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list

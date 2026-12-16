@@ -77,6 +77,7 @@ TestCase {
         property int filesLaunches: 0
         function beginGuestFilesLaunch() { filesLaunches++; return guestMode }
         property rect availableArea: Qt.rect(0, 0, 1000, 740)
+        property rect pickParent: Qt.rect(0, 0, 0, 0)
         property bool contextAvailable: false
         property real guestX: 140
         property real guestY: 160
@@ -3519,6 +3520,20 @@ TestCase {
         wait(250)
         const title=findChild(launcher,"pick-title")
         verify(title.visible)
+        // The places show their names while choosing, though Search floats.
+        const pane=findChild(launcher,"files-pane")
+        verify(pane.card)
+        verify(pane.placesOpen && !pane.iconsOnly)
+        // Centred over the window that asked, inside the room.
+        const s=findChild(launcher,"launcher-sheet")
+        const before=s.x
+        compare(before,(controller.availableArea.width-s.width)/2)
+        controller.pickParent=Qt.rect(600,100,400,500)
+        tryCompare(s,"x",controller.availableArea.width-20-s.width)
+        controller.pickParent=Qt.rect(100,100,600,500)
+        tryCompare(s,"x",Math.max(20,100+(600-s.width)/2))
+        controller.pickParent=Qt.rect(0,0,0,0)
+        tryCompare(s,"x",before)
         compare(findChild(launcher,"pick-heading").text,"Open a picture")
         compare(findChild(launcher,"pick-app").text,"for Kate")
         verify(!findChild(launcher,"files-pill").visible)

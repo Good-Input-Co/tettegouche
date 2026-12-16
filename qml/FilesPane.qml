@@ -115,8 +115,11 @@ Item {
     // their longest name, up to 240, so no name is cut short. A card starts
     // folded and a full size open; once opened they stay open until their
     // button or their edge folds them.
-    property bool placesOpen: !card
-    onCardChanged: placesOpen = !card
+    // Choosing a file for an application, the places open with their names,
+    // whatever the size.
+    property bool placesOpen: !card || picking
+    onCardChanged: placesOpen = !card || picking
+    onPickingChanged: if (picking) placesOpen = true
     readonly property bool placesFolded: !placesOpen
     // The places show their icons alone while folded, or while their edge is
     // held narrower than they open.

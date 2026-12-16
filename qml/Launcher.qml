@@ -1597,8 +1597,15 @@ Item {
         readonly property real centredTop: Math.max(0,
             Math.min(Math.round((root.launcherController.availableArea.height - placeHeight) / 2),
                      root.launcherController.availableArea.height - freeHeight - 10))
-        readonly property real home: root.launcherController.availableArea.y
+        readonly property real home: overParent ? parentTop
+            : root.launcherController.availableArea.y
             + (root.launcherController.drawerExpanded ? 10 : Math.max(centredTop, clearTop))
+        // Over the window that asked, its place height is centred on that
+        // window, never so low that its height would come within 10 of the
+        // room's bottom.
+        readonly property real parentTop: Math.max(root.launcherController.availableArea.y + 10,
+            Math.min(Math.round(pickParent.y + (pickParent.height - placeHeight) / 2),
+                     root.launcherController.availableArea.y + root.launcherController.availableArea.height - freeHeight - 10))
         // The resting clearance, never so low that less than the modes, the
         // field and a little under them would show above the bottom of the room.
         readonly property real clearTop: Math.min(root.restingClear,
@@ -1640,8 +1647,18 @@ Item {
         // With a mode open, enough for its own row under the field and a row
         // of what it holds.
         readonly property real modeHoldHeight: 340
+        // Choosing a file for an application, it stands centred over the
+        // window that asked, as far as the room allows.
+        readonly property rect pickParent: root.picking && root.launcherController.pickParent
+            ? root.launcherController.pickParent : Qt.rect(0, 0, 0, 0)
+        readonly property bool overParent: !root.launcherController.guestMode
+            && !root.launcherController.drawerExpanded && pickParent.width > 0 && pickParent.height > 0
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
+            : overParent
+            ? Math.max(root.launcherController.availableArea.x + 20,
+                       Math.min(root.launcherController.availableArea.x + root.launcherController.availableArea.width - 20 - width,
+                                pickParent.x + (pickParent.width - width) / 2))
             : root.launcherController.availableArea.x
                 + (root.launcherController.availableArea.width - width) / 2
         // A guest stays in the room Kadunce gave it and shortens to fit. Sizing
