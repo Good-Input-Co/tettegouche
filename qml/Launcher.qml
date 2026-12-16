@@ -1495,24 +1495,20 @@ Item {
         objectName: "launcher-sheet"
         // Resting, the sheet is as tall as what its first screen shows: the
         // field alone, one section of what was used lately, or both, as far
-        // as the screen allows. Typing, a drawer or a mode gives it its
-        // working height: with sections under the field, the size it rests
-        // at, never below Medium, so a mode never grows Search past its
-        // resting size; with the field alone, its largest size. With anything
-        // under the field it rests where its working height is centred, so
-        // the field stays where it is as the sheet grows downward; with the
-        // field alone it is centred at rest.
+        // as the screen allows. Typing, Apps, Files and Notes give it its
+        // working height, its largest size, whatever the first screen shows;
+        // Ask and People keep the height of what they hold, up to it. It
+        // always rests where its working height is centred, so the field
+        // stays where it is as the sheet grows downward.
         readonly property real restingHeight: Math.min(root.launcherController.availableArea.height - 40,
             2 * root.contentInset + root.modeRowReach + root.fieldHeight
                 + (root.helpersShown ? helpersRow.gap + helpersRow.naturalHeight
                     : firstRow.sections > 0 ? firstRow.gap + firstRow.naturalHeight : 0))
-        readonly property real fullHeight: firstRow.sections > 0
-            ? Math.max(Math.min(root.launcherController.availableArea.height - 40, 416), sectionsRest)
-            : Math.max(restingHeight, Math.min(root.launcherController.availableArea.height - 40, universalHeight))
-        // The size the sections rest at floating, whatever else shows.
-        readonly property real sectionsRest: Math.min(root.launcherController.availableArea.height - 40,
-            !sectionsOver ? sectionsHeight
-                : root.whenFull === "tall" ? universalHeight : sectionsMedium)
+        // Working: typing, Apps, Files and Notes, one size whatever the
+        // first screen shows, Search's largest, so its tabs never borrow the
+        // resting size. Ask keeps the height of what it holds, up to it.
+        readonly property real fullHeight: Math.max(restingHeight,
+            Math.min(root.launcherController.availableArea.height - 40, universalHeight))
         readonly property real sectionsMedium: Math.min(universalHeight,
             Math.max(416, mediumChrome + firstRow.wholeReach(416 - mediumChrome)))
         readonly property bool resting: query.text.length === 0 && !root.drawerOpen && root.modeShown === ""
@@ -1541,7 +1537,10 @@ Item {
             ? root.launcherController.guestCardHeight
             : Math.min(root.helpersShown ? helpersMedium : sectionsMedium,
                 root.launcherController.availableArea.height - 40)
-        readonly property real helpersMedium: Math.min(416, 2 * root.contentInset + root.modeRowReach
+        // People keeps the height of what it shows, up to the working size.
+        readonly property real peopleHeight: Math.min(fullHeight, Math.max(fieldOnlyHeight,
+            2 * root.contentInset + root.modeRowReach + root.fieldHeight + 16 + peoplePane.naturalHeight))
+        readonly property real helpersMedium: Math.min(universalHeight, 2 * root.contentInset + root.modeRowReach
             + root.fieldHeight + helpersRow.gap + helpersRow.naturalHeight)
         // Floating, what stands above the sections; Medium grows past 416 to
         // end under the last section it starts, never cutting one through.
@@ -1550,6 +1549,7 @@ Item {
         // card it meets at Medium: on a large display that card is taller.
         readonly property real ownHeight: medium ? mediumHeight
             : resting ? (sectionsOver ? Math.min(restingHeight, universalHeight) : restingHeight)
+            : root.peopleShown && !root.launcherController.guestSizesItself ? peopleHeight
             : root.launcherController.guestSizesItself ? Math.max(fullHeight, mediumHeight) : fullHeight
         readonly property real restHeight: root.launcherController.guestSizesItself
             ? ownHeight
@@ -1590,8 +1590,7 @@ Item {
         // typing moves no edge but the lower one.
         readonly property real freeHeight: Math.max(Math.min(restHeight, 160),
             Math.min(restHeight, root.height - highest))
-        readonly property real placeHeight: small ? freeHeight
-            : Math.max(freeHeight, Math.max(Math.min(fullHeight, 160), Math.min(fullHeight, root.height - highest)))
+        readonly property real placeHeight: Math.max(freeHeight, Math.max(Math.min(fullHeight, 160), Math.min(fullHeight, root.height - highest)))
         // Where its place height is centred in the room, never so low that
         // its height then would come within 10 of the room's bottom.
         readonly property real centredTop: Math.max(0,
@@ -1638,8 +1637,12 @@ Item {
             wholeSections ? Math.max(160, sectionsChrome + firstRow.firstReach)
                 : root.drawerOpen || root.modeShown !== "" ? modeHoldHeight : 160)
         // With a mode open, enough for its own row under the field and a row
-        // of what it holds.
-        readonly property real modeHoldHeight: 340
+        // of what it holds: Files, its folder row and one whole row of tiles
+        // at the size chosen.
+        readonly property real modeHoldHeight: root.drawerOpen && root.filesMode
+            ? Math.max(340, 2 * root.contentInset + root.modeRowReach + root.fieldHeight
+                + drawerHandle.sectionGap + 54 + (filesLoader.item ? filesLoader.item.tile.height : 132))
+            : 340
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
             : root.launcherController.availableArea.x
@@ -1786,11 +1789,11 @@ Item {
             HelpersRow {
                 id: helpersRow
                 launcher: root
-                // Under the field at Medium: what is left of its height.
-                // Medium's 416, or the card's height in Spread, whichever it rests at.
+                // Under the field: what is left of Search's largest size, or
+                // of the card's height in Spread.
                 roomHeight: (root.launcherController.guestSizesItself && root.launcherController.guestCardHeight > 0
                         ? root.launcherController.guestCardHeight
-                        : Math.min(416, root.launcherController.availableArea.height - 40))
+                        : Math.min(sheet.universalHeight, root.launcherController.availableArea.height - 40))
                     - 2 * root.contentInset - root.modeRowReach - root.fieldHeight - gap
                 tone: tone
                 words: words

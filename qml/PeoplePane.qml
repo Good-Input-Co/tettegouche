@@ -30,6 +30,12 @@ Item {
     readonly property int labelHeight: 24
     readonly property int rowHeight: 56
     readonly property int rowGap: 4
+    // As tall as what it shows: the label and its rows, or where people come
+    // from; a person's page takes Search's working size.
+    readonly property real naturalHeight: personOpen ? Infinity
+        : labelHeight + (!client || client.count === 0 ? emptyWords.implicitHeight
+            : people.length === 0 ? 0
+            : people.length * rowHeight + (people.length - 1) * rowGap)
 
     // Down and Up choose a person; Enter opens the one chosen, or the first.
     function move(direction) {
@@ -75,6 +81,7 @@ Item {
     }
     // With no one to show, where people come from.
     Text {
+        id: emptyWords
         objectName: "people-empty"
         y: pane.labelHeight
         x: 12

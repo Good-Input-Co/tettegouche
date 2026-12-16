@@ -467,6 +467,21 @@ Item {
         choose(to)
     }
 
+    // What goes on below fades at the foot, as on the first screen, so a
+    // row cut by the edge reads as more to scroll, never as a sliver.
+    Rectangle {
+        objectName: "apps-fade"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 32
+        z: 1
+        visible: applicationLines.contentY + applicationLines.height < applicationLines.contentHeight - 1
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+            GradientStop { position: 1; color: tone.surface }
+        }
+    }
     ListView {
         id: applicationLines
         objectName: "application-lines"

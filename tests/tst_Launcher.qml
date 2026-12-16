@@ -2043,40 +2043,49 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
         controller.drawerExpanded = false
-        // A centred place lower than the clearance stays centred.
+        // The field alone rests where the working size would stand, so
+        // a tab only ever grows it downward.
         launcher.recentApps = false
         launcher.recentFiles = false
         tryCompare(sheet, "height", 2 * 24 + 56 + 44)
-        compare(sheet.y, area.y + Math.round((area.height - sheet.height) / 2))
+        compare(sheet.y, area.y + 95)
         launcher.recentApps = true
         launcher.recentFiles = true
         launcher.restingClear = 0
     }
-    function test_modesKeepRestingSize() {
+    function test_tabsTakeWorkingSize() {
         launcher.fileBrowser = filesMock
         fillRecent(20)
         controller.opened()
         waitForOpen()
         const sheet = findChild(launcher, "launcher-sheet")
         const query = findChild(launcher, "search-query")
-        const rests = sheet.height
-        query.text = "x"
-        tryCompare(sheet, "height", Math.max(rests, 416))
-        query.text = ""
-        launcher.setDrawerOpen(true)
-        tryCompare(launcher, "drawerProgress", 1)
-        compare(sheet.height, Math.max(rests, 416))
-        launcher.setDrawerOpen(false)
-        tryCompare(launcher, "drawerProgress", 0)
-        // One section: modes take Medium.
-        launcher.recentFiles = false
-        tryCompare(sheet, "height", 328)
-        query.text = "x"
-        tryCompare(sheet, "height", 416)
-        query.text = ""
-        launcher.recentFiles = true
-        compare(sheet.helpersMedium, Math.min(416, 2 * 24 + 56 + 44 + findChild(launcher, "helpers-row").gap
+        const field = findChild(launcher, "search-field")
+        const working = Math.min(controller.availableArea.height - 40, sheet.universalHeight)
+        // Whatever the first screen shows, typing and the tabs take one
+        // working size, and the field stays where it rests.
+        for (const sections of [[false, false], [true, false], [false, true], [true, true]]) {
+            launcher.recentApps = sections[0]
+            launcher.recentFiles = sections[1]
+            wait(300)
+            const fieldY = field.mapToItem(null, 0, 0).y
+            compare(sheet.fullHeight, working)
+            query.text = "x"
+            tryCompare(sheet, "height", working)
+            compare(field.mapToItem(null, 0, 0).y, fieldY)
+            query.text = ""
+            launcher.setDrawerOpen(true, "files")
+            tryCompare(launcher, "drawerProgress", 1)
+            tryCompare(sheet, "height", working)
+            compare(field.mapToItem(null, 0, 0).y, fieldY)
+            launcher.setDrawerOpen(false)
+            tryCompare(launcher, "drawerProgress", 0)
+        }
+        // Ask keeps the height of what it holds, up to the working size.
+        compare(sheet.helpersMedium, Math.min(sheet.universalHeight, 2 * 24 + 56 + 44 + findChild(launcher, "helpers-row").gap
             + findChild(launcher, "helpers-row").naturalHeight))
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_firstRowSections() {
         launcher.fileBrowser = filesMock
@@ -2116,17 +2125,17 @@ TestCase {
         tryCompare(sheet, "height", small)
         compare(row.sections, 0)
         tryCompare(field, "y", 0)
-        // Centred at rest, and still centred as typing grows it, evenly up
-        // and down.
+        // The field alone rests where its working size is centred, and
+        // typing grows it downward: the field never moves.
         const full = sheet.fullHeight
         const centred = height => area.y + Math.round((area.height - height) / 2)
-        compare(sheet.y, centred(small))
+        compare(sheet.y, centred(full))
         query.text = "x"
         tryCompare(sheet, "height", full)
-        tryCompare(sheet, "y", centred(full))
+        compare(sheet.y, centred(full))
         query.text = ""
         tryCompare(sheet, "height", small)
-        tryCompare(sheet, "y", centred(small))
+        compare(sheet.y, centred(full))
         // Opening again after typing, it is at once where and as tall as it
         // rests: nothing drops in from where it closed.
         query.text = "x"

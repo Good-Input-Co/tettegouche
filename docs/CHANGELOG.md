@@ -5,6 +5,13 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Search's tabs no longer borrow the start page's size. Typing, Apps, Files
+  and Notes open at one working size, Search's largest, whatever the start
+  page shows; Ask and People stay as tall as what they hold, up to it. The
+  field never moves when a tab opens, even with nothing on the start page.
+  Files and Apps end under a fade instead of a cut-off row, Files' Open row
+  appears over the grid once a file is chosen instead of holding empty room,
+  and with the on-screen keys up Files keeps one whole row of files.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list

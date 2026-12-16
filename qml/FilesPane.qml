@@ -1636,6 +1636,25 @@ Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 cellWidth: width/Math.max(1,Math.floor(width/pane.tile.cell)); cellHeight: pane.tile.height
+                bottomMargin: openRow.visible ? openRow.height + 12 : 0
+                // What goes on below fades at its foot, as on the first
+                // screen; with something chosen, the Open row stands on it.
+                Rectangle {
+                    objectName: "files-fade"
+                    parent: files
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: openRow.chosen && openRow.visible ? openRow.height + 32 : 32
+                    z: 1
+                    visible: files.contentY + files.height < files.contentHeight + files.bottomMargin - 1
+                        || (openRow.chosen && openRow.visible)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+                        GradientStop { position: openRow.chosen && openRow.visible ? 0.45 : 1; color: tone.surface }
+                        GradientStop { position: 1; color: tone.surface }
+                    }
+                }
                 PinchHandler {
                     id: tilePinch
                     objectName: "files-pinch"
@@ -1950,14 +1969,22 @@ Item {
                 }
             }
             RowLayout {
+                id: openRow
                 objectName: "files-open-row"
-                Layout.fillWidth: true
-                // Its words and Open show only once something is chosen: with
-                // nothing chosen, a tap or a double-click opens a file and the
-                // row would offer nothing. Its room is kept all the same, so
-                // choosing a file in the bottom row never shrinks the grid
-                // under the pointer, hiding that file or taking the second
-                // click of a double-click.
+                // Over the grid's foot, not under it: the grid keeps its whole
+                // height. Its words and Open show only once something is
+                // chosen; with nothing chosen, a tap or a double-click opens a
+                // file and the row would offer nothing. The grid's size never
+                // changes as a file is chosen, so choosing one in the bottom
+                // row never moves it from under the pointer or takes the
+                // second click of a double-click, and the grid scrolls far
+                // enough for its last row to clear the row.
+                parent: files
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 42
+                z: 2
                 visible: !pane.compact && !pane.picking
                 readonly property bool chosen: pane.selectedPath.length > 0 || (!!pane.selectedPaths && pane.selectedPaths.length > 0)
                 Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
