@@ -13,6 +13,9 @@ history carries the implementation detail.
   mounted as it arrives (by the automounter, or as a format finishes) no
   longer flashes an island that leaves again.
 - `--folder PATH --window` opens the folder in Files' own window.
+- Files follows the system's mount table: a drive unmounted or ejected leaves
+  its list at once, and a tab inside it goes Home, saying why. Before, an
+  ejected drive stayed listed until Files was opened again.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list

@@ -37,6 +37,7 @@
 #include <QStandardPaths>
 #include <QVariantList>
 #include <QPointer>
+#include <QSocketNotifier>
 #include <QStorageInfo>
 #include <QHash>
 #include <QSet>
@@ -64,6 +65,7 @@ class FileBrowser : public QObject
 {
     Q_OBJECT
     friend class ActivityProviderTest;
+    friend class FileBrowserTest;
     Q_PROPERTY(QVariantList entries READ entries NOTIFY changed)
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY changed)
     Q_PROPERTY(QVariantList places READ places NOTIFY placesChanged)
@@ -1019,8 +1021,8 @@ public:
     void setSortMode(int v) { if(v<0||v>3)return; m_sort=v; rebuild(); }
     void setHidden(bool v) { if(v==m_hidden)return; m_hidden=v; refresh(); }
     Q_INVOKABLE void open() {
-        QFile mounts(QStringLiteral("/proc/self/mountinfo"));
-        m_mounts = mounts.open(QIODevice::ReadOnly) ? mounts.readAll() : QByteArray{};
+        watchMounts();
+        m_mounts = readMounts();
         rebuildPlaces();
         checkTrash();
         m_drivePaths = mountedDrivePaths();
@@ -1113,6 +1115,47 @@ private:
     FileDevices::Drive findDrive(const QString &id) const {
         if(m_devices) for(const auto &drive:m_devices->drives()) if(drive.id==id)return drive;
         return {};
+    }
+    static QByteArray readMounts() {
+        QFile mounts(QStringLiteral("/proc/self/mountinfo"));
+        return mounts.open(QIODevice::ReadOnly) ? mounts.readAll() : QByteArray{};
+    }
+    // The other mounted media (beside the drives KDE lists) by their paths.
+    static QStringList mediaPaths(const QByteArray &mounts) {
+        QStringList paths;
+        for(const auto &place:localPlaces(mounts)) {
+            const auto map=place.toMap();
+            if(map.value(QStringLiteral("section"))==QLatin1String("drives"))paths.append(map.value(QStringLiteral("path")).toString());
+        }
+        return paths;
+    }
+    // The kernel marks its mount table as it changes: an unmount, an eject or
+    // a drive pulled out takes its row away at once, and a tab inside it goes
+    // Home, saying why. The table is only read, never a mounted file system.
+    void watchMounts() {
+        if(m_mountWatch)return;
+        m_mountFile.setFileName(QStringLiteral("/proc/self/mountinfo"));
+        if(!m_mountFile.open(QIODevice::ReadOnly))return;
+        m_mountFile.readAll();
+        m_mountWatch=std::make_unique<QSocketNotifier>(m_mountFile.handle(),QSocketNotifier::Exception);
+        connect(m_mountWatch.get(),&QSocketNotifier::activated,this,[this]{
+            m_mountFile.seek(0);
+            m_mountFile.readAll();
+            mountsChanged(readMounts());
+        });
+    }
+    void mountsChanged(const QByteArray &mounts) {
+        if(mounts==m_mounts)return;
+        const auto now=mediaPaths(mounts);
+        const auto before=mediaPaths(m_mounts);
+        m_mounts=mounts;
+        for(const auto &gone:before) {
+            if(now.contains(gone) || !within(path(),gone))continue;
+            m_operationStatus=i18n("“%1” is no longer mounted, so Files went to Home.", QDir(gone).dirName());
+            Q_EMIT operationChanged();
+        }
+        for(const auto &gone:before) if(!now.contains(gone))leaveFolder(gone);
+        rebuildPlaces();
     }
     QStringList mountedDrivePaths() const {
         QStringList paths;
@@ -1472,6 +1515,8 @@ private:
     QSet<QString> m_measuring;
     QPointer<FileDevices> m_devices;
     QByteArray m_mounts;
+    QFile m_mountFile;
+    std::unique_ptr<QSocketNotifier> m_mountWatch;
     QStringList m_drivePaths;
     QString m_driveOpening;
     QSet<QString> m_ejectAfter;
