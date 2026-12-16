@@ -3120,7 +3120,8 @@ TestCase {
         // right edge.
         const emptyX=grid.width-40
         filesMock.selectedPath="/home/test/Notes.txt"
-        mouseClick(grid,emptyX,grid.height-10)
+        // Above the Open row, which stands on the grid's foot.
+        mouseClick(grid,emptyX,grid.height-80)
         compare(filesMock.selectedPath,"")
         const folderTile=findChild(launcher,"file-entry-Projects")
         filesMock.boxedPaths=[]
