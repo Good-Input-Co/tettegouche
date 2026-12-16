@@ -5,6 +5,10 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Apps and Files have new app icons on the Good Input tile: Piano lit from
+  above with the dock's edge light, no outline. Files' folder is drawn as two
+  layers the shape of each other. Search's own icon, in Plasma's widget list
+  and panel, is the Apps tile in place of the lake photograph.
 - Floating, Search never rests higher than a maximized window's title bar,
   toolbar and tab row reach, so it opens just under a browser's tabs rather
   than over them. Its lowest line is as far above the screen's bottom as its
