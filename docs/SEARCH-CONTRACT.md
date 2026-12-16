@@ -57,7 +57,8 @@ the last one that fits above them, so a heading never shows without what it
 heads. The sections are chosen once, for where the keys will settle, and
 Search goes to that size in one motion timed with theirs. Only keys that would
 leave less than 160 of it, the modes, the field
-and a little under them, or less than the first section whole, lift it, by no
+and a little under them, or 340 with a mode open, enough for a row of what
+the mode holds, or less than the first section whole, lift it, by no
 more than that, as they rise; where even that does not fit, only the field
 shows. In Spread, Search keeps its place and shows the field alone where no
 section fits whole. Growing, shrinking or

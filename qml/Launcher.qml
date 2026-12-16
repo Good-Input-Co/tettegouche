@@ -1635,7 +1635,11 @@ Item {
         // rise; with sections under the field, by as much as the first of
         // them needs to show whole.
         readonly property real holdHeight: Math.min(freeHeight,
-            wholeSections ? Math.max(160, sectionsChrome + firstRow.firstReach) : 160)
+            wholeSections ? Math.max(160, sectionsChrome + firstRow.firstReach)
+                : root.drawerOpen || root.modeShown !== "" ? modeHoldHeight : 160)
+        // With a mode open, enough for its own row under the field and a row
+        // of what it holds.
+        readonly property real modeHoldHeight: 340
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
             : root.launcherController.availableArea.x

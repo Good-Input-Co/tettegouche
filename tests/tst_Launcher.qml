@@ -4012,6 +4012,23 @@ TestCase {
         tryCompare(launcher, "drawerProgress", 0)
         launcher.recentApps = true
         launcher.recentFiles = true
+        // Resting lower, under a maximized window's top rows, Files lifts
+        // with the tallest keys so a row of files still shows.
+        launcher.restingClear = 95
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        launcher.setDrawerOpen(true, "files")
+        tryCompare(launcher, "drawerProgress", 1)
+        wait(300)
+        const placed = sheet.y
+        verify(placed >= 95)
+        launcher.keysRect = tallKeys
+        tryVerify(() => sheet.y < placed && bottomOf(sheet) <= 360.5)
+        tryVerify(() => findChild(launcher, "files-grid").height >= 100)
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        tryCompare(sheet, "y", placed)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+        launcher.restingClear = 0
     }
     function test_filesSearchInsideAndRecent() {
         launcher.fileBrowser = filesMock
