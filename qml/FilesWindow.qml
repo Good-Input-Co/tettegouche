@@ -32,6 +32,20 @@ Rectangle {
         translationDomain: "tettegouche"
     }
 
+    // The window is named for the place it shows, last in its path: a
+    // drive's name at its top, as the title bar shows where window names are
+    // on, and the task switcher always.
+    readonly property string placeName: {
+        const crumbs = window.fileBrowser ? window.fileBrowser.crumbs : []
+        return crumbs && crumbs.length > 0 ? String(crumbs[crumbs.length - 1].label || "") : ""
+    }
+    Binding {
+        target: window.Window.window
+        when: window.Window.window !== null
+        property: "title"
+        value: window.placeName.length > 0 ? words.i18n("%1 · Files", window.placeName) : words.i18n("Files")
+    }
+
     // Search narrows the folder, as it does in Search; what was typed there
     // comes along.
     Component.onCompleted: filter.text = window.fileBrowser ? window.fileBrowser.filter : ""
@@ -70,7 +84,8 @@ Rectangle {
         y: 14
         width: window.width - 2 * window.contentInset
         height: 44
-        readonly property real fieldWidth: Math.max(160, Math.min(width, Math.max(360, width / 2)))
+        // Across the window, as Search's Files has it.
+        readonly property real fieldWidth: width
 
         // The folder's actions, where the eye was inside search, as in
         // Search's Files: New folder, the order, the size and Show hidden on
@@ -79,7 +94,9 @@ Rectangle {
             id: actionsButton
             objectName: "files-window-actions"
             readonly property bool showing: !!window.fileBrowser && window.fileBrowser.hidden
-            x: field.x + field.width - 8 - clear.width - width
+            // At the field's right end, as in Search; the clear button,
+            // while there is text, comes before it.
+            x: field.x + field.width - 4 - width
             z: 1
             anchors.verticalCenter: parent.verticalCenter
             width: 42
@@ -152,8 +169,8 @@ Rectangle {
                 objectName: "files-window-query"
                 anchors.left: filterGlyph.right
                 anchors.leftMargin: 12
-                anchors.right: clear.left
-                anchors.rightMargin: 12 + 42
+                anchors.right: parent.right
+                anchors.rightMargin: 12 + 42 + (clear.visible ? clear.width : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 color: tone.primaryText
                 selectionColor: tone.selection
@@ -176,7 +193,7 @@ Rectangle {
             Item {
                 id: clear
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: 4 + 42
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40
                 height: 40
@@ -216,6 +233,8 @@ Rectangle {
         browser: window.fileBrowser
         // A narrow window folds the places as a card does.
         card: window.width < 900
+        // Fold is its glyph, named under a resting pointer.
+        foldWorded: false
         carryArea: window
         x: window.contentInset
         y: header.y + header.height + 16

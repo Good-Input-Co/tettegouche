@@ -4645,7 +4645,12 @@ TestCase {
         const header = findChild(window, "files-window-header")
         const left = item => item.mapToItem(window, 0, 0).x
         const right = item => item.mapToItem(window, item.width, 0).x
-        verify(left(eye) >= left(field) && right(eye) <= right(field) - 40)
+        // Across the window, the order button at the field's right end, as
+        // in Search's Files.
+        compare(field.width, header.width)
+        verify(left(eye) >= left(field) && right(field) - right(eye) <= 8)
+        // Fold is its glyph alone, named under a resting pointer.
+        verify(!findChild(window, "files-places-fold-label").visible)
         // Search's own field: the words 46 in, and the same words.
         compare(findChild(window, "files-window-query").mapToItem(field, 0, 0).x, 46)
         verify(findChild(window, "files-sort"))

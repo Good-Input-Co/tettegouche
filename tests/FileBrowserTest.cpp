@@ -391,6 +391,18 @@ private Q_SLOTS:
         QVERIFY(browser.operationStatus().startsWith(QStringLiteral("Stopped:")));
         QGuiApplication::clipboard()->clear();
     }
+    // On a drive the path starts at the drive, by its name, not at / › run.
+    void crumbsStartAtTheDrive() {
+        const QList<QPair<QString, QString>> drives{{QStringLiteral("/run/media/user/16GB USB2.0"), QStringLiteral("16GB USB2.0")}};
+        const auto crumbs = FileBrowser::folderCrumbs(QStringLiteral("/run/media/user/16GB USB2.0/Transfer"), drives);
+        QCOMPARE(crumbs.size(), 2);
+        QCOMPARE(crumbs[0].toMap().value(QStringLiteral("label")).toString(), QStringLiteral("16GB USB2.0"));
+        QCOMPARE(crumbs[0].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/run/media/user/16GB USB2.0"));
+        QCOMPARE(crumbs[1].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/run/media/user/16GB USB2.0/Transfer"));
+        const auto root = FileBrowser::folderCrumbs(QStringLiteral("/usr/share"), drives);
+        QCOMPARE(root[0].toMap().value(QStringLiteral("label")).toString(), QStringLiteral("/"));
+        QCOMPARE(root.size(), 3);
+    }
     void mountMetadata() {
         const auto places = FileBrowser::localPlaces(QByteArrayLiteral(
             "1 0 8:1 / / rw - ext4 /dev/root rw\n"

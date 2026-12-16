@@ -5,6 +5,12 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Files' own window: search runs across the window with the filter at its
+  right end, as in Search; Fold is its icon, named under a resting pointer;
+  the window is named for the place it shows ("16GB USB2.0 · Files").
+- A folder on a drive starts its path at the drive, by its name, not at
+  / › run › media. The system's own root no longer shows as a drive, and a
+  drive's free space fits beside its eject button.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list
