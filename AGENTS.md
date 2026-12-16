@@ -8,7 +8,9 @@
    dependencies, open design decisions and this component's task detail belong
    to the suite record, kept privately with the Shuffle repository. Say so when
    it is not at hand.
-4. Open only the other documents the work touches; `docs/README.md` routes to
+4. For anything a person sees, read the suite's visual language, Itasca, first:
+   `../kadunce/docs/ITASCA-VISUAL-LANGUAGE.md` in the Kadunce checkout beside this one.
+5. Open only the other documents the work touches; `docs/README.md` routes to
    them.
 
 Archived evidence is kept privately with the suite record, for regression
