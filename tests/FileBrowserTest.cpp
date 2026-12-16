@@ -909,10 +909,11 @@ private Q_SLOTS:
         };
         FileDevices devices; FileBrowser browser; browser.setDevices(&devices);
         browser.navigate(QDir::homePath()); browser.open(); QTRY_VERIFY(!browser.busy());
-        // Built-in first, after the places and under their rule.
-        QCOMPARE(drives(browser),QStringList({QStringLiteral("ROOTFS"),QStringLiteral("STICK")}));
-        QCOMPARE(place(browser,QStringLiteral("ROOTFS")).value(QStringLiteral("section")).toString(),QStringLiteral("drives"));
-        QVERIFY(!place(browser,QStringLiteral("ROOTFS")).value(QStringLiteral("canEject")).toBool());
+        // The system's own root is Home and the places, not a drive; the
+        // stick follows the places, under their rule.
+        QCOMPARE(drives(browser),QStringList({QStringLiteral("STICK")}));
+        QVERIFY(place(browser,QStringLiteral("ROOTFS")).isEmpty());
+        QCOMPARE(place(browser,QStringLiteral("STICK")).value(QStringLiteral("section")).toString(),QStringLiteral("drives"));
         QVERIFY(!place(browser,QStringLiteral("STICK")).value(QStringLiteral("mounted")).toBool());
         QVERIFY(!place(browser,QStringLiteral("STICK")).value(QStringLiteral("canEject")).toBool());
         // A tap on a drive not mounted mounts it and shows it.
@@ -948,12 +949,12 @@ private Q_SLOTS:
         browser.selectTab(0); QCOMPARE(browser.path(),mount);
         browser.searchInside(QStringLiteral("arriving"));
         hardware(QStringLiteral("unplug"));
-        QTRY_COMPARE(drives(browser),QStringList({QStringLiteral("ROOTFS")}));
+        QTRY_COMPARE(drives(browser),QStringList());
         QTRY_COMPARE(browser.path(),QDir::homePath());
         browser.selectTab(1); QVERIFY(browser.path().startsWith(QStringLiteral("filenamesearch:"))); // searching Home, not the drive
         // Plugged back in, it returns.
         hardware(QStringLiteral("plug"));
-        QTRY_COMPARE(drives(browser),QStringList({QStringLiteral("ROOTFS"),QStringLiteral("STICK")}));
+        QTRY_COMPARE(drives(browser),QStringList({QStringLiteral("STICK")}));
     }
     // Phones beside the drives: one by cable, on Solid's stand-in hardware and
     // a stand-in kio-fuse, and one through a stand-in KDE Connect.
