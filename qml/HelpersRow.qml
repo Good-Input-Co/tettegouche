@@ -30,9 +30,16 @@ Item {
     readonly property real labelHeight: 24
     readonly property real tileGap: 12
     readonly property real tileHeight: 88
-    readonly property real tileWidth: 96
-    // Whole tiles a row holds at this width.
-    readonly property int perRow: Math.max(2, Math.floor((width + tileGap) / (tileWidth + tileGap)))
+    readonly property real narrowTile: 96
+    // Whole narrow tiles a row holds at this width.
+    readonly property int fitsPerRow: Math.max(2, Math.floor((width + tileGap) / (narrowTile + tileGap)))
+    // Where every Helper fits in two rows with room for both, they share
+    // them evenly and widen to fill the width, edge to edge.
+    readonly property bool twoRows: isFinite(roomHeight) && helpers.length > fitsPerRow
+        && Math.ceil(helpers.length / 2) <= fitsPerRow
+        && labelHeight + 2 * tileHeight + tileGap <= roomHeight
+    readonly property int perRow: twoRows ? Math.ceil(helpers.length / 2) : fitsPerRow
+    readonly property real tileWidth: twoRows ? Math.floor((width - (perRow - 1) * tileGap) / perRow) : narrowTile
     // The height the sheet gives the tiles, under the label; unbounded where
     // the sheet grows to what it holds.
     property real roomHeight: Infinity

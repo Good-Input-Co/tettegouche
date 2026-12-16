@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Where every Helper fits in two rows, Ask shares them evenly between the
+  two and widens the tiles to fill Search's width.
 - Ask's field reads "Find a Helper or Ask a question", leading with what
   it does most, as the other tabs' fields do.
 - Search's buttons at the top right keep their places on every screen:

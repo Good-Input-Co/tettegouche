@@ -5742,6 +5742,10 @@ TestCase {
         // all shown in full rows, with no More.
         tryCompare(sheet, "height", sheet.mediumHeight)
         verify(row.allShown)
+        // Eleven share two rows, six and five, widened edge to edge.
+        verify(row.twoRows)
+        compare(row.perRow, 6)
+        verify(Math.abs(6 * row.tileWidth + 5 * 12 - row.width) < 6)
         verify(!findChild(launcher, "helper-more").visible)
         tryCompare(findChild(launcher, "helpers-more-rows"), "visible", true)
         verify(findChild(launcher, "helper-layouts").visible)
