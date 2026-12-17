@@ -5,6 +5,15 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Files' own window: search runs across the window with the filter at its
+  right end, as in Search; Fold is its icon, named under a resting pointer;
+  the window is named for the place it shows ("16GB USB2.0 · Files").
+- A folder on a drive starts its path at the drive, by its name, not at
+  / › run › media. The system's own root no longer shows as a drive, and a
+  drive's free space fits beside its eject button.
+- Choosing a file for an application, the places show their names, and the
+  chooser stands centred over the window that asked, as far as the room
+  allows, rather than in the middle of the display.
 - A new drive with nothing on it, not even a partition table, now gets an
   island when it is plugged in: its maker and model with Format, which opens
   Shuffle Settings at its drives, or KDE Partition Manager or GNOME Disks on

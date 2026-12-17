@@ -263,6 +263,7 @@ QVariantMap FileChooserPortal::readRequest(const QString &handle, const QString 
             {QStringLiteral("kind"), kind},
             {QStringLiteral("heading"), heading},
             {QStringLiteral("app"), applicationName(appId)},
+            {QStringLiteral("appId"), appId},
             {QStringLiteral("multiple"), multiple},
             {QStringLiteral("directory"), directory},
             {QStringLiteral("filters"), filterList},

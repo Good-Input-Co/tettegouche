@@ -45,6 +45,7 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QInputMethod>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeData>
@@ -52,6 +53,7 @@
 #include <QProcess>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QRegularExpression>
 #include <QRegion>
 #include <QScreen>
 #include <QUrlQuery>
@@ -791,6 +793,16 @@ void LauncherController::pickFiles(const QVariantMap &request)
         return;
     }
     m_pick = request;
+    m_pickParent = QRectF();
+    // Where the asking window stands, so the chooser opens over it.
+    auto *where = new QDBusPendingCallWatcher(Kadunce::ask(QStringLiteral("workspaceContext")), this);
+    connect(where, &QDBusPendingCallWatcher::finished, this, [this, where, handle]() {
+        where->deleteLater();
+        const QDBusPendingReply<QString> reply = *where;
+        if (reply.isError() || m_pick.value(QStringLiteral("handle")).toString() != handle) return;
+        m_pickParent = parentFrame(reply.value(), m_pick.value(QStringLiteral("appId")).toString());
+        Q_EMIT pickChanged();
+    });
     const bool folders = request.value(QStringLiteral("directory")).toBool();
     m_fileBrowser->setPicking(true, folders);
     choosePickFilter(request.value(QStringLiteral("filter"), -1).toInt());
@@ -807,6 +819,49 @@ void LauncherController::pickFiles(const QVariantMap &request)
             m_fileBrowser->navigate(QDir::homePath());
         Q_EMIT drawerRequested(QStringLiteral("files"));
     });
+}
+
+QRectF LauncherController::parentFrame(const QString &context, const QString &appId)
+{
+    const QJsonArray applications = QJsonDocument::fromJson(context.toUtf8())
+        .object().value(QStringLiteral("applications")).toArray();
+    const auto frameOf = [](const QJsonObject &application) {
+        // "x,y wxh", as Kadunce writes it.
+        static const QRegularExpression shape(QStringLiteral("^(-?[\\d.]+),(-?[\\d.]+) ([\\d.]+)x([\\d.]+)$"));
+        const QRegularExpressionMatch m = shape.match(application.value(QStringLiteral("corners")).toObject()
+                                                         .value(QStringLiteral("frame")).toString());
+        return m.hasMatch() ? QRectF(m.captured(1).toDouble(), m.captured(2).toDouble(),
+                                     m.captured(3).toDouble(), m.captured(4).toDouble())
+                            : QRectF();
+    };
+    const auto shown = [](const QJsonObject &application) {
+        return !application.value(QStringLiteral("minimized")).toBool();
+    };
+    QRectF focused;
+    QRectF own;
+    qint64 ownOrder = -1;
+    for (const QJsonValue &value : applications) {
+        const QJsonObject application = value.toObject();
+        if (!shown(application)) continue;
+        const QRectF frame = frameOf(application);
+        if (frame.isEmpty()) continue;
+        if (application.value(QStringLiteral("focused")).toBool()) focused = frame;
+        // The application's latest window, when it has several.
+        const qint64 order = application.value(QStringLiteral("lastActivated")).toInteger();
+        if (!appId.isEmpty() && application.value(QStringLiteral("appId")).toString() == appId && order > ownOrder) {
+            own = frame;
+            ownOrder = order;
+        }
+    }
+    return own.isEmpty() ? focused : own;
+}
+
+QRectF LauncherController::pickParent() const
+{
+    if (m_pickParent.isEmpty() || !m_view) return {};
+    const QRectF here(m_view->geometry());
+    if (!here.contains(m_pickParent.center())) return {};
+    return m_pickParent.translated(-here.topLeft());
 }
 
 void LauncherController::withdrawPick(const QString &handle)

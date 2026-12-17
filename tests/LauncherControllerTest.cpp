@@ -184,6 +184,27 @@ class LauncherControllerTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // The chooser stands over the window that asked: the application's own
+    // latest window, else the one in focus, out of Kadunce's context.
+    void pickParentFrame()
+    {
+        const QString context = QStringLiteral(R"({"applications":[
+            {"appId":"org.kde.kate","focused":true,"minimized":false,"lastActivated":5,
+             "corners":{"frame":"0,0 800x600"}},
+            {"appId":"shuffle-settings","focused":false,"minimized":false,"lastActivated":3,
+             "corners":{"frame":"1280,40 1200x1500"}},
+            {"appId":"shuffle-settings","focused":false,"minimized":false,"lastActivated":7,
+             "corners":{"frame":"1300.5,60 1000x1400"}},
+            {"appId":"shuffle-settings","focused":false,"minimized":true,"lastActivated":9,
+             "corners":{"frame":"10,10 100x100"}}]})");
+        QCOMPARE(LauncherController::parentFrame(context, QStringLiteral("shuffle-settings")),
+                 QRectF(1300.5, 60, 1000, 1400));
+        QCOMPARE(LauncherController::parentFrame(context, QString()), QRectF(0, 0, 800, 600));
+        QCOMPARE(LauncherController::parentFrame(context, QStringLiteral("other")), QRectF(0, 0, 800, 600));
+        QVERIFY(LauncherController::parentFrame(QStringLiteral("{}"), QString()).isEmpty());
+        QVERIFY(LauncherController::parentFrame(QStringLiteral("not json"), QStringLiteral("x")).isEmpty());
+    }
+
     void initTestCase()
     {
         const QString applications = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/");
