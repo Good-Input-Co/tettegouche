@@ -163,11 +163,13 @@ Item {
         return rawOperationStatus === words.i18n("Done") ? "" : rawOperationStatus;
     }
     // Tiles in four sizes, from a pinch, Ctrl with + or −, or Ctrl and the wheel.
+    // Every size keeps one rhythm: 12 above the icon, 4 to the name and to
+    // its kind, 12 under them, so zooming changes size, never the air.
     readonly property var tileLevels: [
-        {cell: 104, height: 108, icon: 36},
-        {cell: 140, height: 132, icon: 52},
-        {cell: 184, height: 176, icon: 84},
-        {cell: 240, height: 228, icon: 128}
+        {cell: 104, height: 100, icon: 36},
+        {cell: 140, height: 116, icon: 52},
+        {cell: 184, height: 148, icon: 84},
+        {cell: 240, height: 192, icon: 128}
     ]
     readonly property var tile: tileLevels[Math.max(0,
         (browser ? Math.max(0, Math.min(3, browser.tileSize)) : 1) - (card ? 1 : 0))]
@@ -1636,6 +1638,40 @@ Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 cellWidth: width/Math.max(1,Math.floor(width/pane.tile.cell)); cellHeight: pane.tile.height
+                bottomMargin: openRow.visible ? openRow.height + 12 : 0
+                // What has scrolled up fades under the path row.
+                Rectangle {
+                    objectName: "files-top-fade"
+                    parent: files
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: 24
+                    z: 1
+                    visible: files.contentY > files.originY + 1
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: tone.surface }
+                        GradientStop { position: 1; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+                    }
+                }
+                // What goes on below fades at its foot, as on the first
+                // screen; with something chosen, the Open row stands on it.
+                Rectangle {
+                    objectName: "files-fade"
+                    parent: files
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: openRow.chosen && openRow.visible ? openRow.height + 32 : 32
+                    z: 1
+                    visible: files.contentY + files.height < files.contentHeight + files.bottomMargin - 1
+                        || (openRow.chosen && openRow.visible)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+                        GradientStop { position: openRow.chosen && openRow.visible ? 0.45 : 1; color: tone.surface }
+                        GradientStop { position: 1; color: tone.surface }
+                    }
+                }
                 PinchHandler {
                     id: tilePinch
                     objectName: "files-pinch"
@@ -1793,7 +1829,7 @@ Item {
                     }
                     Column {
                         anchors.top: parent.top; anchors.topMargin: 12
-                        width: parent.width-16; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
+                        width: parent.width-16; anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
                         // A hidden file, shown by the eye, is dimmed.
                         opacity: modelData.hidden ? 0.45 : 1
                         Item {
@@ -1949,16 +1985,26 @@ Item {
                     }
                 }
             }
-            RowLayout {
-                objectName: "files-open-row"
+            // Over the grid's foot, not under it: it takes no room in the
+            // column, so the grid keeps its whole height. Its words and Open
+            // show only once something is chosen; with nothing chosen, a tap
+            // or a double-click opens a file and the row would offer nothing.
+            // The grid's size never changes as a file is chosen, so choosing
+            // one in the bottom row never moves it from under the pointer or
+            // takes the second click of a double-click, and the grid scrolls
+            // far enough for its last row to clear the row.
+            Item {
                 Layout.fillWidth: true
-                // Its words and Open show only once something is chosen: with
-                // nothing chosen, a tap or a double-click opens a file and the
-                // row would offer nothing. Its room is kept all the same, so
-                // choosing a file in the bottom row never shrinks the grid
-                // under the pointer, hiding that file or taking the second
-                // click of a double-click.
+                Layout.preferredHeight: 0
+                z: 2
                 visible: !pane.compact && !pane.picking
+                RowLayout {
+                id: openRow
+                objectName: "files-open-row"
+                width: parent.width
+                height: 42
+                // On the grid's foot, the column's spacing above.
+                y: -height - 12
                 readonly property bool chosen: pane.selectedPath.length > 0 || (!!pane.selectedPaths && pane.selectedPaths.length > 0)
                 Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
                 PillAction {
@@ -1969,6 +2015,7 @@ Item {
                     enabled: parent.chosen && pane.selectedPath.length>0 && !pane.browser.busy && !pane.browser.opening
                     onClicked: pane.browser.openSelected()
                 }
+            }
             }
             // Choosing for an application: the types it takes and the file
             // picked, or the name to save as, then Cancel and Open or Save.

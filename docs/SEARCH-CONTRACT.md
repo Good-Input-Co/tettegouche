@@ -30,18 +30,20 @@ files rather than smaller ones. Sizes and spacing follow Kadunce's
 `docs/ITASCA-VISUAL-LANGUAGE.md`.
 
 How tall Search rests depends on which sections are on: with neither, the
-sheet holds the modes and the field alone, and is only as wide as the field
-needs; with one, it is as tall as that
+sheet holds the modes and the field alone, as wide as in every other state;
+with one, it is as tall as that
 section; with both, it is its full height. Floating, Search is one size
 on every display, 840 wide and at most as tall as both sections, 704, so a large
 desktop screen shows it no bigger than a tablet does; only a smaller screen
 trims it. It stands where its full height is centred on the screen, but
 never higher than 95 below the top of the room, where a maximized window's
 title bar, toolbar and tab row end, so it opens just under them rather than
-over them. With sections under the field, typing, a drawer or a mode keep the
-size it rests at, never below Medium's 416, so no mode grows it past its
-resting size; the field stays where it is. With the field alone under the modes it is centred,
-and grows evenly up and down. Floating, its lowest line is as far above the
+over them. Typing, Apps, Files and Notes take one working size, its largest,
+whatever the first screen shows; Ask and People keep the height of what they
+hold, up to it. It always stands where its working size would be centred, so
+the field never moves: a tab only grows its lower edge down. Files and Apps
+end under a fade where a row goes on below, and Files' Open row stands over
+the grid's foot once a file is chosen, never holding empty room under it. Floating, its lowest line is as far above the
 screen's bottom as its top is below the screen's top, and never within 10 of
 the bottom of the room: resting at its largest size, typing and every mode end
 there, and what does not fit scrolls inside under a fade, so a second row of
@@ -57,7 +59,7 @@ the last one that fits above them, so a heading never shows without what it
 heads. The sections are chosen once, for where the keys will settle, and
 Search goes to that size in one motion timed with theirs. Only keys that would
 leave less than 160 of it, the modes, the field
-and a little under them, or 340 with a mode open, enough for a row of what
+and a little under them, or 340 with a mode open (Files: its folder row and one whole row of tiles, if more), enough for a row of what
 the mode holds, or less than the first section whole, lift it, by no
 more than that, as they rise; where even that does not fit, only the field
 shows. In Spread, Search keeps its place and shows the field alone where no
@@ -147,11 +149,14 @@ subtle paper, 96 by 88 and 12 apart, glyph and name centred together in the
 tile. The tiles stand as one block centred under the field, the label over
 its left edge. The first row holds what fits at that
 size; those Core marks for later, any the row has no room for and Layouts,
-where Core keeps layouts, wait behind a last tile, More. More adds rows of
+where Core keeps layouts, wait behind a last tile, More. Layouts stands right
+after Health check, and Settings, a door to Shuffle Settings where it is
+installed and System Settings otherwise, comes last; where every tile fits,
+each stands in that order. More adds rows of
 the same tiles under the first, from the block's left edge and 12 apart, as
 many as they take, and turns into Less; the sheet grows to hold them, and each time the
 Helpers show More starts closed. Layouts' tile opens its island in the band,
-as Layouts found by its words does. Quick actions is the last tile, after
+as Layouts found by its words does. Quick actions comes after
 Layouts and behind More, while quick actions are offered, and opens as
 Layouts does: Search closes and the Quick actions island grows from the
 band's end, titled "Quick actions · what to type in Search". Each action

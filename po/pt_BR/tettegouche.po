@@ -1526,7 +1526,8 @@ msgid "Find an app"
 msgstr "Encontrar um app"
 
 #: qml/SearchField.qml:234
-msgid "Ask a question, or find a Helper"
+#, fuzzy
+msgid "Find a Helper or Ask a question"
 msgstr "Faça uma pergunta ou encontre um Ajudante"
 
 #: qml/SearchField.qml:235
