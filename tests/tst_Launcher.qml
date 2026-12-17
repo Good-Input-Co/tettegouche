@@ -3679,6 +3679,7 @@ TestCase {
         verify(controller.closes > before)
         launcher.query.text = ""
         launcher.showHelpers(false)
+        launcher.peopleClient = peopleStub
         launcher.showPeople(true)
         verify(launcher.peopleShown)
         tryVerify(() => expand.visible && popOut.visible)
@@ -3686,6 +3687,7 @@ TestCase {
         mouseClick(popOut,popOut.width/2,popOut.height/2)
         compare(controller.modeWindows[controller.modeWindows.length - 1],"people")
         launcher.showPeople(false)
+        launcher.peopleClient = null
         results.helpers = []
     }
     function test_windowButtonsSayTheirNames() {
