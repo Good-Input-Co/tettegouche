@@ -1821,6 +1821,8 @@ Item {
             HelpersRow {
                 id: helpersRow
                 launcher: root
+                // Expanded, the same rows as floating, centred in the room.
+                maxRowWidth: sheet.universalWidth - 2 * root.contentInset
                 // Under the field: what is left of Search's largest size, or
                 // of the card's height in Spread.
                 roomHeight: (root.launcherController.guestSizesItself && root.launcherController.guestCardHeight > 0

@@ -3688,6 +3688,24 @@ TestCase {
         compare(controller.modeWindows[controller.modeWindows.length - 1],"people")
         launcher.showPeople(false)
         launcher.peopleClient = null
+        // Expanded, moving from Apps to Ask keeps the size, and Ask's tiles
+        // keep the rows they have floating, centred.
+        results.helpers = ["update","install","apps","space","tidy","health","layouts","changes","restore","settings"]
+            .map((id, i) => ({id: id, title: id, more: i >= 5}))
+        launcher.setDrawerOpen(true,"apps")
+        tryCompare(launcher,"drawerProgress",1)
+        controller.setDrawerExpanded(true, true)
+        const helpersPill=findChild(launcher,"helpers-pill")
+        tryVerify(() => helpersPill.visible)
+        mouseClick(helpersPill,helpersPill.width/2,helpersPill.height/2)
+        tryVerify(() => launcher.helpersShown)
+        wait(50)
+        verify(controller.drawerExpanded)
+        const row=findChild(launcher,"helpers-row")
+        verify(row.rowWidth <= 840)
+        compare(row.perRow, row.twoRows ? 5 : row.perRow)
+        launcher.showHelpers(false)
+        tryVerify(() => !controller.drawerExpanded)
         results.helpers = []
     }
     function test_windowButtonsSayTheirNames() {

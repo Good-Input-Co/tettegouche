@@ -146,14 +146,17 @@ Item {
         }
         // The Helpers are Search's first screen with only the Helpers on it:
         // whatever is open closes, and what was typed stays.
+        // From one mode to another, Search keeps the size chosen.
         if (mode === "helpers") {
-            if (launcher.drawerOpen) launcher.setDrawerOpen(false)
-            if (launcher.modeOpen) launcher.closeMode()
+            if (launcher.drawerOpen) launcher.setDrawerOpen(false, "", true)
+            if (launcher.modeOpen) launcher.closeMode(true)
             launcher.showHelpers(true)
             return
         }
         // People are a first screen of their own, as the Helpers are.
         if (mode === "people") {
+            if (launcher.drawerOpen) launcher.setDrawerOpen(false, "", true)
+            if (launcher.modeOpen) launcher.closeMode(true)
             launcher.showPeople(true)
             return
         }
