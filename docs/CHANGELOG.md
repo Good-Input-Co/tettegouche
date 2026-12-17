@@ -7,7 +7,8 @@ history carries the implementation detail.
 
 - Apps, Ask and People pop out into windows of their own, as Files does:
   each a card of its own with its own icon, Search's field at the top, and
-  staying open as you use it. Ask and People can Expand too.
+  staying open as you use it. Ask and People can Expand too, and Search
+  opens at its own size after a mode left full screen for its window.
 - Search's window buttons, Expand, Pop out and Close, and the field's Clear
   name themselves in a tooltip under a mouse or touchpad.
 - Ask's Helpers stand in the order they are used: the everyday ones first,

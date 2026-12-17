@@ -1787,10 +1787,16 @@ void LauncherController::takeGuest(const QByteArray &answer)
 void LauncherController::endGuestLease()
 {
     ++m_presentationGeneration;
+    const bool wasExpanded = m_drawerExpanded;
     m_drawerExpanded = false;
     m_requestedExpanded = false;
     m_expansionChosen = false;
-    if (!m_guestMode) return;
+    // Search is told it is back at its own size as it goes, so it opens next
+    // at that size rather than shrinking into it from full screen.
+    if (!m_guestMode) {
+        if (wasExpanded) Q_EMIT guestChanged();
+        return;
+    }
     Kadunce::tell(QStringLiteral("endLauncherGuest"));
     m_guestMode = false;
     m_view->setMask(QRegion());
