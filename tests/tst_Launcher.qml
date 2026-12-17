@@ -74,6 +74,11 @@ TestCase {
         property bool filesWindowShows: true
         property int filesWindows: 0
         function popOutFilesWindow() { filesWindows++; if (filesWindowShows) filesWindowOpen = true; return filesWindowShows }
+        property int appsWindows: 0
+        property var modeWindows: []
+        property string typedForWindow: ""
+        function popOutModeWindow(mode) { modeWindows = modeWindows.concat([mode]); if (mode === "apps") appsWindows++; return true }
+        function beginGuestWindowLaunch(mode) { return false }
         property int filesLaunches: 0
         function beginGuestFilesLaunch() { filesLaunches++; return guestMode }
         property rect availableArea: Qt.rect(0, 0, 1000, 740)
@@ -3650,6 +3655,82 @@ TestCase {
     // Each window button names itself, and the name is what its tooltip
     // shows under a pointer: Expand or Make smaller, Pop out by what it
     // opens, and Close Search.
+    // Apps pops out too: Pop out in Apps opens Apps' own window with what
+    // was typed, and Search closes.
+    function test_appsPopsOut() {
+        launcher.setDrawerOpen(true,"apps")
+        tryCompare(launcher,"drawerProgress",1)
+        const popOut=findChild(launcher,"window-pop-out")
+        tryVerify(() => popOut.visible)
+        compare(popOut.name,"Open Apps in its own window")
+        const before=controller.closes
+        mouseClick(popOut,popOut.width/2,popOut.height/2)
+        compare(controller.appsWindows,1)
+        verify(controller.closes > before)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // Ask and People have Expand and Pop out as Apps does: Pop out opens
+    // that mode's own window with what was typed, and Search closes; back on
+    // the first screen, Expand gives way to Search's own size.
+    function test_askAndPeoplePopOut() {
+        results.helpers = [{id: "update", title: "Check for updates", more: false}]
+        launcher.showHelpers(true)
+        verify(launcher.helpersShown)
+        const expand=findChild(launcher,"window-expand")
+        const popOut=findChild(launcher,"window-pop-out")
+        tryVerify(() => expand.visible && popOut.visible)
+        compare(popOut.name,"Open Ask in its own window")
+        mouseClick(expand,expand.width/2,expand.height/2)
+        verify(controller.drawerExpanded)
+        launcher.showHelpers(false)
+        tryVerify(() => !controller.drawerExpanded)
+        launcher.showHelpers(true)
+        launcher.query.text = "space"
+        const before=controller.closes
+        mouseClick(popOut,popOut.width/2,popOut.height/2)
+        compare(controller.modeWindows[controller.modeWindows.length - 1],"helpers")
+        compare(controller.typedForWindow,"space")
+        verify(controller.closes > before)
+        launcher.query.text = ""
+        launcher.showHelpers(false)
+        launcher.peopleClient = peopleStub
+        launcher.showPeople(true)
+        verify(launcher.peopleShown)
+        tryVerify(() => expand.visible && popOut.visible)
+        compare(popOut.name,"Open People in its own window")
+        mouseClick(popOut,popOut.width/2,popOut.height/2)
+        compare(controller.modeWindows[controller.modeWindows.length - 1],"people")
+        launcher.showPeople(false)
+        launcher.peopleClient = null
+        // Expanded, moving from Apps to Ask keeps the size, and Ask's tiles
+        // keep the rows they have floating, centred.
+        results.helpers = ["update","install","apps","space","tidy","health","layouts","changes","restore","settings"]
+            .map((id, i) => ({id: id, title: id, more: i >= 5}))
+        launcher.setDrawerOpen(true,"apps")
+        tryCompare(launcher,"drawerProgress",1)
+        controller.setDrawerExpanded(true, true)
+        const helpersPill=findChild(launcher,"helpers-pill")
+        tryVerify(() => helpersPill.visible)
+        mouseClick(helpersPill,helpersPill.width/2,helpersPill.height/2)
+        tryVerify(() => launcher.helpersShown)
+        wait(50)
+        verify(controller.drawerExpanded)
+        const row=findChild(launcher,"helpers-row")
+        verify(row.rowWidth <= 840)
+        // And from Ask back to Apps.
+        const appsPill=findChild(launcher,"apps-pill")
+        mouseClick(appsPill,appsPill.width/2,appsPill.height/2)
+        tryCompare(launcher,"drawerProgress",1)
+        verify(controller.drawerExpanded)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+        controller.setDrawerExpanded(true, true)
+        launcher.showHelpers(true)
+        launcher.showHelpers(false)
+        tryVerify(() => !controller.drawerExpanded)
+        results.helpers = []
+    }
     function test_windowButtonsSayTheirNames() {
         launcher.fileBrowser=filesMock
         launcher.setDrawerOpen(true,"files")
@@ -4473,11 +4554,12 @@ TestCase {
         const right = item => item.mapToItem(launcher, item.width, 0).x
         const top = item => item.mapToItem(launcher, 0, 0).y
         verify(expand.visible && close.visible)
-        compare(popOut.visible, data.mode === "files")
+        // Both drawers pop out into a window of their own.
+        verify(popOut.visible)
         // In the row of modes, above search, at its other end.
         verify(top(expand) + expand.height <= top(field))
         verify(Math.abs(top(expand) + expand.height / 2 - top(dot) - dot.height / 2) < 1)
-        verify(right(expand) <= left(data.mode === "files" ? popOut : close) + 0.5)
+        verify(right(expand) <= left(popOut) + 0.5)
         verify(Math.abs(right(close) - right(field.parent)) < 1)
         compare(close.Accessible.name, "Close Search")
         compare(controller.drawerExpanded, false)

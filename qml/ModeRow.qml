@@ -146,14 +146,17 @@ Item {
         }
         // The Helpers are Search's first screen with only the Helpers on it:
         // whatever is open closes, and what was typed stays.
+        // From one mode to another, Search keeps the size chosen.
         if (mode === "helpers") {
-            if (launcher.drawerOpen) launcher.setDrawerOpen(false)
-            if (launcher.modeOpen) launcher.closeMode()
+            if (launcher.drawerOpen) launcher.setDrawerOpen(false, "", true)
+            if (launcher.modeOpen) launcher.closeMode(true)
             launcher.showHelpers(true)
             return
         }
         // People are a first screen of their own, as the Helpers are.
         if (mode === "people") {
+            if (launcher.drawerOpen) launcher.setDrawerOpen(false, "", true)
+            if (launcher.modeOpen) launcher.closeMode(true)
             launcher.showPeople(true)
             return
         }
@@ -167,7 +170,7 @@ Item {
         }
         const fromMode = launcher.modeOpen
         if (fromMode) launcher.closeMode(true)
-        launcher.setDrawerOpen(true, mode, fromMode)
+        launcher.setDrawerOpen(true, mode, fromMode || launcher.helpersShown || launcher.peopleShown)
         // From Notes the drawer is there at once, over Notes as
         // it fades, so the first screen never shows between them.
         if (fromMode) {
@@ -389,11 +392,18 @@ Item {
         // screens; only the buttons each one offers change.
         enabled: !launcher.modeOpen || (launcher.notesOpen && !launcher.modeGrowing)
         expanded: launcher.launcherController.drawerExpanded
-        expandShown: (launcher.drawerOpen || launcher.notesOpen) && !launcher.picking
-        popOutShown: !launcher.picking && (launcher.drawerOpen && launcher.filesMode && launcher.filesWindowOffered) || launcher.notesOpen
-        popOutName: launcher.notesOpen ? words.i18n("Open in Notes") : words.i18n("Open Files in its own window")
+        expandShown: (launcher.drawerOpen || launcher.notesOpen || launcher.helpersShown || launcher.peopleShown) && !launcher.picking
+        popOutShown: (launcher.drawerOpen && launcher.filesMode && launcher.filesWindowOffered && !launcher.picking)
+            || launcher.popOutMode !== "" || launcher.notesOpen
+        popOutName: launcher.notesOpen ? words.i18n("Open in Notes")
+            : launcher.drawerOpen && launcher.filesMode ? words.i18n("Open Files in its own window")
+            : launcher.popOutMode === "helpers" ? words.i18n("Open Ask in its own window")
+            : launcher.popOutMode === "people" ? words.i18n("Open People in its own window")
+            : words.i18n("Open Apps in its own window")
         onExpand: launcher.toggleExpanded()
-        onPopOut: launcher.notesOpen ? launcher.growNotes() : launcher.popOutFiles()
+        onPopOut: launcher.notesOpen ? launcher.growNotes()
+            : launcher.drawerOpen && launcher.filesMode ? launcher.popOutFiles()
+            : launcher.popOutWindow(launcher.popOutMode)
         onDismiss: launcher.launcherController.close()
     }
 }

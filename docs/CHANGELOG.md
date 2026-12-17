@@ -5,6 +5,10 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Apps, Ask and People pop out into windows of their own, as Files does:
+  each a card of its own with its own icon, Search's field at the top, and
+  staying open as you use it. Ask and People can Expand too, and Search
+  opens at its own size after a mode left full screen for its window.
 - Files' own window: search runs across the window with the filter at its
   right end, as in Search; Fold is its icon, named under a resting pointer;
   the window is named for the place it shows ("16GB USB2.0 · Files").

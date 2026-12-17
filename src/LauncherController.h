@@ -26,6 +26,7 @@
 #include <QVariantMap>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -60,6 +61,8 @@ class LauncherController final : public QObject
     Q_PROPERTY(bool contextAvailable READ contextAvailable
                NOTIFY contextChanged)
     Q_PROPERTY(bool guestMode READ guestMode NOTIFY guestChanged)
+    // What was typed in Search as a mode popped out: its window starts with it.
+    Q_PROPERTY(QString typedForWindow MEMBER m_typedForWindow NOTIFY typedForWindowChanged)
     Q_PROPERTY(bool drawerExpanded READ drawerExpanded NOTIFY guestChanged)
     Q_PROPERTY(int guestX READ guestX NOTIFY guestChanged)
     Q_PROPERTY(int guestY READ guestY NOTIFY guestChanged)
@@ -222,6 +225,17 @@ public:
     // The Files window last used brought forward, minimized or not; a new
     // one where none is open.
     Q_INVOKABLE bool showFilesWindow();
+    // A mode in a window of its own: "apps", sharing Search's list of
+    // applications, "helpers" (Ask) or "people", sharing Search's. One
+    // window each, brought forward again where it is already open. Each is
+    // its own application to the desktop, so Kadunce makes it a card.
+    Q_INVOKABLE bool popOutModeWindow(const QString &mode);
+    // Whether that mode's window is open; any, for "".
+    Q_INVOKABLE bool modeWindowOpen(const QString &mode = QString()) const;
+    // A mode's window is awaited in Spread as Files' is, and takes Search's card.
+    Q_INVOKABLE bool beginGuestWindowLaunch(const QString &mode);
+    // The desktop file name a mode's window shows as.
+    static QString modeApplicationId(const QString &mode);
     // How a Files window gets a Files of its own; without it, there is one
     // window, sharing Search's.
     void setFileBrowserMaker(std::function<std::unique_ptr<FileBrowser>()> make) { m_makeFileBrowser = std::move(make); }
@@ -316,6 +330,7 @@ public Q_SLOTS:
     void requestIsland(const QString &kind);
 
 Q_SIGNALS:
+    void typedForWindowChanged();
     void filesRequested();
     void drawerRequested(const QString &drawer);
     // Text typed in Spread for the field of the Search already shown.
@@ -494,7 +509,15 @@ private:
     std::vector<std::unique_ptr<FilesWindow>> m_filesWindows;
     QPointer<QQuickView> m_lastFilesWindow;
     std::function<std::unique_ptr<FileBrowser>()> m_makeFileBrowser;
+    std::map<QString, std::unique_ptr<QQuickView>> m_modeWindows;
+    // Any window of its own open: Files' or a mode's.
+    bool ownWindowOpen() const { return filesWindowOpen() || modeWindowOpen(); }
+    // Shows a window of its own under the application id given; the
+    // launcher's own id comes back once the last such window has gone.
+    void showOwnWindow(QQuickView *view, const QString &applicationId);
+    void ownWindowHidden();
     QString m_launcherApplicationId;
+    QString m_typedForWindow;
     QStringList m_startedWith;
     QString m_program;
     QDateTime m_programModified;

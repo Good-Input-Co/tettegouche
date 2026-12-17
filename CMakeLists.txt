@@ -156,7 +156,8 @@ qt_add_resources(tettegouche "tettegouche_qml"
     PREFIX "/"
     FILES qml/Launcher.qml qml/SearchField.qml qml/ModeRow.qml qml/DotMark.qml qml/RecentRow.qml qml/SavedFavorites.qml qml/SavedPills.qml qml/PageDots.qml qml/SavedShelves.qml qml/SavedSiteFace.qml qml/HelpersRow.qml
         qml/SearchResults.qml qml/QuickActionRow.qml qml/AppsGrid.qml qml/FilesPane.qml qml/NotesPane.qml qml/PeoplePane.qml qml/ModePill.qml qml/SuiteIcon.qml
-        qml/WindowActions.qml qml/FilesWindow.qml
+        qml/WindowActions.qml qml/FilesWindow.qml qml/AppsWindow.qml
+        qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml
         qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml
         assets/icons/lucide/chevron-down.svg
         assets/icons/lucide/chevron-left.svg
@@ -238,6 +239,7 @@ install(TARGETS tettegouche RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
 ki18n_install(po)
 install(PROGRAMS data/io.github.carlsonjm.Tettegouche.desktop data/io.github.carlsonjm.Tettegouche.Files.desktop
         data/io.github.carlsonjm.Tettegouche.Apps.desktop
+        data/io.github.carlsonjm.Tettegouche.Ask.desktop data/io.github.carlsonjm.Tettegouche.People.desktop
         DESTINATION ${KDE_INSTALL_APPDIR})
 # Offered, not switched on: answering "Show in folder" is the product's choice,
 # made by placing this where D-Bus looks for services.
@@ -260,9 +262,10 @@ install(FILES assets/co.goodinput.tettegouche-logo.png
         RENAME co.goodinput.tettegouche.png)
 install(FILES assets/co.goodinput.tettegouche-logo.png
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/512x512/apps)
-# Apps' and Files' tiles, drawn at any size; named apart from the widget's
+# Apps', Files', Ask's and People's tiles, drawn at any size; named apart from the widget's
 # plugin ID so the widget picker keeps the photo above.
 install(FILES assets/co.goodinput.tettegouche-apps.svg assets/co.goodinput.tettegouche-files.svg
+        assets/co.goodinput.tettegouche-ask.svg assets/co.goodinput.tettegouche-people.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 # The people provider PeopleClient asks: plain Python, read from the
 # installed folder through the command on the path.
