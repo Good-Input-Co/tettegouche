@@ -41,10 +41,15 @@ Rectangle {
     // taller than it needs, with nothing under it, it rests in
     // the middle, and rises as a drawer or a mode opens. The
     // Helpers' row sits under it, so it stays at the top for them.
-    readonly property real restY: idle && !firstRow.fits && !launcher.helpersShown && !launcher.peopleShown
+    // Floating, the sheet fits the field, so it keeps to the top: centring
+    // it in a sheet still growing into a drawer dipped it on the way.
+    readonly property real restY: launcher.launcherController.guestMode
+        && idle && !firstRow.fits && !launcher.helpersShown && !launcher.peopleShown
         ? Math.max(0, Math.round((parent.height - height) / 2)) : 0
     x: 0
-    y: Math.round(restY * (1 - launcher.drawerProgress) * (1 - launcher.modeProgress))
+    // Whichever of a drawer and a mode is further open holds it up, so
+    // passing from one to the other (Files to Notes) never dips it.
+    y: Math.round(restY * (1 - Math.max(launcher.drawerProgress, launcher.modeProgress)))
     Behavior on y {
         enabled: (launcher.drawerProgress <= 0 || launcher.drawerProgress >= 1)
             && (launcher.modeProgress <= 0 || launcher.modeProgress >= 1)
@@ -107,6 +112,9 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: words.i18n("Clear search")
         Accessible.onPressAction: { launcher.searchEngaged = true; query.text = ""; query.forceActiveFocus() }
+        QQC2.ToolTip.visible: clearHover.hovered && visible
+        QQC2.ToolTip.text: words.i18n("Clear search")
+        QQC2.ToolTip.delay: 600
         anchors.right: parent.right
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
@@ -242,7 +250,7 @@ Rectangle {
             visible: query.text.length === 0
             text: launcher.drawerOpen
                 ? (launcher.filesMode ? words.i18n("Find a file") : words.i18n("Find an app"))
-                : launcher.askShown ? words.i18n("Ask a question, or find a Helper")
+                : launcher.askShown ? words.i18n("Find a Helper or Ask a question")
                 : launcher.helpersShown ? words.i18n("Look over the computer, free up space…")
                 : launcher.peopleShown ? words.i18n("Find a person")
                 : words.i18n("Just type")

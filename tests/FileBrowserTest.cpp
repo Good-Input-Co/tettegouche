@@ -408,11 +408,17 @@ private Q_SLOTS:
             "1 0 8:1 / / rw - ext4 /dev/root rw\n"
             "2 1 8:2 / /run/media/user/External\\040Drive rw - ext4 /dev/test rw\n"
             "3 1 0:1 / /mnt/offline rw - fuse.remote remote rw\n"
-            "3 1 0:1 / /mnt/offline rw - fuse.remote remote rw\n"));
-        QCOMPARE(places.size(), 7); // Recent, four standard folders, two mount points
+            "3 1 0:1 / /mnt/offline rw - fuse.remote remote rw\n"
+            // Btrfs: home's subvolume, a separate one listed, and a folder
+            // of home bound into a Steam library, which is not.
+            "4 1 0:40 /@home /home rw - btrfs /dev/nvme0n1p8 rw\n"
+            "5 1 0:40 /@data /mnt/data rw - btrfs /dev/nvme0n1p8 rw\n"
+            "6 1 0:40 /@home/user/.local/share/Steam/compatdata /mnt/2TB/SteamLibrary/steamapps/compatdata rw - btrfs /dev/nvme0n1p8 rw\n"));
+        QCOMPARE(places.size(), 8); // Recent, four standard folders, three mount points
         QCOMPARE(places[0].toMap().value(QStringLiteral("path")).toString(), FileBrowser::recentLocation());
         QCOMPARE(places[5].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/run/media/user/External Drive"));
         QCOMPARE(places[6].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/mnt/offline"));
+        QCOMPARE(places[7].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/mnt/data"));
     }
     // Choosing for an application's Open or Save: only what it accepts is
     // listed, folders always, and a file opened goes to it, not to an

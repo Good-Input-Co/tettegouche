@@ -279,18 +279,19 @@ Item {
     width: parent.width
     height: Math.max(0, parent.height - y)
     clip: true
-    opacity: launcher.drawerProgress
+    opacity: launcher.drawerLeaving
     visible: !launcher.filesMode && launcher.drawerProgress > 0.01
         && !launcher.applicationLaunchPending
     z: 3
 
     // Tiles in four sizes, as Files has its own, from a pinch, Ctrl with + or
-    // −, or Ctrl and the wheel; as many fit across as the width holds.
+    // −, or Ctrl and the wheel; as many fit across as the width holds. Every
+    // size keeps one rhythm: 10 above the icon, 6 to the name, 12 under it.
     readonly property var tileLevels: [
-        {cell: 96, height: 88, icon: 36},
-        {cell: 126, height: 112, icon: 52},
-        {cell: 156, height: 136, icon: 72},
-        {cell: 196, height: 172, icon: 96}
+        {cell: 96, height: 82, icon: 36},
+        {cell: 126, height: 98, icon: 52},
+        {cell: 156, height: 118, icon: 72},
+        {cell: 196, height: 142, icon: 96}
     ]
     readonly property var tile: tileLevels[Math.max(0, Math.min(3, launcher.applicationCatalog.tileSize || 0))]
     readonly property int columns: Math.max(3, Math.floor(width / tile.cell))
@@ -467,6 +468,21 @@ Item {
         choose(to)
     }
 
+    // What goes on below fades at the foot, as on the first screen, so a
+    // row cut by the edge reads as more to scroll, never as a sliver.
+    Rectangle {
+        objectName: "apps-fade"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 32
+        z: 1
+        visible: applicationLines.contentY + applicationLines.height < applicationLines.contentHeight - 1
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+            GradientStop { position: 1; color: tone.surface }
+        }
+    }
     ListView {
         id: applicationLines
         objectName: "application-lines"

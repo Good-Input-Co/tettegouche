@@ -682,8 +682,8 @@ public:
     }
     // Every upkeep card Core lists, in Core's own order: its id, title, the
     // line under it, its icon and whether Core shows it behind the row's
-    // More. Layouts follows them, behind More, where Core keeps layouts, and
-    // Quick actions comes last. None without Core.
+    // More. Layouts follows Health check, behind More, where Core keeps
+    // layouts; then Quick actions, and Settings last. None without Core.
     QVariantList helpers() const {
         QVariantList listed;
         for (const auto &action : m_coreActions ? m_coreActions() : QList<QVariantMap>{}) {
@@ -695,8 +695,16 @@ public:
                                       {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()},
                                       {QStringLiteral("more"), action.value(QStringLiteral("more")).toBool()}});
         }
+        // Layouts right after Health check, or after them all.
+        const auto after = [&listed](const QString &id) {
+            for (qsizetype i = 0; i < listed.size(); ++i) {
+                if (listed.at(i).toMap().value(QStringLiteral("id")).toString() == id) return i + 1;
+            }
+            return listed.size();
+        };
         if (!listed.isEmpty() && m_openLayouts && m_keepsLayouts && m_keepsLayouts())
-            listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
+            listed.insert(after(QStringLiteral("health")),
+                          QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
                                       {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
                                       {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
                                       {QStringLiteral("icon"), QString()},
@@ -705,6 +713,14 @@ public:
             listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("quickActions")},
                                       {QStringLiteral("title"), i18nc("@title what Search does from typed words", "Quick actions")},
                                       {QStringLiteral("sub"), i18nc("@info under Quick actions", "What to type to get things done")},
+                                      {QStringLiteral("icon"), QString()},
+                                      {QStringLiteral("more"), true}});
+        // Settings, a door rather than a Helper, comes last: Shuffle Settings
+        // where it is installed, System Settings otherwise.
+        if (!listed.isEmpty() && !settingsApplication().isEmpty())
+            listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("settings")},
+                                      {QStringLiteral("title"), i18nc("@title the settings app", "Settings")},
+                                      {QStringLiteral("sub"), i18nc("@info under Settings", "Every setting, in one place")},
                                       {QStringLiteral("icon"), QString()},
                                       {QStringLiteral("more"), true}});
         return listed;
@@ -720,6 +736,10 @@ public:
             if (!m_openLayouts || !keeps) return false;
             m_openLayouts();
             return true;
+        }
+        if (id == QLatin1String("settings")) {
+            const QString app = settingsApplication();
+            return !app.isEmpty() && m_openApplication && m_openApplication(app);
         }
         if (id == QLatin1String("quickActions")) {
             if (!m_openQuickActionsIsland) return false;
@@ -755,6 +775,17 @@ public:
                          std::function<bool(const QString &)> open) {
         m_findApplication = std::move(find);
         m_openApplication = std::move(open);
+    }
+    // The settings app the Settings tile opens, by its storage id: Shuffle
+    // Settings where it is installed, System Settings otherwise; empty with
+    // neither.
+    QString settingsApplication() const {
+        if (!m_findApplication) return {};
+        for (const auto &name : {QStringLiteral("co.goodinput.Shuffle.Settings"), QStringLiteral("systemsettings")}) {
+            const auto id = m_findApplication(name).value(QStringLiteral("id")).toString();
+            if (!id.isEmpty()) return id;
+        }
+        return {};
     }
     void showWindowsWords(const QString &query) {
         m_windowsWords.removeRows(0, m_windowsWords.rowCount());

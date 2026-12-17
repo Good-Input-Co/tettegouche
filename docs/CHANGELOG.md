@@ -14,6 +14,39 @@ history carries the implementation detail.
 - Choosing a file for an application, the places show their names, and the
   chooser stands centred over the window that asked, as far as the room
   allows, rather than in the middle of the display.
+- Search's window buttons, Expand, Pop out and Close, and the field's Clear
+  name themselves in a tooltip under a mouse or touchpad.
+- Ask's Helpers stand in the order they are used: the everyday ones first,
+  then the now and then, Layouts after Health check. A last tile, Settings,
+  opens Shuffle Settings, or System Settings without it.
+- Where every Helper fits in two rows, Ask shares them evenly between the
+  two and widens the tiles to fill Search's width.
+- Ask's field reads "Find a Helper or Ask a question", leading with what
+  it does most, as the other tabs' fields do.
+- Search's buttons at the top right keep their places on every screen:
+  where a screen has no Expand or Pop out, its place stays empty, so Close
+  never moves.
+- Switching between Notes and Apps or Files no longer bounces, nor does
+  opening Apps from the field alone: the field and what is under it stay
+  put on the way, and the page leaving is gone before the new one is half
+  in, so two pages never show at once. Files fades what has scrolled up
+  under the path row.
+- Search is one width in every state: resting with the field alone it no
+  longer starts narrower and widens when a mode opens. Files and Apps rows
+  lose their spare air at every zoom (Files 132 to 116, Apps 136 to 118 at
+  the usual size) with columns and icons unchanged. Notes rows are one line,
+  56 tall, the title and where and when side by side; only the chosen filter
+  is lit on a touch screen; New note stands at the end of the filters' row
+  instead of over the last note.
+- Files no longer lists a folder bound into a second place, such as a Steam
+  library's compatdata or shadercache, as a drive.
+- Search's tabs no longer borrow the start page's size. Typing, Apps, Files
+  and Notes open at one working size, Search's largest, whatever the start
+  page shows; Ask and People stay as tall as what they hold, up to it. The
+  field never moves when a tab opens, even with nothing on the start page.
+  Files and Apps end under a fade instead of a cut-off row, Files' Open row
+  appears over the grid once a file is chosen instead of holding empty room,
+  and with the on-screen keys up Files keeps one whole row of files.
 - Apps and Files have new app icons on the Good Input tile: Piano lit from
   above with the dock's edge light, no outline. Files' folder is drawn as two
   layers the shape of each other. Search's own icon, in Plasma's widget list

@@ -2044,40 +2044,49 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
         controller.drawerExpanded = false
-        // A centred place lower than the clearance stays centred.
+        // The field alone rests where the working size would stand, so
+        // a tab only ever grows it downward.
         launcher.recentApps = false
         launcher.recentFiles = false
         tryCompare(sheet, "height", 2 * 24 + 56 + 44)
-        compare(sheet.y, area.y + Math.round((area.height - sheet.height) / 2))
+        compare(sheet.y, area.y + 95)
         launcher.recentApps = true
         launcher.recentFiles = true
         launcher.restingClear = 0
     }
-    function test_modesKeepRestingSize() {
+    function test_tabsTakeWorkingSize() {
         launcher.fileBrowser = filesMock
         fillRecent(20)
         controller.opened()
         waitForOpen()
         const sheet = findChild(launcher, "launcher-sheet")
         const query = findChild(launcher, "search-query")
-        const rests = sheet.height
-        query.text = "x"
-        tryCompare(sheet, "height", Math.max(rests, 416))
-        query.text = ""
-        launcher.setDrawerOpen(true)
-        tryCompare(launcher, "drawerProgress", 1)
-        compare(sheet.height, Math.max(rests, 416))
-        launcher.setDrawerOpen(false)
-        tryCompare(launcher, "drawerProgress", 0)
-        // One section: modes take Medium.
-        launcher.recentFiles = false
-        tryCompare(sheet, "height", 328)
-        query.text = "x"
-        tryCompare(sheet, "height", 416)
-        query.text = ""
-        launcher.recentFiles = true
-        compare(sheet.helpersMedium, Math.min(416, 2 * 24 + 56 + 44 + findChild(launcher, "helpers-row").gap
+        const field = findChild(launcher, "search-field")
+        const working = Math.min(controller.availableArea.height - 40, sheet.universalHeight)
+        // Whatever the first screen shows, typing and the tabs take one
+        // working size, and the field stays where it rests.
+        for (const sections of [[false, false], [true, false], [false, true], [true, true]]) {
+            launcher.recentApps = sections[0]
+            launcher.recentFiles = sections[1]
+            wait(300)
+            const fieldY = field.mapToItem(null, 0, 0).y
+            compare(sheet.fullHeight, working)
+            query.text = "x"
+            tryCompare(sheet, "height", working)
+            compare(field.mapToItem(null, 0, 0).y, fieldY)
+            query.text = ""
+            launcher.setDrawerOpen(true, "files")
+            tryCompare(launcher, "drawerProgress", 1)
+            tryCompare(sheet, "height", working)
+            compare(field.mapToItem(null, 0, 0).y, fieldY)
+            launcher.setDrawerOpen(false)
+            tryCompare(launcher, "drawerProgress", 0)
+        }
+        // Ask keeps the height of what it holds, up to the working size.
+        compare(sheet.helpersMedium, Math.min(sheet.universalHeight, 2 * 24 + 56 + 44 + findChild(launcher, "helpers-row").gap
             + findChild(launcher, "helpers-row").naturalHeight))
+        launcher.recentApps = true
+        launcher.recentFiles = true
     }
     function test_firstRowSections() {
         launcher.fileBrowser = filesMock
@@ -2117,24 +2126,24 @@ TestCase {
         tryCompare(sheet, "height", small)
         compare(row.sections, 0)
         tryCompare(field, "y", 0)
-        // Centred at rest, and still centred as typing grows it, evenly up
-        // and down.
+        // The field alone rests where its working size is centred, and
+        // typing grows it downward: the field never moves.
         const full = sheet.fullHeight
         const centred = height => area.y + Math.round((area.height - height) / 2)
-        compare(sheet.y, centred(small))
+        compare(sheet.y, centred(full))
         query.text = "x"
         tryCompare(sheet, "height", full)
-        tryCompare(sheet, "y", centred(full))
+        compare(sheet.y, centred(full))
         query.text = ""
         tryCompare(sheet, "height", small)
-        tryCompare(sheet, "y", centred(small))
+        compare(sheet.y, centred(full))
         // Opening again after typing, it is at once where and as tall as it
         // rests: nothing drops in from where it closed.
         query.text = "x"
         tryCompare(sheet, "height", full)
         controller.opened()
         compare(sheet.height, small)
-        compare(sheet.y, centred(small))
+        compare(sheet.y, centred(full))
         tryCompare(launcher, "sheetSettled", true)
         // A drawer gives it its full height too.
         launcher.setDrawerOpen(true)
@@ -2639,8 +2648,8 @@ TestCase {
         const sheet = findChild(launcher, "launcher-sheet")
         tryCompare(sheet, "height", 2 * 24 + 56 + 44)
         tryCompare(field, "y", 0)
-        // and only as wide as the field and 24 on each side.
-        tryCompare(sheet, "width", Math.min(640, controller.availableArea.width - 40))
+        // and as wide as in every other state.
+        tryCompare(sheet, "width", Math.min(840, controller.availableArea.width - 40))
         compare(field.width, sheet.width - 2 * 24)
         launcher.forceActiveFocus()
         for (let i = 0; i < 6 && !apps.activeFocus; ++i) keyClick(Qt.Key_Tab)
@@ -3112,22 +3121,23 @@ TestCase {
         // right edge.
         const emptyX=grid.width-40
         filesMock.selectedPath="/home/test/Notes.txt"
-        mouseClick(grid,emptyX,grid.height-10)
+        // Above the Open row, which stands on the grid's foot.
+        mouseClick(grid,emptyX,grid.height-80)
         compare(filesMock.selectedPath,"")
         const folderTile=findChild(launcher,"file-entry-Projects")
         filesMock.boxedPaths=[]
-        mousePress(grid,emptyX,grid.height-10)
+        mousePress(grid,emptyX,grid.height-80)
         mouseMove(grid,2,2,30)
         mouseRelease(grid,2,2)
         compare(filesMock.boxedPaths.length,2)
         verify(filesMock.boxedPaths.indexOf("/home/test/Projects")>=0)
         filesMock.selectedPath="/home/test/Projects"
-        mousePress(grid,emptyX,grid.height-10,Qt.LeftButton,Qt.ControlModifier)
+        mousePress(grid,emptyX,grid.height-80,Qt.LeftButton,Qt.ControlModifier)
         mouseMove(grid,2,2,30)
         mouseRelease(grid,2,2,Qt.LeftButton,Qt.ControlModifier)
         compare(filesMock.boxedPaths.length,1)
         compare(filesMock.boxedPaths[0],"/home/test/Notes.txt")
-        mousePress(grid,emptyX,grid.height-10,Qt.LeftButton,Qt.ShiftModifier)
+        mousePress(grid,emptyX,grid.height-80,Qt.LeftButton,Qt.ShiftModifier)
         mouseMove(grid,2,2,30)
         mouseRelease(grid,2,2,Qt.LeftButton,Qt.ShiftModifier)
         compare(filesMock.boxedPaths.length,2)
@@ -3288,9 +3298,10 @@ TestCase {
         const cuts=filesMock.cutCalls
         mouseClick(cut)
         compare(filesMock.cutCalls,cuts+1)
-        touch.press(0,grid,grid.width-10,grid.height-10).commit()
+        // Empty room in the grid, above the Open row standing on its foot.
+        touch.press(0,grid,grid.width-10,grid.height-80).commit()
         wait(30)
-        touch.release(0,grid,grid.width-10,grid.height-10).commit()
+        touch.release(0,grid,grid.width-10,grid.height-80).commit()
         compare(filesMock.selectedPath,"")
         verify(!filesMock.selecting)
         verify(!menu.visible)
@@ -3633,6 +3644,23 @@ TestCase {
         verify(!launcher.picking)
         verify(findChild(launcher,"files-pill").visible)
         verify(findChild(launcher,"window-expand").visible)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // Each window button names itself, and the name is what its tooltip
+    // shows under a pointer: Expand or Make smaller, Pop out by what it
+    // opens, and Close Search.
+    function test_windowButtonsSayTheirNames() {
+        launcher.fileBrowser=filesMock
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        const expand=findChild(launcher,"window-expand")
+        const popOut=findChild(launcher,"window-pop-out")
+        const close=findChild(launcher,"window-close")
+        tryVerify(() => expand.visible && popOut.visible && close.visible)
+        compare(expand.name,"Expand")
+        compare(popOut.name,"Open Files in its own window")
+        compare(close.name,"Close Search")
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }
@@ -5751,6 +5779,10 @@ TestCase {
         // all shown in full rows, with no More.
         tryCompare(sheet, "height", sheet.mediumHeight)
         verify(row.allShown)
+        // Eleven share two rows, six and five, widened edge to edge.
+        verify(row.twoRows)
+        compare(row.perRow, 6)
+        verify(Math.abs(6 * row.tileWidth + 5 * 12 - row.width) < 6)
         verify(!findChild(launcher, "helper-more").visible)
         tryCompare(findChild(launcher, "helpers-more-rows"), "visible", true)
         verify(findChild(launcher, "helper-layouts").visible)
@@ -5848,7 +5880,7 @@ TestCase {
         tryVerify(() => pill.x + pill.width <= pill.parent.width)
         mouseClick(pill, pill.width / 2, pill.height / 2)
         verify(launcher.helpersShown && launcher.askShown)
-        compare(findChild(launcher, "just-type-placeholder").text, "Ask a question, or find a Helper")
+        compare(findChild(launcher, "just-type-placeholder").text, "Find a Helper or Ask a question")
         launcher.query.text = "my wifi keeps dropping"
         compare(askStub.typed[askStub.typed.length - 1], "my wifi keeps dropping")
         const answer = findChild(launcher, "ask-answer")
