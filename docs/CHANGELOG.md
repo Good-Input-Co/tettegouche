@@ -5,6 +5,17 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- A new drive with nothing on it, not even a partition table, now gets an
+  island when it is plugged in: its maker and model with Format, which opens
+  Shuffle Settings at its drives, or KDE Partition Manager or GNOME Disks on
+  plain Plasma. Before, such a drive showed nowhere.
+- A drive's island waits two seconds before it shows, so a drive that is
+  mounted as it arrives (by the automounter, or as a format finishes) no
+  longer flashes an island that leaves again.
+- `--folder PATH --window` opens the folder in Files' own window.
+- Files follows the system's mount table: a drive unmounted or ejected leaves
+  its list at once, and a tab inside it goes Home, saying why. Before, an
+  ejected drive stayed listed until Files was opened again.
 - Search's window buttons, Expand, Pop out and Close, and the field's Clear
   name themselves in a tooltip under a mouse or touchpad.
 - Ask's Helpers stand in the order they are used: the everyday ones first,

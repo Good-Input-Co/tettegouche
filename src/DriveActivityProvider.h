@@ -2,12 +2,15 @@
 #include <QDBusConnection>
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QTimer>
 #include <QVariantList>
 #include <Solid/Device>
 
 // A drive plugged in that nothing has mounted. It waits in Ambient for a
-// minute, where one tap asks Files to open it, mounting it first. Ignored, or
+// minute, where one tap asks Files to open it, mounting it first. A drive
+// with nothing on it yet, not even a partition table, waits the same way with
+// Format, which opens where it can be formatted. Ignored, or
 // set aside, it is filed as a notification of the freedesktop device.added
 // category with Open in Files, which the history keeps and the ticker does
 // not play: that minute was its showing. A drive already there when Ambient
@@ -17,7 +20,7 @@
 class DriveActivityProvider : public QObject {
     Q_OBJECT
 public:
-    struct Drive { QString udi, label, icon; qint64 sizeBytes = -1; };
+    struct Drive { QString udi, label, icon; qint64 sizeBytes = -1; bool unformatted = false; };
     DriveActivityProvider(const QDBusConnection &bus, QObject *parent = nullptr, int lingerMs = 60000,
                           bool watchDevices = true);
     QVariantList activities() const;
@@ -35,12 +38,17 @@ Q_SIGNALS:
     void changed();
     // Files should open this drive.
     void openRequested(const QString &udi);
+    // This drive has nothing on it: it should open where it can be formatted.
+    void formatRequested(const QString &udi);
 private Q_SLOTS:
     void actionInvoked(uint id, const QString &action);
     void notificationClosed(uint id, uint reason);
 private:
     struct Waiting { Drive drive; int generation = 0; qint64 deadline = 0; };
     void deviceAdded(const QString &udi);
+    // Asks UDisks whether a whole drive just plugged in is blank.
+    void checkBlank(const QString &udi);
+    void request(const QString &udi);
     void expire();
     void file(const Drive &drive);
     bool take(const QString &udi, Waiting *taken = nullptr);
@@ -54,4 +62,6 @@ private:
     QHash<QString, Solid::Device> m_held;
     // Each filed notice still open, and its drive.
     QHash<uint, QString> m_filed;
+    // Drives plugged in with nothing on them.
+    QSet<QString> m_unformatted;
 };

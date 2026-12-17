@@ -615,6 +615,16 @@ void LauncherController::openFilesWindow()
     showFilesWindow();
 }
 
+void LauncherController::openFilesWindowAt(const QString &location)
+{
+    if (handOver({QStringLiteral("--folder"), location, QStringLiteral("--window")})) return;
+    const QFileInfo info(location);
+    if (!m_fileBrowser || !info.isDir()) { showFolder(location); return; }
+    if (openOrOpening()) close();
+    if (!showFilesWindow()) { showFolder(location); return; }
+    filesTarget()->navigate(QDir::cleanPath(info.absoluteFilePath()));
+}
+
 void LauncherController::revealItems(const QStringList &locations)
 {
     if (!locations.isEmpty() && handOver(QStringList{QStringLiteral("--reveal")} + locations)) return;

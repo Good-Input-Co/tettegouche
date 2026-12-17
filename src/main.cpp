@@ -349,6 +349,8 @@ int main(int argc, char **argv)
     // Files' own entry with no folder given, as a pinned Files on the dock
     // starts it: Files in its own window rather than Search.
     const bool filesWindow = arguments.contains(QStringLiteral("--folder")) && folder.isEmpty();
+    // With --window, a folder opens in Files' own window, not in Search.
+    const bool inWindow = arguments.contains(QStringLiteral("--window"));
     // A drive by its device identifier, to open in Files.
     const QString drive = valueAfter(QStringLiteral("--drive"));
     const QString properties = valueAfter(QStringLiteral("--properties"));
@@ -379,7 +381,7 @@ int main(int argc, char **argv)
             QString method = toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle");
             QVariantList request;
             if (!showFile.isEmpty()) { method = QStringLiteral("showFile"); request = {showFile}; }
-            else if (!folder.isEmpty()) { method = QStringLiteral("showFolder"); request = {folder}; }
+            else if (!folder.isEmpty()) { method = inWindow ? QStringLiteral("openFilesWindowAt") : QStringLiteral("showFolder"); request = {folder}; }
             else if (filesWindow) method = QStringLiteral("openFilesWindow");
             else if (!drive.isEmpty()) { method = QStringLiteral("showDrive"); request = {drive}; }
             else if (!reveal.isEmpty()) { method = QStringLiteral("revealItems"); request = {reveal}; }
@@ -690,8 +692,9 @@ int main(int argc, char **argv)
         QTimer::singleShot(5000, &controller, &LauncherController::leaveIfUnused);
     }
 
-    QTimer::singleShot(0, &controller, [&controller, showFile, drawer, folder, filesWindow, drive, reveal, properties, fileManager, toType, typed, ready, portal] {
+    QTimer::singleShot(0, &controller, [&controller, showFile, drawer, folder, inWindow, filesWindow, drive, reveal, properties, fileManager, toType, typed, ready, portal] {
         if (!showFile.isEmpty()) controller.showFile(showFile);
+        else if (!folder.isEmpty() && inWindow) controller.openFilesWindowAt(folder);
         else if (!folder.isEmpty()) controller.showFolder(folder);
         else if (filesWindow) controller.openFilesWindow();
         else if (!drive.isEmpty()) controller.showDrive(drive);

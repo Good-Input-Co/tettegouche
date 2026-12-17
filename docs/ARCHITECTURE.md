@@ -72,7 +72,9 @@ counts as installed where its Bottom Surface widget is, and each process
 looks for it when it starts. Identifiers, D-Bus
 names and settings keys keep the Tettegouche name.
 
-A folder KDE opens in Files starts the launcher with `--folder`. The launcher
+A folder KDE opens in Files starts the launcher with `--folder`; with
+`--window` as well, the folder opens in Files' own window rather than in
+Search, as Shuffle Settings asks for a drive it has just formatted. The launcher
 answers `org.freedesktop.FileManager1` only when D-Bus starts it for that name,
 with `--file-manager`, from the service file placed where it looks. It then owns the
 name until it quits, and leaves after five seconds if no request has shown it.
