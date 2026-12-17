@@ -30,9 +30,16 @@ Item {
     readonly property real labelHeight: 24
     readonly property real tileGap: 12
     readonly property real tileHeight: 88
-    readonly property real tileWidth: 96
-    // Whole tiles a row holds at this width.
-    readonly property int perRow: Math.max(2, Math.floor((width + tileGap) / (tileWidth + tileGap)))
+    readonly property real narrowTile: 96
+    // Whole narrow tiles a row holds at this width.
+    readonly property int fitsPerRow: Math.max(2, Math.floor((width + tileGap) / (narrowTile + tileGap)))
+    // Where every Helper fits in two rows with room for both, they share
+    // them evenly and widen to fill the width, edge to edge.
+    readonly property bool twoRows: isFinite(roomHeight) && helpers.length > fitsPerRow
+        && Math.ceil(helpers.length / 2) <= fitsPerRow
+        && labelHeight + 2 * tileHeight + tileGap <= roomHeight
+    readonly property int perRow: twoRows ? Math.ceil(helpers.length / 2) : fitsPerRow
+    readonly property real tileWidth: twoRows ? Math.floor((width - (perRow - 1) * tileGap) / perRow) : narrowTile
     // The height the sheet gives the tiles, under the label; unbounded where
     // the sheet grows to what it holds.
     property real roomHeight: Infinity
@@ -43,14 +50,12 @@ Item {
         && labelHeight + allRows * tileHeight + (allRows - 1) * tileGap <= roomHeight
     // The first row, and what waits behind More: those Core marks for it,
     // and any the first row has no room for, More taking the last place.
-    // With room for all, the first row is full and the rest follow it.
+    // With room for all, every tile stands in the list's own order, the
+    // first row full and the rest following it.
     readonly property var split: {
         const first = helpers.filter(h => !h.more)
         const rest = helpers.filter(h => !!h.more)
-        if (allShown) {
-            const all = first.concat(rest)
-            return {first: all.slice(0, perRow), rest: all.slice(perRow)}
-        }
+        if (allShown) return {first: helpers.slice(0, perRow), rest: helpers.slice(perRow)}
         if (rest.length === 0 && first.length <= perRow) return {first: first, rest: []}
         const room = perRow - 1
         return {first: first.slice(0, room), rest: first.slice(room).concat(rest)}
@@ -81,6 +86,7 @@ Item {
         "health": "heart-pulse",
         "changes": "undo-2",
         "tidy": "folder-down",
+        "settings": "settings",
         "restore": "history",
         "community": "users",
         "layouts": "panels-top-left",

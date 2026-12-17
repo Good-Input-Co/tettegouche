@@ -543,7 +543,8 @@ Item {
             objectName: "notes-filters"
             x: 0
             y: pane.findEnd.y + pane.findEnd.height + 12
-            width: pane.width
+            // New note stands at the row's end.
+            width: pane.width - 52
             height: 40
             contentWidth: filterRow.width
             clip: true
@@ -577,8 +578,7 @@ Item {
             // Wide, a row shows more: the note's words under its title, and
             // where it is and when at its end.
             readonly property bool wide: width >= 640
-            // Clear of the floating New note.
-            footer: Item { width: 1; height: 80 }
+            footer: Item { width: 1; height: 12 }
             height: Math.max(0, pane.height - y)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -593,7 +593,8 @@ Item {
                 objectName: isNote ? "notes-row-" + modelData.note.id
                     : heading ? "notes-heading-" + index : "notes-folder-row-" + (modelData.folder.name || "inbox")
                 width: ListView.view.width
-                height: heading ? 36 : list.wide && isNote ? 72 : 56
+                // One line wide: the title, and where and when at its end.
+                height: heading ? 36 : 56
                 Accessible.role: heading ? Accessible.Heading : Accessible.Button
                 Accessible.name: heading ? modelData.label : isNote ? modelData.note.title : modelData.folder.label
                 Accessible.onPressAction: pane.activate(row.modelData)
@@ -619,7 +620,7 @@ Item {
                     visible: row.isNote
                     x: list.wide ? 12 : 14
                     anchors.verticalCenter: parent.verticalCenter
-                    width: list.wide ? 28 : 24; height: width; radius: 6
+                    width: list.wide ? 16 : 24; height: width; radius: list.wide ? 4 : 6
                     color: row.isNote ? (row.modelData.note.colourHex || "#D9D4CC") : "transparent"
                 }
                 Rectangle {
@@ -636,8 +637,8 @@ Item {
                 }
                 Column {
                     visible: !row.heading
-                    x: 52
-                    width: parent.width - x - (rowEnd.visible ? rowEnd.width + 24 : 12)
+                    x: row.isNote && list.wide ? 40 : 52
+                    width: parent.width - x - (rowEnd.visible ? rowEnd.implicitWidth + 24 : 12)
                     spacing: 2
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
@@ -653,7 +654,7 @@ Item {
                         font.weight: Font.Medium
                     }
                     Text {
-                        visible: row.isNote
+                        visible: row.isNote && !list.wide
                         width: parent.width
                         elide: Text.ElideRight
                         text: !row.isNote ? ""
@@ -664,32 +665,22 @@ Item {
                         font.pixelSize: list.wide ? 14 : 13
                     }
                 }
-                Column {
+                Text {
                     id: rowEnd
                     objectName: "notes-row-end"
                     visible: row.isNote && list.wide
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 220
-                    spacing: 2
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        elide: Text.ElideLeft
-                        text: row.isNote ? [row.modelData.note.folderLabel || words.i18n("Inbox"),
-                            row.modelData.note.stuck ? words.i18n("Stuck to %1", row.modelData.note.window || "") : ""]
-                            .filter(part => part.length > 0).join(" · ") : ""
-                        color: tone.edgeText
-                        font.pixelSize: 13
-                    }
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        text: row.isNote ? pane.when(row.modelData.note) : ""
-                        color: tone.edgeText
-                        font.pixelSize: 13
-                    }
+                    width: Math.min(implicitWidth, parent.width * 0.45)
+                    horizontalAlignment: Text.AlignRight
+                    elide: Text.ElideLeft
+                    text: row.isNote ? [row.modelData.note.folderLabel || words.i18n("Inbox"),
+                        row.modelData.note.stuck ? words.i18n("Stuck to %1", row.modelData.note.window || "") : "",
+                        pane.when(row.modelData.note)]
+                        .filter(part => part.length > 0).join(" · ") : ""
+                    color: tone.edgeText
+                    font.pixelSize: 13
                 }
                 HoverHandler {
                     id: rowHover
@@ -717,16 +708,15 @@ Item {
         }
     }
 
-    // New note floats in the board's corner, clear of the list's narrow
-    // width, and starts a note with any words typed, as Enter does. Itasca
+    // New note stands at the end of the filters' row and starts a note with any words typed, as Enter does. Itasca
     // 2.0: a 36 round key (in a 44 touch target) in the main button's Ghost White
     // with only a plus, no words, no ring, no colour of its own.
     QQC2.AbstractButton {
         id: newNote
         objectName: "notes-new"
+        // At the end of the filters' row, where it covers no note.
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 24
+        y: filters.y + (filters.height - height) / 2
         implicitHeight: 44
         implicitWidth: 44
         visible: opacity > 0
@@ -750,7 +740,6 @@ Item {
                     edgeHold.restart()
                 }
             }
-            function onHeightChanged() { if (newNote.edgeShown > 0 || newNoteReturn.running || edgeHold.running) newNote.edgeMoved() }
             function onWidthChanged() { if (newNote.edgeShown > 0 || newNoteReturn.running || edgeHold.running) newNote.edgeMoved() }
             function onYChanged() { if (newNote.edgeShown > 0 || newNoteReturn.running || edgeHold.running) newNote.edgeMoved() }
         }
@@ -1591,6 +1580,9 @@ Item {
         }
         HoverHandler {
             id: filterHover
+            // A pointer's, never a finger's: a touched pill would stay lit
+            // beside the chosen one.
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
             cursorShape: Qt.PointingHandCursor
         }
         TapHandler {
