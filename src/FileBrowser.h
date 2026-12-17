@@ -37,6 +37,7 @@
 #include <QStandardPaths>
 #include <QVariantList>
 #include <QPointer>
+#include <QSocketNotifier>
 #include <QStorageInfo>
 #include <QHash>
 #include <QSet>
@@ -64,6 +65,7 @@ class FileBrowser : public QObject
 {
     Q_OBJECT
     friend class ActivityProviderTest;
+    friend class FileBrowserTest;
     Q_PROPERTY(QVariantList entries READ entries NOTIFY changed)
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY changed)
     Q_PROPERTY(QVariantList places READ places NOTIFY placesChanged)
@@ -1037,8 +1039,8 @@ public:
     void setSortMode(int v) { if(v<0||v>3)return; m_sort=v; rebuild(); }
     void setHidden(bool v) { if(v==m_hidden)return; m_hidden=v; refresh(); }
     Q_INVOKABLE void open() {
-        QFile mounts(QStringLiteral("/proc/self/mountinfo"));
-        m_mounts = mounts.open(QIODevice::ReadOnly) ? mounts.readAll() : QByteArray{};
+        watchMounts();
+        m_mounts = readMounts();
         rebuildPlaces();
         checkTrash();
         m_drivePaths = mountedDrivePaths();
@@ -1132,6 +1134,47 @@ private:
         if(m_devices) for(const auto &drive:m_devices->drives()) if(drive.id==id)return drive;
         return {};
     }
+    static QByteArray readMounts() {
+        QFile mounts(QStringLiteral("/proc/self/mountinfo"));
+        return mounts.open(QIODevice::ReadOnly) ? mounts.readAll() : QByteArray{};
+    }
+    // The other mounted media (beside the drives KDE lists) by their paths.
+    static QStringList mediaPaths(const QByteArray &mounts) {
+        QStringList paths;
+        for(const auto &place:localPlaces(mounts)) {
+            const auto map=place.toMap();
+            if(map.value(QStringLiteral("section"))==QLatin1String("drives"))paths.append(map.value(QStringLiteral("path")).toString());
+        }
+        return paths;
+    }
+    // The kernel marks its mount table as it changes: an unmount, an eject or
+    // a drive pulled out takes its row away at once, and a tab inside it goes
+    // Home, saying why. The table is only read, never a mounted file system.
+    void watchMounts() {
+        if(m_mountWatch)return;
+        m_mountFile.setFileName(QStringLiteral("/proc/self/mountinfo"));
+        if(!m_mountFile.open(QIODevice::ReadOnly))return;
+        m_mountFile.readAll();
+        m_mountWatch=std::make_unique<QSocketNotifier>(m_mountFile.handle(),QSocketNotifier::Exception);
+        connect(m_mountWatch.get(),&QSocketNotifier::activated,this,[this]{
+            m_mountFile.seek(0);
+            m_mountFile.readAll();
+            mountsChanged(readMounts());
+        });
+    }
+    void mountsChanged(const QByteArray &mounts) {
+        if(mounts==m_mounts)return;
+        const auto now=mediaPaths(mounts);
+        const auto before=mediaPaths(m_mounts);
+        m_mounts=mounts;
+        for(const auto &gone:before) {
+            if(now.contains(gone) || !within(path(),gone))continue;
+            m_operationStatus=i18n("“%1” is no longer mounted, so Files went to Home.", QDir(gone).dirName());
+            Q_EMIT operationChanged();
+        }
+        for(const auto &gone:before) if(!now.contains(gone))leaveFolder(gone);
+        rebuildPlaces();
+    }
     QStringList mountedDrivePaths() const {
         QStringList paths;
         if(m_devices) for(const auto &drive:m_devices->drives()) if(drive.mounted)paths.append(drive.path);
@@ -1167,6 +1210,9 @@ private:
             QVariantList rows;
             for(const auto &drive:drives) {
                 if(drive.mounted)drivePaths.append(drive.path);
+                // The system's own root is Home and the folders beside it in
+                // the places, not a drive to open or eject.
+                if(drive.mounted && QDir::cleanPath(drive.path)==QLatin1String("/"))continue;
                 // What the drive is doing, said on its own row: a copy
                 // hides the status line while it runs.
                 const bool waiting=m_ejectAfter.contains(drive.id);
@@ -1187,7 +1233,13 @@ private:
             while(at<places.size() && places[at].toMap().value(QStringLiteral("section"))==QLatin1String("places"))++at;
             for(const auto &row:rows)places.insert(at++,row);
         }
-        if(places!=m_places || everyChanged) { m_places=places; Q_EMIT placesChanged(); }
+        if(places!=m_places || everyChanged) {
+            const auto roots=driveRoots();
+            m_places=places;
+            Q_EMIT placesChanged();
+            // A path on a drive starts at it, once the drive is known.
+            if(driveRoots()!=roots)Q_EMIT changed();
+        }
     }
     // How much room a mounted drive has left, read away from the screen: the
     // answer shows on its row when it comes, and is read again at most every
@@ -1314,17 +1366,36 @@ private:
         }
         return location == QDir::homePath() ? i18n("Home") : QDir(location).dirName();
     }
-    static QVariantList folderCrumbs(const QString &folder) {
-        // Inside the home folder the path starts at Home, as the places
-        // name it; anywhere else, at the system's root.
+    // The drives in the places, by their mount point and name: a folder on
+    // one starts its path at the drive.
+    QList<QPair<QString, QString>> driveRoots() const {
+        QList<QPair<QString, QString>> roots;
+        for(const auto &place:m_places) {
+            const auto map=place.toMap();
+            const auto at=map.value(QStringLiteral("path")).toString();
+            if(map.value(QStringLiteral("section"))==QLatin1String("drives") && QDir::isAbsolutePath(at) && at!=QLatin1String("/"))
+                roots.append({QDir::cleanPath(at), map.value(QStringLiteral("label")).toString()});
+        }
+        return roots;
+    }
+    QVariantList folderCrumbs(const QString &folder) const { return folderCrumbs(folder, driveRoots()); }
+    static QVariantList folderCrumbs(const QString &folder, const QList<QPair<QString, QString>> &drives) {
+        // On a drive the path starts at the drive, by its name; inside the
+        // home folder, at Home, as the places name it; anywhere else, at the
+        // system's root.
+        QString root, rootLabel;
+        for (const auto &[at, label] : drives) {
+            if ((folder == at || folder.startsWith(at + QLatin1Char('/'))) && at.size() > root.size()) { root = at; rootLabel = label; }
+        }
         const QString home = QDir::cleanPath(QDir::homePath());
-        const bool inHome = home != QLatin1String("/")
+        const bool inHome = root.isEmpty() && home != QLatin1String("/")
             && (folder == home || folder.startsWith(home + QLatin1Char('/')));
-        QVariantList result{inHome
-            ? QVariantMap{{QStringLiteral("label"), i18n("Home")}, {QStringLiteral("path"), home}}
+        if (inHome) { root = home; rootLabel = i18n("Home"); }
+        QVariantList result{!root.isEmpty()
+            ? QVariantMap{{QStringLiteral("label"), rootLabel}, {QStringLiteral("path"), root}}
             : QVariantMap{{QStringLiteral("label"), QStringLiteral("/")}, {QStringLiteral("path"), QStringLiteral("/")}}};
-        QString accumulated = inHome ? home : QString();
-        for (const auto &part : (inHome ? folder.mid(home.size()) : folder).split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
+        QString accumulated = root;
+        for (const auto &part : folder.mid(root.size()).split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
             accumulated += QLatin1Char('/') + part;
             result.append(QVariantMap{{QStringLiteral("label"), part}, {QStringLiteral("path"), accumulated}});
         }
@@ -1490,6 +1561,8 @@ private:
     QSet<QString> m_measuring;
     QPointer<FileDevices> m_devices;
     QByteArray m_mounts;
+    QFile m_mountFile;
+    std::unique_ptr<QSocketNotifier> m_mountWatch;
     QStringList m_drivePaths;
     QString m_driveOpening;
     QSet<QString> m_ejectAfter;

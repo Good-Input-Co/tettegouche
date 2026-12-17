@@ -82,6 +82,7 @@ TestCase {
         property int filesLaunches: 0
         function beginGuestFilesLaunch() { filesLaunches++; return guestMode }
         property rect availableArea: Qt.rect(0, 0, 1000, 740)
+        property rect pickParent: Qt.rect(0, 0, 0, 0)
         property bool contextAvailable: false
         property real guestX: 140
         property real guestY: 160
@@ -3535,6 +3536,20 @@ TestCase {
         wait(250)
         const title=findChild(launcher,"pick-title")
         verify(title.visible)
+        // The places show their names while choosing, though Search floats.
+        const pane=findChild(launcher,"files-pane")
+        verify(pane.card)
+        verify(pane.placesOpen && !pane.iconsOnly)
+        // Centred over the window that asked, inside the room.
+        const s=findChild(launcher,"launcher-sheet")
+        const before=s.x
+        compare(before,(controller.availableArea.width-s.width)/2)
+        controller.pickParent=Qt.rect(600,100,400,500)
+        tryCompare(s,"x",controller.availableArea.width-20-s.width)
+        controller.pickParent=Qt.rect(100,100,600,500)
+        tryCompare(s,"x",Math.max(20,100+(600-s.width)/2))
+        controller.pickParent=Qt.rect(0,0,0,0)
+        tryCompare(s,"x",before)
         compare(findChild(launcher,"pick-heading").text,"Open a picture")
         compare(findChild(launcher,"pick-app").text,"for Kate")
         verify(!findChild(launcher,"files-pill").visible)
@@ -4755,7 +4770,12 @@ TestCase {
         const header = findChild(window, "files-window-header")
         const left = item => item.mapToItem(window, 0, 0).x
         const right = item => item.mapToItem(window, item.width, 0).x
-        verify(left(eye) >= left(field) && right(eye) <= right(field) - 40)
+        // Across the window, the order button at the field's right end, as
+        // in Search's Files.
+        compare(field.width, header.width)
+        verify(left(eye) >= left(field) && right(field) - right(eye) <= 8)
+        // Fold is its glyph alone, named under a resting pointer.
+        verify(!findChild(window, "files-places-fold-label").visible)
         // Search's own field: the words 46 in, and the same words.
         compare(findChild(window, "files-window-query").mapToItem(field, 0, 0).x, 46)
         verify(findChild(window, "files-sort"))

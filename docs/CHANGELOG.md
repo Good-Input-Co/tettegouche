@@ -9,6 +9,26 @@ history carries the implementation detail.
   each a card of its own with its own icon, Search's field at the top, and
   staying open as you use it. Ask and People can Expand too, and Search
   opens at its own size after a mode left full screen for its window.
+- Files' own window: search runs across the window with the filter at its
+  right end, as in Search; Fold is its icon, named under a resting pointer;
+  the window is named for the place it shows ("16GB USB2.0 · Files").
+- A folder on a drive starts its path at the drive, by its name, not at
+  / › run › media. The system's own root no longer shows as a drive, and a
+  drive's free space fits beside its eject button.
+- Choosing a file for an application, the places show their names, and the
+  chooser stands centred over the window that asked, as far as the room
+  allows, rather than in the middle of the display.
+- A new drive with nothing on it, not even a partition table, now gets an
+  island when it is plugged in: its maker and model with Format, which opens
+  Shuffle Settings at its drives, or KDE Partition Manager or GNOME Disks on
+  plain Plasma. Before, such a drive showed nowhere.
+- A drive's island waits two seconds before it shows, so a drive that is
+  mounted as it arrives (by the automounter, or as a format finishes) no
+  longer flashes an island that leaves again.
+- `--folder PATH --window` opens the folder in Files' own window.
+- Files follows the system's mount table: a drive unmounted or ejected leaves
+  its list at once, and a tab inside it goes Home, saying why. Before, an
+  ejected drive stayed listed until Files was opened again.
 - Search's window buttons, Expand, Pop out and Close, and the field's Clear
   name themselves in a tooltip under a mouse or touchpad.
 - Ask's Helpers stand in the order they are used: the everyday ones first,

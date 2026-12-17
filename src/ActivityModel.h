@@ -47,6 +47,8 @@ Q_SIGNALS:
     void revealRequested(const QString &path);
     // A drive plugged in was chosen, in Ambient or on its notice.
     void driveOpenRequested(const QString &udi);
+    // A drive with nothing on it was chosen: open where it can be formatted.
+    void driveFormatRequested(const QString &udi);
 private:
     friend class ActivityProviderTest;
     void refresh();

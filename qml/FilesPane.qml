@@ -115,8 +115,11 @@ Item {
     // their longest name, up to 240, so no name is cut short. A card starts
     // folded and a full size open; once opened they stay open until their
     // button or their edge folds them.
-    property bool placesOpen: !card
-    onCardChanged: placesOpen = !card
+    // Choosing a file for an application, the places open with their names,
+    // whatever the size.
+    property bool placesOpen: !card || picking
+    onCardChanged: placesOpen = !card || picking
+    onPickingChanged: if (picking) placesOpen = true
     readonly property bool placesFolded: !placesOpen
     // The places show their icons alone while folded, or while their edge is
     // held narrower than they open.
@@ -137,13 +140,16 @@ Item {
     // The place being renamed, by its id.
     property string renamePlaceId: ""
     FontMetrics { id: placeFont }
+    FontMetrics { id: noteFont; font.pixelSize: 13 }
+    // False where Fold is its glyph alone, as Files' own window has it.
+    property bool foldWorded: true
     // Dragged to a width, the places keep it; otherwise they fit their names.
     readonly property real placesOpenWidth: {
         if (browser && browser.placesWidth > 0) return browser.placesWidth
         const places = browser ? browser.places : []
         let widest = 0, eject = false
         for (let i = 0; i < places.length; ++i) {
-            widest = Math.max(widest, placeFont.advanceWidth(places[i].label || ""))
+            widest = Math.max(widest, placeFont.advanceWidth(places[i].label || ""), noteFont.advanceWidth(places[i].note || ""))
             if (places[i].canEject === true) eject = true
         }
         // In from the edge, the icon, the gap to the name, and the eject
@@ -1090,7 +1096,7 @@ Item {
                 // Fold keeps its word while there is room for it and the +
                 // beside it; narrower, it is a circle too.
                 readonly property real labelled: 12 + 18 + 8 + foldLabel.implicitWidth + 16
-                readonly property bool worded: !pane.iconsOnly && width >= 7 + labelled + 4 + 40 + 7
+                readonly property bool worded: pane.foldWorded && !pane.iconsOnly && width >= 7 + labelled + 4 + 40 + 7
                 C.Button {
                     id: fold
                     objectName: "files-places-fold"

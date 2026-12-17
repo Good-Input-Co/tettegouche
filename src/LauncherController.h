@@ -83,6 +83,10 @@ class LauncherController final : public QObject
     // An application's Open or Save that Files answers, as the file chooser
     // portal reads it (FileChooserPortal::readRequest); empty while none is.
     Q_PROPERTY(QVariantMap pick READ pick NOTIFY pickChanged)
+    // The window that asked, in Search's own coordinates, so the chooser
+    // stands centred over it; empty when it isn't known or is on another
+    // display.
+    Q_PROPERTY(QRectF pickParent READ pickParent NOTIFY pickChanged)
 
 public:
     LauncherController(QQuickView *view,
@@ -192,6 +196,11 @@ public:
     bool filesWindowOffered() const { return m_fileBrowser != nullptr; }
 
     QVariantMap pick() const { return m_pick; }
+    QRectF pickParent() const;
+    // The frame of the window an application asks from, out of Kadunce's
+    // workspace context: the application's own window, else the one in
+    // focus. Global coordinates; empty when neither is there.
+    static QRectF parentFrame(const QString &context, const QString &appId);
     // An application asks for a file: Search opens on Files to choose it.
     // One asked for before and still open is given up.
     void pickFiles(const QVariantMap &request);
@@ -288,6 +297,9 @@ public Q_SLOTS:
     // given, as a pinned Files on the dock does: its own window, brought
     // forward where one is open.
     Q_SCRIPTABLE void openFilesWindow();
+    // Files in its own window, at a folder: as Settings asks for a drive it
+    // has just formatted.
+    Q_SCRIPTABLE void openFilesWindowAt(const QString &location);
     // Items shown chosen in their folder, as "Show in folder" asks; any outside
     // the first one's folder are left out.
     Q_SCRIPTABLE void revealItems(const QStringList &locations);
@@ -354,6 +366,7 @@ private:
     // Ends the request in hand without closing Search.
     void endPick(uint response, const QStringList &paths = {}, int filter = -1);
     QVariantMap m_pick;
+    QRectF m_pickParent;
     bool m_openedToType = false;
     QString m_typedAhead;
     QString m_showingMode;
