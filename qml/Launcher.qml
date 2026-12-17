@@ -106,7 +106,15 @@ Item {
     // with no first screen before it; Esc there closes Search, as the key
     // pressed again does. Anywhere else it is "".
     property string openedStraight: ""
-    onDestinationChanged: if (destination !== openedStraight) openedStraight = ""
+    onDestinationChanged: {
+        if (destination !== openedStraight) openedStraight = ""
+        // Back on the first screen, an expanded Ask or People comes back to
+        // Search's own size; moving between screens keeps the size chosen.
+        Qt.callLater(() => {
+            if (root.destination === "" && root.launcherController.drawerExpanded)
+                root.launcherController.setDrawerExpanded(false)
+        })
+    }
     // Quick actions is a Helper only while quick actions are offered.
     readonly property var helpers: (root.searchResults.helpers || [])
         .filter(helper => helper.id !== "quickActions" || root.quickActionsOffered)
@@ -963,14 +971,27 @@ Item {
         else root.launcherController.close()
     }
 
-    // Pop out, in Apps: Apps in a window of its own, with what was typed, and
-    // Search closes.
-    function popOutApps() {
-        if (!root.drawerOpen || root.filesMode || root.picking) return
+    // Pop out, in Apps, Ask and People: that mode in a window of its own,
+    // with what was typed, and Search closes. In Spread the window takes
+    // Search's card, as Files' does.
+    readonly property string popOutMode: root.drawerOpen && !root.filesMode && !root.picking ? "apps"
+        : root.helpersShown && !root.drawerOpen ? "helpers"
+        : root.peopleShown && !root.drawerOpen ? "people" : ""
+    function popOutApps() { root.popOutWindow("apps") }
+    function popOutWindow(mode) {
+        if (mode === "" || mode !== root.popOutMode || root.filesHandoff) return
         const typed = query.text
-        root.applicationCatalog.filterText = typed
-        if (!root.launcherController.popOutAppsWindow()) return
-        root.launcherController.close()
+        if (mode === "apps") root.applicationCatalog.filterText = typed
+        root.launcherController.typedForWindow = typed
+        root.filesHandoff = root.launcherController.guestMode
+            && root.launcherController.beginGuestWindowLaunch(mode)
+        if (!root.launcherController.popOutModeWindow(mode)) {
+            if (root.filesHandoff) root.launcherController.cancelGuestApplicationLaunch()
+            root.filesHandoff = false
+            return
+        }
+        if (root.filesHandoff) filesHandoffTimeout.restart()
+        else root.launcherController.close()
     }
 
     // A mode opens in Search's window with the drawer's motion and the

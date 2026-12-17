@@ -13,11 +13,16 @@ widget's setting "modeOrder" gives; the dot always leads. One raised highlight
 sits under the mode shown and glides to the next as a tap moves straight to
 it; the dot comes back here with what was typed, the highlight fading where it
 was. The setting "showFilesPill" off leaves Files off the row. The window's own buttons end that row: Expand while Apps,
-Files or Notes is open, Pop out in Apps, Files and Notes, and Close, last; at
-rest, Close alone. Pop out in Apps opens Apps' own window: Search's field,
-with what was typed, over the same tiles, under the window's own title bar;
-an application started there leaves the window open, and Esc with nothing
-typed closes it. The field is the same on every screen: a pill
+Files, Notes, Ask or People is open, Pop out in each of them, and Close,
+last; at rest, Close alone; back at rest, an expanded Search comes back to
+its own size. Pop out in Apps, Ask or People opens that mode's own window:
+Search's field, with what was typed, over the same tiles, Helpers or people,
+under the window's own title bar. Ask's window shows Ask's answer and the
+Helpers that match once something is typed. Each window is its own
+application to the desktop (io.github.carlsonjm.Tettegouche.Apps, .Ask,
+.People, with Good Input's tile icons), so Kadunce makes it a card, and in
+Spread it takes Search's card as Files' window does. What is started there
+leaves the window open, and Esc with nothing typed closes it. The field is the same on every screen: a pill
 44 tall on the row's own edges, the dot's pill starting where it starts and
 Close ending where it ends, 16 below the row, with 24 between everything and
 the sheet's edge, so only what is under it changes. Every search is that

@@ -389,12 +389,18 @@ Item {
         // screens; only the buttons each one offers change.
         enabled: !launcher.modeOpen || (launcher.notesOpen && !launcher.modeGrowing)
         expanded: launcher.launcherController.drawerExpanded
-        expandShown: (launcher.drawerOpen || launcher.notesOpen) && !launcher.picking
-        popOutShown: !launcher.picking && (launcher.drawerOpen && (!launcher.filesMode || launcher.filesWindowOffered)) || launcher.notesOpen
+        expandShown: (launcher.drawerOpen || launcher.notesOpen || launcher.helpersShown || launcher.peopleShown) && !launcher.picking
+        popOutShown: (launcher.drawerOpen && launcher.filesMode && launcher.filesWindowOffered && !launcher.picking)
+            || launcher.popOutMode !== "" || launcher.notesOpen
         popOutName: launcher.notesOpen ? words.i18n("Open in Notes")
-            : launcher.filesMode ? words.i18n("Open Files in its own window") : words.i18n("Open Apps in its own window")
+            : launcher.drawerOpen && launcher.filesMode ? words.i18n("Open Files in its own window")
+            : launcher.popOutMode === "helpers" ? words.i18n("Open Ask in its own window")
+            : launcher.popOutMode === "people" ? words.i18n("Open People in its own window")
+            : words.i18n("Open Apps in its own window")
         onExpand: launcher.toggleExpanded()
-        onPopOut: launcher.notesOpen ? launcher.growNotes() : launcher.filesMode ? launcher.popOutFiles() : launcher.popOutApps()
+        onPopOut: launcher.notesOpen ? launcher.growNotes()
+            : launcher.drawerOpen && launcher.filesMode ? launcher.popOutFiles()
+            : launcher.popOutWindow(launcher.popOutMode)
         onDismiss: launcher.launcherController.close()
     }
 }

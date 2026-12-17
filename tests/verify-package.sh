@@ -10,7 +10,11 @@ required=(
     data/io.github.carlsonjm.Tettegouche.desktop
     data/io.github.carlsonjm.Tettegouche.Files.desktop
     data/io.github.carlsonjm.Tettegouche.Apps.desktop
+    data/io.github.carlsonjm.Tettegouche.Ask.desktop
+    data/io.github.carlsonjm.Tettegouche.People.desktop
     assets/co.goodinput.tettegouche-apps.svg
+    assets/co.goodinput.tettegouche-ask.svg
+    assets/co.goodinput.tettegouche-people.svg
     assets/co.goodinput.tettegouche-files.svg
     data/org.freedesktop.FileManager1.service.in
     data/org.freedesktop.impl.portal.desktop.tettegouche.service.in

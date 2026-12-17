@@ -746,7 +746,7 @@ bool LauncherController::leaveFor(const QStringList &settings)
     theirs.sort();
     // Shown, or holding Files' window, a copy or a carry, it stays as it is.
     // With the same settings it stays too, unless its program was replaced.
-    if ((mine == theirs && !programReplaced()) || openOrOpening() || filesWindowOpen() || m_carrying
+    if ((mine == theirs && !programReplaced()) || openOrOpening() || ownWindowOpen() || m_carrying
         || filesWorking())
         return false;
     // After this answer has gone.
@@ -1078,7 +1078,7 @@ bool LauncherController::popOutFilesWindow()
         if (view->status() == QQuickView::Error) return false;
         connect(view->rootObject(), SIGNAL(dismissed()), view, SLOT(close()));
         connect(view, &QWindow::visibleChanged, this, [this](bool visible) {
-            if (!visible && !filesWindowOpen()) QGuiApplication::setDesktopFileName(m_launcherApplicationId);
+            if (!visible) ownWindowHidden();
             Q_EMIT filesWindowChanged();
             // The last closed with Search gone too, the launcher's work is done.
             if (!visible && !m_view->isVisible()) finishOrDeferQuit();
@@ -1102,58 +1102,107 @@ bool LauncherController::popOutFilesWindow()
         : QSize(qRound(area.width() * 0.64), qRound(area.height() * 0.64));
     view->resize(size.expandedTo(view->minimumSize()));
     view->setScreen(placedScreen());
-    // A window takes the application's identity as it is shown, and Files
-    // keeps it while a window of its own is open.
-    if (!filesWindowOpen()) m_launcherApplicationId = QGuiApplication::desktopFileName();
-    QGuiApplication::setDesktopFileName(QString::fromLatin1(FilesApplicationId));
+    // A window takes the application's identity as it is shown.
     m_lastFilesWindow = view;
-    view->show();
+    showOwnWindow(view, QString::fromLatin1(FilesApplicationId));
     view->requestActivate();
     Q_EMIT filesWindowChanged();
     return true;
 }
 
-bool LauncherController::appsWindowOpen() const
+QString LauncherController::modeApplicationId(const QString &mode)
 {
-    return m_appsWindow && m_appsWindow->isVisible();
+    if (mode == QLatin1String("apps")) return QStringLiteral("io.github.carlsonjm.Tettegouche.Apps");
+    if (mode == QLatin1String("helpers")) return QStringLiteral("io.github.carlsonjm.Tettegouche.Ask");
+    if (mode == QLatin1String("people")) return QStringLiteral("io.github.carlsonjm.Tettegouche.People");
+    return {};
 }
 
-bool LauncherController::popOutAppsWindow()
+bool LauncherController::modeWindowOpen(const QString &mode) const
 {
+    for (const auto &[name, view] : m_modeWindows) {
+        if ((mode.isEmpty() || name == mode) && view && view->isVisible()) return true;
+    }
+    return false;
+}
+
+bool LauncherController::beginGuestWindowLaunch(const QString &mode)
+{
+    const QString id = modeApplicationId(mode);
+    return !id.isEmpty() && prepareGuestIdentity(id);
+}
+
+void LauncherController::showOwnWindow(QQuickView *view, const QString &applicationId)
+{
+    // A window takes the application's identity as it is shown: Kadunce
+    // makes it a card by it, where Search's own is never one.
+    if (!ownWindowOpen()) m_launcherApplicationId = QGuiApplication::desktopFileName();
+    QGuiApplication::setDesktopFileName(applicationId);
+    view->show();
+}
+
+void LauncherController::ownWindowHidden()
+{
+    if (!ownWindowOpen() && !m_launcherApplicationId.isEmpty())
+        QGuiApplication::setDesktopFileName(m_launcherApplicationId);
+}
+
+bool LauncherController::popOutModeWindow(const QString &mode)
+{
+    const QString applicationId = modeApplicationId(mode);
+    if (applicationId.isEmpty()) return false;
     m_lateQuit.stop();
-    if (appsWindowOpen()) {
-        m_appsWindow->showNormal();
-        m_appsWindow->raise();
-        m_appsWindow->requestActivate();
+    auto &kept = m_modeWindows[mode];
+    if (kept && kept->isVisible()) {
+        kept->showNormal();
+        kept->raise();
+        kept->requestActivate();
         return true;
     }
-    if (!m_appsWindow) {
+    if (!kept) {
+        QObject *search = m_view->rootObject();
         auto view = std::make_unique<QQuickView>(m_view->engine(), nullptr);
-        view->setTitle(i18n("Apps"));
-        view->setIcon(QIcon::fromTheme(QStringLiteral("view-app-grid-symbolic"), QIcon::fromTheme(QStringLiteral("applications-all"))));
+        QString source;
+        QVariantMap properties{{QStringLiteral("launcherController"), QVariant::fromValue<QObject *>(this)}};
+        if (mode == QLatin1String("apps")) {
+            view->setTitle(i18n("Apps"));
+            source = QStringLiteral("qrc:/qml/AppsWindow.qml");
+            properties.insert(QStringLiteral("applicationCatalog"), QVariant::fromValue<QObject *>(m_catalog));
+        } else if (mode == QLatin1String("helpers")) {
+            view->setTitle(i18n("Ask"));
+            source = QStringLiteral("qrc:/qml/AskWindow.qml");
+            properties.insert(QStringLiteral("searchResults"), QVariant::fromValue<QObject *>(m_results));
+            properties.insert(QStringLiteral("askClient"), search ? search->property("askClient") : QVariant());
+        } else {
+            view->setTitle(i18n("People"));
+            source = QStringLiteral("qrc:/qml/PeopleWindow.qml");
+            properties.insert(QStringLiteral("peopleClient"), search ? search->property("peopleClient") : QVariant());
+        }
+        // The icon its desktop file names, from Good Input's own set.
+        const auto service = KService::serviceByStorageId(applicationId + QStringLiteral(".desktop"));
+        view->setIcon(QIcon::fromTheme(service ? service->icon() : QStringLiteral("co.goodinput.tettegouche")));
         view->setResizeMode(QQuickView::SizeRootObjectToView);
         view->setMinimumSize(QSize(420, 320));
-        view->setInitialProperties({
-            {QStringLiteral("applicationCatalog"), QVariant::fromValue<QObject *>(m_catalog)},
-            {QStringLiteral("launcherController"), QVariant::fromValue<QObject *>(this)},
-        });
-        view->setSource(QUrl(QStringLiteral("qrc:/qml/AppsWindow.qml")));
+        view->setInitialProperties(properties);
+        view->setSource(QUrl(source));
         if (view->status() == QQuickView::Error) return false;
         connect(view->rootObject(), SIGNAL(dismissed()), view.get(), SLOT(close()));
         connect(view.get(), &QWindow::visibleChanged, this, [this](bool visible) {
+            if (visible) return;
+            ownWindowHidden();
             // The last closed with Search gone too, the launcher's work is done.
-            if (!visible && !m_view->isVisible()) finishOrDeferQuit();
+            if (!m_view->isVisible()) finishOrDeferQuit();
         });
-        m_appsWindow = std::move(view);
+        kept = std::move(view);
     }
     const QRect area = availableArea();
     const QSize size = m_guestMode && m_guestCardRect.isValid()
         ? m_guestCardRect.size()
         : QSize(qRound(area.width() * 0.64), qRound(area.height() * 0.64));
-    m_appsWindow->resize(size.expandedTo(m_appsWindow->minimumSize()));
-    m_appsWindow->setScreen(placedScreen());
-    m_appsWindow->show();
-    m_appsWindow->requestActivate();
+    kept->resize(size.expandedTo(kept->minimumSize()));
+    kept->setScreen(placedScreen());
+    showOwnWindow(kept.get(), applicationId);
+    kept->requestActivate();
     return true;
 }
 
@@ -1434,9 +1483,9 @@ void LauncherController::handOn(const QList<QUrl> &urls)
 void LauncherController::finishOrDeferQuit(bool keepReady)
 {
     m_quitAfterFiles = true;
-    // Files' and Apps' own windows keep the launcher, and with it Files,
+    // Files' and the modes' own windows keep the launcher, and with it Files,
     // running.
-    if (filesWindowOpen() || appsWindowOpen()) return;
+    if (ownWindowOpen()) return;
     if (m_carrying || filesWorking()) return;
     // Closed, the launcher stays ready, hidden, so the next open shows at
     // once; it gives back what it drew with. One whose program was
@@ -1477,7 +1526,7 @@ bool LauncherController::handOver(const QStringList &request)
 {
     // Shown, or holding Files' window, a copy or a carry, it keeps the
     // request, and leaves once it closes.
-    if (openOrOpening() || filesWindowOpen() || m_carrying || filesWorking() || !programReplaced())
+    if (openOrOpening() || ownWindowOpen() || m_carrying || filesWorking() || !programReplaced())
         return false;
     // Its name goes first, so the new program finds no launcher to hand the
     // request back to and waits for this one's lock instead.

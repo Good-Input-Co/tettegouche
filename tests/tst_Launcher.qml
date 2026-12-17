@@ -75,7 +75,10 @@ TestCase {
         property int filesWindows: 0
         function popOutFilesWindow() { filesWindows++; if (filesWindowShows) filesWindowOpen = true; return filesWindowShows }
         property int appsWindows: 0
-        function popOutAppsWindow() { appsWindows++; return true }
+        property var modeWindows: []
+        property string typedForWindow: ""
+        function popOutModeWindow(mode) { modeWindows = modeWindows.concat([mode]); if (mode === "apps") appsWindows++; return true }
+        function beginGuestWindowLaunch(mode) { return false }
         property int filesLaunches: 0
         function beginGuestFilesLaunch() { filesLaunches++; return guestMode }
         property rect availableArea: Qt.rect(0, 0, 1000, 740)
@@ -3651,6 +3654,39 @@ TestCase {
         verify(controller.closes > before)
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
+    }
+    // Ask and People have Expand and Pop out as Apps does: Pop out opens
+    // that mode's own window with what was typed, and Search closes; back on
+    // the first screen, Expand gives way to Search's own size.
+    function test_askAndPeoplePopOut() {
+        results.helpers = [{id: "update", title: "Check for updates", more: false}]
+        launcher.showHelpers(true)
+        verify(launcher.helpersShown)
+        const expand=findChild(launcher,"window-expand")
+        const popOut=findChild(launcher,"window-pop-out")
+        tryVerify(() => expand.visible && popOut.visible)
+        compare(popOut.name,"Open Ask in its own window")
+        mouseClick(expand,expand.width/2,expand.height/2)
+        verify(controller.drawerExpanded)
+        launcher.showHelpers(false)
+        tryVerify(() => !controller.drawerExpanded)
+        launcher.showHelpers(true)
+        launcher.query.text = "space"
+        const before=controller.closes
+        mouseClick(popOut,popOut.width/2,popOut.height/2)
+        compare(controller.modeWindows[controller.modeWindows.length - 1],"helpers")
+        compare(controller.typedForWindow,"space")
+        verify(controller.closes > before)
+        launcher.query.text = ""
+        launcher.showHelpers(false)
+        launcher.showPeople(true)
+        verify(launcher.peopleShown)
+        tryVerify(() => expand.visible && popOut.visible)
+        compare(popOut.name,"Open People in its own window")
+        mouseClick(popOut,popOut.width/2,popOut.height/2)
+        compare(controller.modeWindows[controller.modeWindows.length - 1],"people")
+        launcher.showPeople(false)
+        results.helpers = []
     }
     function test_windowButtonsSayTheirNames() {
         launcher.fileBrowser=filesMock
