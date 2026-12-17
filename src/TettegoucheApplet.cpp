@@ -174,6 +174,22 @@ TettegoucheApplet::TettegoucheApplet(QObject *parent,
         connect(m_activities.get(), &ActivityModel::driveOpenRequested, this, [this](const QString &udi) {
             startLauncher(setting(QStringLiteral("useKadunce"), true), {}, {}, udi);
         });
+        // A drive with nothing on it opens where it can be formatted: Shuffle
+        // Settings at its drives, or, on plain Plasma, KDE Partition Manager
+        // or GNOME Disks, whichever is installed.
+        connect(m_activities.get(), &ActivityModel::driveFormatRequested, this, [this](const QString &) {
+            const QList<QPair<QString, QStringList>> tools{
+                {QStringLiteral("shuffle-settings"), {QStringLiteral("printers/drives")}},
+                {QStringLiteral("partitionmanager"), {}},
+                {QStringLiteral("gnome-disks"), {}}};
+            for (const auto &[name, arguments] : tools) {
+                const QString executable = QStandardPaths::findExecutable(name);
+                if (executable.isEmpty()) continue;
+                auto *job = new KIO::CommandLauncherJob(executable, arguments, this);
+                job->start();
+                return;
+            }
+        });
         connect(m_activities.get(), &ActivityModel::revealRequested, this, [this](const QString &path) {
             startLauncher(setting(QStringLiteral("useKadunce"), true), path);
         });

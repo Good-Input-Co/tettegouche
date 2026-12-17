@@ -8,6 +8,8 @@
 #include <QFile>
 #include <QSet>
 #include <QStandardPaths>
+#include <QStringList>
+#include <QVariantMap>
 #include <QXmlStreamReader>
 
 // Which storage KDE lists as drives, shared by Files and Ambient.
@@ -39,6 +41,32 @@ inline bool removable(const Solid::Device &device) {
     const auto driveDevice = ancestor(device, Solid::DeviceInterface::StorageDrive);
     const auto *drive = driveDevice.as<Solid::StorageDrive>();
     return drive && (drive->isRemovable() || drive->isHotpluggable());
+}
+
+// A whole drive plugged in that holds nothing a computer can use yet: no
+// partition table, no partition, and no file system, encryption or volume
+// group written straight on it, such as a new drive out of its box. From
+// UDisks2's object for the block device (the interfaces it has and its Block
+// properties) and its Drive's properties. The computer's own drives, hidden
+// ones and read-only ones never count.
+inline bool blankDisk(const QStringList &interfaces, const QVariantMap &block, const QVariantMap &drive) {
+    const auto udisks = [](const char *name) { return QStringLiteral("org.freedesktop.UDisks2.") + QLatin1String(name); };
+    if (!interfaces.contains(udisks("Block")) || interfaces.contains(udisks("PartitionTable"))
+            || interfaces.contains(udisks("Partition")) || interfaces.contains(udisks("Filesystem")))
+        return false;
+    if (!block.value(QStringLiteral("IdUsage")).toString().isEmpty() || block.value(QStringLiteral("HintIgnore")).toBool()
+            || block.value(QStringLiteral("ReadOnly")).toBool() || block.value(QStringLiteral("Size")).toULongLong() == 0)
+        return false;
+    const auto bus = drive.value(QStringLiteral("ConnectionBus")).toString();
+    return drive.value(QStringLiteral("Removable")).toBool() || bus == QLatin1String("usb")
+        || bus == QLatin1String("ieee1394") || bus == QLatin1String("sdio");
+}
+
+// What a drive calls itself on its label: its maker and model, such as
+// "OWC Express 1M2", from UDisks2's Drive properties.
+inline QString driveModel(const QVariantMap &drive) {
+    return QStringList{drive.value(QStringLiteral("Vendor")).toString().trimmed(),
+                       drive.value(QStringLiteral("Model")).toString().trimmed()}.join(QLatin1Char(' ')).trimmed();
 }
 
 // A drive's name as Files and Ambient show it: KDE's own, except a Mac's

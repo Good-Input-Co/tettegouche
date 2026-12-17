@@ -420,6 +420,25 @@ private Q_SLOTS:
         QCOMPARE(places[6].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/mnt/offline"));
         QCOMPARE(places[7].toMap().value(QStringLiteral("path")).toString(), QStringLiteral("/mnt/data"));
     }
+    // A drive unmounted or ejected leaves the list at once, and a tab
+    // inside it goes Home, saying why.
+    void mountGoesAway() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+        FileBrowser browser;
+        const QByteArray root("1 0 8:1 / / rw - ext4 /dev/root rw\n");
+        const QByteArray ssd("2 1 8:17 / /run/media/user/good-server rw - btrfs /dev/sdb1 rw\n");
+        browser.mountsChanged(root+ssd);
+        QVERIFY(FileBrowser::mediaPaths(browser.m_mounts).contains(QStringLiteral("/run/media/user/good-server")));
+        browser.go(QStringLiteral("/run/media/user/good-server"));
+        browser.mountsChanged(root);
+        QCOMPARE(browser.path(), QDir::homePath());
+        QVERIFY(!FileBrowser::mediaPaths(browser.m_mounts).contains(QStringLiteral("/run/media/user/good-server")));
+        for (const auto &place : browser.places())
+            QVERIFY(place.toMap().value(QStringLiteral("path")).toString() != QStringLiteral("/run/media/user/good-server"));
+        QVERIFY(browser.operationStatus().contains(QStringLiteral("good-server")));
+    }
     // Choosing for an application's Open or Save: only what it accepts is
     // listed, folders always, and a file opened goes to it, not to an
     // application of its own.
