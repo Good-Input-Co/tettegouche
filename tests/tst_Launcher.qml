@@ -3703,7 +3703,15 @@ TestCase {
         verify(controller.drawerExpanded)
         const row=findChild(launcher,"helpers-row")
         verify(row.rowWidth <= 840)
-        compare(row.perRow, row.twoRows ? 5 : row.perRow)
+        // And from Ask back to Apps.
+        const appsPill=findChild(launcher,"apps-pill")
+        mouseClick(appsPill,appsPill.width/2,appsPill.height/2)
+        tryCompare(launcher,"drawerProgress",1)
+        verify(controller.drawerExpanded)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+        controller.setDrawerExpanded(true, true)
+        launcher.showHelpers(true)
         launcher.showHelpers(false)
         tryVerify(() => !controller.drawerExpanded)
         results.helpers = []

@@ -170,7 +170,7 @@ Item {
         }
         const fromMode = launcher.modeOpen
         if (fromMode) launcher.closeMode(true)
-        launcher.setDrawerOpen(true, mode, fromMode)
+        launcher.setDrawerOpen(true, mode, fromMode || launcher.helpersShown || launcher.peopleShown)
         // From Notes the drawer is there at once, over Notes as
         // it fades, so the first screen never shows between them.
         if (fromMode) {
