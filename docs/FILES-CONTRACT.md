@@ -79,6 +79,11 @@ in [INPUT.md](INPUT.md).
   `KIO::ApplicationLauncherJob`, and "Always use it" sets KDE's default for the
   file's kind through `KApplicationTrader`. A file no application claims offers
   Open With instead of failing.
+- A program (an AppImage or a compiled program, never a script or text) runs
+  through `KIO::CommandLauncherJob`, as itself in its own folder. One that may
+  not run yet, as every download arrives, asks first ("Run “name”?"); Run adds
+  the owner's run permission and starts it. One already runnable starts with
+  no question.
 
 ## Answering as the file manager
 

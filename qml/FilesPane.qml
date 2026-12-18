@@ -849,6 +849,18 @@ Item {
         body: words.i18n("Restore last trashed item, in Files' menu, brings them back one at a time.")
         onAccepted: pane.browser.trashSelected()
     }
+    // A program that may not run yet, as every download arrives: asked
+    // once; Run lets it run from then on and starts it.
+    SheetConfirm {
+        id: runConfirm
+        objectName: "run-confirm"
+        property string path: ""
+        readonly property string name: path.split("/").pop()
+        title: words.i18n("Run “%1”?", name.length > 40 ? name.slice(0, 20) + "…" + name.slice(-16) : name)
+        action: words.i18n("Run")
+        body: words.i18n("It was downloaded from the internet. Run only programs from people you trust. Files lets it run from now on.")
+        onAccepted: pane.browser.runProgram(path)
+    }
     // In Trash, the chosen files deleted for good, said plainly first.
     SheetConfirm {
         id: deleteConfirm
@@ -1001,7 +1013,7 @@ Item {
         color: "#99000000"
         radius: pane.paperRadius
         visible: opacity > 0
-        opacity: trashConfirm.visible || emptyTrashConfirm.visible || deleteConfirm.visible ? 1 : 0
+        opacity: trashConfirm.visible || emptyTrashConfirm.visible || deleteConfirm.visible || runConfirm.visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: pane.ms(120) } }
     }
     component Action: C.Button {
@@ -2138,6 +2150,7 @@ Item {
             }
         }
         function onApplicationChoiceNeeded(path) { pane.showOpenWith(path) }
+        function onRunQuestionNeeded(path) { runConfirm.path = path; runConfirm.open() }
         // A file opened while choosing for an application is the one
         // chosen; saving, its name is the name to save as.
         function onPickRequested(paths) {

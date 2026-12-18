@@ -1616,3 +1616,19 @@ msgstr "Ausklappen"
 #: qml/WindowActions.qml:50
 msgid "Close Search"
 msgstr "Suche schließen"
+
+#: qml/FilesPane.qml
+msgid "Run “%1”?"
+msgstr "„%1“ ausführen?"
+
+#: qml/FilesPane.qml
+msgid "Run"
+msgstr "Ausführen"
+
+#: qml/FilesPane.qml
+msgid "It was downloaded from the internet. Run only programs from people you trust. Files lets it run from now on."
+msgstr "Es wurde aus dem Internet geladen. Führe nur Programme von Leuten aus, denen du vertraust. Dateien lässt es ab jetzt laufen."
+
+#: src/FileBrowser.h
+msgid "“%1” can't be made to run here."
+msgstr "„%1“ kann hier nicht ausführbar gemacht werden."

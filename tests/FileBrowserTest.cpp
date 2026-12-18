@@ -886,6 +886,39 @@ private Q_SLOTS:
         QCOMPARE(needed.count(),1); QCOMPARE(opens.count(),0); QVERIFY(!browser.opening());
         QCOMPARE(browser.openWithChoices(root.filePath(QStringLiteral("blob.tetteunknown"))).value(QStringLiteral("hasDefault")).toBool(),false);
     }
+    // A program asks before it first runs and runs from then on; a script
+    // opens in its application, runnable or not.
+    void runProgram() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        QDir root(dir.path());
+        const QString program=root.filePath(QStringLiteral("Example.AppImage"));
+        const QString compiled=QStandardPaths::findExecutable(QStringLiteral("true"));
+        if(compiled.isEmpty())QSKIP("No compiled program here to copy");
+        QVERIFY(QFile::copy(compiled,program));
+        QFile(program).setPermissions(QFileDevice::ReadOwner|QFileDevice::WriteOwner|QFileDevice::ReadGroup|QFileDevice::ReadOther);
+        const QString script=root.filePath(QStringLiteral("run.sh"));
+        { QFile f(script); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("#!/bin/sh\necho hi\n"); }
+        QFile(script).setPermissions(QFile(script).permissions()|QFileDevice::ExeOwner);
+        FileBrowser browser; browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy());
+        QSignalSpy asked(&browser,&FileBrowser::runQuestionNeeded);
+        QSignalSpy runs(&browser,&FileBrowser::runRequested);
+        QSignalSpy opens(&browser,&FileBrowser::openRequested);
+        browser.setSelectedPath(program); browser.openSelected();
+        QCOMPARE(asked.count(),1); QCOMPARE(asked[0][0].toString(),program);
+        QCOMPARE(runs.count(),0); QCOMPARE(opens.count(),0); QVERIFY(!browser.opening());
+        QVERIFY(!QFileInfo(program).isExecutable());
+        browser.runProgram(program);
+        QVERIFY(QFileInfo(program).isExecutable());
+        QCOMPARE(runs.count(),1); QCOMPARE(runs[0][0].toString(),program);
+        QVERIFY(browser.opening()); browser.finishOpen(QString());
+        // Runnable now, it runs without asking again.
+        browser.refresh(); QTRY_VERIFY(!browser.busy());
+        browser.setSelectedPath(program); browser.openSelected();
+        QCOMPARE(asked.count(),1); QCOMPARE(runs.count(),2); browser.finishOpen(QString());
+        // A script is never run from Files.
+        browser.setSelectedPath(script); browser.openSelected();
+        QCOMPARE(asked.count(),1); QCOMPARE(runs.count(),2);
+    }
     // The checks below write to Trash, Ark's settings or the default
     // applications; tests/verify-files-sealed.sh runs them in a throwaway home.
     void openWithAlways() {

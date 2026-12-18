@@ -1616,3 +1616,19 @@ msgstr "Expandir"
 #: qml/WindowActions.qml:50
 msgid "Close Search"
 msgstr "Fechar a Pesquisa"
+
+#: qml/FilesPane.qml
+msgid "Run “%1”?"
+msgstr "Executar “%1”?"
+
+#: qml/FilesPane.qml
+msgid "Run"
+msgstr "Executar"
+
+#: qml/FilesPane.qml
+msgid "It was downloaded from the internet. Run only programs from people you trust. Files lets it run from now on."
+msgstr "Ele foi baixado da internet. Execute apenas programas de pessoas em quem você confia. Arquivos o deixa executar a partir de agora."
+
+#: src/FileBrowser.h
+msgid "“%1” can't be made to run here."
+msgstr "Não é possível tornar “%1” executável aqui."
