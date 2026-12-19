@@ -1616,3 +1616,19 @@ msgstr "Déplier"
 #: qml/WindowActions.qml:50
 msgid "Close Search"
 msgstr "Fermer la Recherche"
+
+#: qml/FilesPane.qml
+msgid "Run “%1”?"
+msgstr "Lancer « %1 » ?"
+
+#: qml/FilesPane.qml
+msgid "Run"
+msgstr "Lancer"
+
+#: qml/FilesPane.qml
+msgid "It was downloaded from the internet. Run only programs from people you trust. Files lets it run from now on."
+msgstr "Il a été téléchargé depuis Internet. Ne lancez que des programmes de personnes de confiance. Fichiers le laissera s'exécuter désormais."
+
+#: src/FileBrowser.h
+msgid "“%1” can't be made to run here."
+msgstr "« %1 » ne peut pas être rendu exécutable ici."

@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Files runs programs: an AppImage you download asks once, "Run it?", and
+  then runs; one already runnable just starts. Before, Files said launching
+  programs was not allowed.
 - Apps, Ask and People pop out into windows of their own, as Files does:
   each a card of its own with its own icon, Search's field at the top, and
   staying open as you use it. Ask and People can Expand too, and Search

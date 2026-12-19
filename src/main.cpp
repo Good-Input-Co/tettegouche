@@ -39,6 +39,7 @@
 #include <QDBusMessage>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QPalette>
 #include <QLockFile>
@@ -534,6 +535,18 @@ int main(int argc, char **argv)
             auto *job = new KIO::OpenUrlJob(url);
             job->setRunExecutables(false);
             job->setShowOpenOrExecuteDialog(false);
+            QObject::connect(job, &KJob::result, files, [files, &controller](KJob *completed) {
+                const QString error = completed->error() ? completed->errorString() : QString();
+                files->finishOpen(error);
+                if (!completed->error()) controller.finishLaunch();
+            });
+            job->start();
+        });
+        // A program Files was told to run starts in its own folder, as
+        // itself, never through a shell.
+        QObject::connect(files, &FileBrowser::runRequested, &controller, [files, &controller](const QString &path) {
+            auto *job = new KIO::CommandLauncherJob(path, {});
+            job->setWorkingDirectory(QFileInfo(path).absolutePath());
             QObject::connect(job, &KJob::result, files, [files, &controller](KJob *completed) {
                 const QString error = completed->error() ? completed->errorString() : QString();
                 files->finishOpen(error);

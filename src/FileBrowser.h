@@ -714,6 +714,14 @@ public:
         }
         // Choosing for an application, the file goes to it.
         if (m_picking) { Q_EMIT pickRequested(selectedPaths()); return; }
+        // A program runs. One that may not run yet, as every download
+        // arrives, asks first; Run lets it run from then on.
+        if (isProgram(item)) {
+            m_error.clear(); Q_EMIT changed();
+            if (QFileInfo(selectedPath()).isExecutable()) runProgram(selectedPath());
+            else Q_EMIT runQuestionNeeded(selectedPath());
+            return;
+        }
         // A file no application claims asks which one to use.
         if (!KApplicationTrader::preferredService(item.mimetype())) {
             m_error.clear(); Q_EMIT changed();
@@ -721,6 +729,29 @@ public:
         }
         m_error.clear(); m_opening = true; m_openingUrl = url; Q_EMIT changed();
         Q_EMIT openRequested(url);
+    }
+    // A program Files runs itself: an AppImage or a compiled program on
+    // this computer, never a script or text, which open in their app.
+    static bool isProgram(const KFileItem &item) {
+        if (!item.isLocalFile() || item.isDir()) return false;
+        const QMimeType type = QMimeDatabase().mimeTypeForName(item.mimetype());
+        if (!type.isValid() || type.inherits(QStringLiteral("text/plain"))) return false;
+        for (const char *name : {"application/vnd.appimage", "application/x-iso9660-appimage",
+                                 "application/x-executable", "application/x-pie-executable"})
+            if (type.inherits(QString::fromLatin1(name))) return true;
+        return false;
+    }
+    // Run, answered: the file may run for its owner from now on, and runs.
+    Q_INVOKABLE void runProgram(const QString &p) {
+        if (m_opening || !QDir::isAbsolutePath(p)) return;
+        QFile file(p);
+        if (!QFileInfo(p).isExecutable()
+            && !file.setPermissions(file.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser)) {
+            m_error = i18n("“%1” can't be made to run here.", QFileInfo(p).fileName());
+            Q_EMIT changed(); return;
+        }
+        m_error.clear(); m_opening = true; m_openingUrl = QUrl::fromLocalFile(p); Q_EMIT changed();
+        Q_EMIT runRequested(p);
     }
     void finishOpen(const QString &error) {
         if (error.isEmpty() && m_openingUrl.isValid()) noteUsed(m_openingUrl);
@@ -1124,6 +1155,10 @@ Q_SIGNALS:
     void openWithRequested(const QUrl &url, const QString &applicationId);
     // A file no application claims: Files offers Open With instead.
     void applicationChoiceNeeded(const QString &path);
+    // A program that may not run yet: Files asks before letting it.
+    void runQuestionNeeded(const QString &path);
+    // A program to start, allowed to run.
+    void runRequested(const QString &path);
     // The typed text was set aside, as opening a folder from Recent or a search does.
     void filterCleared();
     void pickingChanged();
