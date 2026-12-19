@@ -494,8 +494,16 @@ inline int resultPriority(const KRunner::QueryMatch &match, const QString &query
     // or a guess from a question's telling words.
     if (settingsProviderMatch(match)) {
         const auto fit = match.relevance();
-        const SearchPolicy::Evidence given{fit >= 1 ? SearchPolicy::Exact : fit >= 0.9 ? SearchPolicy::NamedIntent
+        SearchPolicy::Evidence given{fit >= 1 ? SearchPolicy::Exact : fit >= 0.9 ? SearchPolicy::NamedIntent
             : fit >= 0.8 ? SearchPolicy::Prefix : fit >= 0.7 ? SearchPolicy::Words : SearchPolicy::Context, 0};
+        // Its own name is judged as any name is, so a place named what was
+        // typed ("Sound") leads whatever fit was passed along with it.
+        const auto named = SearchPolicy::name(match.text(), query);
+        if (named.confidence < given.confidence) given = named;
+        // A place named exactly what was typed comes before any app found
+        // only by its own search words, as Volume Control by "sound"; an app
+        // named exactly the same still stands ahead.
+        if (given.confidence == SearchPolicy::Exact) return SearchPolicy::priority(given, 0) + 1;
         return SearchPolicy::priority(given, tier);
     }
     const bool setting = match.runner() && match.runner()->id().contains(QStringLiteral("systemsettings"));

@@ -569,7 +569,9 @@ so Search reads these from the entry itself. Its rows are listed as settings are
 by the fit it gives each one: 1 for the place's name typed whole, 0.9 for a
 name holding the words, 0.8 and 0.7 for a page found by its other words, less
 for a guess from a question's telling words, so "dark mode" finds the
-Appearance page. A row whose id holds a `kcm_` word stands for that KDE page,
+Appearance page. A place named exactly what was typed ("Sound") comes before
+any app found only by its own search words, such as Volume Control; an app
+named exactly the same stays ahead. A row whose id holds a `kcm_` word stands for that KDE page,
 and wins over KDE's own row for it. While such an app is installed, KDE's
 pages that Search finds otherwise open through it: it is started with
 `--module` and the page's name, and opens its own page for it, or KDE's where

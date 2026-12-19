@@ -776,6 +776,24 @@ int main(int argc, char **argv)
             return 121;
         }
     }
+    {
+        // A settings app's place named exactly what was typed leads every
+        // app but one named the same, whatever fit came with it.
+        Runner provider(QStringLiteral("co.goodinput.Shuffle.SettingsSearch"));
+        settingsProviders().insert(provider.id(), QString());
+        KRunner::QueryMatch sound(&provider), soundApp(&apps), recorder(&apps), volume(&provider);
+        sound.setText(QStringLiteral("Sound"));
+        sound.setRelevance(0.5);
+        soundApp.setText(QStringLiteral("Sound"));
+        recorder.setText(QStringLiteral("Sound Recorder"));
+        volume.setText(QStringLiteral("Volume"));
+        volume.setRelevance(0.7);
+        const auto typed = QStringLiteral("sound");
+        if (!(resultPriority(sound, typed) < resultPriority(recorder, typed))) return 126;
+        if (!(resultPriority(soundApp, typed) < resultPriority(sound, typed))) return 127;
+        if (!(resultPriority(sound, typed) < resultPriority(volume, typed))) return 128;
+        settingsProviders().remove(provider.id());
+    }
     // A setting's KDE page is named by its kcm word wherever it stands.
     if (namedModule(QStringLiteral("bluetooth kcm_bluetooth")) != QStringLiteral("kcm_bluetooth")) return 122;
     if (namedModule(QStringLiteral("kcm_pulseaudio")) != QStringLiteral("kcm_pulseaudio")) return 123;
