@@ -6,6 +6,8 @@
 #include <KRunner/AbstractRunner>
 #include <KRunner/ResultsModel>
 #include <KRunner/RunnerManager>
+#include <KConfigGroup>
+#include <KDesktopFile>
 #include <KShell>
 #include <QDebug>
 #include <QFileInfo>
@@ -349,8 +351,16 @@ inline QHash<QString, QString> &settingsProviders()
     static QHash<QString, QString> providers = [] {
         QHash<QString, QString> found;
         for (const KPluginMetaData &plugin : KRunner::RunnerManager::runnerMetaDataList()) {
-            if (plugin.value(QStringLiteral("X-Tettegouche-Settings"), false))
+            // KRunner keeps only its own keys from a D-Bus plugin's entry,
+            // so the entry itself is read for these.
+            if (plugin.fileName().endsWith(QStringLiteral(".desktop"))) {
+                const KDesktopFile entry(plugin.fileName());
+                const auto group = entry.desktopGroup();
+                if (group.readEntry("X-Tettegouche-Settings", false))
+                    found.insert(plugin.pluginId(), group.readEntry("X-Tettegouche-Settings-Application", QString()));
+            } else if (plugin.value(QStringLiteral("X-Tettegouche-Settings"), false)) {
                 found.insert(plugin.pluginId(), plugin.value(QStringLiteral("X-Tettegouche-Settings-Application")));
+            }
         }
         return found;
     }();

@@ -564,7 +564,8 @@ are left out.
 A settings app can answer Search for its own places through a KRunner D-Bus
 plugin whose entry says `X-Tettegouche-Settings=true`, and names the app in
 `X-Tettegouche-Settings-Application` (Shuffle Settings does, as
-`co.goodinput.Shuffle.Settings.desktop`). Its rows are listed as settings are,
+`co.goodinput.Shuffle.Settings.desktop`); KRunner keeps only its own keys,
+so Search reads these from the entry itself. Its rows are listed as settings are,
 by the fit it gives each one: 1 for the place's name typed whole, 0.9 for a
 name holding the words, 0.8 and 0.7 for a page found by its other words, less
 for a guess from a question's telling words, so "dark mode" finds the
