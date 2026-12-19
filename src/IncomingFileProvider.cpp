@@ -186,8 +186,11 @@ QVariantList IncomingFileProvider::activities() const {
         // as the partial file beside it, not a second one.
         if (e.size == 0 && held.contains(e.name)) continue;
         const auto base = partialBase(e.name);
-        QString destination = folder.filePath(e.name), identity = e.identity;
+        QString destination = folder.filePath(e.name), identity = e.identity, expected;
         if (!base.isEmpty()) {
+            // The name the browser will give the file when it ends: a job
+            // that reports it before the file is there is the same arrival.
+            expected = QDir::cleanPath(folder.filePath(base));
             // Where the browser holds the final name, the row is addressed
             // there, so a job reporting that file is the same arrival.
             const auto finalPath = folder.filePath(base);
@@ -200,7 +203,8 @@ QVariantList IncomingFileProvider::activities() const {
             {QStringLiteral("title"), base.isEmpty() ? e.name : base}, {QStringLiteral("observedSizeBytes"), e.size}, {QStringLiteral("evidence"), QStringLiteral("filesystem")},
             {QStringLiteral("arrivalState"), e.settling ? QStringLiteral("settling") : QStringLiteral("changing")},
             {QStringLiteral("destinationUrl"), QUrl::fromLocalFile(destination).toString()},
-            {QStringLiteral("fileIdentity"), identity}, {QStringLiteral("capabilities"), QVariantMap{{QStringLiteral("showInFiles"), true}}}});
+            {QStringLiteral("fileIdentity"), identity}, {QStringLiteral("expectedPath"), expected},
+            {QStringLiteral("capabilities"), QVariantMap{{QStringLiteral("showInFiles"), true}}}});
     }
     return rows;
 }

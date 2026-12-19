@@ -376,6 +376,9 @@ the empty file held there is not a second row, and the rename keeps the row.
 While the final name is held, the row is addressed to that file, so a desktop
 job reporting the same download, as Plasma's browser integration reports a
 browser's downloads with their total and progress, is one island with it.
+Where nothing is held there yet, the two still meet on the final name: the
+job names the file it will write, and the partial file's row names the file
+it will become, so one download is never counted as two transfers.
 
 Only ordinary local direct children are covered. There is no recursion, browser
 scraping, notification parsing, or polling fallback. mmap writes and remote

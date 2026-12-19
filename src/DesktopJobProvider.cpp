@@ -31,6 +31,26 @@ QString writtenFile(const NotificationManager::Job &job) {
     }
     return {};
 }
+// The file a job says it is writing, before it is there: a browser's job
+// names its download's final path while the browser still writes a
+// partial file beside it. Only a local path in a folder that exists.
+QString expectedFile(const NotificationManager::Job &job) {
+    const auto url = job.destUrl();
+    if (!url.isLocalFile() || Ambient::onRemoteMount(url.toLocalFile())) return {};
+    const QFileInfo destination(url.toLocalFile());
+    if (destination.isDir()) {
+        if (job.totalFiles() > 1) return {};
+        const auto folder = QDir::cleanPath(destination.absoluteFilePath());
+        for (const auto &value : {job.descriptionValue2(), job.descriptionValue1()}) {
+            const QFileInfo named(value.startsWith(QLatin1String("file:")) ? QUrl(value).toLocalFile() : value);
+            if (QDir::isAbsolutePath(named.filePath()) && !named.isDir() && QDir::cleanPath(named.absolutePath()) == folder)
+                return QDir::cleanPath(named.absoluteFilePath());
+        }
+        return {};
+    }
+    if (!QFileInfo(destination.absolutePath()).isDir()) return {};
+    return QDir::cleanPath(destination.absoluteFilePath());
+}
 }
 DesktopJobProvider::DesktopJobProvider(QObject *parent, bool reads) : QObject(parent) {
     if (!reads) return;
@@ -130,6 +150,10 @@ QVariantList DesktopJobProvider::activities() const {
             row[QStringLiteral("destinationUrl")] = QUrl::fromLocalFile(written).toString();
             row[QStringLiteral("fileIdentity")] = Ambient::fileIdentity(written);
             row[QStringLiteral("title")] = QFileInfo(written).fileName();
+        }
+        if (const auto expected = expectedFile(*job); !expected.isEmpty()) {
+            row[QStringLiteral("expectedPath")] = expected;
+            if (!row.contains(QStringLiteral("destinationUrl"))) row[QStringLiteral("title")] = QFileInfo(expected).fileName();
         }
         rows.append(row);
     }

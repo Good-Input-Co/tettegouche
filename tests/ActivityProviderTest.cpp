@@ -539,6 +539,7 @@ private Q_SLOTS:
         QTRY_COMPARE(provider.activities().size(),1);
         QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("notes.tar.gz"));
         QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("destinationUrl")).toString(),QUrl::fromLocalFile(part.fileName()).toString());
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("expectedPath")).toString(),dir.filePath(QStringLiteral("notes.tar.gz")));
         part.close();
     }
 
@@ -579,6 +580,40 @@ private Q_SLOTS:
         model.reconcile({job},{},{fs}); QCOMPARE(model.activities().size(),2); // directory is not exact file identity
         QVERIFY(QFile::remove(path));
         model.reconcile({}, {}, {fs}); QVERIFY(model.activities().isEmpty());
+    }
+
+    // A browser's job names the final file before it is there, while the
+    // browser writes "name.part": one download, one row, with the job's
+    // progress.
+    void browserJobMeetsItsPartial() {
+        QTemporaryDir dir;
+        const auto part=dir.filePath(QStringLiteral("archlinux.iso.part"));
+        const auto final=dir.filePath(QStringLiteral("archlinux.iso"));
+        QFile file(part); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("abc"); file.close();
+        ActivityModel model(QDBusConnection::sessionBus(),QString());
+        QTest::qWait(20);
+        QVariantMap fs{{QStringLiteral("id"),QStringLiteral("incoming:iso")},{QStringLiteral("generation"),1},{QStringLiteral("kind"),QStringLiteral("transfer")},{QStringLiteral("state"),QStringLiteral("running")},
+            {QStringLiteral("title"),QStringLiteral("archlinux.iso")},
+            {QStringLiteral("destinationUrl"),QUrl::fromLocalFile(part).toString()},{QStringLiteral("fileIdentity"),Ambient::fileIdentity(part)},
+            {QStringLiteral("expectedPath"),final},
+            {QStringLiteral("observedSizeBytes"),3},{QStringLiteral("evidence"),QStringLiteral("filesystem")},{QStringLiteral("capabilities"),QVariantMap{{QStringLiteral("showInFiles"),true}}}};
+        QVariantMap job{{QStringLiteral("id"),QStringLiteral("job:91")},{QStringLiteral("generation"),1},{QStringLiteral("kind"),QStringLiteral("transfer")},{QStringLiteral("state"),QStringLiteral("running")},
+            {QStringLiteral("title"),QStringLiteral("archlinux.iso")},{QStringLiteral("expectedPath"),final},
+            {QStringLiteral("progress"),0.4},{QStringLiteral("totalBytes"),1000},{QStringLiteral("processedBytes"),400},
+            {QStringLiteral("capabilities"),QVariantMap{{QStringLiteral("cancel"),true}}}};
+        model.reconcile({job},{},{fs});
+        QCOMPARE(model.activities().size(),1);
+        QCOMPARE(model.activities().first().toMap().value(QStringLiteral("progress")).toDouble(),0.4);
+        QCOMPARE(model.activities().first().toMap().value(QStringLiteral("evidence")).toString(),QStringLiteral("job+filesystem"));
+        // Another download into the same folder stays its own row.
+        QVariantMap other=fs; other[QStringLiteral("id")]=QStringLiteral("incoming:other");
+        other[QStringLiteral("expectedPath")]=dir.filePath(QStringLiteral("other.zip"));
+        const auto otherPart=dir.filePath(QStringLiteral("other.zip.part"));
+        QFile second(otherPart); QVERIFY(second.open(QIODevice::WriteOnly)); second.write("a"); second.close();
+        other[QStringLiteral("destinationUrl")]=QUrl::fromLocalFile(otherPart).toString();
+        other[QStringLiteral("fileIdentity")]=Ambient::fileIdentity(otherPart);
+        model.reconcile({job},{},{fs,other});
+        QCOMPARE(model.activities().size(),2);
     }
 
     // Set aside: media stays away until it starts playing again; a transfer
