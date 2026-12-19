@@ -26,6 +26,7 @@
 #include <QJsonArray>
 #include <fcntl.h>
 #include <unistd.h>
+#include <cstdio>
 
 class FakePlayer : public QObject {
     Q_OBJECT
@@ -501,6 +502,44 @@ private Q_SLOTS:
         QTRY_COMPARE(provider.activities().size(),1);
         QVERIFY(!provider.activities().first().toMap().contains(QStringLiteral("progress")));
         QTRY_VERIFY(provider.activities().isEmpty());
+    }
+
+    // Firefox holds the final name as an empty file and writes "name.part"
+    // beside it, then renames the part over it.
+    void filesystemBrowserPartial() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        const auto final=dir.filePath(QStringLiteral("Report.pdf"));
+        QFile held(final); QVERIFY(held.open(QIODevice::WriteOnly)); held.close();
+        QFile part(dir.filePath(QStringLiteral("Report.f3IZq8-x.pdf.part"))); QVERIFY(part.open(QIODevice::WriteOnly));
+        QCOMPARE(part.write("abcd"),4); part.flush();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("observedSizeBytes")).toLongLong(),qint64(4));
+        auto row=provider.activities().first().toMap(); const auto id=row.value(QStringLiteral("id"));
+        QCOMPARE(row.value(QStringLiteral("title")).toString(),QStringLiteral("Report.pdf"));
+        QCOMPARE(row.value(QStringLiteral("destinationUrl")).toString(),QUrl::fromLocalFile(final).toString());
+        QCOMPARE(row.value(QStringLiteral("fileIdentity")).toString(),Ambient::fileIdentity(final));
+        QVERIFY(provider.matchesFile(row));
+        part.close();
+        QVERIFY(::rename(QFile::encodeName(part.fileName()).constData(),QFile::encodeName(final).constData())==0);
+        QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("fileIdentity")).toString(),Ambient::fileIdentity(final));
+        QCOMPARE(provider.activities().size(),1);
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("id")),id);
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("Report.pdf"));
+        provider.consume(id.toString());
+        QVERIFY(provider.activities().isEmpty());
+    }
+
+    // A plain "name.part" with nothing held at its name still shows the name.
+    void filesystemPlainPartial() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        QFile part(dir.filePath(QStringLiteral("notes.tar.gz.part"))); QVERIFY(part.open(QIODevice::WriteOnly));
+        QCOMPARE(part.write("ab"),2); part.flush();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("notes.tar.gz"));
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("destinationUrl")).toString(),QUrl::fromLocalFile(part.fileName()).toString());
+        part.close();
     }
 
     void filesystemMissingDirectory() {
