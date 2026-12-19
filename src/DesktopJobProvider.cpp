@@ -17,8 +17,22 @@ const QString JobService = QStringLiteral("org.kde.JobViewServer");
 // on disk. A destination that is a folder, as KDE Connect reports one, counts
 // only with a description value naming a regular file directly inside it; the
 // values' labels are translated and never read.
+// A path a job names in its description values, as Plasma's browser
+// integration names a download's Destination and sets no destination URL:
+// an absolute local path, or a file: URL, never words.
+QString namedPath(const NotificationManager::Job &job) {
+    for (const auto &value : {job.descriptionValue2(), job.descriptionValue1()}) {
+        const auto path = value.startsWith(QLatin1String("file:")) ? QUrl(value).toLocalFile() : value;
+        if (QDir::isAbsolutePath(path) && !Ambient::onRemoteMount(path)) return QDir::cleanPath(path);
+    }
+    return {};
+}
 QString writtenFile(const NotificationManager::Job &job) {
     const auto url = job.destUrl();
+    if (url.isEmpty()) {
+        const auto named = namedPath(job);
+        return !named.isEmpty() && QFileInfo(named).isFile() ? named : QString();
+    }
     if (!url.isLocalFile() || Ambient::onRemoteMount(url.toLocalFile())) return {};
     const QFileInfo destination(url.toLocalFile());
     if (destination.isFile()) return destination.absoluteFilePath();
@@ -36,6 +50,11 @@ QString writtenFile(const NotificationManager::Job &job) {
 // partial file beside it. Only a local path in a folder that exists.
 QString expectedFile(const NotificationManager::Job &job) {
     const auto url = job.destUrl();
+    if (url.isEmpty()) {
+        const auto named = namedPath(job);
+        return !named.isEmpty() && !QFileInfo(named).isDir() && QFileInfo(QFileInfo(named).absolutePath()).isDir()
+            ? named : QString();
+    }
     if (!url.isLocalFile() || Ambient::onRemoteMount(url.toLocalFile())) return {};
     const QFileInfo destination(url.toLocalFile());
     if (destination.isDir()) {
