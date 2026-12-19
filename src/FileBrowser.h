@@ -1353,7 +1353,7 @@ private:
             const auto location=m_tabs[i].history[m_tabs[i].index];
             const auto kind=kindOf(location);
             if(kind==Kind::Recent || !within(kind==Kind::Search ? searchFolderOf(location) : location,root))continue;
-            if(i==m_current) { go(home); continue; }
+            if(i==m_current) { go(home,true); continue; }
             auto &t=m_tabs[i]; t.history=t.history.mid(0,t.index+1); t.history.append(home); ++t.index;
             t.scroll=0; t.selected.clear(); t.selection.clear(); t.focused.clear(); saved=true;
         }
@@ -1532,9 +1532,11 @@ private:
         if (parent.startsWith(home + QLatin1Char('/'))) return parent.mid(home.size() + 1);
         return parent;
     }
-    void go(const QString &location) {
+    // Files going on its own, as Home from a drive that left, keeps the
+    // line that says why.
+    void go(const QString &location, bool keepStatus=false) {
         if(location==path())return;
-        leaveStatus();
+        if(!keepStatus)leaveStatus();
         auto &t=m_tabs[m_current]; t.history=t.history.mid(0,t.index+1);
         t.history.append(location); ++t.index; t.scroll=0; t.selected.clear(); t.selection.clear(); t.focused.clear(); refresh(); save();
     }

@@ -1400,9 +1400,9 @@ Item {
                 // every other action showing.
                 readonly property real besideCrumbs: {
                     let width = 42 + 42 + 1 + 4 * 4 + pathEnd.Layout.minimumWidth + spacing
-                    const actions = filesActions.children
+                    const actions = filesActionRow.children
                     for (let i = 0; i < actions.length; ++i)
-                        if (actions[i] !== statusItem && actions[i].visible) width += actions[i].width + filesActions.spacing
+                        if (actions[i] !== statusItem && actions[i].visible) width += actions[i].width + filesActionRow.spacing
                     return width
                 }
                 readonly property real statusRoom: width - besideCrumbs - pane.crumbsWidth(pane.allCrumbs)
@@ -1474,7 +1474,7 @@ Item {
                     }
                 }
                 RowLayout {
-                    id: filesActions
+                    id: filesActionRow
                     objectName: "files-actions"
                     spacing: 8
                     // With text typed and nothing chosen, the folder and
@@ -1495,11 +1495,11 @@ Item {
                         // Shown where it has room for a few words beside the
                         // whole path, and cut short past that.
                         readonly property real need: (pane.showOperationSuccess ? 22 : 0) + Math.min(statusText.implicitWidth, 240)
-                        readonly property real room: Math.min(need, filesRow.statusRoom - filesActions.spacing)
+                        readonly property real room: Math.min(need, filesRow.statusRoom - filesActionRow.spacing)
                         Layout.minimumWidth: 0
                         Layout.preferredWidth: visible ? room : 0
                         Layout.maximumWidth: visible ? room : 0
-                        visible: pane.operationStatusText.length > 0 && filesRow.statusRoom - filesActions.spacing >= 72
+                        visible: pane.operationStatusText.length > 0 && filesRow.statusRoom - filesActionRow.spacing >= 72
                         implicitHeight: 20
                         Row {
                             id: statusRow
