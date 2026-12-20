@@ -64,6 +64,10 @@ public:
         // The look a folder's row is drawn in, one of folderKinds: the one
         // chosen for it, else the kind its applications share, else plain.
         FolderKindRole,
+        // Where an application came from, "Flatpak" or "System package",
+        // only while another application shown has the same name; empty
+        // otherwise.
+        SourceRole,
     };
     Q_ENUM(Role)
 
@@ -127,6 +131,15 @@ public:
     // icon and command change for this person; Apps reads the change when
     // KDE's application list does.
     Q_INVOKABLE bool edit(int row);
+    // What About this app shows at once: {applicationId, name, description,
+    // icon, source, others}, others being every other application of the
+    // same name as {applicationId, name, icon, source}. Its version, size
+    // and what updates it come later, from readAbout.
+    Q_INVOKABLE [[nodiscard]] QVariantMap about(const QString &applicationId) const;
+    // Asks the package system, never a shell, for an application's version,
+    // size on disk and what updates it; aboutRead answers with
+    // {version, size, updates}, any of them empty where unknown.
+    Q_INVOKABLE void readAbout(const QString &applicationId);
     // Reads KDE's application list again, as it does whenever that list
     // changes, keeping folders, hidden applications, the order and the words
     // typed.
@@ -214,6 +227,7 @@ Q_SIGNALS:
     void hiddenCountChanged();
     void softwareReadyChanged();
     void foldersChanged();
+    void aboutRead(const QString &applicationId, const QVariantMap &details);
 
 private:
     struct Entry {
@@ -288,6 +302,8 @@ private:
     [[nodiscard]] QString softwareId(const Entry &entry) const;
 
     QVector<Entry> m_entries;
+    // Names, case folded, that more than one shown application has.
+    QSet<QString> m_sharedNames;
     QVector<Row> m_visibleRows;
     QVector<Folder> m_folders;
     QSet<QString> m_openFolders;

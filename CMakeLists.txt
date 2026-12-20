@@ -158,7 +158,7 @@ qt_add_resources(tettegouche "tettegouche_qml"
         qml/SearchResults.qml qml/QuickActionRow.qml qml/AppsGrid.qml qml/FilesPane.qml qml/NotesPane.qml qml/PeoplePane.qml qml/ModePill.qml qml/SuiteIcon.qml
         qml/WindowActions.qml qml/FilesWindow.qml qml/AppsWindow.qml
         qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml
-        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml
+        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
         assets/icons/lucide/chevron-down.svg
         assets/icons/lucide/chevron-left.svg
         assets/icons/suite/shuffle-expand.svg

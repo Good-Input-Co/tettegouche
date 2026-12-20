@@ -532,6 +532,46 @@ private Q_SLOTS:
         QVERIFY(QFile::remove(applications + xray));
         QTRY_VERIFY_WITH_TIMEOUT(catalog.applicationRow(xray) < 0, 15000);
     }
+
+    // Two apps of one name say where each came from, on the tile and in
+    // About this app, which names the other copy; an app of its own name says
+    // nothing. One installed in the home folder has no package to ask.
+    void tellsSameNamedAppsApart()
+    {
+        const QString copy = QStringLiteral("beta-copy.desktop");
+        const QString path = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/") + copy;
+        ApplicationCatalog catalog;
+        const QString beta = QStringLiteral("beta.desktop");
+        QCOMPARE(catalog.data(catalog.index(rowOf(catalog, beta)), ApplicationCatalog::SourceRole).toString(),
+                 QString());
+
+        write(path, "[Desktop Entry]\nType=Application\nName=Beta\nExec=true\n");
+        QTRY_VERIFY_WITH_TIMEOUT(rowOf(catalog, copy) >= 0, 15000);
+        const auto source = [&catalog](const QString &id) {
+            return catalog.data(catalog.index(rowOf(catalog, id)), ApplicationCatalog::SourceRole).toString();
+        };
+        QCOMPARE(source(beta), QStringLiteral("Installed for you"));
+        QCOMPARE(source(copy), QStringLiteral("Installed for you"));
+        QCOMPARE(source(QStringLiteral("alpha.desktop")), QString());
+
+        const QVariantMap about = catalog.about(beta);
+        QCOMPARE(about.value(QStringLiteral("name")).toString(), QStringLiteral("Beta"));
+        QCOMPARE(about.value(QStringLiteral("source")).toString(), QStringLiteral("Installed for you"));
+        const QVariantList others = about.value(QStringLiteral("others")).toList();
+        QCOMPARE(others.size(), 1);
+        QCOMPARE(others.first().toMap().value(QStringLiteral("applicationId")).toString(), copy);
+        QVERIFY(catalog.about(QStringLiteral("nothing.desktop")).isEmpty());
+
+        QSignalSpy read(&catalog, &ApplicationCatalog::aboutRead);
+        catalog.readAbout(beta);
+        QCOMPARE(read.size(), 1);
+        QCOMPARE(read.first().at(0).toString(), beta);
+        QCOMPARE(read.first().at(1).toMap().value(QStringLiteral("version")).toString(), QString());
+
+        QVERIFY(QFile::remove(path));
+        QTRY_VERIFY_WITH_TIMEOUT(catalog.applicationRow(copy) < 0, 15000);
+        QCOMPARE(source(beta), QString());
+    }
 };
 
 int main(int argc, char **argv)

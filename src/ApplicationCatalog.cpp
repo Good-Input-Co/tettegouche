@@ -5,6 +5,7 @@
 
 #include "ApplicationCatalog.h"
 #include "UseRecord.h"
+#include "AppSource.h"
 
 #include <AppStreamQt/component-box.h>
 #include <AppStreamQt/launchable.h>
@@ -25,13 +26,16 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
+#include <QPointer>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QRandomGenerator>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
 
 #include <algorithm>
+#include <functional>
 #include <limits>
 
 namespace
@@ -297,6 +301,8 @@ QVariant ApplicationCatalog::data(const QModelIndex &index, int role) const
         return QStringList();
     case FolderKindRole:
         return QString();
+    case SourceRole:
+        return m_sharedNames.contains(entry.name.toCaseFolded()) ? applicationSourceOf(entry.service) : QString();
     default:
         return {};
     }
@@ -316,6 +322,7 @@ QHash<int, QByteArray> ApplicationCatalog::roleNames() const
         {OpenRole, QByteArrayLiteral("open")},
         {SizeRole, QByteArrayLiteral("size")},
         {FolderKindRole, QByteArrayLiteral("folderKind")},
+        {SourceRole, QByteArrayLiteral("source")},
     };
 }
 
@@ -1078,6 +1085,16 @@ void ApplicationCatalog::rebuildVisibleRows(QVector<Entry> *entries)
     if (entries) m_entries.swap(*entries);
     m_visibleRows.clear();
     m_visibleRows.reserve(m_entries.size());
+    {
+        QSet<QString> seen;
+        m_sharedNames.clear();
+        for (const Entry &entry : std::as_const(m_entries)) {
+            if (!shown(entry)) continue;
+            const QString name = entry.name.toCaseFolded();
+            if (seen.contains(name)) m_sharedNames.insert(name);
+            else seen.insert(name);
+        }
+    }
 
     const QHash<int, QVector<int>> drawn = drawnFolders();
     m_drawnFolders = drawn.size();
@@ -1167,4 +1184,117 @@ void ApplicationCatalog::rebuildVisibleRows(QVector<Entry> *entries)
     }
     endResetModel();
     if (wasDrawn != m_drawnFolders) Q_EMIT foldersChanged();
+}
+
+QVariantMap ApplicationCatalog::about(const QString &applicationId) const
+{
+    const int at = entryIndex(applicationId);
+    if (at < 0) return {};
+    const Entry &entry = m_entries.at(at);
+    QVariantList others;
+    for (const Entry &other : std::as_const(m_entries)) {
+        if (other.applicationId == entry.applicationId
+            || other.name.toCaseFolded() != entry.name.toCaseFolded()) continue;
+        others.append(QVariantMap{{QStringLiteral("applicationId"), other.applicationId},
+            {QStringLiteral("name"), other.name}, {QStringLiteral("icon"), other.icon},
+            {QStringLiteral("source"), applicationSourceOf(other.service)}});
+    }
+    const QString generic = entry.service->genericName();
+    return {{QStringLiteral("applicationId"), entry.applicationId}, {QStringLiteral("name"), entry.name},
+        {QStringLiteral("description"), generic.isEmpty() ? entry.service->comment() : generic},
+        {QStringLiteral("icon"), entry.icon}, {QStringLiteral("source"), applicationSourceOf(entry.service)},
+        {QStringLiteral("others"), others}};
+}
+
+namespace
+{
+// A program's answer, read in the C locale so its labels are the ones looked
+// for; empty when it is not installed or fails.
+void askProgram(QObject *context, const QString &program, const QStringList &arguments,
+                std::function<void(const QString &)> answer)
+{
+    const QString found = QStandardPaths::findExecutable(program);
+    if (found.isEmpty()) {
+        answer({});
+        return;
+    }
+    auto *process = new QProcess(context);
+    auto environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+    process->setProcessEnvironment(environment);
+    QObject::connect(process, &QProcess::finished, context, [process, answer](int code, QProcess::ExitStatus status) {
+        const QString out = code == 0 && status == QProcess::NormalExit
+            ? QString::fromUtf8(process->readAllStandardOutput()) : QString();
+        process->deleteLater();
+        answer(out);
+    });
+    QObject::connect(process, &QProcess::errorOccurred, context, [process, answer](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        process->deleteLater();
+        answer({});
+    });
+    process->start(found, arguments);
+}
+// "Version     : 1.3.8-1" or "Version: 1.2.95", by its label.
+QString field(const QString &text, const QString &label)
+{
+    for (const QString &line : text.split(QLatin1Char('\n'))) {
+        const int colon = line.indexOf(QLatin1Char(':'));
+        if (colon > 0 && line.left(colon).trimmed().compare(label, Qt::CaseInsensitive) == 0)
+            return line.mid(colon + 1).trimmed();
+    }
+    return {};
+}
+}
+
+void ApplicationCatalog::readAbout(const QString &applicationId)
+{
+    const int at = entryIndex(applicationId);
+    if (at < 0) return;
+    const KService::Ptr service = m_entries.at(at).service;
+    const QString flatpak = service->property<QString>(QStringLiteral("X-Flatpak"));
+    const QString snap = service->property<QString>(QStringLiteral("X-SnapInstanceName"));
+    QPointer<ApplicationCatalog> self(this);
+    const auto tell = [self, applicationId](const QString &version, const QString &size, const QString &updates) {
+        if (self) Q_EMIT self->aboutRead(applicationId, {{QStringLiteral("version"), version},
+            {QStringLiteral("size"), size}, {QStringLiteral("updates"), updates}});
+    };
+    if (!flatpak.isEmpty()) {
+        askProgram(this, QStringLiteral("flatpak"), {QStringLiteral("info"), flatpak}, [tell](const QString &out) {
+            const QString origin = field(out, QStringLiteral("Origin"));
+            const QString from = origin.compare(QStringLiteral("flathub"), Qt::CaseInsensitive) == 0
+                ? QStringLiteral("Flathub") : origin;
+            tell(field(out, QStringLiteral("Version")), field(out, QStringLiteral("Installed")),
+                 from.isEmpty() ? QString() : i18nc("@info what updates an app", "Discover, from %1", from));
+        });
+        return;
+    }
+    if (!snap.isEmpty()) {
+        askProgram(this, QStringLiteral("snap"), {QStringLiteral("list"), snap}, [tell, snap](const QString &out) {
+            QString version;
+            for (const QString &line : out.split(QLatin1Char('\n'))) {
+                const QStringList parts = line.simplified().split(QLatin1Char(' '));
+                if (parts.size() > 1 && parts.first() == snap) version = parts.at(1);
+            }
+            tell(version, QString(), i18nc("@info what updates an app", "Snap Store"));
+        });
+        return;
+    }
+    const QString path = service->entryPath();
+    if (path.isEmpty() || path.startsWith(QDir::homePath() + QLatin1Char('/'))) {
+        tell({}, {}, {});
+        return;
+    }
+    // The package that owns the app's desktop file, then that package.
+    askProgram(this, QStringLiteral("pacman"), {QStringLiteral("-Qqo"), path}, [this, self, tell](const QString &owner) {
+        const QString package = owner.trimmed().section(QLatin1Char('\n'), 0, 0);
+        if (!self || package.isEmpty()) {
+            tell({}, {}, {});
+            return;
+        }
+        askProgram(this, QStringLiteral("pacman"), {QStringLiteral("-Qi"), package}, [tell](const QString &out) {
+            tell(field(out, QStringLiteral("Version")), field(out, QStringLiteral("Installed Size")),
+                 out.isEmpty() ? QString() : i18nc("@info what updates an app", "System updates"));
+        });
+    });
 }

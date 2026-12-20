@@ -9,7 +9,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="${1:-${root}/po}"
 cd "${root}"
 
-launcher_cpp=(src/main.cpp src/LauncherController.cpp src/ApplicationCatalog.cpp src/FileBrowser.h src/PlaceBook.h src/FileDevices.h src/DriveRules.h src/OmniResults.h src/RelatedInfo.cpp src/FileChooserPortal.cpp)
+launcher_cpp=(src/main.cpp src/LauncherController.cpp src/ApplicationCatalog.cpp src/FileBrowser.h src/PlaceBook.h src/FileDevices.h src/DriveRules.h src/OmniResults.h src/AppSource.h src/RelatedInfo.cpp src/FileChooserPortal.cpp)
 launcher_qml=(qml/*.qml)
 # DriveRules.h names drives for Files and Ambient alike, so both ask for it.
 widget_cpp=(src/LauncherKeys.cpp src/MprisActivityProvider.cpp src/DriveActivityProvider.cpp src/DriveRules.h

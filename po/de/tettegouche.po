@@ -1688,3 +1688,54 @@ msgstr[1] "%1 Elemente entpackt."
 #: qml/FilesPane.qml
 msgid "Folders above"
 msgstr "Ordner darüber"
+
+#: qml/Launcher.qml
+msgid "Put in folder"
+msgstr "In Ordner legen"
+
+#: qml/Launcher.qml
+msgid "About this app"
+msgstr "Über diese App"
+
+#: qml/AppAbout.qml
+msgid "Installed from"
+msgstr "Installiert über"
+
+#: qml/AppAbout.qml
+msgid "Version"
+msgstr "Version"
+
+#: qml/AppAbout.qml
+msgid "Size on disk"
+msgstr "Größe auf dem Datenträger"
+
+#: qml/AppAbout.qml
+msgid "Updates through"
+msgstr "Aktualisiert über"
+
+#: qml/AppAbout.qml
+msgid "Also installed"
+msgstr "Ebenfalls installiert"
+
+#: qml/AppAbout.qml
+msgid "About %1, %2"
+msgstr "Über %1, %2"
+
+#: qml/AppAbout.qml
+msgid "Uninstall this copy…"
+msgstr "Diese Kopie deinstallieren …"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "Discover, from %1"
+msgstr "Discover, aus %1"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "Snap Store"
+msgstr "Snap Store"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "System updates"
+msgstr "Systemaktualisierungen"

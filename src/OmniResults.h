@@ -2,6 +2,7 @@
 #include <functional>
 #include "SearchPolicy.h"
 #include "RunnerIdentity.h"
+#include "AppSource.h"
 
 #include <KRunner/AbstractRunner>
 #include <KRunner/ResultsModel>
@@ -455,17 +456,7 @@ inline KService::Ptr applicationService(const QString &applicationId) {
 // Where an installed app came from, said only when two listed apps share a
 // name: the same app installed twice reads as one row shown twice otherwise.
 inline QString applicationSource(const QString &applicationId) {
-    const auto service = applicationService(applicationId);
-    const auto path = service ? service->entryPath() : applicationId;
-    if ((service && !service->property<QString>(QStringLiteral("X-Flatpak")).isEmpty())
-        || path.contains(QStringLiteral("/flatpak/")))
-        return i18nc("where an app was installed from", "Flatpak");
-    if ((service && !service->property<QString>(QStringLiteral("X-SnapInstanceName")).isEmpty())
-        || path.contains(QStringLiteral("/snapd/")))
-        return i18nc("where an app was installed from", "Snap");
-    if (path.startsWith(QDir::homePath()))
-        return i18nc("where an app was installed from", "Installed for you");
-    return i18nc("where an app was installed from", "System package");
+    return applicationSourceOf(applicationService(applicationId), applicationId);
 }
 inline QStringList applicationSearchWords(const QString &applicationId) {
     const auto service = applicationService(applicationId);

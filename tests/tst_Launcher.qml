@@ -297,6 +297,16 @@ TestCase {
         function takeOut(row) { takenOut = row }
         function renameFolder(id, name) { renamed = [id, name] }
         function removeFolder(id) { removed = id }
+        // About this app, with what the package system says arriving later.
+        signal aboutRead(string applicationId, var details)
+        property var aboutAsked: []
+        function about(id) {
+            const row = applicationRow(id)
+            return row < 0 ? ({}) : {applicationId: id, name: get(row).name, description: "Music Player",
+                icon: get(row).icon, source: "Flatpak",
+                others: [{applicationId: "spotify-system", name: get(row).name, icon: get(row).icon, source: "System package"}]}
+        }
+        function readAbout(id) { aboutAsked = aboutAsked.concat([id]) }
     }
     // What was used lately, as the launcher's model offers it.
     ListModel {
@@ -899,7 +909,7 @@ TestCase {
         // Its own actions come first, each by its own index.
         const lines = []
         for (const line of sheet.contentItem.children) if (line.isSheetMenuItem && line.visible) lines.push(line.text)
-        compare(lines, ["New Window", "New Private Window", "Hide", "Edit Application…", "Uninstall…"])
+        compare(lines, ["New Window", "New Private Window", "Hide", "About this app", "Edit Application…", "Uninstall…"])
         verify(!findChild(launcher, "application-sheet-pin").visible)
         let privateWindow = null
         for (const line of sheet.contentItem.children) if (line.text === "New Private Window") privateWindow = line
@@ -932,6 +942,31 @@ TestCase {
         compare(catalog.edited, 1)
         compare(controller.closes, closesBeforeEdit + 1)
         tryCompare(sheet, "opened", false)
+
+        // About this app says which copy it is: where it came from at once,
+        // its version and size once the package system answers, and the
+        // other copy of the same name a tap away.
+        const aboutLine = findChild(launcher, "application-sheet-about")
+        const about = findChild(launcher, "application-about")
+        mouseClick(tile, tile.width / 2, tile.height / 2, Qt.RightButton)
+        tryCompare(sheet, "opened", true)
+        mouseClick(aboutLine, aboutLine.width / 2, aboutLine.height / 2)
+        tryCompare(about, "opened", true)
+        compare(catalog.aboutAsked, ["app1"])
+        compare(findChild(about.contentItem, "app-about-name").text, "App 1")
+        compare(findChild(about.contentItem, "app-about-source").value, "Flatpak")
+        compare(findChild(about.contentItem, "app-about-version").value, "…")
+        catalog.aboutRead("app1", {version: "1.2.95", size: "312.4 MB", updates: "Discover, from Flathub"})
+        compare(findChild(about.contentItem, "app-about-version").value, "1.2.95")
+        compare(findChild(about.contentItem, "app-about-size").value, "312.4 MB")
+        // An answer for another app changes nothing here.
+        catalog.aboutRead("app2", {version: "9", size: "", updates: ""})
+        compare(findChild(about.contentItem, "app-about-version").value, "1.2.95")
+        const other = findChild(about.contentItem, "app-about-other")
+        verify(other && other.visible)
+        const done = findChild(about.footer, "app-about-done")
+        mouseClick(done, done.width / 2, done.height / 2)
+        tryCompare(about, "opened", false)
 
         // With Shuffle's dock there, the sheet pins to it and then unpins.
         controller.dockPresent = true
@@ -1196,19 +1231,27 @@ TestCase {
         const loose = findChild(grid, "application-tile-1")
         mouseClick(loose, loose.width / 2, loose.height / 2, Qt.RightButton)
         tryCompare(sheet, "opened", true)
-        let putIn = null
-        for (const line of sheet.contentItem.children) if (line.text === "Put in “Games”") putIn = line
+        // Put in folder opens the folders in a list of their own beside it.
+        const putIn = findChild(launcher, "application-sheet-put-in")
+        const picker = findChild(launcher, "application-folder-picker")
         verify(putIn && putIn.visible)
+        verify(putIn.opensMore)
         verify(!findChild(launcher, "application-sheet-take-out").visible)
         mouseClick(putIn, putIn.width / 2, putIn.height / 2)
+        tryCompare(picker, "opened", true)
+        let games = null
+        for (const line of picker.contentItem.children) if (line.text === "Games") games = line
+        verify(games && games.visible)
+        mouseClick(games, games.width / 2, games.height / 2)
         compare(catalog.putIn, [1, "f1"])
+        tryCompare(picker, "opened", false)
         tryCompare(sheet, "opened", false)
         const inside = findChild(grid, "application-tile-3")
         mouseClick(inside, inside.width / 2, inside.height / 2, Qt.RightButton)
         tryCompare(sheet, "opened", true)
         const takeOut = findChild(launcher, "application-sheet-take-out")
         verify(takeOut.visible)
-        for (const line of sheet.contentItem.children) verify(line.text !== "Put in “Games”" || !line.visible)
+        verify(!putIn.visible)
         mouseClick(takeOut, takeOut.width / 2, takeOut.height / 2)
         compare(catalog.takenOut, 3)
         tryCompare(sheet, "opened", false)

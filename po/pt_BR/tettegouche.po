@@ -1688,3 +1688,54 @@ msgstr[1] "%1 itens extraídos."
 #: qml/FilesPane.qml
 msgid "Folders above"
 msgstr "Pastas acima"
+
+#: qml/Launcher.qml
+msgid "Put in folder"
+msgstr "Colocar em pasta"
+
+#: qml/Launcher.qml
+msgid "About this app"
+msgstr "Sobre este app"
+
+#: qml/AppAbout.qml
+msgid "Installed from"
+msgstr "Instalado de"
+
+#: qml/AppAbout.qml
+msgid "Version"
+msgstr "Versão"
+
+#: qml/AppAbout.qml
+msgid "Size on disk"
+msgstr "Tamanho em disco"
+
+#: qml/AppAbout.qml
+msgid "Updates through"
+msgstr "Atualizado por"
+
+#: qml/AppAbout.qml
+msgid "Also installed"
+msgstr "Também instalado"
+
+#: qml/AppAbout.qml
+msgid "About %1, %2"
+msgstr "Sobre %1, %2"
+
+#: qml/AppAbout.qml
+msgid "Uninstall this copy…"
+msgstr "Desinstalar esta cópia…"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "Discover, from %1"
+msgstr "Discover, de %1"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "Snap Store"
+msgstr "Snap Store"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "System updates"
+msgstr "Atualizações do sistema"
