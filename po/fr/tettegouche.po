@@ -1652,3 +1652,39 @@ msgstr "Paquet système"
 msgctxt "an app's description · where it was installed from"
 msgid "%1 · %2"
 msgstr "%1 · %2"
+
+#: src/FileBrowser.h
+#, kde-format
+msgid "Made “%1”"
+msgstr "« %1 » créé"
+
+#: src/FileBrowser.h
+#, kde-format
+msgid "Extracted to “%1”"
+msgstr "Extrait dans « %1 »"
+
+#: src/FileBrowser.h
+msgid "No archive was made."
+msgstr "Aucune archive n’a été créée."
+
+#: src/FileBrowser.h
+msgid "Nothing was extracted."
+msgstr "Rien n’a été extrait."
+
+#: src/FileBrowser.h
+#, kde-format
+msgid "Made 1 archive."
+msgid_plural "Made %1 archives."
+msgstr[0] "1 archive créée."
+msgstr[1] "%1 archives créées."
+
+#: src/FileBrowser.h
+#, kde-format
+msgid "Extracted 1 item."
+msgid_plural "Extracted %1 items."
+msgstr[0] "1 élément extrait."
+msgstr[1] "%1 éléments extraits."
+
+#: qml/FilesPane.qml
+msgid "Folders above"
+msgstr "Dossiers au-dessus"
