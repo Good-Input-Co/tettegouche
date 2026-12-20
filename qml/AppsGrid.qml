@@ -215,6 +215,7 @@ Item {
                 }
 
                 AppName {
+                    id: applicationName
                     objectName: "application-name"
                     visible: !catalogDelegate.isFolder
                     anchors.left: parent.left
@@ -227,7 +228,27 @@ Item {
                     text: catalogDelegate.info.name || ""
                     color: launcher.primaryText
                     // Two lines before a name is cut, as in Recent apps;
-                    // every tile size has the room under its icon.
+                    // every tile size has the room under its icon. One
+                    // line where the next says which copy this is.
+                    maximumLineCount: applicationSource.visible ? 1 : 2
+                }
+                // Two applications of the same name each say where they
+                // came from, "Flatpak" or "System package", under it.
+                Text {
+                    id: applicationSource
+                    objectName: "application-source"
+                    visible: !catalogDelegate.isFolder && (catalogDelegate.info.source || "").length > 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
+                    anchors.top: applicationName.bottom
+                    anchors.topMargin: 1
+                    horizontalAlignment: Text.AlignHCenter
+                    text: catalogDelegate.info.source || ""
+                    color: launcher.secondaryText
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
                 }
 
                 HoverHandler { id: catalogHover }

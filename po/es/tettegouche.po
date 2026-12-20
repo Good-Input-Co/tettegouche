@@ -1688,3 +1688,54 @@ msgstr[1] "Se extrajeron %1 elementos."
 #: qml/FilesPane.qml
 msgid "Folders above"
 msgstr "Carpetas superiores"
+
+#: qml/Launcher.qml
+msgid "Put in folder"
+msgstr "Poner en carpeta"
+
+#: qml/Launcher.qml
+msgid "About this app"
+msgstr "Acerca de esta app"
+
+#: qml/AppAbout.qml
+msgid "Installed from"
+msgstr "Instalada desde"
+
+#: qml/AppAbout.qml
+msgid "Version"
+msgstr "Versión"
+
+#: qml/AppAbout.qml
+msgid "Size on disk"
+msgstr "Tamaño en disco"
+
+#: qml/AppAbout.qml
+msgid "Updates through"
+msgstr "Se actualiza con"
+
+#: qml/AppAbout.qml
+msgid "Also installed"
+msgstr "También instalada"
+
+#: qml/AppAbout.qml
+msgid "About %1, %2"
+msgstr "Acerca de %1, %2"
+
+#: qml/AppAbout.qml
+msgid "Uninstall this copy…"
+msgstr "Desinstalar esta copia…"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "Discover, from %1"
+msgstr "Discover, desde %1"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "Snap Store"
+msgstr "Snap Store"
+
+#: src/ApplicationCatalog.cpp
+msgctxt "@info what updates an app"
+msgid "System updates"
+msgstr "Actualizaciones del sistema"

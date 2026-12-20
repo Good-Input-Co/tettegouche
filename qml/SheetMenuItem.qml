@@ -21,10 +21,13 @@ Item {
     // What a line that opens its own choices holds now, quiet at its right
     // with a chevron.
     property string value: ""
+    // A line that opens a list of its own beside the menu, with a chevron
+    // pointing to it; the menu stays open behind it.
+    property bool opensMore: false
     // A setting that flips in place: a switch at the right, and the menu
     // stays open so the change shows.
     property bool toggle: false
-    property bool keepsOpen: toggle
+    property bool keepsOpen: toggle || opensMore
     property var menu: null
     signal triggered()
     SearchColors {
@@ -42,7 +45,7 @@ Item {
 
     readonly property real lead: glyph.length ? 30 : 0
     readonly property real trail: (checkable ? 26 : 0) + (toggle ? 58 : 0)
-        + (value.length ? valueLabel.implicitWidth + 30 : 0)
+        + (value.length ? valueLabel.implicitWidth + 30 : 0) + (opensMore ? 26 : 0)
     implicitWidth: Math.max(label.implicitWidth, detailLabel.implicitWidth) + 28 + lead + trail
     implicitHeight: visible ? (detail.length ? 52 : 40) : 0
     height: implicitHeight
@@ -118,6 +121,15 @@ Item {
             width: 14; height: 14
             opacity: line.enabled ? 0.8 : 0.42
         }
+    }
+    SuiteIcon {
+        visible: line.opensMore
+        glyph: "chevron-right"
+        width: 14; height: 14
+        anchors.right: parent.right
+        anchors.rightMargin: 14
+        anchors.verticalCenter: parent.verticalCenter
+        opacity: line.enabled ? 0.8 : 0.42
     }
     // The switch: a track that fills with the text's colour when on, and a
     // knob that slides across.

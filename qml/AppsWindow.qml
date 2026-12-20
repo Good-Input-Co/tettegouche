@@ -176,16 +176,15 @@ Rectangle {
             visible: window.launcherController.dockPresent
             onTriggered: window.launcherController.pinCatalog(applicationSheet.row, !applicationSheet.pinned)
         }
-        // Into another folder, or out of the one it is in.
-        Repeater {
-            model: applicationSheet.folders
-            delegate: SheetMenuItem {
-                required property var modelData
-                menu: applicationSheet
-                width: parent ? parent.width : implicitWidth
-                text: words.i18n("Put in “%1”", modelData.name)
-                onTriggered: window.applicationCatalog.putInFolder(applicationSheet.row, modelData.id)
-            }
+        // Into another folder, from a list of its own beside the menu, or out
+        // of the one it is in.
+        SheetMenuItem {
+            id: putInLine
+            objectName: "application-sheet-put-in"
+            text: words.i18n("Put in folder")
+            opensMore: true
+            visible: applicationSheet.folders.length > 0
+            onTriggered: folderPicker.openBeside(putInLine)
         }
         SheetMenuItem {
             objectName: "application-sheet-take-out"
@@ -197,6 +196,11 @@ Rectangle {
             objectName: "application-sheet-hide"
             text: applicationSheet.hidden ? words.i18n("Unhide") : words.i18n("Hide")
             onTriggered: window.applicationCatalog.setHidden(applicationSheet.row, !applicationSheet.hidden)
+        }
+        SheetMenuItem {
+            objectName: "application-sheet-about"
+            text: words.i18n("About this app")
+            onTriggered: appAbout.show(applicationSheet.applicationId)
         }
         SheetMenuItem {
             objectName: "application-sheet-edit"
@@ -217,6 +221,37 @@ Rectangle {
                 window.applicationCatalog.uninstall(applicationSheet.row)
             }
         }
+    }
+
+    // The folders an application can go into, beside its sheet's Put in
+    // folder; choosing one closes both. Left comes back to the sheet.
+    SheetMenu {
+        id: folderPicker
+        objectName: "application-folder-picker"
+        bounds: window
+        onSideways: by => { if (by < 0) folderPicker.close() }
+        Repeater {
+            model: applicationSheet.folders
+            delegate: SheetMenuItem {
+                required property var modelData
+                menu: folderPicker
+                width: parent ? parent.width : implicitWidth
+                text: modelData.name
+                onTriggered: {
+                    window.applicationCatalog.putInFolder(applicationSheet.row, modelData.id)
+                    applicationSheet.close()
+                }
+            }
+        }
+    }
+
+    // About this app: which copy it is, opened from the sheet.
+    AppAbout {
+        id: appAbout
+        objectName: "application-about"
+        parent: window
+        catalog: window.applicationCatalog
+        onUninstallRequested: id => { window.applicationCatalog.uninstallApplication(id) }
     }
 
     SheetMenu {

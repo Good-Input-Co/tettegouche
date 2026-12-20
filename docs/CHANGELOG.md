@@ -5,6 +5,12 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Apps tells two copies of one app apart: same-named tiles carry where each
+  came from (Flatpak, System package), and an app's sheet has About this
+  app, with its source, version, size on disk, what updates it and the
+  other copy, so you can keep one and uninstall the other.
+- Put in folder is one line on an app's sheet, opening the list of folders
+  beside it, instead of a line for every folder.
 - Files runs programs: an AppImage you download asks once, "Run it?", and
   then runs; one already runnable just starts. Before, Files said launching
   programs was not allowed.
