@@ -251,6 +251,7 @@ than repeat it.
 | Input | What happens |
 | --- | --- |
 | Tap or click play or pause, previous or next on the media island | Plays, pauses or skips the media. Previous and next show when the island has room. |
+| Tap or click Show on the media island | Brings the player's window forward, at the tab or track that plays. |
 | Tap or click × on the transfer island | Cancels the transfer. It shows only for a single transfer its source can cancel. |
 | Tap or click the folder on an arrival's island | Opens Files at the file, selected. |
 | Tap or click a drive's island, or its Open | Files opens the drive, mounting it first. |

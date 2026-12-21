@@ -249,6 +249,58 @@ private Q_SLOTS:
         QDBusConnection::disconnectFromBus(QStringLiteral("fake-media"));
     }
 
+    // Show on the media island brings the player's window forward through
+    // Plasma's window list, since a browser's own Raise is refused focus on
+    // Wayland. One window of the player's process: that one. Several: the one
+    // that then asks for attention, never a guess.
+    void mprisShowBringsWindowForward() {
+        using T = TaskManager::AbstractTasksModel;
+        auto peer = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fake-show-media"));
+        const QString name = QStringLiteral("org.mpris.MediaPlayer2.AmbientShowTest");
+        const QString path = QStringLiteral("/org/mpris/MediaPlayer2");
+        FakePlayer player;
+        auto *root = new FakePlayerRoot(&player);
+        player.metadata = {{QStringLiteral("xesam:title"), QStringLiteral("Holocene")}};
+        QVERIFY(peer.registerObject(path, &player, QDBusConnection::ExportAllProperties
+            | QDBusConnection::ExportAllSlots | QDBusConnection::ExportAdaptors));
+        QVERIFY(peer.registerService(name));
+        const qint64 pid = QCoreApplication::applicationPid();
+        FakeWindows windows;
+        windows.add(FakeWindows::window(QStringLiteral("other"), QStringLiteral("Konsole"), QStringLiteral("org.kde.konsole"), QStringLiteral("Konsole"), pid + 1));
+        windows.add(FakeWindows::window(QStringLiteral("w1"), QStringLiteral("Holocene — Output"), QStringLiteral("output-browser-gecko"), QStringLiteral("Output"), pid));
+        ActivityModel model(QDBusConnection::sessionBus(), QString(), &windows);
+        const auto media = [&model] {
+            for (const auto &row : model.activities())
+                if (row.toMap().value(QStringLiteral("kind")).toString() == QLatin1String("media")) return row.toMap();
+            return QVariantMap{};
+        };
+        QTRY_VERIFY(media().value(QStringLiteral("capabilities")).toMap().value(QStringLiteral("raise")).toBool());
+        QTRY_VERIFY(model.m_media.pidOf(name) != 0);
+        auto row = media();
+        model.invoke(row.value(QStringLiteral("id")).toString(), row.value(QStringLiteral("generation")).toInt(), QStringLiteral("raise"));
+        QTRY_COMPARE(root->raises, 1);
+        QCOMPARE(windows.activated, QList<QString>{QStringLiteral("w1")});
+        // A second window of the same process: nothing until one asks.
+        windows.add(FakeWindows::window(QStringLiteral("w2"), QStringLiteral("Mail — Output"), QStringLiteral("output-browser-gecko"), QStringLiteral("Output"), pid));
+        windows.set(1, Qt::DisplayRole, QStringLiteral("News — Output"));
+        row = media();
+        model.invoke(row.value(QStringLiteral("id")).toString(), row.value(QStringLiteral("generation")).toInt(), QStringLiteral("raise"));
+        QTRY_COMPARE(root->raises, 2);
+        QTest::qWait(200);
+        QCOMPARE(windows.activated.size(), 1);
+        windows.set(2, T::IsDemandingAttention, true);
+        QTRY_COMPARE(windows.activated.size(), 2);
+        QCOMPARE(windows.activated.last(), QStringLiteral("w2"));
+        // The answer comes only once.
+        windows.set(2, T::IsDemandingAttention, false);
+        windows.set(2, T::IsDemandingAttention, true);
+        QTest::qWait(40);
+        QCOMPARE(windows.activated.size(), 2);
+        peer.unregisterService(name);
+        peer.unregisterObject(path);
+        QDBusConnection::disconnectFromBus(QStringLiteral("fake-show-media"));
+    }
+
     void mprisArtRaiseAndSeek() {
         const auto bus = QDBusConnection::sessionBus();
         auto peer = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fake-art-media"));

@@ -311,4 +311,12 @@ void MprisActivityProvider::invoke(const QString &id, int generation, const QStr
     auto *session = m_sessions.value(id);
     if (session && session->activity().value(QStringLiteral("generation")).toInt() == generation) session->invoke(action, value);
 }
+uint MprisActivityProvider::pidOf(const QString &id) const {
+    const auto *session = m_sessions.value(id);
+    return session ? session->pid : 0;
+}
+QString MprisActivityProvider::titleOf(const QString &id) const {
+    const auto *session = m_sessions.value(id);
+    return session ? session->activity().value(QStringLiteral("title")).toString() : QString();
+}
 #include "MprisActivityProvider.moc"
