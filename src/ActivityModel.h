@@ -11,6 +11,7 @@
 #include "NotesIslandProvider.h"
 #include "ShowDesktopProvider.h"
 #include <memory>
+#include <QPointer>
 #include <QSet>
 #include <QTimer>
 
@@ -52,9 +53,13 @@ Q_SIGNALS:
 private:
     friend class ActivityProviderTest;
     void refresh();
+    // After a player's Raise, the window that plays it, through Plasma's
+    // window list (bringPlayerForward in ActivityModel.cpp).
+    void bringPlayerForward(uint pid, const QString &title);
     void reconcile(const QVariantList &transfers, const QVariantList &media, const QVariantList &files,
                    const QVariantList &drives = {});
     MprisActivityProvider m_media;
+    QPointer<QAbstractItemModel> m_windows;
     DesktopJobProvider m_jobs;
     IncomingFileProvider m_files;
     TetteTransferProvider m_tette;

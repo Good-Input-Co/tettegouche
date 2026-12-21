@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Show on the media island brings the browser forward at the tab that plays.
+  Before, the browser's own request was refused and its window stayed behind.
 - Apps tells two copies of one app apart: same-named tiles carry where each
   came from (Flatpak, System package), and an app's sheet has About this
   app, with its source, version, size on disk, what updates it and the

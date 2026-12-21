@@ -108,7 +108,12 @@ A control shows only while the player supports it, and its owner is checked
 before it acts. A jump to a point names the
 track where the player gives one, so a late request cannot move the next track,
 and stays inside the track's length. Bringing a player forward needs the
-player's own permission to be raised.
+player's own permission to be raised. Show asks the player to raise what
+plays, which picks a browser's tab, and then activates the player's window
+through Plasma's window list, since KWin refuses a browser's own request for
+focus. With several windows of the player's process, it activates the one that
+then asks for attention, or whose title names what plays, and none after a
+second rather than guess.
 
 One process can register two players for the same sound, as Spotify does: its
 own, which names its desktop entry, and the Chromium engine's inside it, which

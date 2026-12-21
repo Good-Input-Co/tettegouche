@@ -7,6 +7,7 @@
 #include <QDebug>
 #include <QStandardPaths>
 #include <QTimer>
+#include <memory>
 #include <QFileInfo>
 
 namespace {
@@ -57,7 +58,7 @@ std::shared_ptr<ActivityModel> ActivityModel::acquire() {
     return model;
 }
 ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &downloads, QAbstractItemModel *windows, QObject *parent)
-    : QObject(parent), m_media(bus, this), m_jobs(this, readsPlasma()), m_files(downloads, this), m_tette(bus, this),
+    : QObject(parent), m_media(bus, this), m_windows(windows), m_jobs(this, readsPlasma()), m_files(downloads, this), m_tette(bus, this),
       m_notices(bus, downloads, this), m_drives(bus, this), m_screen(bus, this), m_waiting(windows, this),
       m_core(bus, this), m_noteIsland(bus, this), m_desktop(bus, this) {
     const auto update = [this] {
@@ -244,7 +245,10 @@ void ActivityModel::invoke(const QString &id, int generation, const QString &act
             || !route.value(QStringLiteral("capabilities")).toMap().value(action).toBool()) return;
     const auto sourceId = route.value(QStringLiteral("id")).toString();
     const int sourceGeneration = route.value(QStringLiteral("generation")).toInt();
-    if (sourceId.startsWith(QLatin1String("org.mpris.MediaPlayer2."))) m_media.invoke(sourceId,sourceGeneration,action,value);
+    if (sourceId.startsWith(QLatin1String("org.mpris.MediaPlayer2."))) {
+        m_media.invoke(sourceId,sourceGeneration,action,value);
+        if (action == QLatin1String("raise")) bringPlayerForward(m_media.pidOf(sourceId), m_media.titleOf(sourceId));
+    }
     else if (sourceId.startsWith(QLatin1String("tette:"))) m_tette.invoke(sourceId,sourceGeneration,action);
     else if (sourceId.startsWith(QLatin1String("job:"))) m_jobs.invoke(sourceId,sourceGeneration,action);
     else if (sourceId.startsWith(QLatin1String("drive:")) && action == QLatin1String("open")) m_drives.open(sourceId);
@@ -256,6 +260,63 @@ void ActivityModel::invoke(const QString &id, int generation, const QString &act
     else if (sourceId == QLatin1String(ShowDesktopProvider::Id) && action == QLatin1String("toggle"))
         m_desktop.toggle();
 }
+// Show on the media island. A player's Raise picks its tab or track, but a
+// browser asking for its own window on Wayland is refused by KWin's focus
+// rules and only marked as wanting attention, so the window stays behind.
+// Plasma's window list activates it instead, as a tap on it in a task bar
+// would. With one window of the player's process, that one. With several,
+// the one the player is asking for: the window that now wants attention, or
+// whose title names what plays; asked for once its Raise has had a moment to
+// land, and given up on after a second, rather than guess.
+void ActivityModel::bringPlayerForward(uint pid, const QString &title) {
+    auto *tasks = dynamic_cast<TaskManager::AbstractTasksModelIface *>(m_windows.data());
+    if (!tasks || pid == 0) return;
+    using T = TaskManager::AbstractTasksModel;
+    const auto windowsOf = [this, pid] {
+        QList<QPersistentModelIndex> found;
+        for (int row = 0; row < m_windows->rowCount(); ++row) {
+            const auto index = m_windows->index(row, 0);
+            if (index.data(T::IsWindow).toBool() && !index.data(T::SkipTaskbar).toBool()
+                    && index.data(T::AppPid).toLongLong() == qlonglong(pid)) found.append(index);
+        }
+        return found;
+    };
+    const auto pick = [windowsOf, title]() -> QPersistentModelIndex {
+        const auto found = windowsOf();
+        if (found.size() == 1) return found.first();
+        for (const auto &index : found)
+            if (index.data(T::IsDemandingAttention).toBool()) return index;
+        if (!title.trimmed().isEmpty())
+            for (const auto &index : found)
+                if (index.data(Qt::DisplayRole).toString().contains(title.trimmed(), Qt::CaseInsensitive)) return index;
+        return {};
+    };
+    if (const auto now = pick(); now.isValid() && windowsOf().size() == 1) {
+        tasks->requestActivate(QModelIndex(now));
+        return;
+    }
+    // Several windows: wait for the player's own answer to show.
+    auto *wait = new QObject(this);
+    const auto done = std::make_shared<bool>(false);
+    const auto tryNow = [this, wait, pick, tasks, done] {
+        if (*done) return;
+        if (!m_windows) { *done = true; wait->deleteLater(); return; }
+        if (const auto index = pick(); index.isValid()) {
+            *done = true;
+            tasks->requestActivate(QModelIndex(index));
+            wait->deleteLater();
+        }
+    };
+    connect(m_windows.data(), &QAbstractItemModel::dataChanged, wait, [tryNow] { tryNow(); });
+    QTimer::singleShot(150, wait, tryNow);
+    QTimer::singleShot(1000, wait, [wait, done] {
+        if (*done) return;
+        *done = true;
+        qInfo() << "Ambient: Show found no one window for the player; nothing raised";
+        wait->deleteLater();
+    });
+}
+
 void ActivityModel::setAside(const QString &id, int generation) {
     const auto route = m_routes.value(id);
     if (route.isEmpty() || route.value(QStringLiteral("actionToken")).toInt() != generation) return;
