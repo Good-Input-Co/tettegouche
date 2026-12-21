@@ -11,7 +11,7 @@ pragma ComponentBehavior: Bound
 // The web browser's favorites, in Recent apps' room under their heading: two
 // rows of pills, each a site's picture and its name, opened in the browser
 // by a tap. A folder's pill opens the folder in the rows, with a pill back
-// out first. More than two rows hold go on a next page, slid to.
+// out first. A saved group's pill opens its sites as a group. More than two rows hold go on a next page, slid to.
 Item {
     id: favorites
     objectName: "saved-favorites"
@@ -38,6 +38,10 @@ Item {
         if (node.folder) {
             path = path.concat([node])
             pills.restart()
+            return
+        }
+        if (node.group) {
+            launcher.runSavedGroup(node.title, node.urls || [])
             return
         }
         launcher.runSaved(node.url)
