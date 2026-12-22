@@ -97,6 +97,7 @@ Item {
             Accessible.name: text
             // What a tap does: everyday search leaves out what a person
             // seldom means to find; all files lists every indexed file.
+            textFormat: Text.PlainText
             text: launcher.searchResults.allFiles ? words.i18n("Search everyday files only") : words.i18n("Search all files")
             color: launcher.primaryText
             font.pixelSize: 13
@@ -117,6 +118,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: text
             Accessible.onPressAction: { quietPaths.text = launcher.searchResults.quietFolders || ""; quietPopup.open() }
+            textFormat: Text.PlainText
             text: words.i18n("Folders to skip…")
             color: launcher.secondaryText
             font.pixelSize: 13
@@ -138,8 +140,9 @@ Item {
         background: Rectangle { color: launcher.surfaceColor; radius: launcher.paperRadius; border.color: launcher.surfaceOutline }
         contentItem: Column {
             spacing: 10
-            Text { text: words.i18n("Folders to skip"); color: launcher.primaryText; font.pixelSize: 17 }
+            Text { textFormat: Text.PlainText; text: words.i18n("Folders to skip"); color: launcher.primaryText; font.pixelSize: 17 }
             Text {
+                textFormat: Text.PlainText
                 text: words.i18n("One full folder path per line. All files includes these again.")
                 color: launcher.secondaryText
                 width: parent.width
@@ -279,6 +282,7 @@ Item {
                         Text {
                             id: codexTitle
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: words.i18n("Ask Codex")
                             color: launcher.primaryText
                             font.pixelSize: 17
@@ -287,6 +291,7 @@ Item {
                         Text {
                             id: codexSub
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: words.i18n("For a bigger fix, with your ChatGPT plan")
                             color: launcher.secondaryText
                             font.pixelSize: 13
@@ -309,6 +314,7 @@ Item {
                 height: shown ? 44 + resultsArea.rowGap : 0
                 visible: shown
                 topPadding: resultsArea.rowGap
+                textFormat: Text.PlainText
                 text: words.i18n("Search the web for “%1”", query.text.trim())
                 color: webHover.hovered ? launcher.primaryText : launcher.secondaryText
                 font.pixelSize: 16
@@ -430,6 +436,7 @@ Item {
                             width: Math.min(implicitWidth,
                                 parent.width - openLabel.width
                                 - parent.spacing)
+                            textFormat: Text.PlainText
                             text: resultDelegate.model.display
                             color: launcher.primaryText
                             font.pixelSize: 17
@@ -439,6 +446,7 @@ Item {
                         Text {
                             id: openLabel
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: words.i18n("OPEN")
                             visible: resultDelegate.alreadyOpen
                             color: tone.openTag
@@ -449,6 +457,7 @@ Item {
 
                     Text {
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: resultDelegate.model.subtext
                             || resultDelegate.model.category || words.i18n("Result")
                         color: launcher.secondaryText
@@ -480,6 +489,7 @@ Item {
                     Text {
                         id: rowPillLabel
                         anchors.centerIn: parent
+                        textFormat: Text.PlainText
                         text: resultDelegate.pill
                         color: launcher.primaryText
                         font.pixelSize: 15
@@ -548,6 +558,7 @@ Item {
                         Text {
                             id: childText
                             x: 12; width: parent.width - x - 12; height: parent.height
+                            textFormat: Text.PlainText
                             text: launcher.childLaunchFailed && launcher.selectedChildKey === launcher.childKey(childRow.modelData)
                                 ? (childRow.action ? words.i18nc("an action, then why it did not happen", "%1 · Couldn't do that—try again", childRow.modelData.label)
                                     : words.i18nc("a setting, then why it did not open", "%1 · Couldn't open settings—try again", childRow.modelData.label))
@@ -636,6 +647,7 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: text
         Accessible.onPressAction: launcher.submit()
+        textFormat: Text.PlainText
         text: words.i18n("Search the web for “%1”", query.text)
         color: launcher.secondaryText
         font.pixelSize: 16

@@ -341,6 +341,7 @@ Rectangle {
         Text {
             anchors.centerIn: grid
             visible: field.text.length > 0 && grid.choices.length === 0
+            textFormat: Text.PlainText
             text: words.i18n("No applications found")
             color: tone.secondaryText
             font.pixelSize: 16

@@ -521,6 +521,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: pane.pickable(pane.picked) ? words.i18n("Enter opens") : ""
                 color: tone.edgeText
                 font.pixelSize: 14
@@ -604,6 +605,7 @@ Item {
                     x: 12
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 4
+                    textFormat: Text.PlainText
                     text: row.heading ? row.modelData.label : ""
                     color: tone.edgeText
                     font.pixelSize: 13
@@ -657,6 +659,7 @@ Item {
                         visible: row.isNote && !list.wide
                         width: parent.width
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                         text: !row.isNote ? ""
                             : list.wide ? (row.modelData.note.excerpt || "")
                             : (row.modelData.note.excerpt ? row.modelData.note.excerpt + " · " : "")
@@ -675,6 +678,7 @@ Item {
                     width: Math.min(implicitWidth, parent.width * 0.45)
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideLeft
+                    textFormat: Text.PlainText
                     text: row.isNote ? [row.modelData.note.folderLabel || words.i18n("Inbox"),
                         row.modelData.note.stuck ? words.i18n("Stuck to %1", row.modelData.note.window || "") : "",
                         pane.when(row.modelData.note)]
@@ -699,6 +703,7 @@ Item {
                 visible: pane.rows.length === 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 24
+                textFormat: Text.PlainText
                 text: find.text.trim() !== "" ? words.i18n("No note says that. Enter starts one.")
                     : pane.filter === "tucked" ? words.i18n("Nothing is tucked away.")
                     : words.i18n("No notes yet. Type to start one.")
@@ -1390,6 +1395,7 @@ Item {
                         width: Math.max(0, status.width - 22)
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                         text: !pane.quickNote ? ""
                             : pane.quickNote.readOnly ? words.i18n("Kept by a newer Gooseberry; not changed here")
                             : pane.quickNote.problem !== "" ? words.i18n("Not kept yet: %1", pane.quickNote.problem)
@@ -1573,6 +1579,7 @@ Item {
         Text {
             id: filterText
             anchors.centerIn: parent
+            textFormat: Text.PlainText
             text: filterItem.label
             color: filterItem.chosen ? pane.primaryText : filterItem.quiet ? tone.edgeText : tone.secondaryText
             font.pixelSize: 14
@@ -1634,6 +1641,7 @@ Item {
                 visible: trayButton.showText
                 width: Math.min(implicitWidth, trayButton.maxWidth - 28 - (trayButton.glyph !== "" ? 28 : 0))
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: trayButton.text
                 elide: Text.ElideMiddle
                 color: trayButton.quiet ? tone.secondaryText : pane.primaryText
@@ -1668,6 +1676,7 @@ Item {
         Text {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: menuRow.label
             color: menuRow.quiet ? tone.secondaryText : pane.primaryText
             font.pixelSize: 15
@@ -1712,6 +1721,7 @@ Item {
             anchors.centerIn: parent
             width: Math.min(implicitWidth, chipItem.width - 32)
             elide: Text.ElideRight
+            textFormat: Text.PlainText
             text: chipItem.label
             color: chipItem.chosen ? pane.surfaceColor : pane.primaryText
             font.pixelSize: 14

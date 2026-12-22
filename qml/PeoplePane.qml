@@ -72,6 +72,7 @@ Item {
         verticalAlignment: Text.AlignTop
         x: 12
         visible: !pane.personOpen
+        textFormat: Text.PlainText
         text: !pane.client ? ""
             : pane.client.count === 0 ? words.i18n("No one here yet")
             : launcher.query.text.length > 0 && pane.people.length === 0 ? words.i18n("No one by that name")
@@ -87,6 +88,7 @@ Item {
         x: 12
         width: parent.width - 24
         visible: !pane.personOpen && !!pane.client && pane.client.count === 0
+        textFormat: Text.PlainText
         text: words.i18n("People come from your phone's contacts. Pair the phone in KDE Connect and turn on Contacts there.")
         color: launcher.primaryText
         font.pixelSize: 15
@@ -134,6 +136,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: row.modelData.name
                     color: launcher.primaryText
                     font.pixelSize: 17
@@ -141,6 +144,7 @@ Item {
                 }
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: row.modelData.summary
                     color: launcher.secondaryText
                     font.pixelSize: 13
@@ -200,6 +204,7 @@ Item {
             Text {
                 objectName: "person-name"
                 width: parent.width
+                textFormat: Text.PlainText
                 text: pane.person.name || ""
                 color: launcher.primaryText
                 font.pixelSize: 22
@@ -208,6 +213,7 @@ Item {
             }
             Text {
                 width: parent.width
+                textFormat: Text.PlainText
                 text: page.joined === "hand" ? words.i18np("%1 card, joined by you", "%1 cards, joined by you", pane.person.cards || 0)
                     : page.joined === "same" ? words.i18np("%1 card with the same number or address", "%1 cards with the same number or address", pane.person.cards || 0)
                     : pane.person.summary || ""
@@ -245,6 +251,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             Text {
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: way.modelData.shown
                                 color: launcher.primaryText
                                 font.pixelSize: 17
@@ -252,6 +259,7 @@ Item {
                             }
                             Text {
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: way.modelData.label === "Mobile" ? words.i18n("Mobile")
                                     : way.modelData.label === "Email" ? words.i18n("Email")
                                     : way.modelData.label === "Phone" ? words.i18n("Phone")
@@ -327,6 +335,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: page.match ? words.i18n("Is “%1” the same person?", page.match.name) : ""
                             color: launcher.primaryText
                             font.pixelSize: 17
@@ -334,6 +343,7 @@ Item {
                         }
                         Text {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: page.match ? words.i18n("The same name, with %1", page.match.summary.toLowerCase()) : ""
                             color: launcher.secondaryText
                             font.pixelSize: 13
@@ -387,6 +397,7 @@ Item {
         color: pane.tone.control
         Text {
             anchors.centerIn: parent
+            textFormat: Text.PlainText
             text: parent.letters
             color: pane.launcher.primaryText
             font.pixelSize: Math.round(parent.size * 0.375)

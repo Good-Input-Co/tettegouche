@@ -117,6 +117,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: door.text.length > 0 && door.glyph.length === 0
+                textFormat: Text.PlainText
                 text: door.text
                 color: shelves.launcher.secondaryText
                 font.pixelSize: 14
@@ -194,6 +195,7 @@ Item {
         height: shelves.headHeight
         visible: !shelves.opened
         verticalAlignment: Text.AlignVCenter
+        textFormat: Text.PlainText
         text: shelves.words.i18n("Shelves")
         color: shelves.launcher.secondaryText
         font.pixelSize: 14
@@ -214,6 +216,7 @@ Item {
         Text {
             objectName: "saved-shelf-title"
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: shelves.openedNode ? shelves.openedNode.title : ""
             color: shelves.launcher.primaryText
             font.pixelSize: 16
@@ -222,6 +225,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             leftPadding: 6
+            textFormat: Text.PlainText
             text: shelves.openedNode ? (shelves.openedNode.items || []).length : ""
             color: shelves.launcher.secondaryText
             font.pixelSize: 14
@@ -373,6 +377,7 @@ Item {
                             spacing: 8
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                                 text: card.modelData.title
                                 color: shelves.launcher.primaryText
                                 font.pixelSize: 16
@@ -381,6 +386,7 @@ Item {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                                 text: (card.modelData.items || []).length
                                 color: shelves.launcher.secondaryText
                                 font.pixelSize: 14

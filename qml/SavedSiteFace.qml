@@ -66,6 +66,7 @@ Item {
         color: face.tileColour
         Text {
             anchors.centerIn: parent
+            textFormat: Text.PlainText
             text: face.letter
             color: "#F8F8FF"
             font.pixelSize: Math.round(face.height * 0.56)

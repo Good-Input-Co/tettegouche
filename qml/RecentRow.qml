@@ -155,6 +155,7 @@ Flickable {
                 y: preview.y + preview.height + 8
                 width: parent.width - 24
                 elide: Text.ElideMiddle
+                textFormat: Text.PlainText
                 text: card.model.name
                 color: launcher.primaryText
                 font.pixelSize: 16
@@ -165,6 +166,7 @@ Flickable {
                 y: cardName.y + cardName.height + 2
                 width: parent.width - 24
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 text: launcher.usedWhere(card.model.where || "", card.model.when)
                 color: launcher.secondaryText
                 font.pixelSize: 13
@@ -219,6 +221,7 @@ Flickable {
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: head.title
             color: launcher.secondaryText
             font.pixelSize: 14
@@ -254,6 +257,7 @@ Flickable {
                 spacing: 4
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: head.seeAllText
                     color: launcher.secondaryText
                     font.pixelSize: 14
@@ -547,6 +551,7 @@ Flickable {
         x: 12
         y: firstRow.appsY + firstRow.headHeight + (firstRow.appHeight - height) / 2
         visible: firstRow.appsShown && firstRow.appsOffered === 0
+        textFormat: Text.PlainText
         text: words.i18n("Apps you used lately show up here when they aren't open or in the dock.")
         color: launcher.secondaryText
         font.pixelSize: 14
@@ -582,6 +587,7 @@ Flickable {
         x: 12
         y: firstRow.filesY + firstRow.headHeight + 12
         visible: filesHead.visible && firstRow.filesOffered === 0
+        textFormat: Text.PlainText
         text: words.i18n("The files you open show up here.")
         color: launcher.secondaryText
         font.pixelSize: 14

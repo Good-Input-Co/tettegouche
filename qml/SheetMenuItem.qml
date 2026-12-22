@@ -69,6 +69,7 @@ Item {
         anchors.verticalCenterOffset: line.detail.length ? -8 : 0
         x: 14 + line.lead
         width: parent.width - 28 - line.lead - line.trail
+        textFormat: Text.PlainText
         text: line.text
         color: !line.enabled ? tone.disabledText : line.destructive ? tone.errorText : tone.text
         font.pixelSize: 15
@@ -81,6 +82,7 @@ Item {
         anchors.topMargin: 1
         x: label.x
         width: label.width
+        textFormat: Text.PlainText
         text: line.detail
         color: tone.secondaryText
         font.pixelSize: 13
@@ -111,6 +113,7 @@ Item {
         Text {
             id: valueLabel
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: line.value
             color: line.enabled ? tone.secondaryText : tone.disabledText
             font.pixelSize: 15

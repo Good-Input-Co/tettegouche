@@ -45,6 +45,7 @@ C.Dialog {
         }
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: confirm.title
             color: tone.text
             font.pixelSize: 18
@@ -55,6 +56,7 @@ C.Dialog {
             objectName: confirm.objectName + "-body"
             width: parent.width
             visible: text.length > 0
+            textFormat: Text.PlainText
             text: confirm.body
             color: tone.bodyText
             font.pixelSize: 15
@@ -86,6 +88,7 @@ C.Dialog {
         Layout.bottomMargin: 18
         leftPadding: 18; rightPadding: 18
         contentItem: Text {
+            textFormat: Text.PlainText
             text: pill.text
             color: tone.text
             font.pixelSize: 15

@@ -64,6 +64,7 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: filter.text.length === 0
+            textFormat: Text.PlainText
             text: field.placeholder
             color: field.tone.placeholderText
             font.pixelSize: 17

@@ -70,6 +70,7 @@ Rectangle {
             objectName: "ask-answer-heading"
             width: parent.width
             visible: answer.needsModel || answer.downloading
+            textFormat: Text.PlainText
             text: answer.needsEngine ? answer.words.i18n("Ask needs llama.cpp before it can answer here")
                 : answer.downloading ? answer.words.i18n("Downloading %1", answer.modelName)
                 : answer.offersCodexOnly ? answer.words.i18n("Answer here on this computer, or with Codex")
@@ -85,6 +86,7 @@ Rectangle {
             objectName: "ask-answer-text"
             width: parent.width
             visible: text.length > 0
+            textFormat: Text.PlainText
             text: !answer.askClient ? ""
                 : answer.downloading ? answer.words.i18n("Once it's here, Ask answers this question. If the connection drops, the download picks up where it stopped.")
                 : answer.askClient.text.length > 0 ? answer.askClient.text
@@ -103,6 +105,7 @@ Rectangle {
             objectName: "ask-answer-codex"
             width: parent.width
             visible: answer.offersCodexOnly
+            textFormat: Text.PlainText
             text: answer.needsEngine
                 ? answer.words.i18n("Or skip both: with Codex only, your questions go to Codex online, on your own ChatGPT plan.")
                 : answer.words.i18n("Or skip the download: with Codex only, your questions go to Codex online, on your own ChatGPT plan.")
@@ -163,6 +166,7 @@ Rectangle {
                         Text {
                             id: choiceLabel
                             anchors.centerIn: parent
+                            textFormat: Text.PlainText
                             text: choice.modelData.label
                             color: choice.main ? answer.tone.surface : answer.tone.primaryText
                             font.pixelSize: 15
@@ -195,6 +199,7 @@ Rectangle {
             objectName: "ask-answer-who"
             width: parent.width
             visible: text.length > 0
+            textFormat: Text.PlainText
             text: !answer.askClient ? ""
                 : answer.downloading
                 ? answer.words.i18n("%1% of %2",
@@ -231,6 +236,7 @@ Rectangle {
                 Text {
                     objectName: "ask-do-it-what"
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: !answer.card ? "" : answer.card.what || answer.card.app || ""
                     color: answer.tone.primaryText
                     font.pixelSize: 16
@@ -240,6 +246,7 @@ Rectangle {
                     objectName: "ask-do-it-title"
                     width: parent.width
                     visible: text.length > 0
+                    textFormat: Text.PlainText
                     text: answer.card && answer.card.title ? answer.words.i18n("“%1”", answer.card.title) : ""
                     color: answer.tone.secondaryText
                     font.pixelSize: 13
@@ -249,6 +256,7 @@ Rectangle {
                     objectName: "ask-do-it-problem"
                     width: parent.width
                     visible: answer.doing === "failed"
+                    textFormat: Text.PlainText
                     text: answer.askClient && answer.askClient.doItProblem.length > 0
                         ? answer.words.i18n("It didn't work: %1", answer.askClient.doItProblem)
                         : answer.words.i18n("It didn't work. Nothing was changed.")
@@ -282,6 +290,7 @@ Rectangle {
                     Text {
                         id: doItLabel
                         anchors.centerIn: parent
+                        textFormat: Text.PlainText
                         text: answer.doing === "running" ? answer.words.i18n("Doing it…") : answer.words.i18n("Do it")
                         color: answer.tone.surface
                         font.pixelSize: 15
@@ -295,6 +304,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
                     visible: answer.doing === "done" || answer.doing === "failed"
+                    textFormat: Text.PlainText
                     text: answer.doing === "done" ? answer.words.i18n("Done") : answer.words.i18n("Didn't work")
                     color: answer.tone.primaryText
                     font.pixelSize: 15
@@ -335,6 +345,7 @@ Rectangle {
                         id: noteLabel
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, parent.width - 36)
+                        textFormat: Text.PlainText
                         text: answer.words.i18n("Open “%1”", notePill.modelData.title)
                         elide: Text.ElideRight
                         color: answer.tone.surface

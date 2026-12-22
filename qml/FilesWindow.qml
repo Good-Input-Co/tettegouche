@@ -184,6 +184,7 @@ Rectangle {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: filter.text.length === 0
+                    textFormat: Text.PlainText
                     text: words.i18n("Find a file")
                     color: tone.placeholderText
                     font.pixelSize: 17
