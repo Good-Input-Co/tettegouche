@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- The Media island no longer comes up for a streaming site's trailers and
+  previews, and other media comes up once it has played for three seconds,
+  so sound that only starts and stops leaves the panel alone.
 - Show on the media island brings the browser forward at the tab that plays.
   Before, the browser's own request was refused and its window stayed behind.
 - Apps tells two copies of one app apart: same-named tiles carry where each
