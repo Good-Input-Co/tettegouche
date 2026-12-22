@@ -8,6 +8,9 @@ file named with a tag shows without it. A web page chooses its window's title,
 so any Text whose words come from anywhere but a fixed sentence names its
 textFormat: Text.PlainText, or another format where it writes, and escapes, the
 markup itself.
+
+A heading also says its name: given a role of its own, Text no longer lends the
+screen reader its words, and the heading is met without any.
 """
 import re
 import subprocess
@@ -55,11 +58,14 @@ def problems(source):
         if line.lstrip().startswith(("//", "*", "/*")):
             continue
         own = own_bindings(source, element.end())
+        at = source.count("\n", 0, element.start()) + 1
+        if re.search(r"Accessible\.role\s*:[^\n]*Accessible\.Heading", own) and not re.search(r"Accessible\.name\s*:", own):
+            yield at, "a screen reader finds no words in this heading; add Accessible.name: text"
         if re.search(r"(?:^|[\s;])textFormat\s*:", own):
             continue
         text = re.search(r"(?:^|[\s;])(text\s*:[^\n]*)", own)
         if not text or not FIXED.match(text.group(1).strip()):
-            yield source.count("\n", 0, element.start()) + 1
+            yield at, "this text doesn't say how its words are read; add textFormat: Text.PlainText"
 
 
 failed = False
@@ -68,9 +74,9 @@ for name in files.stdout.splitlines():
     path = ROOT / name
     if NOT_SHIPPED.search(name) or not path.is_file():
         continue
-    for line in problems(path.read_text(encoding="utf-8")):
+    for line, problem in problems(path.read_text(encoding="utf-8")):
         failed = True
-        print(f"{name}:{line}: this text doesn't say how its words are read; add textFormat: Text.PlainText")
+        print(f"{name}:{line}: {problem}")
 if failed:
     sys.exit(1)
 print("Every text says how its words are read.")

@@ -258,6 +258,7 @@ Item {
             font.pixelSize: 17
             font.weight: Font.DemiBold
             Accessible.role: Accessible.Heading
+            Accessible.name: text
         }
         Text {
             id: pickApp

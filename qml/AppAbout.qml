@@ -76,6 +76,7 @@ C.Dialog {
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                     Accessible.role: Accessible.Heading
+                    Accessible.name: text
                 }
                 Text {
                     Layout.fillWidth: true
