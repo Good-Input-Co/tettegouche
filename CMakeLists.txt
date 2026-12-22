@@ -293,6 +293,7 @@ plasma_add_applet(co.goodinput.tettegouche
     QML_SOURCES
         applet/main.qml
         applet/AmbientSurface.qml
+        applet/CornerDoors.qml
         applet/IslandRoom.js
         applet/SuiteIcon.qml
         applet/DotMark.qml
@@ -316,6 +317,7 @@ plasma_add_applet(co.goodinput.tettegouche
         assets/icons/lucide/sparkles.svg
         assets/icons/lucide/plus.svg
         assets/icons/lucide/bell-off.svg
+        assets/icons/lucide/chevron-left.svg
         assets/icons/lucide/panels-top-left.svg
         assets/icons/suite/notes.svg
         assets/icons/suite/show-desktop.svg

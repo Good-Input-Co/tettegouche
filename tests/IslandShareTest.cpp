@@ -23,5 +23,10 @@ int main()
         != QList<QStringList>{{}, {QStringLiteral("media"), QStringLiteral("others")}}) return 6;
     // Three alike: only the first shows.
     if (islandsLeftToOthers({others, others, others}) != QList<QStringList>{{}, others, others}) return 7;
+    // What comes and goes on one side and the doors in the corner overlap
+    // nowhere, the pinned note and the quick note's + included.
+    const QStringList live{QStringLiteral("media"), QStringLiteral("others"), QStringLiteral("pinned")};
+    const QStringList doors{QStringLiteral("note"), QStringLiteral("layouts"), QStringLiteral("desktop")};
+    if (islandsLeftToOthers({live, doors}) != QList<QStringList>{{}, {}}) return 8;
     return 0;
 }

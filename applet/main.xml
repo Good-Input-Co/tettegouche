@@ -126,7 +126,7 @@
       <default>start</default>
     </entry>
     <entry name="ambientShows" type="String">
-      <label>Which islands the widget shows: all, media alone, or others, every island but media</label>
+      <label>Which islands the widget shows: all; media alone; others, every island but media; live, what comes and goes and the notes that show there; or doors, Show desktop, Layouts and the quick note behind a chevron in the corner</label>
       <default>all</default>
     </entry>
     <entry name="ambientAlign" type="String">

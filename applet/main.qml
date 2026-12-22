@@ -32,24 +32,34 @@ PlasmoidItem {
     // How the dot is drawn: the pearl, or a host's magnifier mark in its place.
     readonly property bool magnifier: Plasmoid.configuration.pearlLook === "magnifier"
     readonly property bool launcherAtEnd: hasLauncher && launcherPlacement === "end" && !vertical
-    // Which islands this widget shows: every kind, media alone, or every
-    // kind but media.
+    // Which islands this widget shows: every kind, media alone, every kind
+    // but media, or, where a host keeps the doors in the screen's corner:
+    // "live", what comes and goes, with the notes that show there, and
+    // "doors", the doors themselves behind their chevron.
     readonly property string ambientShows: Plasmoid.configuration.ambientShows || "all"
     // The sorts of island the settings show here, and those of them left
     // to a Search before this one on the same panel: two widgets set alike
     // still show each island once.
     readonly property var islandsShown: {
         if (!showAmbient || vertical) return [];
-        const rest = ["others"];
-        if (Plasmoid.configuration.showQuickNote !== false) rest.push("note");
-        if (Plasmoid.configuration.showLayoutsIsland !== false) rest.push("layouts");
-        if (Plasmoid.configuration.showDesktopIsland !== false) rest.push("desktop");
+        const doors = [];
+        const pinned = [];
+        if (Plasmoid.configuration.showQuickNote !== false) {
+            doors.push("note");
+            pinned.push("pinned");
+        }
+        if (Plasmoid.configuration.showLayoutsIsland !== false) doors.push("layouts");
+        if (Plasmoid.configuration.showDesktopIsland !== false) doors.push("desktop");
+        if (ambientShows === "live") return ["media", "others"].concat(pinned);
+        if (ambientShows === "doors") return doors;
+        const rest = ["others"].concat(doors, pinned);
         return ambientShows === "media" ? ["media"] : ambientShows === "others" ? rest : ["media"].concat(rest);
     }
     onIslandsShownChanged: Plasmoid.islandsShown = islandsShown
     function leftToAnother(sort) { return Plasmoid.islandsLeft.indexOf(sort) >= 0; }
     function shows(activity) {
-        const sort = activity.kind === "media" || activity.kind === "note" || activity.kind === "layouts"
+        const sort = activity.kind === "note" && ambientShows === "live" ? "pinned"
+            : activity.kind === "media" || activity.kind === "note" || activity.kind === "layouts"
             || activity.kind === "desktop" ? activity.kind : "others";
         if (leftToAnother(sort)) return false;
         // The quick note's, Layouts' and Show desktop's islands, unless the
@@ -57,6 +67,9 @@ PlasmoidItem {
         if (activity.kind === "note" && Plasmoid.configuration.showQuickNote === false) return false;
         if (activity.kind === "layouts" && Plasmoid.configuration.showLayoutsIsland === false) return false;
         if (activity.kind === "desktop" && Plasmoid.configuration.showDesktopIsland === false) return false;
+        if (ambientShows === "live") return activity.kind !== "layouts" && activity.kind !== "desktop";
+        if (ambientShows === "doors") return activity.kind === "note" || activity.kind === "layouts"
+            || activity.kind === "desktop";
         if (ambientShows === "media") return activity.kind === "media";
         if (ambientShows === "others") return activity.kind !== "media";
         return true;
@@ -73,7 +86,10 @@ PlasmoidItem {
     // While this widget shows the quick note's island, folded notes are left
     // to it rather than to a dot over their window.
     readonly property bool showsNoteIsland: showAmbient && !vertical && ambientShows !== "media"
-        && Plasmoid.configuration.showQuickNote !== false && !leftToAnother("note")
+        && ambientShows !== "doors" && Plasmoid.configuration.showQuickNote !== false
+        && !leftToAnother(ambientShows === "live" ? "pinned" : "note")
+    // A host reads this to give the doors the screen's own corner.
+    readonly property bool standsInCorner: showAmbient && !vertical && ambientShows === "doors"
     onShowsNoteIslandChanged: Plasmoid.showNoteIsland(showsNoteIsland)
     property int responsiveMeasuredWidth: endpointWidth
     // Plasma's own word for a panel drawn black, which Shuffle's band gives
@@ -197,6 +213,9 @@ PlasmoidItem {
         onNaturalWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         onOccupiedWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         outlined: Plasmoid.configuration.islandOutline !== false
+        cornered: root.standsInCorner
+        doorless: root.ambientShows === "live"
+        outward: root.ambientShows === "live" && root.ambientAlign === "end"
         doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"
         spacing: Plasmoid.configuration.islandSpacing || 0
         opaque: root.bandOpaque
@@ -210,6 +229,39 @@ PlasmoidItem {
         onKindsChanged: if (root.island && root.island.kind !== "layouts" && root.island.kind !== "quickActions"
                             && root.island.kind !== "note"
                             && kinds.length === 0) root.island.dismiss()
+    }
+
+    // The corner's door under a slide, named above the band, where the finger
+    // choosing it does not cover the word.
+    PlasmaCore.Dialog {
+        id: doorName
+        type: PlasmaCore.Dialog.Tooltip
+        location: PlasmaCore.Types.Floating
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+        visualParent: ambient.corner.choice ? ambient.corner.itemFor(ambient.corner.choice) : null
+        visible: visualParent !== null && ambient.corner.sliding
+        mainItem: Item {
+            width: doorNameFace.width
+            height: doorNameFace.height + 8
+            Rectangle {
+                id: doorNameFace
+                width: doorNameText.implicitWidth + 28
+                height: 34
+                radius: height / 2
+                color: tone.keyFill
+                border.width: 1
+                border.color: tone.wash(0.12)
+                Text {
+                    id: doorNameText
+                    anchors.centerIn: parent
+                    text: ambient.corner.choiceName
+                    color: tone.text
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
     }
 
     // A slide from the dot: press it and move away from the dot's edge,
