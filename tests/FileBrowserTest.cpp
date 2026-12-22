@@ -736,15 +736,20 @@ private Q_SLOTS:
         QVERIFY(entryNamed(browser,QStringLiteral("folder")).value(QStringLiteral("thumbnail")).toString().isEmpty());
         QQuickView view; showPane(view,browser);
         QCOMPARE(view.status(),QQuickView::Ready);
+        // The size a thumbnail is drawn from, once it is ready. The tile is
+        // found again each time: KDE lists the folder again after files are
+        // written to it, and the grid then makes new tiles.
+        const auto shown=[&view](const QString &name) {
+            const auto *image=findItem(view.rootObject(),QStringLiteral("file-thumbnail-")+name);
+            return image && image->property("status").toInt()==1
+                ? QSizeF(image->property("implicitWidth").toReal(),image->property("implicitHeight").toReal()) : QSizeF();
+        };
         for (const auto &name : {QStringLiteral("photo.jpg"),QStringLiteral("clip.mp4"),odd}) {
-            QQuickItem *image=nullptr;
-            QTRY_VERIFY2((image=findItem(view.rootObject(),QStringLiteral("file-thumbnail-")+name)),qPrintable(name));
-            QTRY_COMPARE_WITH_TIMEOUT(image->property("status").toInt(),1,10000);
-            QVERIFY(image->property("implicitWidth").toReal()>0);
+            QTRY_VERIFY2_WITH_TIMEOUT(shown(name).width()>0,qPrintable(name),10000);
         }
         // The wide picture keeps its shape.
-        auto *image=findItem(view.rootObject(),QStringLiteral("file-thumbnail-")+odd);
-        const auto shape=image->property("implicitWidth").toReal()*2-image->property("implicitHeight").toReal()*3;
+        QSizeF size; QTRY_VERIFY((size=shown(odd)).width()>0);
+        const auto shape=size.width()*2-size.height()*3;
         QVERIFY2(std::abs(shape)<=3,qPrintable(QString::number(shape)));
         QTRY_COMPARE(FileThumbnails::running(),0);
     }
