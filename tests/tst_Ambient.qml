@@ -2141,6 +2141,63 @@ TestCase {
         tryCompare(surface.corner, "open", false, 5000);
     }
 
+    // A finger down for as long as a real tap leaves a pointer behind, which
+    // then goes; the doors stay all the same, long enough to tap one.
+    function test_the_corner_stays_after_a_tap_data() {
+        return [
+            {tag: "a touch", touch: true},
+            {tag: "a touch passed on as the mouse", touch: false},
+        ];
+    }
+    function test_the_corner_stays_after_a_tap(data) {
+        const surface = createCorner();
+        const invoked = spyOn(surface, "invokeRequested");
+        const drawers = spyOn(surface, "drawerRequested");
+        const touch = touchEvent(surface);
+        const tap = x => {
+            if (data.touch) touch.press(0, surface, x, 26).commit();
+            else mousePress(surface, x, 26);
+            wait(70);
+            if (data.touch) touch.release(0, surface, x, 26).commit();
+            else mouseRelease(surface, x, 26);
+            // The pointer it left goes.
+            if (!data.touch) mouseMove(testCase, 500, 150);
+        };
+        tap(385);
+        for (let i = 0; i < 12; ++i) {
+            wait(100);
+            verify(surface.corner.open, "still out after " + (i + 1) * 100 + " ms");
+        }
+        compare(invoked.count + drawers.count, 0);
+        tap(298);
+        compare(drawers.count, 1);
+        compare(drawers.signalArguments[0][0], "note");
+        if (data.touch) verify(!surface.corner.open);
+        else tryCompare(surface.corner, "open", false, 5000);
+        wait(400);
+        verify(!surface.corner.open);
+        tap(385);
+        wait(3000);
+        verify(surface.corner.open);
+        tryCompare(surface.corner, "open", false, 2000);
+    }
+
+    // The mouse taking over from a finger is a pointer again.
+    function test_the_mouse_after_a_tap_in_the_corner() {
+        const surface = createCorner();
+        const touch = touchEvent(surface);
+        touch.press(0, surface, 385, 26).commit();
+        wait(70);
+        touch.release(0, surface, 385, 26).commit();
+        wait(400);
+        verify(surface.corner.open);
+        mouseMove(surface, 360, 30);
+        mouseMove(surface, 340, 30);
+        verify(surface.corner.pointed);
+        mouseMove(surface, 100, 26);
+        tryCompare(surface.corner, "open", false, 1000);
+    }
+
     function test_the_corner_from_the_keys() {
         const surface = createCorner();
         const invoked = spyOn(surface, "invokeRequested");

@@ -38,6 +38,11 @@ Item {
     property bool sliding: false
     property string choice: ""
     readonly property string choiceName: choice ? surface.spoken(choice) : ""
+    // A touch leaves a pointer behind where it was, for a moment or until the
+    // mouse moves: it is no pointer over the doors, and its going hides nothing.
+    property bool touched: false
+    property point touchedAt
+    readonly property bool pointed: pointing.hovered && !touched
 
     visible: surface.cornered && doors.length > 0
     onDoorsChanged: {
@@ -86,13 +91,13 @@ Item {
     Timer {
         id: leaving
         interval: 280
-        onTriggered: if (!press.pressed && !pointing.hovered && !corner.keysInside()) corner.shut()
+        onTriggered: if (!resting.running && !press.pressed && !corner.pointed && !corner.keysInside()) corner.shut()
     }
     // A finger leaves nothing behind to say it is done looking.
     Timer {
         id: resting
         interval: 4000
-        onTriggered: if (!press.pressed && !pointing.hovered && !corner.keysInside()) corner.shut()
+        onTriggered: if (!press.pressed && !corner.pointed && !corner.keysInside()) corner.shut()
     }
     function keysInside() {
         for (let i = 0; i < repeater.count; ++i)
@@ -149,7 +154,7 @@ Item {
             objectName: "ambient-corner-" + modelData
             readonly property bool chosen: corner.choice === modelData
             readonly property bool lit: modelData === "desktop" && corner.surface.desktopShowing
-            readonly property bool under: pointing.hovered && !corner.sliding
+            readonly property bool under: corner.pointed && !corner.sliding
                 && corner.doorAt(pointing.point.position.x + press.x, corner.height / 2) === modelData
             readonly property bool main: chosen || (lit && corner.choice === "")
             width: index === 0 ? corner.edgeSlot : corner.slot
@@ -246,7 +251,20 @@ Item {
         HoverHandler {
             id: pointing
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+            property double since: 0
+            // The mouse itself, moved off where the touch was.
+            onPointChanged: {
+                if (!corner.touched || !hovered || press.pressed) return;
+                const at = point.scenePosition;
+                if (Math.abs(at.x - corner.touchedAt.x) + Math.abs(at.y - corner.touchedAt.y) < 3) return;
+                corner.touched = false;
+                resting.stop();
+                leaving.stop();
+                corner.show();
+            }
             onHoveredChanged: {
+                if (hovered) since = Date.now();
+                if (corner.touched) return;
                 if (hovered) {
                     leaving.stop();
                     corner.show();
@@ -257,10 +275,15 @@ Item {
         }
 
         function cornerX(x) { return x + press.x; }
+        function mark(mouse) { corner.touchedAt = mapToItem(null, mouse.x, mouse.y); }
         onPressed: mouse => {
             // In the very corner nothing but Show desktop can be meant.
             const flung = width - mouse.x <= 4 && height - mouse.y <= 4;
             finger = mouse.source !== Qt.MouseEventNotSynthesized;
+            // A touch passed on as a mouse's press says nothing of the finger,
+            // but no pointer was over the doors before it.
+            corner.touched = finger || !pointing.hovered || Date.now() - pointing.since < 60;
+            mark(mouse);
             seen = corner.open && (flung || Date.now() - corner.openedAt > 250);
             pressX = cornerX(mouse.x);
             corner.sliding = false;
@@ -271,6 +294,7 @@ Item {
         }
         onPositionChanged: mouse => {
             const x = cornerX(mouse.x);
+            mark(mouse);
             if (!corner.sliding && Math.abs(x - pressX) > Qt.styleHints.startDragDistance) {
                 hold.stop();
                 corner.sliding = true;
@@ -279,6 +303,7 @@ Item {
             if (corner.sliding) corner.choice = corner.doorAt(x, mouse.y);
         }
         onReleased: mouse => {
+            mark(mouse);
             const held = corner.open && !seen && !hold.running;
             hold.stop();
             const slid = corner.sliding;
@@ -290,7 +315,7 @@ Item {
             if (picked && finger || slid) corner.shut();
             else {
                 corner.show();
-                if (finger) resting.restart();
+                if (corner.touched) resting.restart();
                 else leaving.restart();
             }
         }
