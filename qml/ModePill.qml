@@ -70,6 +70,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
+                textFormat: Text.PlainText
                 text: pill.label
                 color: pill.light ? tone.mainText : pill.primaryText
                 font.pixelSize: pill.tall ? 15 : 14

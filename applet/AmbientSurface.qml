@@ -1060,12 +1060,14 @@ Item {
     }
 
     component Label: Text {
+        textFormat: Text.PlainText
         color: tone.text
         font.pixelSize: surface.labelSize
         elide: Text.ElideRight
         maximumLineCount: 1
     }
     component Detail: Label {
+        textFormat: Text.PlainText
         opacity: 0.66
         font.pixelSize: 11
     }
@@ -1192,6 +1194,7 @@ Item {
                 Label {
                     objectName: "ambient-media-title"
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: surface.mediaTitle
                     font.weight: Font.DemiBold
                 }
@@ -1272,6 +1275,7 @@ Item {
                 objectName: "ambient-media-time" + clock.tag
                 anchors.right: parent.right
                 visible: mediaIsland.has("time")
+                textFormat: Text.PlainText
                 text: surface.mediaTime
                 font.features: ({ "tnum": 1 })
             }
@@ -1318,6 +1322,7 @@ Item {
                 objectName: "ambient-transfer-progress"
                 anchors.centerIn: parent
                 visible: transferIsland.has("percent")
+                textFormat: Text.PlainText
                 text: surface.transferShown && surface.known(surface.transferShown.progress)
                     ? Math.round(Math.max(0, Math.min(1, Number(surface.transferShown.progress))) * 100) : ""
                 color: tone.text
@@ -1340,6 +1345,7 @@ Item {
                     objectName: "ambient-transfer-title"
                     width: parent.width
                     visible: transferIsland.has("name")
+                    textFormat: Text.PlainText
                     text: surface.transferName
                     font.weight: Font.DemiBold
                 }
@@ -1394,6 +1400,7 @@ Item {
                     objectName: "ambient-arrived-name"
                     width: parent.width
                     visible: arrivedIsland.has("name")
+                    textFormat: Text.PlainText
                     text: surface.endingName
                     font.weight: Font.DemiBold
                 }
@@ -1454,6 +1461,7 @@ Item {
                     objectName: "ambient-drive-name"
                     width: parent.width
                     visible: driveIsland.has("name")
+                    textFormat: Text.PlainText
                     text: surface.driveName
                     font.weight: Font.DemiBold
                 }
@@ -1493,6 +1501,7 @@ Item {
                 Behavior on scale { NumberAnimation { duration: surface.ms(90) } }
                 Label {
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: surface.openLabel
                     font.weight: Font.DemiBold
                 }
@@ -1537,6 +1546,7 @@ Item {
                 x: 6
                 width: screenWhoPiece.inner
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: surface.screenWho
             }
         }
@@ -1561,6 +1571,7 @@ Item {
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: surface.quietLabel
                     opacity: 0.66
                 }
@@ -1592,6 +1603,7 @@ Item {
                 Behavior on scale { NumberAnimation { duration: surface.ms(90) } }
                 Label {
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: surface.stopLabel
                     font.weight: Font.DemiBold
                 }
@@ -1640,6 +1652,7 @@ Item {
                     objectName: "ambient-waiting-name"
                     width: parent.width
                     visible: waitingIsland.has("name")
+                    textFormat: Text.PlainText
                     text: surface.waitingName
                     font.weight: Font.DemiBold
                 }
@@ -1690,6 +1703,7 @@ Item {
                     objectName: "ambient-core-name"
                     width: parent.width
                     visible: coreIsland.has("name")
+                    textFormat: Text.PlainText
                     text: surface.coreName
                     font.weight: Font.DemiBold
                 }
@@ -1728,6 +1742,7 @@ Item {
                 Behavior on scale { NumberAnimation { duration: surface.ms(90) } }
                 Label {
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: surface.neverLabel
                     font.pixelSize: 13
                     font.weight: Font.Medium
@@ -1918,6 +1933,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         visible: surface.windowNotes > 1
+                        textFormat: Text.PlainText
                         text: surface.windowNotes > 9 ? words.i18nc("more than nine notes", "9+") : surface.windowNotes
                         color: windowButton.light ? "#1A1A1A" : "#FFFFFF"
                         font.pixelSize: 11
@@ -1986,6 +2002,7 @@ Item {
                     x: 6 + surface.beadSize + 6
                     width: Math.max(0, parent.width - x - 6)
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: surface.pinnedTitle
                 }
                 Rectangle {
@@ -2174,6 +2191,7 @@ Item {
             color: tone.text
             Text {
                 anchors.centerIn: parent
+                textFormat: Text.PlainText
                 text: surface.bubbleCount
                 color: tone.textOnInk
                 font.pixelSize: parent.width > 16 ? 11 : 10

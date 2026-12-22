@@ -245,6 +245,7 @@ Item {
                     anchors.top: applicationName.bottom
                     anchors.topMargin: 1
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                     text: catalogDelegate.info.source || ""
                     color: launcher.secondaryText
                     font.pixelSize: 10
@@ -570,6 +571,7 @@ Item {
                     x: 10
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 6
+                    textFormat: Text.PlainText
                     text: line.kind === "section" ? launcher.applicationCatalog.item(line.modelData.row).name : ""
                     color: launcher.secondaryText
                     font.pixelSize: 14

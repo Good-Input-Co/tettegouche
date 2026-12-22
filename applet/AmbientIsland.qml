@@ -291,6 +291,7 @@ Window {
     // ---------------------------------------------------------------- pieces
 
     component Label: Text {
+        textFormat: Text.PlainText
         color: overlay.ink
         font.pixelSize: 13
         elide: Text.ElideRight
@@ -335,6 +336,7 @@ Window {
             Label {
                 id: cardName
                 objectName: cardTitle.objectName + "-name"
+                textFormat: Text.PlainText
                 text: cardTitle.name
                 font.pixelSize: 15
                 font.weight: Font.DemiBold
@@ -343,6 +345,7 @@ Window {
                 objectName: cardTitle.objectName + "-after"
                 anchors.baseline: cardName.baseline
                 visible: text !== ""
+                textFormat: Text.PlainText
                 text: cardTitle.after
                 opacity: 0.66
             }
@@ -439,6 +442,7 @@ Window {
         Text {
             id: pillText
             anchors.centerIn: parent
+            textFormat: Text.PlainText
             text: pill.label
             color: pill.filled ? tone.mainText : overlay.ink
             font.pixelSize: 13
@@ -612,6 +616,7 @@ Window {
         Text {
             anchors.centerIn: parent
             visible: progressMark.known && progressMark.showNumber
+            textFormat: Text.PlainText
             text: progressMark.known ? Math.round(Number(progressMark.activity.progress) * 100) : ""
             color: overlay.ink
             font.pixelSize: 11
@@ -761,6 +766,7 @@ Window {
                             spacing: 2
                             Label {
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: overlay.activity ? overlay.activity.title || overlay.activity.source || words.i18n("Media") : ""
                                 font.pixelSize: 17
                                 font.weight: Font.DemiBold
@@ -768,6 +774,7 @@ Window {
                             Label {
                                 width: parent.width
                                 visible: text.length > 0
+                                textFormat: Text.PlainText
                                 text: overlay.activity ? [overlay.activity.artist, overlay.activity.album]
                                     .filter(Boolean).join(" · ") : ""
                                 font.pixelSize: 14
@@ -787,6 +794,7 @@ Window {
                             id: elapsedLabel
                             anchors.verticalCenter: parent.verticalCenter
                             width: 40
+                            textFormat: Text.PlainText
                             text: overlay.surface ? overlay.surface.formatTime(seek.positionUs) : ""
                             font.pixelSize: 11
                             opacity: 0.66
@@ -797,6 +805,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 40
                             horizontalAlignment: Text.AlignRight
+                            textFormat: Text.PlainText
                             text: overlay.surface ? "−" + overlay.surface.formatTime(Math.max(0, seek.lengthUs - seek.positionUs)) : ""
                             font.pixelSize: 11
                             opacity: 0.66
@@ -902,6 +911,7 @@ Window {
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: content.width - 30 - 44
+                                    textFormat: Text.PlainText
                                     text: [other.modelData.source, other.modelData.title,
                                         other.playing ? words.i18n("playing") : words.i18n("paused")]
                                         .filter(Boolean).join(" · ")
@@ -1051,6 +1061,7 @@ Window {
                             Label {
                                 objectName: "ambient-island-core-line"
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: overlay.question ? overlay.question.line || overlay.question.title || "" : ""
                                 font.pixelSize: 15
                                 font.weight: Font.DemiBold
@@ -1061,6 +1072,7 @@ Window {
                                 objectName: "ambient-island-core-detail"
                                 width: parent.width
                                 visible: text.length > 0
+                                textFormat: Text.PlainText
                                 text: overlay.question ? overlay.question.detail || "" : ""
                                 opacity: 0.66
                                 wrapMode: Text.Wrap
@@ -1112,6 +1124,7 @@ Window {
                         objectName: "ambient-island-quick-actions-none"
                         width: parent.width
                         visible: overlay.quickExamples.length === 0
+                        textFormat: Text.PlainText
                         text: words.i18n("Every quick action is turned off in Search's settings.")
                         opacity: 0.66
                         wrapMode: Text.Wrap
@@ -1149,6 +1162,7 @@ Window {
                                     spacing: 2
                                     Label {
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: example.modelData.title
                                         font.pixelSize: 15
                                         elide: Text.ElideRight
@@ -1157,6 +1171,7 @@ Window {
                                         id: exampleTyped
                                         objectName: example.objectName + "-typed"
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: words.i18nc("@info what to type, in quotation marks", "“%1”", example.modelData.typed)
                                         opacity: 0.66
                                         wrapMode: Text.Wrap
@@ -1203,6 +1218,7 @@ Window {
                         objectName: "ambient-island-layouts-none"
                         width: parent.width
                         visible: overlay.savedLayouts.length === 0
+                        textFormat: Text.PlainText
                         text: overlay.layoutsAway > 0
                             ? words.i18np("Your layout needs a display that isn't connected. It comes back when the display does.",
                                           "Your %1 layouts need a display that isn't connected. They come back when the display does.",
@@ -1257,6 +1273,7 @@ Window {
                                     Label {
                                         objectName: "ambient-island-layout-name-" + saved.modelData.id
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: saved.modelData.name
                                         font.pixelSize: 15
                                         elide: Text.ElideRight
@@ -1278,6 +1295,7 @@ Window {
                                             objectName: "ambient-island-layout-apps-" + saved.modelData.id
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: Math.max(0, parent.width - x)
+                                            textFormat: Text.PlainText
                                             text: overlay.appsLine(saved.modelData.groups || [])
                                             font.pixelSize: 12
                                             opacity: 0.66
@@ -1356,6 +1374,7 @@ Window {
                         width: parent.width
                         Label {
                             id: formTitle
+                            textFormat: Text.PlainText
                             text: words.i18n("Save this layout")
                             font.pixelSize: 15
                             font.weight: Font.DemiBold
@@ -1364,6 +1383,7 @@ Window {
                             objectName: "ambient-island-layout-form-where"
                             anchors.baseline: formTitle.baseline
                             width: parent.width - formTitle.width
+                            textFormat: Text.PlainText
                             text: overlay.workspaceName.length > 0
                                 ? words.i18nc("@title after Save this layout, a workspace's name", " · what's open on %1", overlay.workspaceName)
                                 : words.i18nc("@title after Save this layout", " · what's open")
@@ -1403,6 +1423,7 @@ Window {
                             anchors.left: layoutName.left
                             anchors.verticalCenter: parent.verticalCenter
                             visible: layoutName.text.length === 0
+                            textFormat: Text.PlainText
                             text: words.i18n("Name it, such as Coding")
                             font.pixelSize: 15
                             opacity: 0.45
@@ -1412,6 +1433,7 @@ Window {
                         objectName: "ambient-island-layout-form-empty"
                         width: parent.width
                         visible: overlay.keptGroups.length === 0
+                        textFormat: Text.PlainText
                         text: overlay.currentRead ? words.i18n("Nothing open here to save. Arrange your apps, then come back.")
                             : words.i18n("Looking at what's open…")
                         opacity: 0.66
@@ -1442,12 +1464,14 @@ Window {
                                     Label {
                                         objectName: "ambient-island-layout-group-title-" + kept.index
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: kept.modelData.stack ? words.i18nc("@info apps together in one Stack", "Stack") : kept.names[0] || ""
                                         font.pixelSize: 15
                                     }
                                     Label {
                                         objectName: "ambient-island-layout-group-line-" + kept.index
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: kept.modelData.stack ? kept.names.join(words.i18nc("@info between apps in a Stack", ", "))
                                             : kept.modelData.pane ? words.i18nc("@info an app in a pane beside others", "Side by side")
                                             : words.i18nc("@info an app not in a Stack", "On its own")
@@ -1547,6 +1571,7 @@ Window {
                                 }
                                 Text {
                                     visible: notePad.text.length === 0
+                                    textFormat: Text.PlainText
                                     text: words.i18n("Write it down…")
                                     color: "#73000000"
                                     font: notePad.font
@@ -1902,12 +1927,14 @@ Window {
                                     width: row.width - 50 - (pauseButton.visible ? 54 : 0) - (cancelButton.visible ? 54 : 0)
                                     Label {
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: overlay.surface ? overlay.surface.transferTitle(row.modelData) : ""
                                         font.pixelSize: 14
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: row.suspended ? words.i18n("Paused")
                                             : overlay.surface && overlay.surface.ended(row.modelData) ? row.modelData.description || ""
                                             : overlay.surface ? overlay.surface.transferBytes(row.modelData) || overlay.surface.percentage(row.modelData) : ""

@@ -10,6 +10,7 @@ import QtQuick
 // smaller until it fits, rather than splitting it.
 Text {
     id: name
+    textFormat: Text.PlainText
     // The size a name has when every word fits.
     property real naturalSize: 12
     // The smallest it may become; below that the word is cut short.

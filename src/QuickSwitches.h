@@ -16,6 +16,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QObject>
+#include <QPointer>
 #include <QProcess>
 #include <QStandardPaths>
 #include <notificationmanager/settings.h>
@@ -65,8 +66,16 @@ public:
         connect(&m_manager, &BluezQt::Manager::bluetoothBlockedChanged, this, &QuickSwitches::changed);
         connect(&m_manager, &BluezQt::Manager::bluetoothOperationalChanged, this, &QuickSwitches::changed);
         auto *job = m_manager.init();
+        m_init = job;
         connect(job, &BluezQt::InitManagerJob::result, this, &QuickSwitches::changed);
         job->start();
+    }
+    // Bluetooth still answering as this goes away reports its result while the
+    // manager is being taken apart; whoever heard of it would read what is left.
+    ~QuickSwitches() override
+    {
+        if (m_init) m_init->disconnect(this);
+        m_manager.disconnect(this);
     }
 
     bool bluetoothThere() const { return !m_manager.adapters().isEmpty() || m_manager.isBluetoothBlocked(); }
@@ -255,6 +264,7 @@ private:
 
     NotificationManager::Settings m_settings;
     BluezQt::Manager m_manager;
+    QPointer<BluezQt::InitManagerJob> m_init;
     QString m_undoKind;
     QDateTime m_quietBefore;
     bool m_bluetoothBefore = false;
