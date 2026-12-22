@@ -779,6 +779,77 @@ private Q_SLOTS:
         peer.unregisterService(name); peer.unregisterObject(path);
         QDBusConnection::disconnectFromBus(QStringLiteral("fake-preview"));
     }
+    // A Netflix visit replayed as a recorded readout of Output's player
+    // showed it, with what Output names. Output
+    // used to name the home page's trailer from its title art, with Netflix
+    // as the artist, and a named video is never a preview: that is why the
+    // island kept coming up. Output now names nothing outside the player.
+    void mprisNetflixVisitReplayed() {
+        const auto bus = QDBusConnection::sessionBus();
+        auto peer = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fake-netflix"));
+        const QString name = QStringLiteral("org.mpris.MediaPlayer2.firefox.instance_1_776");
+        const QString path = QStringLiteral("/org/mpris/MediaPlayer2");
+        FakePlayer player;
+        // As recorded: the trailer on the home page, playing with sound.
+        player.metadata={{QStringLiteral("xesam:title"),QStringLiteral("Home - Netflix")},
+            {QStringLiteral("xesam:artist"),QStringList{QString()}},{QStringLiteral("xesam:album"),QString()},
+            {QStringLiteral("xesam:url"),QStringLiteral("https://www.netflix.com/browse")},
+            {QStringLiteral("mpris:length"),qlonglong(60000000)}};
+        QVERIFY(peer.registerObject(path,&player,QDBusConnection::ExportAllProperties|QDBusConnection::ExportAllSlots));
+        QVERIFY(peer.registerService(name));
+        MprisActivityProvider provider(bus);
+        auto update = [&](const QVariantMap &properties) {
+            auto signal=QDBusMessage::createSignal(path,QStringLiteral("org.freedesktop.DBus.Properties"),QStringLiteral("PropertiesChanged"));
+            signal.setArguments({QStringLiteral("org.mpris.MediaPlayer2.Player"),properties,QStringList{}});
+            QVERIFY(peer.send(signal));
+        };
+        QTest::qWait(300);
+        QVERIFY(provider.activities().isEmpty());
+        // A hover preview: 30 s, still the home page's address.
+        player.metadata[QStringLiteral("mpris:length")]=qlonglong(30000000);
+        update({{QStringLiteral("Metadata"),player.metadata}});
+        QTest::qWait(300);
+        QVERIFY(provider.activities().isEmpty());
+        // The same trailer as Output 0.1.1 named it: shown. The island cannot
+        // tell this from a show; only not naming it keeps it out.
+        player.metadata[QStringLiteral("xesam:title")]=QStringLiteral("Arcane");
+        player.metadata[QStringLiteral("xesam:artist")]=QStringList{QStringLiteral("Netflix")};
+        player.metadata[QStringLiteral("mpris:artUrl")]=QStringLiteral("https://occ.nflxso.net/arcane-title.png");
+        update({{QStringLiteral("Metadata"),player.metadata}});
+        QTRY_COMPARE(provider.activities().size(),1);
+        // Back as Output now leaves it: gone.
+        player.metadata[QStringLiteral("xesam:title")]=QStringLiteral("Home - Netflix");
+        player.metadata[QStringLiteral("xesam:artist")]=QStringList{QString()};
+        player.metadata.remove(QStringLiteral("mpris:artUrl"));
+        update({{QStringLiteral("Metadata"),player.metadata}});
+        QTRY_VERIFY(provider.activities().isEmpty());
+        // A show started from the home page, named by Output, Netflix's odd
+        // 30 s length, and the address the readout kept: shown, by its name.
+        player.metadata[QStringLiteral("xesam:title")]=QStringLiteral("Finally Got the Name Right");
+        player.metadata[QStringLiteral("xesam:artist")]=QStringList{QStringLiteral("Arcane")};
+        player.metadata[QStringLiteral("xesam:album")]=QStringLiteral("S2:E3");
+        update({{QStringLiteral("Metadata"),player.metadata}});
+        QTRY_COMPARE(provider.activities().size(),1);
+        const auto row = provider.activities().first().toMap();
+        QCOMPARE(row.value(QStringLiteral("title")).toString(),QStringLiteral("Finally Got the Name Right"));
+        QCOMPARE(row.value(QStringLiteral("artist")).toString(),QStringLiteral("Arcane"));
+        // The same show unnamed (Output's naming turned off) on its watch
+        // page: still shown.
+        player.metadata[QStringLiteral("xesam:title")]=QStringLiteral("Netflix");
+        player.metadata[QStringLiteral("xesam:artist")]=QStringList{QString()};
+        player.metadata[QStringLiteral("xesam:album")]=QString();
+        player.metadata[QStringLiteral("xesam:url")]=QStringLiteral("https://www.netflix.com/watch/81991076?trackId=264152078");
+        update({{QStringLiteral("Metadata"),player.metadata}});
+        QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("Netflix"));
+        // Back on the home page, its trailer, which Output takes the name from.
+        player.metadata[QStringLiteral("xesam:title")]=QStringLiteral("Home - Netflix");
+        player.metadata[QStringLiteral("xesam:url")]=QStringLiteral("https://www.netflix.com/browse");
+        player.metadata[QStringLiteral("mpris:length")]=qlonglong(60000000);
+        update({{QStringLiteral("Metadata"),player.metadata}});
+        QTRY_VERIFY(provider.activities().isEmpty());
+        peer.unregisterService(name); peer.unregisterObject(path);
+        QDBusConnection::disconnectFromBus(QStringLiteral("fake-netflix"));
+    }
 
     void setAsideLasts() {
         QTemporaryDir downloads;
