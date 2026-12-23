@@ -428,6 +428,7 @@ PlasmoidItem {
             start: Plasmoid.screenRect(from),
             sideLeft: side.x,
             sideRight: side.x + side.width,
+            sideTop: side.y,
         });
         if (!opened) return;
         // Held from the start, so a surface that fails to open is closed

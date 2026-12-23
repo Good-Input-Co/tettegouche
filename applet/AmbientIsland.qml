@@ -29,6 +29,7 @@ Window {
     property rect start: Qt.rect(0, 0, 44, 44)
     property real sideLeft: 0
     property real sideRight: width
+    property real sideTop: start.y
     property bool expanded: false
     signal closed()
 
@@ -47,8 +48,9 @@ Window {
     // as a panel tucked away under another surface does, is taken as ending
     // at the display's edge, so the card's foot stays on it.
     readonly property real bandFoot: Math.min(start.y + start.height, height)
-    // Every card, Layouts' too, drops out of the island it grew from.
-    readonly property real cardFoot: bandFoot
+    // A card drops out of the island it grew from. Layouts is a sheet to
+    // choose from, and stands as far above the band as the dock's sheets do.
+    readonly property real cardFoot: kind === "layouts" ? Math.min(sideTop, height) - 8 : bandFoot
     readonly property real openRoom: Math.max(120, cardFoot - 8)
     readonly property real openHeight: Math.min(content.implicitHeight + 36, openRoom)
     readonly property real openX: Math.max(8, Math.min(width - 8 - openWidth,
@@ -1233,8 +1235,9 @@ Window {
                         spacing: 8
                         Repeater {
                             model: overlay.savedLayouts
-                            // One line each: the layout's picture, its name
-                            // with its apps by icon and name, and Open.
+                            // One line each: the layout's picture, which
+                            // shows its apps' icons, its name with its apps
+                            // by name, and Open.
                             delegate: Rectangle {
                                 id: saved
                                 required property var modelData
@@ -1278,29 +1281,14 @@ Window {
                                         font.pixelSize: 15
                                         elide: Text.ElideRight
                                     }
-                                    Row {
+                                    Label {
+                                        objectName: "ambient-island-layout-apps-" + saved.modelData.id
                                         width: parent.width
-                                        spacing: 4
-                                        Repeater {
-                                            model: (saved.modelData.groups || []).slice(0, 4)
-                                            delegate: Kirigami.Icon {
-                                                required property var modelData
-                                                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                                                width: 16
-                                                height: 16
-                                                source: modelData.icons && modelData.icons[0] ? modelData.icons[0] : "application-x-executable"
-                                            }
-                                        }
-                                        Label {
-                                            objectName: "ambient-island-layout-apps-" + saved.modelData.id
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: Math.max(0, parent.width - x)
-                                            textFormat: Text.PlainText
-                                            text: overlay.appsLine(saved.modelData.groups || [])
-                                            font.pixelSize: 12
-                                            opacity: 0.66
-                                            elide: Text.ElideRight
-                                        }
+                                        textFormat: Text.PlainText
+                                        text: overlay.appsLine(saved.modelData.groups || [])
+                                        font.pixelSize: 12
+                                        opacity: 0.66
+                                        elide: Text.ElideRight
                                     }
                                     // Chosen: Pin to dock, where Shuffle's
                                     // dock is there, then Remove.

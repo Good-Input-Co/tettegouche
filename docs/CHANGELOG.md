@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Layouts names each layout's apps without repeating their icons, and its card
+  stands a little above the panel instead of on the screen's edge.
 - Sliding from the launcher dot to Apps, Files or Ask opens it in a window of
   its own instead of a full-screen Search, and brings its window forward where
   it is open already. A tap on the dot still opens Search.

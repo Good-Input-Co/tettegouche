@@ -1077,8 +1077,14 @@ TestCase {
         compare(findChild(opened.contentItem, "ambient-island-layout-apps-1").text,
                 "Stack of Ghostty, Claude · Zen · Stack of Mail, Notes, Files");
         verify(findChild(opened.contentItem, "ambient-island-layout-1").height <= 64);
-        // It drops out of its island, as every island's card does.
-        verify(Math.abs(opened.openY + opened.openHeight - (540 + 44)) < 1);
+        // The apps' names start under the layout's, with no icons before
+        // them: the picture has those.
+        const apps = findChild(opened.contentItem, "ambient-island-layout-apps-1");
+        const named = findChild(opened.contentItem, "ambient-island-layout-name-1");
+        compare(apps.mapToItem(null, 0, 0).x, named.mapToItem(null, 0, 0).x);
+        compare(apps.width, named.width);
+        // It stands 8 above the band, as the dock's sheets do.
+        verify(Math.abs(opened.openY + opened.openHeight - (540 - 8)) < 1);
         const first = findChild(opened.contentItem, "ambient-island-layout-open-1");
         const second = findChild(opened.contentItem, "ambient-island-layout-open-2");
         compare(first.label, "Open");
@@ -1114,7 +1120,7 @@ TestCase {
         verify(opened !== null);
         opened.show();
         tryVerify(() => opened.expanded);
-        verify(opened.openY + opened.openHeight <= opened.height);
+        verify(opened.openY + opened.openHeight <= opened.height - 8);
     }
 
     // A layout kept with its place is drawn as its displays, each window
