@@ -98,6 +98,8 @@ add_library(tettegouche-launcher STATIC
     src/OmniResults.h
     src/ApplicationCatalog.cpp
     src/ApplicationCatalog.h
+    src/DockFolderLook.cpp
+    src/DockFolderLook.h
     src/RecentUse.cpp
     src/SavedSites.cpp
     src/SavedSites.h
@@ -155,7 +157,7 @@ qt_add_executable(tettegouche
 qt_add_resources(tettegouche "tettegouche_qml"
     PREFIX "/"
     FILES qml/Launcher.qml qml/SearchField.qml qml/ModeRow.qml qml/DotMark.qml qml/RecentRow.qml qml/SavedFavorites.qml qml/SavedPills.qml qml/PageDots.qml qml/SavedShelves.qml qml/SavedSiteFace.qml qml/HelpersRow.qml
-        qml/SearchResults.qml qml/QuickActionRow.qml qml/AppsGrid.qml qml/FilesPane.qml qml/NotesPane.qml qml/PeoplePane.qml qml/ModePill.qml qml/SuiteIcon.qml
+        qml/SearchResults.qml qml/QuickActionRow.qml qml/AppsGrid.qml qml/AppsFolder.qml qml/FilesPane.qml qml/NotesPane.qml qml/PeoplePane.qml qml/ModePill.qml qml/SuiteIcon.qml
         qml/WindowActions.qml qml/FilesWindow.qml qml/AppsWindow.qml
         qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml
         qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
@@ -216,15 +218,18 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/zap.svg
         assets/icons/lucide/chevron-up.svg
         assets/icons/lucide/wrench.svg
-        assets/folders/paper-code.svg
-        assets/folders/paper-games.svg
-        assets/folders/paper-graphics.svg
-        assets/folders/paper-internet.svg
-        assets/folders/paper-media.svg
-        assets/folders/paper-office.svg
-        assets/folders/paper-plain.svg
-        assets/folders/paper-system.svg
-        assets/folders/paper-tools.svg
+        assets/icons/lucide/gamepad-2.svg
+        assets/icons/lucide/code.svg
+        assets/icons/lucide/file-text.svg
+        assets/icons/lucide/palette.svg
+        assets/icons/lucide/gamepad-2-ink.svg
+        assets/icons/lucide/play-ink.svg
+        assets/icons/lucide/code-ink.svg
+        assets/icons/lucide/file-text-ink.svg
+        assets/icons/lucide/palette-ink.svg
+        assets/icons/lucide/globe-ink.svg
+        assets/icons/lucide/settings-ink.svg
+        assets/icons/lucide/wrench-ink.svg
 )
 target_link_libraries(tettegouche PRIVATE
     tettegouche-core
@@ -368,9 +373,10 @@ if(BUILD_TESTING)
     add_test(NAME files-sealed-test COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/verify-files-sealed.sh $<TARGET_FILE:file-browser-test>)
     set_tests_properties(files-sealed-test PROPERTIES TIMEOUT 150)
     qt_add_executable(application-catalog-test tests/ApplicationCatalogTest.cpp
-        src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/UseRecord.h)
+        src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/DockFolderLook.cpp src/DockFolderLook.h
+        src/UseRecord.h)
     target_include_directories(application-catalog-test PRIVATE src)
-    target_link_libraries(application-catalog-test PRIVATE KF6::CoreAddons KF6::KIOGui KF6::Service KF6::I18n AppStreamQt Qt6::DBus Qt6::Test)
+    target_link_libraries(application-catalog-test PRIVATE KF6::ConfigCore KF6::CoreAddons KF6::KIOGui KF6::Service KF6::I18n AppStreamQt Qt6::DBus Qt6::Test)
     target_compile_definitions(application-catalog-test PRIVATE TRANSLATION_DOMAIN="tettegouche")
     add_test(NAME application-catalog-test COMMAND application-catalog-test)
     qt_add_executable(launcher-controller-test tests/LauncherControllerTest.cpp)

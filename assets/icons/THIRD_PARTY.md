@@ -7,6 +7,7 @@ icons retain their MIT notice. The complete upstream notice is in
 replaced by this subset.
 
 Vendored SVG roots set `color="#F8F8FF"` (Ghost White) so Qt resolves the upstream `currentColor` strokes consistently; path geometry is unchanged.
+The files ending `-ink` are the same glyphs in `#141414`, for the white front of a folder in Apps.
 
 The panel widget's magnifier look draws Lucide's `search` geometry in
 `applet/main.qml` rather than from a file, under the same notice.

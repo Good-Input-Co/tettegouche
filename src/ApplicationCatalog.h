@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "DockFolderLook.h"
 #include "UseRecord.h"
 
 #include <KService>
@@ -39,10 +40,8 @@ class ApplicationCatalog final : public QAbstractListModel
     Q_PROPERTY(bool softwareReady READ softwareReady NOTIFY softwareReadyChanged)
     // Whether any folder is drawn, so the sheet can offer one to put in.
     Q_PROPERTY(int folderCount READ folderCount NOTIFY foldersChanged)
-    // The looks a folder can be drawn in, each a paper folder of a kind:
-    // games, media, code, office, graphics, internet, system, tools, and
-    // plain for applications of any kind.
-    Q_PROPERTY(QStringList folderKinds READ folderKinds CONSTANT)
+    // How Shuffle's dock draws its folders, which Apps follows.
+    Q_PROPERTY(DockFolderLook *dockLook READ dockLook CONSTANT)
 
 public:
     enum Role {
@@ -61,8 +60,9 @@ public:
         OpenRole,
         // How many applications a folder's row holds.
         SizeRole,
-        // The look a folder's row is drawn in, one of folderKinds: the one
-        // chosen for it, else the kind its applications share, else plain.
+        // The kind a folder is: games, media, code, office, graphics,
+        // internet, system or tools, the one its applications share, else
+        // plain. A folder kept with a kind of its own keeps it.
         FolderKindRole,
         // Where an application came from, "Flatpak" or "System package",
         // only while another application shown has the same name; empty
@@ -196,10 +196,7 @@ public:
     Q_INVOKABLE void renameFolder(const QString &folderId, const QString &name);
     // Ends a folder; its applications go back to Apps.
     Q_INVOKABLE void removeFolder(const QString &folderId);
-    // Draws a folder in one of folderKinds from now on, whatever its
-    // applications are.
-    Q_INVOKABLE void setFolderKind(const QString &folderId, const QString &kind);
-    [[nodiscard]] static QStringList folderKinds();
+    [[nodiscard]] DockFolderLook *dockLook() const { return m_dockLook; }
     // A folder's applications' desktop files, as a drop elsewhere takes them.
     [[nodiscard]] QList<QUrl> folderUrls(int row) const;
 
@@ -247,8 +244,8 @@ private:
         QString id;
         QString name;
         QStringList applications;
-        // The look chosen for it; empty draws the kind its applications
-        // share.
+        // The kind it was kept with; empty where it is the one its
+        // applications share.
         QString kind;
     };
 
@@ -297,11 +294,13 @@ private:
     // index into the shared kinds, or -1.
     [[nodiscard]] int sharedKind(const QStringList &applicationIds) const;
     // The look a folder is drawn in.
-    [[nodiscard]] QString folderLook(const Folder &folder) const;
+    [[nodiscard]] QString folderKind(const Folder &folder) const;
+    [[nodiscard]] static bool isFolderKind(const QString &kind);
     [[nodiscard]] const Entry *entryAt(int row) const;
     [[nodiscard]] QString softwareId(const Entry &entry) const;
 
     QVector<Entry> m_entries;
+    DockFolderLook *m_dockLook;
     // Names, case folded, that more than one shown application has.
     QSet<QString> m_sharedNames;
     QVector<Row> m_visibleRows;
