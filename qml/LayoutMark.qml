@@ -4,9 +4,9 @@ import org.kde.kirigami as Kirigami
 
 // A saved layout as a row's icon: the map the Layouts card draws, by its
 // shapes alone, since its applications' icons can't be told apart this small.
-// Each display it stood on is an outline with its windows in it, left to
-// right; a layout kept without places is one display with a column for each
-// group.
+// Each display it stood on is an outline with the windows seen there in it,
+// left to right, or, where none was in view, a column for each group kept
+// there; a layout kept without places is one display of such columns.
 Item {
     id: mark
 
@@ -20,19 +20,32 @@ Item {
             let on = displays.find(d => d.name === g.display);
             if (!on) {
                 on = { name: g.display, x: Number(g.displayX) || 0, y: Number(g.displayY) || 0,
-                       w: g.displayWidth, h: g.displayHeight, windows: [] };
+                       w: g.displayWidth, h: g.displayHeight, kept: 0, windows: [] };
                 displays.push(on);
             }
-            if (g.shown && g.pictureWidth > 0 && g.pictureHeight > 0)
-                on.windows.push({ x: g.pictureX, y: g.pictureY, w: g.pictureWidth, h: g.pictureHeight });
+            ++on.kept;
+            const seen = inView(g);
+            if (seen) on.windows.push(seen);
         }
+        for (const d of displays) if (d.windows.length === 0) d.windows = columnsOf(d.kept);
         return displays.length > 0 ? displays : columns();
     }
-    function columns() {
-        const count = Math.max(1, Math.min(4, groups.length));
+    // The part of a group's window within its display. A row of windows can
+    // run past the display's edge, and what lies there was not seen.
+    function inView(g) {
+        if (!g.shown || !(g.pictureWidth > 0) || !(g.pictureHeight > 0)) return null;
+        const x = Math.max(0, g.pictureX), y = Math.max(0, g.pictureY);
+        const w = Math.min(1, g.pictureX + g.pictureWidth) - x, h = Math.min(1, g.pictureY + g.pictureHeight) - y;
+        return w > 0.02 && h > 0.02 ? { x: x, y: y, w: w, h: h } : null;
+    }
+    function columnsOf(kept) {
+        const count = Math.max(1, Math.min(4, kept));
         const windows = [];
         for (let i = 0; i < count; ++i) windows.push({ x: i / count, y: 0, w: 1 / count, h: 1 });
-        return [{ name: "", x: 0, y: 0, w: 1280, h: 800, windows: windows }];
+        return windows;
+    }
+    function columns() {
+        return [{ name: "", x: 0, y: 0, w: 1280, h: 800, windows: columnsOf(groups.length) }];
     }
     readonly property real deskLeft: Math.min(...desk.map(d => d.x))
     readonly property real deskTop: Math.min(...desk.map(d => d.y))

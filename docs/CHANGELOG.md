@@ -12,6 +12,8 @@ history carries the implementation detail.
   stands a little above the panel instead of on the screen's edge.
 - A saved layout among Search's results shows its own small map in place of a
   grid of dots, and Layouts shows its mark.
+- A saved layout's map stays on its displays when a row of windows ran past the
+  edge, and is never empty.
 - Sliding from the launcher dot to Apps, Files, Notes or Ask opens it in a
   window of its own instead of a full-screen Search, and brings its window
   forward where it is open already. With cards, a new one stands beside the card

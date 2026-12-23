@@ -1674,14 +1674,19 @@ TestCase {
         findChild(launcher, "search-query").text = "daily"
         results.layoutOf = {0: [at(0, 0, 0.66, 1), at(0.66, 0, 0.34, 0.4), at(0.66, 0.4, 0.34, 0.6)],
                             1: [{names: ["Mail"]}, {names: ["Notes"]}],
-                            2: [at(0, 0, 0.5, 1), at(0.5, 0, 0.5, 1), beside]}
+                            2: [at(0, 0, 0.5, 1), at(0.5, 0, 0.5, 1), beside],
+                            4: [Object.assign(at(0, 0, 1, 1), {shown: false}), at(2.8, 0, 0.5, 1)],
+                            5: [at(0, 0, 0.5, 1), at(0.5, 0, 0.8, 1), at(1.4, 0, 0.5, 1)]}
         results.layoutsRow = 3
         results.append({display: "Open your Daily layout", decoration: "view-grid", subtext: "Claude · Ghostty · Spotify"})
         results.append({display: "Open your Daily mail layout", decoration: "view-grid", subtext: "Mail · Notes"})
         results.append({display: "Open your Daily desk layout", decoration: "view-grid", subtext: "Claude · Zen · Files"})
         results.append({display: "Layouts", decoration: "view-grid", subtext: "3 saved"})
+        // None of its windows in view, and a row of them past the edge.
+        results.append({display: "Open your Daily calls layout", decoration: "view-grid", subtext: "Ghostty · KCalc"})
+        results.append({display: "Open your Daily row layout", decoration: "view-grid", subtext: "Zen · Mail · Files"})
         results.append({display: "daily.mp3", decoration: "audio-x-generic", subtext: "Music"})
-        tryVerify(() => findChild(launcher, "result-4") !== null)
+        tryVerify(() => findChild(launcher, "result-6") !== null)
         const parts = (item, name) => {
             let found = item.objectName === name ? [item] : []
             for (const child of item.children) found = found.concat(parts(child, name))
@@ -1690,7 +1695,7 @@ TestCase {
         const mark = row => findChild(launcher, "result-layout-" + row)
         findChild(launcher, "search-result-list").currentIndex = 0
         tryVerify(() => findChild(launcher, "result-key-0").shown)
-        for (const [row, windows, displays] of [[0, 3, 1], [1, 2, 1], [2, 3, 2]]) {
+        for (const [row, windows, displays] of [[0, 3, 1], [1, 2, 1], [2, 3, 2], [4, 2, 1], [5, 2, 1]]) {
             verify(mark(row).visible)
             verify(!findChild(launcher, "result-icon-" + row).visible)
             compare(mark(row).width, 32)
@@ -1710,8 +1715,8 @@ TestCase {
         verify(upper.y + upper.height < lower.y)
         verify(findChild(launcher, "result-glyph-3").visible)
         verify(!mark(3).visible && !findChild(launcher, "result-icon-3").visible)
-        verify(findChild(launcher, "result-icon-4").visible)
-        verify(!mark(4).visible && !findChild(launcher, "result-glyph-4").visible)
+        verify(findChild(launcher, "result-icon-6").visible)
+        verify(!mark(6).visible && !findChild(launcher, "result-glyph-6").visible)
         results.layoutOf = {}
         results.layoutsRow = -1
         results.clear()

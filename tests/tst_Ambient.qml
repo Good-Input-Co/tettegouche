@@ -1189,6 +1189,25 @@ TestCase {
         compare(findChild(opened.contentItem, "ambient-island-layout-apps-5").text, "Settings · Ferrite");
     }
 
+    // A row of windows that runs past a display is drawn as far as its edge;
+    // with none in view, the display has a column for each group.
+    function test_a_layout_picture_stays_on_its_displays() {
+        const kept = (icon, x, shown) => ({apps: [icon], names: [icon], icons: [icon], stack: false,
+            display: "DP-1", shown: shown, displayX: 0, displayY: 0, displayWidth: 2194, displayHeight: 1463,
+            pictureX: x, pictureY: 0, pictureWidth: 0.5, pictureHeight: 1});
+        const host = createTemporaryObject(layoutsComponent, testCase, {layouts: [
+            {id: "6", name: "Row", atSignIn: false,
+             groups: [kept("zen", 0, true), kept("mail", 0.7, true), kept("notes", 2.8, true)]},
+            {id: "7", name: "Calls", atSignIn: false, groups: [kept("ghostty", 0, false), kept("kcalc", 2.8, true)]}]});
+        const opened = openLayouts(host);
+        const row = findChild(opened.contentItem, "ambient-island-layout-miniature-6").desk[0].windows;
+        compare(row.map(w => w.icon), ["zen", "mail"]);
+        fuzzyCompare(row[1].x + row[1].w, 1, 0.001);
+        const calls = findChild(opened.contentItem, "ambient-island-layout-miniature-7").desk[0].windows;
+        compare(calls.map(w => w.icon), ["ghostty", "kcalc"]);
+        compare(calls.map(w => w.x), [0, 0.5]);
+    }
+
     // With none saved, the island says how to make one.
     function test_layouts_with_none_saved() {
         const host = createTemporaryObject(layoutsComponent, testCase, {layouts: []});

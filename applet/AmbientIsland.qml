@@ -461,8 +461,9 @@ Window {
     // A saved layout drawn small: each group a card, a Stack's cards fanned
     // 5 px behind its front one, and its apps' names beneath.
     // A saved layout's desk, drawn small: each display it stood on, left to
-    // right, with the windows that were seen there, as shares of it. A layout
-    // kept without places is one display, its groups side by side.
+    // right, with the windows that were seen there, as shares of it, or, where
+    // none was in view, its groups side by side. A layout kept without places
+    // is one display, its groups side by side.
     component LayoutPicture: Item {
         id: picture
         property var groups: []
@@ -473,14 +474,28 @@ Window {
                 let on = displays.find(d => d.name === g.display);
                 if (!on) {
                     on = { name: g.display, x: Number(g.displayX) || 0, y: Number(g.displayY) || 0,
-                           w: g.displayWidth, h: g.displayHeight, windows: [] };
+                           w: g.displayWidth, h: g.displayHeight, kept: [], windows: [] };
                     displays.push(on);
                 }
-                if (g.shown && g.pictureWidth > 0 && g.pictureHeight > 0)
-                    on.windows.push({ x: g.pictureX, y: g.pictureY, w: g.pictureWidth, h: g.pictureHeight,
-                                      icon: g.icons && g.icons[0] ? g.icons[0] : "" });
+                const icon = g.icons && g.icons[0] ? g.icons[0] : "";
+                on.kept.push(icon);
+                const seen = inView(g);
+                if (seen) on.windows.push(Object.assign(seen, { icon: icon }));
+            }
+            for (const d of displays) {
+                if (d.windows.length > 0) continue;
+                const count = Math.min(4, d.kept.length);
+                d.windows = d.kept.slice(0, count).map((icon, i) => ({ x: i / count, y: 0, w: 1 / count, h: 1, icon: icon }));
             }
             return displays.sort((a, b) => a.x - b.x);
+        }
+        // The part of a group's window within its display. A row of windows
+        // can run past the display's edge, and what lies there was not seen.
+        function inView(g) {
+            if (!g.shown || !(g.pictureWidth > 0) || !(g.pictureHeight > 0)) return null;
+            const x = Math.max(0, g.pictureX), y = Math.max(0, g.pictureY);
+            const w = Math.min(1, g.pictureX + g.pictureWidth) - x, h = Math.min(1, g.pictureY + g.pictureHeight) - y;
+            return w > 0.02 && h > 0.02 ? { x: x, y: y, w: w, h: h } : null;
         }
         readonly property real deskLeft: desk.length ? Math.min(...desk.map(d => d.x)) : 0
         readonly property real deskTop: desk.length ? Math.min(...desk.map(d => d.y)) : 0

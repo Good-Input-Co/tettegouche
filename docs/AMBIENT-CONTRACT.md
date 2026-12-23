@@ -255,8 +255,9 @@ change.
 The island's title reads "Layouts · 2 saved". Each saved layout is one line,
 56 tall: its picture, each display it stood on drawn small, left to right,
 with each window seen there where it sat and its front app's icon in it, as
-Settings' map of a layout shows them (a layout kept without places is one
-display, a column for each group, each with its icon); its name; beneath the
+Settings' map of a layout shows them, and nothing past the display's edge (a
+display with none in view, or a layout kept without places, has a column for
+each group, four at most, each with its icon); its name; beneath the
 name its apps by the app menu's names, group by group, "Zen Browser · Stack of Mail, Ghostty · Claude"; then an Open
 pill, 32 tall, the first row's filled. Past what fits, the island scrolls. A tap on a row off its pill shows its own Remove
 (`RemoveLayout`), and before it, where Shuffle's dock is there, Pin to dock,
