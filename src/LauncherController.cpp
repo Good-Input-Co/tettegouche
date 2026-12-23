@@ -662,6 +662,8 @@ void LauncherController::openDrawer(const QString &drawer)
 void LauncherController::openWindow(const QString &mode)
 {
     if (mode == QLatin1String("files")) {
+        if (handOver({QStringLiteral("--drawer"), mode, QStringLiteral("--window")})) return;
+        if (m_fileBrowser && !filesWindowOpen()) Kadunce::openBeside({QString::fromLatin1(FilesApplicationId)});
         openFilesWindow();
         return;
     }
@@ -679,6 +681,7 @@ void LauncherController::openWindow(const QString &mode)
         refreshContextBlocking();
         if (bringForward(applicationId) == 1) return;
     } else {
+        Kadunce::openBeside({applicationId});
         // Opened on its own rather than popped out of Search, it starts with
         // nothing typed.
         m_typedForWindow.clear();

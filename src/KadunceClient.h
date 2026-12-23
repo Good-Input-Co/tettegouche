@@ -9,6 +9,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QString>
+#include <QStringList>
 #include <QVariantList>
 
 // Kadunce's interface, which it serves on KWin's name. Every call Search makes
@@ -42,6 +43,18 @@ inline QDBusPendingCall ask(const QString &name, const QVariantList &arguments =
 inline void tell(const QString &name, const QVariantList &arguments = {})
 {
     QDBusConnection::sessionBus().asyncCall(method(name, arguments));
+}
+
+inline const QString OpenBeside = QStringLiteral("openBeside");
+
+// The next window one of these applications opens shares the view with the
+// card in front where both fit, and has a view of its own after it where they
+// don't, however new windows open otherwise. Kadunce decides which, and one
+// without the call opens the window as any other. Waited for briefly, so that
+// it is known before the window comes.
+inline void openBeside(const QStringList &applicationIds)
+{
+    call(OpenBeside, {QVariant(applicationIds)}, 300);
 }
 
 // Follows one of Kadunce's signals.

@@ -5,6 +5,7 @@
 
 #include "NotesIslandProvider.h"
 #include "BusValue.h"
+#include "KadunceClient.h"
 #include "NotesDoor.h"
 
 #include <KIO/ApplicationLauncherJob>
@@ -18,6 +19,7 @@
 #include <QDBusPendingReply>
 #include <QDBusServiceWatcher>
 #include <QDBusVariant>
+#include <QFileInfo>
 
 #include <algorithm>
 
@@ -197,18 +199,23 @@ void NotesIslandProvider::toggleWindowNotes()
 
 namespace
 {
-// The application's Capture action, where it is installed and not left out
-// for a test of the other islands.
-KServiceAction captureAction()
+// One of the application's actions, where it is installed.
+KServiceAction notesAction(QLatin1StringView name)
 {
-    if (qEnvironmentVariableIsSet("TETTE_AMBIENT_WITHOUT_NOTES")) return {};
     if (const auto notes = KService::serviceByStorageId(QString::fromLatin1(NotesDoor::ApplicationId))) {
         const auto actions = notes->actions();
         for (const KServiceAction &action : actions) {
-            if (action.name() == QLatin1String(NotesDoor::ActionName)) return action;
+            if (action.name() == name) return action;
         }
     }
     return {};
+}
+
+// Its Capture action, unless left out for a test of the other islands.
+KServiceAction captureAction()
+{
+    if (qEnvironmentVariableIsSet("TETTE_AMBIENT_WITHOUT_NOTES")) return {};
+    return notesAction(QLatin1StringView(NotesDoor::ActionName));
 }
 
 void runCapture(const KServiceAction &capture, QObject *parent)
@@ -217,6 +224,16 @@ void runCapture(const KServiceAction &capture, QObject *parent)
     job->start();
 }
 } // namespace
+
+bool NotesIslandProvider::openBoard(QObject *parent)
+{
+    const KServiceAction board = notesAction(QLatin1StringView("Board"));
+    if (board.name().isEmpty()) return false;
+    // Not waited for: the panel asks, and the application takes longer to start.
+    Kadunce::tell(Kadunce::OpenBeside, {QStringList{QFileInfo(QString::fromLatin1(NotesDoor::ApplicationId)).completeBaseName()}});
+    (new KIO::ApplicationLauncherJob(board, parent))->start();
+    return true;
+}
 
 void NotesIslandProvider::toggleCard(const KServiceAction &capture, QObject *parent)
 {

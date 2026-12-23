@@ -553,20 +553,40 @@ private Q_SLOTS:
         QTest::qWait(100);
     }
 
-    // The dot's slide opens each door in a window of its own, but Notes,
-    // which has none.
+    // The dot's slide opens each door in a window of its own: Notes in the
+    // notes application's, never Search's Notes.
     void doorsOpenWindows()
     {
+        const QString record = m_fixture.filePath(QStringLiteral("notes-opened"));
+        const QString program = m_fixture.filePath(QStringLiteral("notes-stand-in"));
+        QVERIFY(writeScript(program, record));
+        const QString applications = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications");
+        QVERIFY(QDir().mkpath(applications));
+        QTest::qSleep(1100);
+        QFile entry(applications + QStringLiteral("/io.github.carlsonjm.Gooseberry.desktop"));
+        QVERIFY(entry.open(QIODevice::WriteOnly));
+        entry.write("[Desktop Entry]\nType=Application\nName=Notes\nExec=" + program.toUtf8()
+            + "\nActions=Capture;Board;\n[Desktop Action Capture]\nName=New note\nExec=" + program.toUtf8()
+            + " --capture\n[Desktop Action Board]\nName=All notes\nExec=" + program.toUtf8() + " --board\n");
+        entry.close();
+        QTRY_VERIFY_WITH_TIMEOUT([&program] {
+            KSycoca::self()->ensureCacheValid();
+            const auto notes = KService::serviceByStorageId(QStringLiteral("io.github.carlsonjm.Gooseberry.desktop"));
+            return notes && notes->exec().contains(program);
+        }(), 15000);
+
         const int before = launches().size();
         QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, QStringLiteral("helpers"))));
         QTRY_COMPARE(launches().size(), before + 1);
         QCOMPARE(launches().constLast(), QStringLiteral("--drawer helpers --window"));
         QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, QStringLiteral("notes"))));
-        QTRY_COMPARE(launches().size(), before + 2);
-        QCOMPARE(launches().constLast(), QStringLiteral("--drawer notes"));
+        QTRY_COMPARE([&record] {
+            QFile opened(record);
+            return opened.open(QIODevice::ReadOnly) ? QString::fromUtf8(opened.readAll()).trimmed() : QString();
+        }(), QStringLiteral("--board"));
         QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, QStringLiteral("elsewhere"))));
         QTest::qWait(50);
-        QCOMPARE(launches().size(), before + 2);
+        QCOMPARE(launches().size(), before + 1);
 
         ToggleEndpoint endpoint;
         auto bus = QDBusConnection::sessionBus();
@@ -580,7 +600,8 @@ private Q_SLOTS:
         QTRY_VERIFY(!endpoint.windows.isEmpty());
         QTRY_COMPARE(endpoint.windows.constLast(), QStringLiteral("helpers"));
         QCOMPARE(endpoint.drawers, QStringList());
-        QCOMPARE(launches().size(), before + 2);
+        QCOMPARE(launches().size(), before + 1);
+        QVERIFY(entry.remove());
         bus.unregisterObject(QStringLiteral("/Launcher"));
         bus.unregisterService(QStringLiteral("io.github.carlsonjm.Tettegouche"));
         QTest::qWait(100);

@@ -547,6 +547,9 @@ void TettegoucheApplet::openDrawer(const QString &drawer)
 
 void TettegoucheApplet::openDoor(const QString &door)
 {
+    // Notes' window is the notes application's own; one without it has its
+    // place in Search.
+    if (door == QLatin1String("notes") && NotesIslandProvider::openBoard(this)) return;
     if (door != QLatin1String("apps") && door != QLatin1String("files") && door != QLatin1String("helpers")) {
         openDrawer(door);
         return;
