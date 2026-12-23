@@ -80,7 +80,7 @@ public:
     // quick note's island does.
     Q_INVOKABLE void openDrawer(const QString &drawer);
     // One of pearlDoors, as the dot's slide opens it: Apps, Files and the
-    // Helpers in a window of their own, and Notes in Search.
+    // Helpers in a window of their own, and Notes in the notes application's.
     Q_INVOKABLE void openDoor(const QString &door);
     QStringList pearlDoors() const { return m_pearlDoors; }
     bool askOffered() const { return m_askOffered; }

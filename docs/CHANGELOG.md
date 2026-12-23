@@ -7,9 +7,10 @@ history carries the implementation detail.
 
 - Layouts names each layout's apps without repeating their icons, and its card
   stands a little above the panel instead of on the screen's edge.
-- Sliding from the launcher dot to Apps, Files or Ask opens it in a window of
-  its own instead of a full-screen Search, and brings its window forward where
-  it is open already. A tap on the dot still opens Search.
+- Sliding from the launcher dot to Apps, Files, Notes or Ask opens it in a
+  window of its own instead of a full-screen Search, and brings its window
+  forward where it is open already. With cards, a new one stands beside the card
+  in front if both fit. A tap on the dot still opens Search.
 - Show desktop, Layouts and the quick note can stand in the screen's corner,
   behind a small chevron, where the desktop is laid out for it: push the
   pointer into the corner, tap the chevron, or press it, slide and let go on

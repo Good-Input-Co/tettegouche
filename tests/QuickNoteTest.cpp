@@ -144,9 +144,17 @@ private Q_SLOTS:
         if (note.offersReminders()) {
             note.setChecklist(true);
             QTRY_VERIFY_WITH_TIMEOUT(note.checklist(), 3000);
-            QCOMPARE(note.lines().size(), 1);
-            note.setLineChecked(0, true);
-            QTRY_VERIFY_WITH_TIMEOUT(note.lines().first().toMap().value(QStringLiteral("checked")).toBool(), 3000);
+            // A note of one line keeps it as the title, with an empty box below.
+            QCOMPARE(note.lines().size(), 2);
+            const QVariantMap title = note.lines().at(0).toMap();
+            QCOMPARE(title.value(QStringLiteral("text")).toString(), QStringLiteral("Hang the mirror"));
+            QVERIFY(!title.value(QStringLiteral("item")).toBool());
+            const QVariantMap box = note.lines().at(1).toMap();
+            QVERIFY(box.value(QStringLiteral("text")).toString().isEmpty());
+            QVERIFY(box.value(QStringLiteral("item")).toBool());
+            QVERIFY(!box.value(QStringLiteral("checked")).toBool());
+            note.setLineChecked(1, true);
+            QTRY_VERIFY_WITH_TIMEOUT(note.lines().at(1).toMap().value(QStringLiteral("checked")).toBool(), 3000);
         }
         note.done();
         QTRY_VERIFY_WITH_TIMEOUT(!note.isOpen(), 3000);

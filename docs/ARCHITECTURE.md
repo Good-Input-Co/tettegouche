@@ -60,7 +60,10 @@ settings, under Tettegouche, by whichever Tettegouche widget came first. A
 press starts the launcher with `--drawer apps` or `--drawer files`, or asks a
 running one through `openDrawer` on its D-Bus interface. A slide from the dot
 opens `apps`, `files` or `helpers` in a window of its own, with `--drawer NAME
---window` or `openWindow`, and `notes` through `openDrawer`. The Apps desktop
+--window` or `openWindow`, and `notes` through the notes application's Board
+action. Before a new one it tells Kadunce with `openBeside(ids)`, so that the
+window shares the view with the card in front where both fit; a Kadunce without
+the call opens it as any other window. The Apps desktop
 entry, `io.github.carlsonjm.Tettegouche.Apps.desktop`, runs `--drawer apps`.
 The widget declares itself Plasma's application launcher
 (`org.kde.plasma.launchermenu`), so Plasma's launcher key reaches it as it
@@ -169,8 +172,7 @@ Shuffle's Context Bar, the bar along the top of a display, whose height
 `co.goodinput.ContextBar` gives per display through `clockExtent`; a display
 with no bar, or no bar on the bus, takes none. Every drawer and mode opens from
 Search's pills at Search's size, a card in Spread, and from `openDrawer`
-(Meta+G, Meta+E, Notes on the dot's slide) filling the screen; Expand, in the corner they all
-share, fills the screen and brings it back, and moving between Apps and Files
+(Meta+G, Meta+E) filling the screen; Expand, in the corner they all share, fills the screen and brings it back, and moving between Apps and Files
 keeps the size chosen.
 
 ## Search and catalogue
