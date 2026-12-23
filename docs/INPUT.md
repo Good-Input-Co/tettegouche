@@ -80,7 +80,7 @@ than repeat it.
 | Tap or click "Search the web for …", in the middle with nothing found or as the last line after the results | Searches the web in the browser, which comes forward with the new tab. Enter reaches that last line only when every result is a document found by the words inside it; otherwise it opens the highlighted result. |
 | Tap or click "Search all files" or "Search everyday files only" | Switches between everyday results and every indexed file. |
 | Tap or click "Folders to skip…" | Opens the list of folders everyday search leaves out, one path per line. Save keeps it; Cancel, Esc or a tap outside leaves it as it was. |
-| Esc | Closes an open menu, then an open drawer, then Search. A drawer, Notes or the Helpers opened straight by a key, the dot's slide or an island has no first screen behind it, so there Esc closes Search, as the key pressed again does. |
+| Esc | Closes an open menu, then an open drawer, then Search. A drawer or Notes opened straight by a key, the dot's slide or an island has no first screen behind it, so there Esc closes Search, as the key pressed again does. |
 | Tap or click outside Search | Closes it. Inside Kadunce's Spread, the space round Search belongs to Spread. |
 | Tap or click Close, last at the right of the row of modes, or of Notes' header | Closes Search, as a tap outside it does. |
 | Drag Search sideways inside Kadunce's Spread | Search follows and tells Spread how far it has moved. Let go: if Spread moves on, Search slides away to that side and closes; if not, it springs back. |
@@ -91,9 +91,9 @@ than repeat it.
 | Input | What happens |
 | --- | --- |
 | Tap or click the dot | Opens Search, and the dot's middle clears until it is a ring, holding the mark of the mode Search shows: four squares for Apps, a folder for Files, a page for Notes, sparkles for the Helpers, and on Search's first screen a new small dot that grows in the middle. While an application Search opened is on its way, a quarter of the ring turns. Again closes it, and the ring fills back into the dot. Nothing takes the cursor, so on a touch screen no keys rise until the field is tapped. |
-| Press the dot and slide toward the islands, right where the dot comes first and left where a host puts it last, by finger or mouse | Search's doors, Apps, Files, Notes and Helpers, line up beside the dot in place of Ambient's islands, and the one under the finger is chosen. Let go to open Search on it, filling the screen, below Shuffle's Context Bar and above its dock where Shuffle is installed; Expand brings it to Search's size. Sliding again moves straight to another door, whatever is open, and the dot in Search's top row leads to search. Notes is there as Search's first screen offers it, and Helpers where Split Rock's Core is installed, named Ask where its Ask is too; Helpers opens at Search's size, as its pill does. Slide back onto the dot and let go to open nothing. On a panel down a side of the screen, the dot has its tap alone. |
+| Press the dot and slide toward the islands, right where the dot comes first and left where a host puts it last, by finger or mouse | Search's doors, Apps, Files, Notes and Helpers, line up beside the dot in place of Ambient's islands, and the one under the finger is chosen. Let go to open Apps, Files or Helpers in a window of its own, as Pop out does, with nothing typed; Search closes if it is open. One whose window is open already comes forward instead, back from minimized. Notes opens in Search, filling the screen. Notes is there as Search's first screen offers it, and Helpers where Split Rock's Core is installed, named Ask where its Ask is too. Slide back onto the dot and let go to open nothing. On a panel down a side of the screen, the dot has its tap alone. |
 | Touch and hold the dot, or press and hold it with the mouse | The doors line up as a slide brings them, to look before choosing; slide onto one and let go to open it. |
-| Slide to the door already open, and let go | Closes Search, as tapping the dot again does. |
+| Slide to Notes while Search shows Notes, and let go | Closes Search, as tapping the dot again does. |
 | With the dot focused, Enter or Space | Opens or closes Search. |
 | Meta, or Alt+F1 | Opens or closes Search, ready to type: the cursor waits in the field, and on-screen keys that pressed Meta stay up. Tettegouche is an application launcher to Plasma, so Plasma's launcher key reaches it as it reaches Kickoff, Plasma's application menu. Where a screen's panels hold both, the first launcher Plasma finds opens. A shortcut set as the widget's own in Plasma opens Search too. |
 | Type in Kadunce's Spread | Opens Search inside Spread, ready to type, with what was typed already in the field. Kadunce sends it through `typeToSearch`; letters that arrive while Search opens go after it, in order. |
@@ -146,9 +146,9 @@ than repeat it.
 | Tap or click the sort button, a pill naming the order at the right of the row above the applications | Offers A to Z, Most used or Newest installed; the choice is kept. |
 | Tap or click New folder, beside the sort button | Asks for applications: a tap or Enter chooses one, or lets it go. Make folder, once two are chosen, gathers them into a new folder, which opens in place with its name ready to change. Cancel or Esc leaves Apps as it was. |
 | Tap or click the eye, inside the search field beside its search icon | Shows hidden applications too, dimmed, so one can be unhidden from its sheet; again, hides them. |
-| Tap or click Expand, at the header's right | Apps fills the screen, or returns to Search's size when it already does; again, the other way. Apps, like every drawer and mode, opens at Search's size, a card in Spread, from the pills in Search; the dot's slide, Meta+G and Meta+E open it filling the screen; moving between Apps and Files keeps the size chosen. |
+| Tap or click Expand, at the header's right | Apps fills the screen, or returns to Search's size when it already does; again, the other way. Apps, like every drawer and mode, opens at Search's size, a card in Spread, from the pills in Search; Meta+G and Meta+E open it filling the screen; moving between Apps and Files keeps the size chosen. |
 | Drag the drawer's top edge down | The drawer follows. Let go and it closes if pulled far enough, or stays open. |
-| Esc | Closes the sort menu if it is open, otherwise the drawer; opened by Meta+G or the dot's slide, Search. |
+| Esc | Closes the sort menu if it is open, otherwise the drawer; opened by Meta+G, Search. |
 | Meta+G | Opens Search on Apps, filling the screen; pressed there again, closes it. It is listed under Tettegouche, or Search where Shuffle is installed, in System Settings' Shortcuts, where it can be changed. While another application holds Meta+G, such as KDE's Overview, KDE gives it to whichever had it first. |
 
 ## Files
@@ -183,7 +183,7 @@ than repeat it.
 | Files at Search's size, as in Spread | The places fold to a rail of their icons, each named when a pointer rests on it, and the tiles come one size smaller. Filling the screen brings both back; the tile size you chose is kept. |
 | The places' button, which says Fold while they are open | Folds the places to the rail or opens them as wide as their longest name, up to 240, so no name is cut short. Open, they stay open until this button or their edge folds them; a touch on the folder leaves them as they are. |
 | Tap or click Pop out, beside Expand | Files opens in a window of its own, with its tabs and folder as they were, and Search closes. Each Pop out opens another window. Inside Kadunce's Spread the window takes Search's card; after that it is an ordinary window, resized, moved and closed as any is. |
-| With a Files window open: `Meta+E`, a folder another application opens, or a drive or arrival from Ambient | Brings the window last used forward, back from minimized, and shows what was asked there. Files in Search still opens Files in Search. |
+| With a Files window open: `Meta+E`, the dot's slide, a folder another application opens, or a drive or arrival from Ambient | Brings the window last used forward, back from minimized, and shows what was asked there. Files in Search still opens Files in Search. |
 | In Files' own window | The header keeps search with its eye, and the sort button stays after New folder; the row of modes and its buttons give way to the window's own title bar. Typing goes into search; Esc clears it, and with nothing typed, nothing chosen and nothing carried, closes the window. |
 | Click a file | Selects it. |
 | Double-click a file | Opens it in its usual application and closes Search. A folder opens in place. |
@@ -235,7 +235,7 @@ than repeat it.
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes. Ctrl+0 returns them to the usual size. The size is kept. |
 | Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Other file actions stay available while it runs. |
 | Drag the drawer's top edge down | The drawer follows. Let go and it closes if pulled far enough, or stays open. |
-| Esc | Cancels a drag; otherwise clears the selection; otherwise closes Files, and Search with it when Meta+E or the dot's slide opened Files. |
+| Esc | Cancels a drag; otherwise clears the selection; otherwise closes Files, and Search with it when Meta+E opened Files. |
 | Meta+E | Opens Search on Files, filling the screen; pressed there again, closes it. It is listed and changed as Meta+G is. Dolphin holds Meta+E from its own install, so it opens Dolphin until Meta+E is taken from Dolphin in System Settings. |
 | With the on-screen keys up | The current folder, its path and its actions stay above them, and the tabs and the Open row step aside until the keys go down. Menus open above the keys. |
 | Drag the places' edge, the gap beside the rule, by finger or pointer | Sizes the places from their rail of icons up to 240; let go under 120 and they fold. The width is kept, apart from each window's own. |
