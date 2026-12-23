@@ -473,6 +473,9 @@ private Q_SLOTS:
         QVERIFY(QFile::remove(heard));
         m_controller->openFilesWindow();
         QTRY_COMPARE(told(), QStringLiteral("--no-recent --folder"));
+        QVERIFY(QFile::remove(heard));
+        m_controller->openWindow(QStringLiteral("apps"));
+        QTRY_COMPARE(told(), QStringLiteral("--no-recent --drawer apps --window"));
         QVERIFY(m_controller->leaveFor({QStringLiteral("--no-recent")}));
 
         m_controller->setProgram(QCoreApplication::applicationFilePath());

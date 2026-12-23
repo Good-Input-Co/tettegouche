@@ -353,7 +353,8 @@ int main(int argc, char **argv)
     // Files' own entry with no folder given, as a pinned Files on the dock
     // starts it: Files in its own window rather than Search.
     const bool filesWindow = arguments.contains(QStringLiteral("--folder")) && folder.isEmpty();
-    // With --window, a folder opens in Files' own window, not in Search.
+    // With --window, a folder opens in Files' own window, and a drawer in a
+    // window of its own, not in Search.
     const bool inWindow = arguments.contains(QStringLiteral("--window"));
     // A drive by its device identifier, to open in Files.
     const QString drive = valueAfter(QStringLiteral("--drive"));
@@ -390,7 +391,7 @@ int main(int argc, char **argv)
             else if (!drive.isEmpty()) { method = QStringLiteral("showDrive"); request = {drive}; }
             else if (!reveal.isEmpty()) { method = QStringLiteral("revealItems"); request = {reveal}; }
             else if (!properties.isEmpty()) { method = QStringLiteral("showItemProperties"); request = {QStringList{properties}}; }
-            else if (!drawer.isEmpty()) { method = QStringLiteral("openDrawer"); request = {drawer}; }
+            else if (!drawer.isEmpty()) { method = inWindow ? QStringLiteral("openWindow") : QStringLiteral("openDrawer"); request = {drawer}; }
             else if (!typed.isEmpty()) { method = QStringLiteral("typeToSearch"); request = {typed}; }
             // This forwarding process exits once its request is delivered: it
             // waits for delivery, not an asynchronous call whose connection may
@@ -716,6 +717,7 @@ int main(int argc, char **argv)
         else if (!drive.isEmpty()) controller.showDrive(drive);
         else if (!reveal.isEmpty()) controller.revealItems(reveal);
         else if (!properties.isEmpty()) controller.showItemProperties({properties});
+        else if (!drawer.isEmpty() && inWindow) controller.openWindow(drawer);
         else if (!drawer.isEmpty()) controller.openDrawer(drawer);
         else if (!typed.isEmpty()) controller.typeToSearch(typed);
         else if (toType) controller.toggleToType();

@@ -28,6 +28,7 @@ public:
     int calls = 0;
     int typedCalls = 0;
     QStringList drawers;
+    QStringList windows;
     // The settings it was asked to leave for, joined; and whether it leaves.
     QStringList leaves;
     bool leaving = false;
@@ -36,6 +37,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void toggleToType() { ++typedCalls; }
     Q_SCRIPTABLE bool leaveFor(const QStringList &settings) { leaves << settings.join(QLatin1Char(' ')); return leaving; }
     Q_SCRIPTABLE void openDrawer(const QString &drawer) { drawers << drawer; }
+    Q_SCRIPTABLE void openWindow(const QString &mode) { windows << mode; }
 };
 
 #include <KConfigGroup>
@@ -273,8 +275,10 @@ private Q_SLOTS:
         QTest::mouseMove(m_window, middle(files));
         QTest::mouseRelease(m_window, Qt::LeftButton, Qt::NoModifier, middle(files));
         QTRY_COMPARE(launches().size(), before + 1);
-        QCOMPARE(launches().constLast(), QStringLiteral("--drawer files"));
+        QCOMPARE(launches().constLast(), QStringLiteral("--drawer files --window"));
         QVERIFY(!m_face->property("scrubbing").toBool());
+        // Its window is not Search: the dot closes again as it starts.
+        QVERIFY(!m_face->property("dotOpen").toBool());
 
         // Held still, the doors come too; let go back on the dot, nothing opens.
         QTest::mousePress(m_window, Qt::LeftButton, Qt::NoModifier, center);
@@ -294,7 +298,7 @@ private Q_SLOTS:
         QTest::touchEvent(m_window, touchDevice).move(0, middle(apps), m_window);
         QTest::touchEvent(m_window, touchDevice).release(0, middle(apps), m_window);
         QTRY_COMPARE(launches().size(), before + 2);
-        QCOMPARE(launches().constLast(), QStringLiteral("--drawer apps"));
+        QCOMPARE(launches().constLast(), QStringLiteral("--drawer apps --window"));
 
         // Down a side of the screen the dot keeps its tap alone.
         m_panel->setFormFactor(Plasma::Types::Vertical);
@@ -526,7 +530,7 @@ private Q_SLOTS:
         QVERIFY(QMetaObject::invokeMethod(m_applet, "openDrawer", Q_ARG(QString, QStringLiteral("note:n1"))));
         QTRY_COMPARE(launches().size(), before + 3);
         QCOMPARE(launches().constLast(), QStringLiteral("--drawer note:n1"));
-        // The Helpers door on the dot's slide.
+        // The Helpers, in Search.
         QVERIFY(QMetaObject::invokeMethod(m_applet, "openDrawer", Q_ARG(QString, QStringLiteral("helpers"))));
         QTRY_COMPARE(launches().size(), before + 4);
         QCOMPARE(launches().constLast(), QStringLiteral("--drawer helpers"));
@@ -544,6 +548,39 @@ private Q_SLOTS:
         QTRY_COMPARE(endpoint.drawers, (QStringList{QStringLiteral("apps"), QStringLiteral("note:n1")}));
         QCOMPARE(endpoint.calls, 0);
         QCOMPARE(launches().size(), before + 4);
+        bus.unregisterObject(QStringLiteral("/Launcher"));
+        bus.unregisterService(QStringLiteral("io.github.carlsonjm.Tettegouche"));
+        QTest::qWait(100);
+    }
+
+    // The dot's slide opens each door in a window of its own, but Notes,
+    // which has none.
+    void doorsOpenWindows()
+    {
+        const int before = launches().size();
+        QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, QStringLiteral("helpers"))));
+        QTRY_COMPARE(launches().size(), before + 1);
+        QCOMPARE(launches().constLast(), QStringLiteral("--drawer helpers --window"));
+        QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, QStringLiteral("notes"))));
+        QTRY_COMPARE(launches().size(), before + 2);
+        QCOMPARE(launches().constLast(), QStringLiteral("--drawer notes"));
+        QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, QStringLiteral("elsewhere"))));
+        QTest::qWait(50);
+        QCOMPARE(launches().size(), before + 2);
+
+        ToggleEndpoint endpoint;
+        auto bus = QDBusConnection::sessionBus();
+        QVERIFY(bus.registerObject(QStringLiteral("/Launcher"), &endpoint,
+            QDBusConnection::ExportScriptableSlots));
+        QVERIFY(bus.registerService(QStringLiteral("io.github.carlsonjm.Tettegouche")));
+        QTest::qWait(100);
+        const QStringList doors{QStringLiteral("apps"), QStringLiteral("files"), QStringLiteral("helpers")};
+        for (const QString &door : doors)
+            QVERIFY(QMetaObject::invokeMethod(m_applet, "openDoor", Q_ARG(QString, door)));
+        QTRY_VERIFY(!endpoint.windows.isEmpty());
+        QTRY_COMPARE(endpoint.windows.constLast(), QStringLiteral("helpers"));
+        QCOMPARE(endpoint.drawers, QStringList());
+        QCOMPARE(launches().size(), before + 2);
         bus.unregisterObject(QStringLiteral("/Launcher"));
         bus.unregisterService(QStringLiteral("io.github.carlsonjm.Tettegouche"));
         QTest::qWait(100);

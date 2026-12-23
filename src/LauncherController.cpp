@@ -659,6 +659,44 @@ void LauncherController::openDrawer(const QString &drawer)
         whenShown([this, drawer] { Q_EMIT drawerRequested(drawer); });
 }
 
+void LauncherController::openWindow(const QString &mode)
+{
+    if (mode == QLatin1String("files")) {
+        openFilesWindow();
+        return;
+    }
+    const QString applicationId = modeApplicationId(mode);
+    if (applicationId.isEmpty()) {
+        openDrawer(mode);
+        return;
+    }
+    if (handOver({QStringLiteral("--drawer"), mode, QStringLiteral("--window")})) return;
+    if (openOrOpening()) close();
+    if (modeWindowOpen(mode)) {
+        // Through the window list, as Files' window is: that also brings back
+        // a minimized one, and one Kadunce keeps as a card. What is open is
+        // not followed while Search is hidden, so it is read now.
+        refreshContextBlocking();
+        if (bringForward(applicationId) == 1) return;
+    } else {
+        // Opened on its own rather than popped out of Search, it starts with
+        // nothing typed.
+        m_typedForWindow.clear();
+        Q_EMIT typedForWindowChanged();
+        if (mode == QLatin1String("apps") && m_catalog) {
+            // As Apps opens in Search: arranged, in order, with what was
+            // installed a moment ago.
+            m_catalog->setFilterText(QString());
+            const QVariantList folders = m_catalog->folderList();
+            for (const QVariant &folder : folders)
+                m_catalog->setFolderOpen(folder.toMap().value(QStringLiteral("id")).toString(), false);
+            m_catalog->refreshUse();
+            m_catalog->checkInstalled();
+        }
+    }
+    if (!popOutModeWindow(mode)) openDrawer(mode);
+}
+
 void LauncherController::open()
 {
     openFor(false);

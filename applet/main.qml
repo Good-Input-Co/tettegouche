@@ -633,7 +633,7 @@ PlasmoidItem {
                 if (root.scrubbing) {
                     const chosen = root.scrubChoice;
                     root.endScrub();
-                    if (chosen) Plasmoid.openDrawer(chosen);
+                    if (chosen) Plasmoid.openDoor(chosen);
                     return;
                 }
                 if (mouse.x >= 0 && mouse.x <= width && mouse.y >= 0 && mouse.y <= height)
