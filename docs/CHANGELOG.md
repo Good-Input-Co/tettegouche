@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- The music island keeps its controls in the middle and its time and player at
+  the end again, whatever stands beside it, and shows a long title whole where
+  there is room for everything else.
 - Layouts names each layout's apps without repeating their icons, and its card
   stands a little above the panel instead of on the screen's edge.
 - A saved layout among Search's results shows its own small map in place of a

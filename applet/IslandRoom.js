@@ -10,8 +10,8 @@
 // What cannot keep even its first piece folds into a counted bubble.
 //
 // Where a piece sits is the island's business, not its order here: what the
-// island is, then its words, then its buttons last; music alone keeps its
-// controls in the middle.
+// island is, then its words, then its buttons last; music keeps its controls
+// in the middle.
 
 // Most urgent first.
 // Core's suggestions are the least urgent of what comes and goes: they never
@@ -26,7 +26,8 @@ var PIECES = {
     media: [
         { id: "toggle" }, { id: "title" }, { id: "art" }, { id: "skip" },
         { id: "artist", needs: "title" }, { id: "time" }, { id: "duration" },
-        { id: "player", name: true },
+        { id: "player", name: true }, { id: "whole", name: true },
+        { id: "even", name: true },
     ],
     transfer: [
         { id: "ring" }, { id: "percent", needs: "ring" }, { id: "name", name: true },

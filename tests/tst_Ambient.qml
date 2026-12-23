@@ -356,6 +356,52 @@ TestCase {
             verify(shown(wide, "media").indexOf(piece) >= 0, piece);
     }
 
+    // A quick note's + that stands in the screen's corner instead is no
+    // neighbour: music across the dock is alone, its controls at its centre.
+    function test_music_is_alone_beside_doors_it_leaves_to_the_corner() {
+        const surface = createSurface(700, []);
+        surface.doorless = true;
+        surface.outward = true;
+        surface.align = "end";
+        const bare = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
+        surface.activities = [bare, media];
+        settle();
+        verify(surface.alone);
+        const shape = island(surface, "media");
+        const transport = findChild(surface, "ambient-media-transport");
+        fuzzyCompare(leftOf(surface, transport) + transport.width / 2,
+            leftOf(surface, shape) + shape.width / 2, 1);
+        verify(leftOf(surface, findChild(surface, "ambient-media-time")) >= rightOf(surface, transport));
+        surface.activities = [Object.assign({}, bare, {noteId: "n1", title: "Call the vet"}), media];
+        verify(!surface.alone);
+    }
+
+    // A long title is cut short until everything else has its room, then
+    // shows whole, and is the first to give way.
+    function test_a_long_title_shows_whole_with_room_to_spare() {
+        const long = Object.assign({}, media, {title: "Razor's Edge of Night"});
+        const surface = createSurface(700, [long]);
+        settle();
+        const title = findChild(surface, "ambient-media-title");
+        verify(!title.truncated);
+        verify(shown(surface, "media").indexOf("whole") >= 0);
+        const transport = findChild(surface, "ambient-media-transport");
+        fuzzyCompare(leftOf(surface, transport) + transport.width / 2, surface.width / 2, 1);
+        // The room that makes its sides alike goes first, then the title's.
+        surface.width = Math.ceil(island(surface, "media").width) - 2;
+        settle();
+        verify(!title.truncated);
+        compare(shown(surface, "media").indexOf("even"), -1);
+        surface.width = Math.ceil(island(surface, "media").width) - 2;
+        settle();
+        verify(title.truncated);
+        for (const piece of ["title", "artist", "art", "skip", "time", "duration", "player"])
+            verify(shown(surface, "media").indexOf(piece) >= 0, piece);
+        compare(shown(surface, "media").indexOf("whole"), -1);
+        // A title that fits as it is asks for nothing more.
+        verify(shown(createSurface(700, [media]), "media").indexOf("whole") < 0);
+    }
+
     // Each kind is its own island, in the order they arrived, the whole group
     // centred; neither passes over the other or the band's edges.
     function test_neighbours_sit_side_by_side() {
@@ -379,19 +425,19 @@ TestCase {
     }
 
     // Beside a neighbour, an island reads what it is, then its words, then its
-    // buttons; play or pause is last.
-    function test_buttons_come_last_beside_a_neighbour() {
-        const surface = createSurface(460, [media, transfer]);
+    // buttons; music keeps its controls between its words and its time.
+    function test_music_keeps_its_order_beside_a_neighbour() {
+        const surface = createSurface(700, [media, transfer]);
         settle();
-        const shape = island(surface, "media");
         const transport = findChild(surface, "ambient-media-transport");
         const title = findChild(surface, "ambient-media-title");
         verify(findChild(surface, "ambient-media-toggle").visible && title.visible);
         verify(rightOf(surface, title) <= leftOf(surface, transport));
-        fuzzyCompare(rightOf(surface, transport), rightOf(surface, shape) - surface.inset, 1);
-        // The time, when it fits, reads before the controls.
-        const time = findChild(surface, "ambient-media-time-beside");
-        if (time.visible) verify(rightOf(surface, time) <= leftOf(surface, transport));
+        const time = findChild(surface, "ambient-media-time");
+        const player = findChild(surface, "ambient-media-player");
+        verify(time.visible && player.visible);
+        verify(leftOf(surface, time) >= rightOf(surface, transport));
+        verify(leftOf(surface, player) >= rightOf(surface, time));
         const cancel = findChild(surface, "ambient-transfer-cancel");
         verify(cancel.visible);
         fuzzyCompare(rightOf(surface, cancel), rightOf(surface, island(surface, "transfer")) - surface.inset, 1);
