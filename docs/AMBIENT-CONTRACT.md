@@ -453,6 +453,12 @@ wide as what it holds. Media shows one player at a time: the one that started pl
 last, or one you picked in the open island, where the others wait. Several
 transfers show their count, and several ends theirs.
 
+A person sizes the music island by holding it and turning the wheel, a piece a
+notch in the order above. The size is kept in the widget's `musicSize`, by the
+last piece to show, unset for as much as there is room for; with less room than
+that it still sheds, and it grows back no further. The other islands take the
+room it leaves.
+
 A tap away from the controls opens the island in place. It opens on a clear
 surface over the whole display, the island growing out of its place into a
 card in the style's ground, black on a dark style, and a tap outside the card or Esc closes it back into the band. The

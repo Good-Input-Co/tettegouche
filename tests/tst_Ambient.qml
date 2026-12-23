@@ -355,6 +355,97 @@ TestCase {
             verify(shown(wide, "media").indexOf(piece) >= 0, piece);
     }
 
+    // Held and the wheel turned, the island shows less or more, a part a
+    // notch, in the order it sheds; let go, it neither opens, plays nor goes
+    // aside, and keeps its size as the room comes and goes.
+    function test_the_wheel_sizes_music_while_it_is_held() {
+        const long = Object.assign({}, media, {title: "Razor's Edge Collapse"});
+        const surface = createSurface(900, []);
+        surface.align = "end";
+        surface.outward = true;
+        surface.musicSized.connect(size => surface.musicSize = size);
+        surface.activities = [long];
+        settle();
+        const opens = spyOn(surface, "openRequested"), invoked = spyOn(surface, "invokeRequested");
+        const wide = island(surface, "media").width;
+        const over = name => { const item = findChild(surface, name); return item.mapToItem(surface, item.width / 2, item.height / 2); };
+        const last = () => { const all = ["toggle", "title", "art", "skip", "time", "duration", "player", "whole"];
+            return all.filter(piece => shown(surface, "media").indexOf(piece) >= 0).pop(); };
+        // Without the hold, nothing.
+        let at = over("ambient-media-title");
+        mouseWheel(surface, at.x, at.y, 0, -120);
+        compare(surface.musicSize, "");
+        for (const from of ["ambient-media-title", "ambient-media-toggle", "ambient-media-next"]) {
+            surface.musicSize = "";
+            settle();
+            at = over(from);
+            mousePress(surface, at.x, at.y);
+            for (const piece of ["player", "duration", "time", "skip", "art", "title", "toggle", "toggle"]) {
+                mouseWheel(surface, at.x, at.y, 0, -120, Qt.LeftButton);
+                compare(last(), piece);
+            }
+            settle();
+            // The pointer is off the island by now, and still sizes it.
+            for (const piece of ["title", "art", "skip"]) {
+                mouseWheel(surface, at.x, at.y, 0, 120, Qt.LeftButton);
+                compare(last(), piece);
+            }
+            // A fine wheel's parts add up to a notch.
+            mouseWheel(surface, at.x, at.y, 0, 60, Qt.LeftButton);
+            compare(last(), "skip");
+            mouseWheel(surface, at.x, at.y, 0, 60, Qt.LeftButton);
+            compare(last(), "time");
+            // A hand that slips while it turns carries nothing away.
+            mouseMove(surface, at.x - 30, at.y);
+            mouseMove(surface, at.x - 60, at.y);
+            mouseRelease(surface, at.x - 60, at.y);
+            settle();
+            compare(carrier(surface, "media").peel, 0);
+            verify(island(surface, "media").visible && island(surface, "media").width < wide);
+            compare(opens.count, 0);
+            compare(invoked.count, 0);
+        }
+        // Kept through a narrower band and back.
+        surface.width = 200;
+        settle();
+        compare(last(), "art");
+        surface.width = 900;
+        settle();
+        compare(last(), "time");
+        // Turned all the way out, it is whole again and asks for no size.
+        at = over("ambient-media-title");
+        mousePress(surface, at.x, at.y);
+        for (let notch = 0; notch < 4; ++notch) mouseWheel(surface, at.x, at.y, 0, 120, Qt.LeftButton);
+        mouseRelease(surface, at.x, at.y);
+        compare(surface.musicSize, "");
+        settle();
+        compare(island(surface, "media").width, wide);
+        // The next plain press works as ever.
+        at = over("ambient-media-toggle");
+        mouseClick(surface, at.x, at.y);
+        compare(invoked.count, 1);
+        at = over("ambient-media-title");
+        mouseClick(surface, at.x, at.y);
+        compare(opens.count, 1);
+    }
+
+    // Carried, then turned: the hold sizes it, and it comes back whole.
+    function test_the_wheel_takes_over_a_carry() {
+        const surface = createSurface(405, [media]);
+        settle();
+        surface.musicSized.connect(size => surface.musicSize = size);
+        const invoked = spyOn(surface, "invokeRequested");
+        const at = slowDrag(surface, "media", -60);
+        mouseWheel(surface, at.x - 60, at.y, 0, -120, Qt.LeftButton);
+        tryCompare(carrier(surface, "media"), "peel", 0);
+        verify(surface.musicSize !== "");
+        for (let step = 1; step <= 10; ++step) mouseMove(surface, at.x - 60 - 20 * step, at.y);
+        mouseRelease(surface, at.x - 260, at.y);
+        settle();
+        verify(island(surface, "media").visible);
+        compare(invoked.count, 0);
+    }
+
     // The island is as wide as what it holds: the words end, and the time
     // starts, the same small step from the controls, whatever the title, the
     // room or the neighbour, a quick note's + in the corner among them.

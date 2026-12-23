@@ -67,6 +67,11 @@ Item {
     // each look its own.
     property int spacing: 0
 
+    // How much of the music island a person asked for: the last of its pieces
+    // to show, in the order they drop, or "" for as much as there is room for.
+    property string musicSize: ""
+    signal musicSized(string size)
+
     // Plasma's animation speed, read through Kirigami's durations: 1 at the
     // default, smaller when faster, 0 for instant. The band's travel, pieces
     // shedding and returning and the open island, passes through ms(). An
@@ -179,7 +184,7 @@ Item {
     // so a widget sized to its islands closes their room only once they leave.
     readonly property real occupiedWidth: {
         const total = lineUp("").total;
-        return total > 0 ? total + margin : 0;
+        return total > 0 ? Math.max(total + margin, mediaIsland.sizedFrom) : 0;
     }
     readonly property bool peeling: mediaIsland.peeling || transferIsland.peeling || arrivedIsland.peeling
         || driveIsland.peeling || screenIsland.peeling || waitingIsland.peeling || coreIsland.peeling
@@ -622,8 +627,30 @@ Item {
         return 0;
     }
 
-    // What each island could show now.
+    // Turning the wheel while the music island is held sizes it, a piece a
+    // notch, away for more and toward for less, as a held card is sized.
+    // Narrower starts from what is on show, so every notch is seen.
+    function sizeMusic(notches) {
+        if (notches === 0) return;
+        const steps = IslandRoom.steps("media");
+        const shown = steps.filter(piece => mediaIsland.planned.indexOf(piece) >= 0);
+        if (!shown.length) return;
+        const at = notches > 0 && musicSize !== "" && could("media", musicSize) ? musicSize : shown[shown.length - 1];
+        // As much as there is room for already: nothing further to add.
+        if (notches > 0 && musicSize === "") return;
+        musicSized(IslandRoom.stepped("media", at, notches, could));
+    }
+
+    // What each island could show now, no further than the size asked for.
     function available(kind, piece) {
+        if (kind === "media" && musicSize !== "") {
+            const steps = IslandRoom.steps("media");
+            const last = steps.indexOf(musicSize), at = steps.indexOf(piece);
+            if (last >= 0 && at > last) return false;
+        }
+        return could(kind, piece);
+    }
+    function could(kind, piece) {
         if (cornered) return false;
         if (doorless && (kind === "layouts" || kind === "desktop"
                 || kind === "note" && piece !== "pinned" && piece !== "window")) return false;
@@ -892,6 +919,27 @@ Item {
             }
         }
 
+        // Held down on, and the wheel turned meanwhile: it is being sized, so
+        // it is neither carried nor opened, nor its control pressed, by the
+        // same hold. The room it had is kept until it is let go.
+        property bool controlHeld: false
+        readonly property bool held: pillArea.pressed || controlHeld || carry.active
+        property bool turned: false
+        property real sizedFrom: 0
+        // A click is told after its release, so the turn is forgotten later.
+        onHeldChanged: if (!held && turned) Qt.callLater(letGo)
+        function letGo() {
+            if (held) return;
+            turned = false;
+            sizedFrom = 0;
+        }
+        function turn() {
+            if (turned) return;
+            turned = true;
+            sizedFrom = surface.width;
+            if (peel !== 0) peelBack.start();
+        }
+
         property real peel: 0
         // Its width at rest, held while it is carried.
         property real restWidth: 0
@@ -972,16 +1020,18 @@ Item {
                 id: pillArea
                 anchors.fill: parent
                 enabled: island.opens
-                onClicked: surface.open(island.kind)
+                onClicked: if (!island.turned) surface.open(island.kind)
             }
             // Once it moves, the drag is the island's, not a press.
             DragHandler {
                 id: carry
                 target: null
                 yAxis.enabled: false
-                enabled: !island.steady && !surface.opened && !peelAway.running
+                enabled: !island.steady && (!island.turned || active) && !surface.opened && !peelAway.running
                 onActiveChanged: {
-                    if (active) {
+                    if (island.turned) {
+                        if (!active && !peelBack.running) peelBack.start();
+                    } else if (active) {
                         peelBack.stop();
                         island.peelVelocity = 0;
                         island.peelSampleX = 0;
@@ -991,7 +1041,7 @@ Item {
                     }
                 }
                 onActiveTranslationChanged: {
-                    if (!active) return;
+                    if (!active || island.turned) return;
                     const now = Date.now();
                     const dt = Math.max(1, now - island.peelSampleAt);
                     const dx = activeTranslation.x - island.peelSampleX;
@@ -1033,7 +1083,9 @@ Item {
         readonly property real inner: Math.max(0, size - 12)
         width: showing ? size : 0
         height: surface.pillHeight
-        visible: width > 0.5
+        // One pressed down on stays under the finger until it is let go.
+        property bool pressed: false
+        visible: width > 0.5 || pressed
         clip: width < size - 0.5
         opacity: showing ? 1 : 0
         Behavior on width { enabled: !piece.island.peeling; SettledAnimation {} }
@@ -1046,6 +1098,7 @@ Item {
         property string glyph
         property real size: 20
         property string label
+        readonly property alias pressed: buttonArea.pressed
         signal activated()
         anchors.centerIn: parent
         width: surface.reach
@@ -1079,7 +1132,7 @@ Item {
         MouseArea {
             id: buttonArea
             anchors.fill: parent
-            onClicked: button.activated()
+            onClicked: if (!mediaIsland.turned) button.activated()
         }
     }
 
@@ -1190,6 +1243,7 @@ Item {
     BandIsland {
         id: mediaIsland
         kind: "media"
+        controlHeld: previousButton.pressed || toggleButton.pressed || nextButton.pressed
         Piece {
             island: mediaIsland
             name: "art"
@@ -1237,7 +1291,9 @@ Item {
                 island: mediaIsland
                 shows: mediaIsland.has("skip") && surface.capability(surface.player, "previous")
                 size: surface.reach
+                pressed: previousButton.pressed
                 IslandButton {
+                    id: previousButton
                     objectName: "ambient-media-previous"
                     glyph: "skip-back"
                     label: words.i18n("Previous")
@@ -1249,6 +1305,7 @@ Item {
                 name: "toggle"
                 size: surface.reach
                 IslandButton {
+                    id: toggleButton
                     objectName: "ambient-media-toggle"
                     glyph: surface.player && surface.player.state === "playing" ? "pause" : "play"
                     size: 22
@@ -1261,7 +1318,9 @@ Item {
                 island: mediaIsland
                 shows: mediaIsland.has("skip") && surface.capability(surface.player, "next")
                 size: surface.reach
+                pressed: nextButton.pressed
                 IslandButton {
+                    id: nextButton
                     objectName: "ambient-media-next"
                     glyph: "skip-forward"
                     label: words.i18n("Next")
@@ -2230,6 +2289,27 @@ Item {
             height: Math.max(parent.height, surface.reach)
             enabled: bubble.shown
             onClicked: surface.open(surface.bubbleKind)
+        }
+    }
+
+    // The wheel while the music island is held, wherever the pointer is over
+    // the band by then, since the island narrows away from it. A plain turn
+    // passes through to the panel.
+    MouseArea {
+        id: sizingWheel
+        objectName: "ambient-sizing-wheel"
+        property real notches: 0
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        enabled: mediaIsland.held
+        onEnabledChanged: notches = 0
+        onWheel: wheel => {
+            mediaIsland.turn();
+            // A fine wheel sends a notch in parts.
+            notches += wheel.angleDelta.y / 120;
+            const whole = Math.trunc(notches);
+            notches -= whole;
+            surface.sizeMusic(whole);
         }
     }
 }

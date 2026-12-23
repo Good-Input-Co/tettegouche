@@ -147,6 +147,22 @@ function layout(kinds, room, width, measure, available, gap, bubble) {
     return result;
 }
 
+// The pieces of `kind` that stand on their own, the last to go first: the
+// steps a person sizes it by.
+function steps(kind) {
+    var standing = (PIECES[kind] || []).filter(function (p) { return !p.needs; });
+    return standing.filter(function (p) { return !p.name; })
+        .concat(standing.filter(function (p) { return p.name; })).map(function (p) { return p.id; });
+}
+
+// The step `by` further along those `can` show from `at`, which is one of
+// them; "" past the last, for as much as there is room for.
+function stepped(kind, at, by, can) {
+    var all = steps(kind).filter(function (id) { return id === at || can(kind, id); });
+    var next = Math.max(0, all.indexOf(at) + by);
+    return next < all.length - 1 ? all[next] : "";
+}
+
 // Drops `kind`'s pieces, names first and then the last in its order, until
 // what is left measures no more than `allowance`; its first piece always
 // stays, and riders go with what they ride on.
