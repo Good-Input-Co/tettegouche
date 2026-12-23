@@ -523,11 +523,28 @@ if(BUILD_TESTING)
         set_tests_properties(ambient-surface-test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
             TIMEOUT 120)
-        add_test(NAME launcher-controls-test
-            COMMAND ${QMLTESTRUNNER_EXECUTABLE}
-                -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_Launcher.qml)
-        set_tests_properties(launcher-controls-test PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
-            TIMEOUT 180)
+        # Search's cases wait out its real animations, about three minutes in
+        # all, so they run as four tests of a quarter each. The cases are read
+        # from the file: a new one lands in one of the four by itself.
+        set(launcher_cases_file ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_Launcher.qml)
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${launcher_cases_file})
+        file(STRINGS ${launcher_cases_file} launcher_cases REGEX "^    function test_[A-Za-z0-9_]+\\(")
+        list(TRANSFORM launcher_cases REPLACE "^    function (test_[A-Za-z0-9_]+).*" "LauncherControls::\\1")
+        list(FILTER launcher_cases EXCLUDE REGEX "_data$")
+        list(SORT launcher_cases)
+        list(LENGTH launcher_cases launcher_case_count)
+        if(launcher_case_count LESS 4)
+            message(FATAL_ERROR "No test cases were found in ${launcher_cases_file}")
+        endif()
+        math(EXPR launcher_share "(${launcher_case_count} + 3) / 4")
+        foreach(part RANGE 1 4)
+            math(EXPR first "(${part} - 1) * ${launcher_share}")
+            list(SUBLIST launcher_cases ${first} ${launcher_share} part_cases)
+            add_test(NAME launcher-controls-${part}-test
+                COMMAND ${QMLTESTRUNNER_EXECUTABLE} -input ${launcher_cases_file} ${part_cases})
+            set_tests_properties(launcher-controls-${part}-test PROPERTIES
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+                TIMEOUT 180)
+        endforeach()
     endif()
 endif()

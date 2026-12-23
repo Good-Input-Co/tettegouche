@@ -317,7 +317,7 @@ private Q_SLOTS:
         core.layouts = {coding(true)};
         core.current = {{QStringLiteral("available"), true}, {QStringLiteral("workspace"), QStringLiteral("desktop-1")},
                         {QStringLiteral("groups"), QVariant::fromValue(QList<QVariantMap>{
-                            group({QStringLiteral("org.kde.dolphin")}, {QString()})})}};
+                            group({QStringLiteral("org.example.unlisted")}, {QString()})})}};
         auto peer = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fake-core-6"));
         QVERIFY(peer.registerObject(QStringLiteral("/Core"), &core, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals));
         QVERIFY(peer.registerService(QStringLiteral("io.github.carlsonjm.splitrock.Core")));
@@ -349,7 +349,7 @@ private Q_SLOTS:
         QCOMPARE(current.value(QStringLiteral("workspace")).toString(), QStringLiteral("desktop-1"));
         const auto open = current.value(QStringLiteral("groups")).toList();
         QCOMPARE(open.size(), 1);
-        QCOMPARE(open.first().toMap().value(QStringLiteral("names")).toStringList(), QStringList{QStringLiteral("org.kde.dolphin")});
+        QCOMPARE(open.first().toMap().value(QStringLiteral("names")).toStringList(), QStringList{QStringLiteral("org.example.unlisted")});
 
         provider.saveLayout(QStringLiteral(" Writing "), {QVariantMap{{QStringLiteral("apps"), QStringList{QStringLiteral("notes"), QStringLiteral("zen")}},
                                                                      {QStringLiteral("names"), QStringList{QStringLiteral("Notes"), QStringLiteral("Zen")}},
