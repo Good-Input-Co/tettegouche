@@ -440,6 +440,7 @@ int main(int argc, char **argv)
         if (!coreMatch(all) || all.text() != QStringLiteral("Layouts")
             || core.index(0, 0).data(KRunner::ResultsModel::SubtextRole).toString() != QStringLiteral("1 saved")) return 138;
         if (!core.resultPill(0).isEmpty()) return 139;
+        if (core.resultGlyph(0) != QStringLiteral("panels-top-left") || !core.resultLayout(0).isEmpty()) return 158;
         if (!core.run(core.index(0, 0)) || islands != 1 || !opened.isEmpty()) return 140;
         core.testQuery = QStringLiteral("cod");
         core.showCore(core.testQuery);
@@ -447,6 +448,9 @@ int main(int argc, char **argv)
         if (core.getQueryMatch(core.index(0, 0)).text() != QStringLiteral("Open your Coding layout")
             || core.index(0, 0).data(KRunner::ResultsModel::SubtextRole).toString() != QStringLiteral("Ghostty, Claude · Zen")) return 142;
         if (core.resultPill(0) != QStringLiteral("Open")) return 143;
+        // Its icon is its own map, drawn from its groups.
+        if (core.resultLayout(0) != coding.value(QStringLiteral("groups")).toList() || !core.resultGlyph(0).isEmpty()
+            || !core.resultLayout(5).isEmpty()) return 159;
         if (!core.run(core.index(0, 0)) || opened != QStringList{QStringLiteral("1")} || islands != 1) return 144;
         // Layouts joins the Helpers behind More, where Core lists Helpers and
         // keeps layouts, and its tile opens the island.

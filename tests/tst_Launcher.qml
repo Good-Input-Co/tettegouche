@@ -200,6 +200,12 @@ TestCase {
         function onlyFoundInside() { return insideOnly && count > 0 }
         signal selectionChanged()
         onQueryStringChanged: { pinnedRow = -1; hasPinnedSelection = false }
+        // What a row draws in place of its icon: a saved layout's map, or
+        // Layouts' mark.
+        property var layoutOf: ({})
+        property int layoutsRow: -1
+        function resultLayout(row) { return layoutOf[row] || [] }
+        function resultGlyph(row) { return row === layoutsRow ? "panels-top-left" : "" }
         // Split Rock's Core's upkeep cards, as the Helpers chip shows them.
         property var helpers: []
         property bool helpersOnly: false
@@ -1656,6 +1662,60 @@ TestCase {
         query.text = ""
         launcher.submit()
         compare(controller.webSearches, 1)
+    }
+    // A saved layout's row draws its map, a window for each group where it
+    // stood, on the highlighted row and off it; one kept without places, a
+    // column for each group; Layouts its mark; the rest their icons.
+    function test_aSavedLayoutsRowDrawsItsMap() {
+        const on = {display: "eDP-1", shown: true, displayX: 0, displayY: 0, displayWidth: 1280, displayHeight: 800}
+        const at = (x, y, w, h) => Object.assign({pictureX: x, pictureY: y, pictureWidth: w, pictureHeight: h}, on)
+        const beside = Object.assign(at(0, 0, 1, 1), {display: "DP-1", displayX: 1280, displayWidth: 2194, displayHeight: 1463})
+        controller.opened()
+        findChild(launcher, "search-query").text = "daily"
+        results.layoutOf = {0: [at(0, 0, 0.66, 1), at(0.66, 0, 0.34, 0.4), at(0.66, 0.4, 0.34, 0.6)],
+                            1: [{names: ["Mail"]}, {names: ["Notes"]}],
+                            2: [at(0, 0, 0.5, 1), at(0.5, 0, 0.5, 1), beside]}
+        results.layoutsRow = 3
+        results.append({display: "Open your Daily layout", decoration: "view-grid", subtext: "Claude · Ghostty · Spotify"})
+        results.append({display: "Open your Daily mail layout", decoration: "view-grid", subtext: "Mail · Notes"})
+        results.append({display: "Open your Daily desk layout", decoration: "view-grid", subtext: "Claude · Zen · Files"})
+        results.append({display: "Layouts", decoration: "view-grid", subtext: "3 saved"})
+        results.append({display: "daily.mp3", decoration: "audio-x-generic", subtext: "Music"})
+        tryVerify(() => findChild(launcher, "result-4") !== null)
+        const parts = (item, name) => {
+            let found = item.objectName === name ? [item] : []
+            for (const child of item.children) found = found.concat(parts(child, name))
+            return found
+        }
+        const mark = row => findChild(launcher, "result-layout-" + row)
+        findChild(launcher, "search-result-list").currentIndex = 0
+        tryVerify(() => findChild(launcher, "result-key-0").shown)
+        for (const [row, windows, displays] of [[0, 3, 1], [1, 2, 1], [2, 3, 2]]) {
+            verify(mark(row).visible)
+            verify(!findChild(launcher, "result-icon-" + row).visible)
+            compare(mark(row).width, 32)
+            compare(parts(mark(row), "layout-mark-display").length, displays)
+            const drawn = parts(mark(row), "layout-mark-window")
+            compare(drawn.length, windows)
+            for (const window of drawn) {
+                const place = window.mapToItem(mark(row), 0, 0)
+                verify(window.width >= 2 && window.height >= 2)
+                verify(place.x >= 0 && place.y >= 0 && place.x + window.width <= 32 && place.y + window.height <= 32)
+            }
+        }
+        // The wide window stands left, the two others one over the other.
+        const [wide, upper, lower] = parts(mark(0), "layout-mark-window")
+        verify(wide.width > upper.width && wide.x + wide.width < upper.x)
+        compare(upper.x, lower.x)
+        verify(upper.y + upper.height < lower.y)
+        verify(findChild(launcher, "result-glyph-3").visible)
+        verify(!mark(3).visible && !findChild(launcher, "result-icon-3").visible)
+        verify(findChild(launcher, "result-icon-4").visible)
+        verify(!mark(4).visible && !findChild(launcher, "result-glyph-4").visible)
+        results.layoutOf = {}
+        results.layoutsRow = -1
+        results.clear()
+        findChild(launcher, "search-query").text = ""
     }
     // A found application's sheet uninstalls it; other results have none.
     function test_resultSheetUninstalls() {
