@@ -436,7 +436,7 @@ together and settle without overshoot.
 
 | Island | Its pieces, the last to go first |
 | --- | --- |
-| Media | play or pause, title (the artist rides with it), art, previous and next, time, length, player, the rest of a long title or artist, sides alike |
+| Media | play or pause, title (the artist rides with it), art, previous and next, time, length, player, the rest of a long title or artist |
 | Transfer | progress ring (the percentage rides inside it), name, size, source, Cancel |
 | End | how it ended, Show in Files, name, what happened |
 | Drive | icon, size, Open, name |
@@ -448,8 +448,8 @@ together and settle without overshoot.
 
 Beside a neighbour, an island reads what it is, then its words, then its
 buttons last. Media keeps its controls in the middle, with art and title on one
-side and the time and player at the end, beside a neighbour too; alone,
-with room for everything, its sides are alike. Media shows one player at a time: the one that started playing
+side and the time and player at the end, alone or beside a neighbour, and is only as
+wide as what it holds. Media shows one player at a time: the one that started playing
 last, or one you picked in the open island, where the others wait. Several
 transfers show their count, and several ends theirs.
 

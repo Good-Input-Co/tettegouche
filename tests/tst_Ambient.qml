@@ -313,7 +313,7 @@ TestCase {
         verify(!bubble(surface).visible);
     }
 
-    function test_music_alone_is_centred_with_its_controls() {
+    function test_music_alone_is_centred() {
         const surface = createSurface(405, [media]);
         settle();
         const shape = island(surface, "media");
@@ -321,7 +321,6 @@ TestCase {
         compare(shape.height, 44);
         fuzzyCompare(leftOf(surface, shape) + shape.width / 2, surface.width / 2, 1);
         const transport = findChild(surface, "ambient-media-transport");
-        fuzzyCompare(leftOf(surface, transport) + transport.width / 2, surface.width / 2, 1);
         const toggle = findChild(surface, "ambient-media-toggle");
         verify(toggle.width >= 44 && toggle.height >= 44);
         verify(findChild(surface, "ambient-media-previous").visible);
@@ -356,24 +355,28 @@ TestCase {
             verify(shown(wide, "media").indexOf(piece) >= 0, piece);
     }
 
-    // A quick note's + that stands in the screen's corner instead is no
-    // neighbour: music across the dock is alone, its controls at its centre.
-    function test_music_is_alone_beside_doors_it_leaves_to_the_corner() {
-        const surface = createSurface(700, []);
-        surface.doorless = true;
-        surface.outward = true;
-        surface.align = "end";
+    // The island is as wide as what it holds: the words end, and the time
+    // starts, the same small step from the controls, whatever the title, the
+    // room or the neighbour, a quick note's + in the corner among them.
+    function test_music_holds_no_empty_stretch() {
         const bare = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
-        surface.activities = [bare, media];
-        settle();
-        verify(surface.alone);
-        const shape = island(surface, "media");
-        const transport = findChild(surface, "ambient-media-transport");
-        fuzzyCompare(leftOf(surface, transport) + transport.width / 2,
-            leftOf(surface, shape) + shape.width / 2, 1);
-        verify(leftOf(surface, findChild(surface, "ambient-media-time")) >= rightOf(surface, transport));
-        surface.activities = [Object.assign({}, bare, {noteId: "n1", title: "Call the vet"}), media];
-        verify(!surface.alone);
+        const long = Object.assign({}, media, {title: "Razor's Edge Collapse"});
+        for (const rows of [[bare, media], [bare, long], [bare, transfer, long]]) {
+            const surface = createSurface(900, []);
+            surface.doorless = true;
+            surface.outward = true;
+            surface.align = "end";
+            surface.activities = rows;
+            settle();
+            const transport = findChild(surface, "ambient-media-transport");
+            const words = findChild(surface, "ambient-media-title");
+            const time = findChild(surface, "ambient-media-time");
+            verify(time.visible && findChild(surface, "ambient-media-player").visible);
+            const before = leftOf(surface, transport) - rightOf(surface, words);
+            const after = leftOf(surface, time) - rightOf(surface, transport);
+            verify(before >= 0 && before <= 10, "before " + before);
+            verify(after >= 0 && after <= 10, "after " + after);
+        }
     }
 
     // A long title is cut short until everything else has its room, then
@@ -385,13 +388,6 @@ TestCase {
         const title = findChild(surface, "ambient-media-title");
         verify(!title.truncated);
         verify(shown(surface, "media").indexOf("whole") >= 0);
-        const transport = findChild(surface, "ambient-media-transport");
-        fuzzyCompare(leftOf(surface, transport) + transport.width / 2, surface.width / 2, 1);
-        // The room that makes its sides alike goes first, then the title's.
-        surface.width = Math.ceil(island(surface, "media").width) - 2;
-        settle();
-        verify(!title.truncated);
-        compare(shown(surface, "media").indexOf("even"), -1);
         surface.width = Math.ceil(island(surface, "media").width) - 2;
         settle();
         verify(title.truncated);

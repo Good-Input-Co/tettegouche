@@ -27,7 +27,6 @@ var PIECES = {
         { id: "toggle" }, { id: "title" }, { id: "art" }, { id: "skip" },
         { id: "artist", needs: "title" }, { id: "time" }, { id: "duration" },
         { id: "player", name: true }, { id: "whole", name: true },
-        { id: "even", name: true },
     ],
     transfer: [
         { id: "ring" }, { id: "percent", needs: "ring" }, { id: "name", name: true },

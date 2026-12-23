@@ -157,10 +157,6 @@ Item {
     // The newest island has the room until urgency settles it.
     property string room: ""
 
-    // Music with no other island up. What this widget leaves to another, as
-    // the quick note's + in the screen's corner, is no neighbour.
-    readonly property bool alone: bandKinds.indexOf("media") >= 0
-        && !bandKinds.some(kind => kind !== "media" && IslandRoom.own(kind, available).length > 0)
     readonly property var plan: IslandRoom.layout(bandKinds, room, Math.max(0, width - margin), measure, available, gap, pillHeight)
     readonly property var folded: plan.folded
     readonly property string bubbleKind: folded.length > 0 ? folded[0] : ""
@@ -582,10 +578,7 @@ Item {
     function skipWidth() {
         return reach * ((capability(player, "previous") ? 1 : 0) + (capability(player, "next") ? 1 : 0));
     }
-    // Music: its controls in the middle, art and title on one side and
-    // time and player on the other. Alone, with everything shown and room
-    // left, the sides are alike so the controls stay put; that room is the
-    // first to go, before anything there is to read.
+    // Music: art and title before its controls, time and player after them.
     function mediaStart(items) {
         return (items.indexOf("art") >= 0 ? pictureLead : 0) + mediaWords(items.indexOf("title") >= 0, items.indexOf("whole") >= 0);
     }
@@ -593,20 +586,13 @@ Item {
         return mediaClock(items.indexOf("time") >= 0, items.indexOf("duration") >= 0)
             + (items.indexOf("player") >= 0 ? lead : 0);
     }
-    function balanced(items) {
-        return items.indexOf("even") >= 0 && mediaStart(items) > 0 && mediaEnd(items) > 0;
-    }
-    function mediaSides(items) {
-        const start = mediaStart(items), end = mediaEnd(items);
-        return balanced(items) ? 2 * Math.max(start, end) : start + end;
-    }
 
     // An island's whole width showing `items`.
     function measure(kind, items) {
         const has = piece => items.indexOf(piece) >= 0;
         if (kind === "media") {
             const middle = (has("toggle") ? reach : 0) + (has("skip") ? skipWidth() : 0);
-            return 2 * inset + middle + mediaSides(items);
+            return 2 * inset + middle + mediaStart(items) + mediaEnd(items);
         }
         if (kind === "transfer")
             return 2 * inset + (has("ring") ? lead : 0) + (has("cancel") ? reach : 0)
@@ -645,7 +631,6 @@ Item {
         case "media.toggle": return canToggle;
         case "media.title": case "media.art": case "media.player": return player !== null;
         case "media.whole": return player !== null && mediaWordsWhole > mediaWordsShort;
-        case "media.even": return alone;
         case "media.skip": return capability(player, "previous") || capability(player, "next");
         case "media.artist": return tall && mediaArtist !== "";
         case "media.time": return player !== null && player.positionUs !== undefined;
@@ -1042,9 +1027,8 @@ Item {
         required property BandIsland island
         property string name: ""
         property bool shows: name === "" || island.has(name)
-        property bool when: true
         property real size: 0
-        readonly property bool showing: when && shows && size > 0
+        readonly property bool showing: shows && size > 0
         // Room for words, less the space either side.
         readonly property real inner: Math.max(0, size - 12)
         width: showing ? size : 0
@@ -1246,11 +1230,6 @@ Item {
                 }
             }
         }
-        Piece {
-            island: mediaIsland
-            when: surface.balanced(mediaIsland.items)
-            size: Math.max(0, surface.mediaEnd(mediaIsland.items) - surface.mediaStart(mediaIsland.items))
-        }
         Row {
             objectName: "ambient-media-transport"
             anchors.verticalCenter: parent.verticalCenter
@@ -1289,11 +1268,6 @@ Item {
                     onActivated: surface.invoke(surface.player, "next")
                 }
             }
-        }
-        Piece {
-            island: mediaIsland
-            when: surface.balanced(mediaIsland.items)
-            size: Math.max(0, surface.mediaStart(mediaIsland.items) - surface.mediaEnd(mediaIsland.items))
         }
         Piece {
             id: clock
