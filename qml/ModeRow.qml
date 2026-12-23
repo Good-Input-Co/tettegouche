@@ -72,6 +72,7 @@ Item {
             Text {
                 id: pillLabel
                 anchors.centerIn: parent
+                textFormat: Text.PlainText
                 text: pill.label
                 color: pill.selected ? launcher.primaryText
                     : pillHover.hovered || pill.activeFocus ? tone.modeTextHover : tone.modeText
@@ -251,17 +252,20 @@ Item {
         Text {
             objectName: "pick-heading"
             anchors.baseline: pickApp.baseline
+            textFormat: Text.PlainText
             text: launcher.picking ? launcher.pick.heading : ""
             color: launcher.primaryText
             font.pixelSize: 17
             font.weight: Font.DemiBold
             Accessible.role: Accessible.Heading
+            Accessible.name: text
         }
         Text {
             id: pickApp
             objectName: "pick-app"
             anchors.verticalCenter: parent.verticalCenter
             visible: text.length > 0
+            textFormat: Text.PlainText
             text: launcher.picking && launcher.pick.app ? words.i18nc("the application a file is chosen for", "for %1", launcher.pick.app) : ""
             color: tone.secondaryText
             font.pixelSize: 14

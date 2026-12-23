@@ -248,6 +248,7 @@ Rectangle {
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter
             visible: query.text.length === 0
+            textFormat: Text.PlainText
             text: launcher.drawerOpen
                 ? (launcher.filesMode ? words.i18n("Find a file") : words.i18n("Find an app"))
                 : launcher.askShown ? words.i18n("Find a Helper or Ask a question")
@@ -279,6 +280,7 @@ Rectangle {
                         x: -parent.x
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.PlainText
                         text: placeholder.text
                         font: placeholder.font
                         color: tone.shine

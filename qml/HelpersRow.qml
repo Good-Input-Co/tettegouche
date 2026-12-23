@@ -179,6 +179,7 @@ Item {
                     elide: Text.ElideRight
                     lineHeight: 14
                     lineHeightMode: Text.FixedHeight
+                    textFormat: Text.PlainText
                     text: tile.title
                     color: tile.host.launcher.primaryText
                     font.pixelSize: 13
@@ -213,6 +214,7 @@ Item {
         x: helpersRow.blockX
         height: helpersRow.labelHeight
         verticalAlignment: Text.AlignTop
+        textFormat: Text.PlainText
         text: words.i18n("Helpers")
         color: launcher.secondaryText
         font.pixelSize: 13

@@ -2087,6 +2087,7 @@ Item {
                     anchors.right: cancelFolderPill.left
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: root.folderPicks.length === 0
                         ? words.i18n("Choose applications for the new folder")
                         : words.i18np("%1 chosen", "%1 chosen", root.folderPicks.length)
@@ -2184,6 +2185,7 @@ Item {
                             id: appsSizeLabel
                             x: 44
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: words.i18n("Size")
                             color: root.primaryText
                             font.pixelSize: 15
@@ -2441,6 +2443,7 @@ Item {
                 anchors.centerIn: applicationGrid
                 visible: root.drawerOpen && !root.filesMode && query.text.length > 0
                     && applicationGrid.choices.length === 0
+                textFormat: Text.PlainText
                 text: words.i18n("No applications found")
                 color: root.secondaryText
                 font.pixelSize: 16
@@ -2504,6 +2507,7 @@ Item {
 
                             Text {
                                 anchors.centerIn: parent
+                                textFormat: Text.PlainText
                                 text: sortChoice.modelData.label
                                 color: root.primaryText
                                 font.pixelSize: 14
@@ -2534,6 +2538,7 @@ Item {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    textFormat: Text.PlainText
                     text: words.i18n("Opening")
                     color: root.secondaryText
                     font.pixelSize: 15
@@ -2544,6 +2549,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(content.width * 0.72, 620)
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                     text: root.launchingApplication
                     color: root.primaryText
                     font.pixelSize: 24

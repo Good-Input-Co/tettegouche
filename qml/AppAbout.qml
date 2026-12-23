@@ -69,16 +69,19 @@ C.Dialog {
                 Text {
                     objectName: "app-about-name"
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: about.facts.name || ""
                     color: tone.text
                     font.pixelSize: 22
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                     Accessible.role: Accessible.Heading
+                    Accessible.name: text
                 }
                 Text {
                     Layout.fillWidth: true
                     visible: text.length > 0
+                    textFormat: Text.PlainText
                     text: about.facts.description || ""
                     color: tone.secondaryText
                     font.pixelSize: 14
@@ -107,6 +110,7 @@ C.Dialog {
             spacing: 8
             Layout.fillWidth: true
             Text {
+                textFormat: Text.PlainText
                 text: words.i18n("Also installed")
                 color: tone.secondaryText
                 font.pixelSize: 13
@@ -137,8 +141,8 @@ C.Dialog {
                         ColumnLayout {
                             spacing: 0
                             Layout.fillWidth: true
-                            Text { text: other.modelData.name; color: tone.text; font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { text: other.modelData.source; color: tone.secondaryText; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { textFormat: Text.PlainText; text: other.modelData.name; color: tone.text; font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { textFormat: Text.PlainText; text: other.modelData.source; color: tone.secondaryText; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
                         }
                         SuiteIcon { glyph: "chevron-right"; width: 16; height: 16 }
                     }
@@ -188,6 +192,7 @@ C.Dialog {
             anchors.left: parent.left
             anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: parent.label
             color: tone.secondaryText
             font.pixelSize: 15
@@ -198,6 +203,7 @@ C.Dialog {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width * 0.6
             horizontalAlignment: Text.AlignRight
+            textFormat: Text.PlainText
             text: parent.value
             color: tone.text
             font.pixelSize: 15
@@ -213,6 +219,7 @@ C.Dialog {
         Layout.bottomMargin: 20
         leftPadding: 20; rightPadding: 20
         contentItem: Text {
+            textFormat: Text.PlainText
             text: pill.text
             color: pill.strong ? tone.textOnInk : tone.text
             font.pixelSize: 15

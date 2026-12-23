@@ -220,6 +220,7 @@ ListView {
                     x: 16 + (pill.modelData.back ? 16 : pills.faceSize) + 10
                     anchors.verticalCenter: parent.verticalCenter
                     width: pill.width - x - 16 - (pill.group ? countText.width + 8 : 0)
+                    textFormat: Text.PlainText
                     text: pill.modelData.title
                     color: pills.launcher.primaryText
                     font.pixelSize: 16
@@ -231,6 +232,7 @@ ListView {
                     anchors.right: parent.right
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: pill.group ? String(pill.modelData.count) : ""
                     color: pills.launcher.secondaryText
                     font.pixelSize: 14

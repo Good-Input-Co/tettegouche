@@ -368,6 +368,7 @@ PlasmoidItem {
                     Text {
                         id: doorLabel
                         anchors.centerIn: parent
+                        textFormat: Text.PlainText
                         text: doorItem.door === "apps" ? i18n("Apps")
                             : doorItem.door === "files" ? i18n("Files")
                             : doorItem.door === "helpers" ? (Plasmoid.askOffered ? i18n("Ask") : i18n("Helpers")) : i18n("Notes")

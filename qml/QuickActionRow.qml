@@ -84,6 +84,7 @@ Item {
             x: 12
             height: 24
             verticalAlignment: Text.AlignVCenter
+            textFormat: Text.PlainText
             text: quick.words.i18n("Quick action")
             color: quick.launcher.secondaryText
             font.pixelSize: 13
@@ -149,6 +150,7 @@ Item {
                         id: title
                         objectName: "quick-action-title"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: quick.titleText()
                         color: quick.launcher.primaryText
                         font.pixelSize: 17
@@ -158,6 +160,7 @@ Item {
                         id: sub
                         objectName: "quick-action-sub"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: quick.subText()
                         color: quick.launcher.quickActionFailed ? quick.tone.troubleText : quick.launcher.secondaryText
                         font.pixelSize: 13
@@ -190,6 +193,7 @@ Item {
                             Text {
                                 id: keyLabel
                                 anchors.centerIn: parent
+                                textFormat: Text.PlainText
                                 text: quick.words.i18nc("the Tab key", "Tab")
                                 color: quick.launcher.secondaryText
                                 font.pixelSize: 13
@@ -197,6 +201,7 @@ Item {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: quick.words.i18nc("after the Tab key: what it does", "change")
                             color: quick.launcher.secondaryText
                             font.pixelSize: 13
@@ -223,6 +228,7 @@ Item {
                         Text {
                             id: undoKeyLabel
                             anchors.centerIn: parent
+                            textFormat: Text.PlainText
                             text: quick.words.i18nc("the keys Ctrl and Z", "Ctrl+Z")
                             color: quick.launcher.secondaryText
                             font.pixelSize: 13
@@ -266,6 +272,7 @@ Item {
                         id: openLabel
                         objectName: "quick-action-pill-label"
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                         text: quick.done ? quick.words.i18nc("a pill: take back what was just changed", "Undo")
                             : !quick.isSwitch ? quick.words.i18nc("a pill: open the note", "Open")
                             : quick.opens ? quick.words.i18nc("a pill: open a switch's page", "Open")
@@ -317,6 +324,7 @@ Item {
                             Text {
                                 id: choiceLabel
                                 anchors.centerIn: parent
+                                textFormat: Text.PlainText
                                 text: quick.launcher.quickWhenLabel(choice.modelData)
                                 color: quick.launcher.primaryText
                                 font.pixelSize: 15
@@ -331,6 +339,7 @@ Item {
                 }
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: quick.words.i18n("Left and Right choose · Enter opens the note · Esc goes back")
                     color: quick.launcher.secondaryText
                     font.pixelSize: 13
@@ -345,6 +354,7 @@ Item {
             height: visible ? 32 : 8
             verticalAlignment: Text.AlignBottom
             bottomPadding: 6
+            textFormat: Text.PlainText
             text: quick.words.i18n("Results")
             color: quick.launcher.secondaryText
             font.pixelSize: 13

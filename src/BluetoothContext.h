@@ -2,6 +2,7 @@
 #include <BluezQt/Manager>
 #include <BluezQt/Device>
 #include <BluezQt/InitManagerJob>
+#include <QPointer>
 #include <QStringList>
 
 // Read-only, event-driven context. Never discovers, pairs or connects devices.
@@ -16,8 +17,15 @@ public:
         connect(&m_manager, &BluezQt::Manager::deviceChanged, this, &BluetoothContext::refresh);
         connect(&m_manager, &BluezQt::Manager::operationalChanged, this, &BluetoothContext::refresh);
         auto *job = m_manager.init();
+        m_init = job;
         connect(job, &BluezQt::InitManagerJob::result, this, &BluetoothContext::refresh);
         job->start();
+    }
+    // Bluetooth still answering as this goes away reports its result while the
+    // manager is being taken apart, and refresh() would read what is left of it.
+    ~BluetoothContext() override {
+        if (m_init) m_init->disconnect(this);
+        m_manager.disconnect(this);
     }
     QStringList connectedDevices() const { return m_devices; }
 Q_SIGNALS:
@@ -33,5 +41,6 @@ private:
         if (devices != m_devices) { m_devices = devices; Q_EMIT changed(); }
     }
     BluezQt::Manager m_manager;
+    QPointer<BluezQt::InitManagerJob> m_init;
     QStringList m_devices;
 };

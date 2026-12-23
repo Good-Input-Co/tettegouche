@@ -520,6 +520,7 @@ Item {
                 id: filesSizeLabel
                 x: 44
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: words.i18n("Size")
                 color: tone.text
                 font.pixelSize: 15
@@ -582,6 +583,7 @@ Item {
             id: pickLabel
             x: 16
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: pickButton.label
             color: pickButton.main ? tone.mainText : tone.text
             font.pixelSize: 14
@@ -690,28 +692,30 @@ Item {
             Text {
                 objectName: "name-taken-title"
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
                 text: words.i18nc("a name, then the folder it is in", "“%1” is already in %2", nameTakenSheet.question.name || "", nameTakenSheet.question.folder || "")
                 color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold; wrapMode: Text.WrapAnywhere
             }
             Text {
                 Layout.fillWidth: true
                 visible: !!nameTakenSheet.question.isFolder
+                textFormat: Text.PlainText
                 text: words.i18n("Merge puts what arrives into the folder that is there. A file already in it asks again.")
                 color: tone.secondaryText; font.pixelSize: 14; wrapMode: Text.Wrap
             }
             GridLayout {
                 visible: !nameTakenSheet.question.isFolder
                 columns: 2; columnSpacing: 16; rowSpacing: 6
-                Text { text: words.i18n("Already there"); color: tone.secondaryText; font.pixelSize: 14 }
-                Text { objectName: "name-taken-existing"; Layout.fillWidth: true; text: nameTakenSheet.question.existing || ""; color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
-                Text { text: words.i18n("Arriving"); color: tone.secondaryText; font.pixelSize: 14 }
-                Text { objectName: "name-taken-arriving"; Layout.fillWidth: true; text: nameTakenSheet.question.arriving || ""; color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
+                Text { textFormat: Text.PlainText; text: words.i18n("Already there"); color: tone.secondaryText; font.pixelSize: 14 }
+                Text { objectName: "name-taken-existing"; Layout.fillWidth: true; textFormat: Text.PlainText; text: nameTakenSheet.question.existing || ""; color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
+                Text { textFormat: Text.PlainText; text: words.i18n("Arriving"); color: tone.secondaryText; font.pixelSize: 14 }
+                Text { objectName: "name-taken-arriving"; Layout.fillWidth: true; textFormat: Text.PlainText; text: nameTakenSheet.question.arriving || ""; color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
             }
             RowLayout {
                 visible: !!nameTakenSheet.question.several
                 spacing: 10
                 C.Switch { id: sameForRest; objectName: "name-taken-rest" }
-                Text { text: words.i18n("Do the same for the rest"); color: tone.text; font.pixelSize: 14 }
+                Text { textFormat: Text.PlainText; text: words.i18n("Do the same for the rest"); color: tone.text; font.pixelSize: 14 }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
@@ -743,6 +747,7 @@ Item {
             Text {
                 objectName: "open-with-title"
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
                 text: openWithSheet.choices.hasDefault === false ? words.i18n("Choose an application for “%1”", openWithSheet.choices.name || "")
                     : words.i18nc("a file name; the applications follow", "Open “%1” with", openWithSheet.choices.name || "")
                 color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold; wrapMode: Text.WrapAnywhere
@@ -777,8 +782,8 @@ Item {
                     Row {
                         x: 12; spacing: 12; anchors.verticalCenter: parent.verticalCenter
                         Kirigami.Icon { source: modelData.icon; width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter }
-                        Text { text: modelData.name; color: tone.text; font.pixelSize: 15; anchors.verticalCenter: parent.verticalCenter }
-                        Text { visible: modelData.isDefault; text: words.i18n("Default"); color: tone.secondaryText; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                        Text { textFormat: Text.PlainText; text: modelData.name; color: tone.text; font.pixelSize: 15; anchors.verticalCenter: parent.verticalCenter }
+                        Text { visible: modelData.isDefault; textFormat: Text.PlainText; text: words.i18n("Default"); color: tone.secondaryText; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     }
                     HoverHandler { id: pickHover }
                     TapHandler {
@@ -799,7 +804,7 @@ Item {
             RowLayout {
                 spacing: 10
                 C.Switch { id: alwaysUse; objectName: "open-with-always" }
-                Text { Layout.fillWidth: true; text: openWithSheet.choices.kind ? words.i18nc("a kind of file, as “PNG image”", "Always use it for %1", openWithSheet.choices.kind) : words.i18n("Always use it for this kind of file"); color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
+                Text { Layout.fillWidth: true; textFormat: Text.PlainText; text: openWithSheet.choices.kind ? words.i18nc("a kind of file, as “PNG image”", "Always use it for %1", openWithSheet.choices.kind) : words.i18n("Always use it for this kind of file"); color: tone.text; font.pixelSize: 14; wrapMode: Text.Wrap }
             }
             PillAction { objectName: "open-with-cancel"; Layout.alignment: Qt.AlignRight; text: words.i18n("Cancel"); onClicked: openWithSheet.close() }
         }
@@ -839,6 +844,7 @@ Item {
                 Text {
                     objectName: "properties-name"
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: propertiesSheet.details.name || ""
                     color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold
                     wrapMode: Text.WrapAnywhere; maximumLineCount: 3; elide: Text.ElideRight
@@ -854,8 +860,8 @@ Item {
                         objectName: "properties-row-" + modelData.label
                         Layout.fillWidth: true
                         spacing: 16
-                        Text { Layout.preferredWidth: 96; Layout.alignment: Qt.AlignTop; text: modelData.label; color: tone.secondaryText; font.pixelSize: 14 }
-                        Text { Layout.fillWidth: true; text: modelData.value; color: tone.text; font.pixelSize: 14; wrapMode: Text.WrapAnywhere }
+                        Text { Layout.preferredWidth: 96; Layout.alignment: Qt.AlignTop; textFormat: Text.PlainText; text: modelData.label; color: tone.secondaryText; font.pixelSize: 14 }
+                        Text { Layout.fillWidth: true; textFormat: Text.PlainText; text: modelData.value; color: tone.text; font.pixelSize: 14; wrapMode: Text.WrapAnywhere }
                     }
                 }
             }
@@ -965,7 +971,7 @@ Item {
         background: Rectangle { radius: 12; color: tone.surface; border.color: tone.outline }
         contentItem: ColumnLayout {
             spacing: 12
-            Text { text: words.i18n("Show or hide places"); color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+            Text { textFormat: Text.PlainText; text: words.i18n("Show or hide places"); color: tone.text; font.pixelSize: 18; font.weight: Font.DemiBold }
             ListView {
                 id: shownList
                 objectName: "places-shown-list"
@@ -1012,6 +1018,7 @@ Item {
                     Text {
                         x: 40; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 40 - 46
+                        textFormat: Text.PlainText
                         text: shownRow.modelData.label
                         color: shownRow.modelData.hidden ? tone.secondaryText : tone.text
                         elide: Text.ElideRight
@@ -1075,6 +1082,7 @@ Item {
                 id: actionLabel
                 visible: parent.parent.glyph.length === 0
                 anchors.fill: parent
+                textFormat: Text.PlainText
                 text: parent.parent.text
                 color: parent.parent.enabled ? tone.text : tone.disabledText
                 horizontalAlignment: Text.AlignHCenter
@@ -1175,6 +1183,7 @@ Item {
                             visible: fold.parent.worded
                             x: 12 + 18 + 8
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: words.i18n("Fold")
                             font: placeFont.font
                             color: tone.text
@@ -1258,10 +1267,11 @@ Item {
                         Column {
                             visible: !pane.iconsOnly
                             anchors.verticalCenter: parent.verticalCenter
-                            Text { text: place.modelData.label; color: tone.text; width: place.width - 46 - (place.ejectable ? 50 : 12); elide: Text.ElideRight }
+                            Text { textFormat: Text.PlainText; text: place.modelData.label; color: tone.text; width: place.width - 46 - (place.ejectable ? 50 : 12); elide: Text.ElideRight }
                             Text {
                                 objectName: "files-place-note-" + place.modelData.label
                                 visible: text.length > 0
+                                textFormat: Text.PlainText
                                 text: place.modelData.note || ""
                                 color: tone.secondaryText; font.pixelSize: 13; width: place.width - 46 - (place.ejectable ? 50 : 12); elide: Text.ElideRight
                             }
@@ -1379,7 +1389,7 @@ Item {
                         Accessible.selected: pane.browser.currentTab===index
                         Accessible.onPressAction: pane.browser.selectTab(index)
                         Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width-24; height: 2; radius: 1; color: pane.browser.currentTab===index ? tone.mark : "transparent" }
-                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 118; text: modelData.label; color: tone.text; elide: Text.ElideRight }
+                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 118; textFormat: Text.PlainText; text: modelData.label; color: tone.text; elide: Text.ElideRight }
                         TapHandler { onTapped: pane.browser.selectTab(index) }
                         Action { anchors.right: parent.right; width: 42; text: words.i18n("Close tab"); glyph: "shuffle-close"; enabled: pane.browser.tabs.length>1; onClicked: pane.browser.closeTab(index) }
                     }
@@ -1517,6 +1527,7 @@ Item {
                             }
                             Text {
                                 id: statusText
+                                textFormat: Text.PlainText
                                 text: pane.operationStatusText
                                 color: tone.secondaryText
                                 width: Math.min(implicitWidth, 240, statusItem.room - (pane.showOperationSuccess ? 22 : 0))
@@ -1555,6 +1566,7 @@ Item {
                     spacing: 10
                     Text {
                         Layout.preferredWidth: 220
+                        textFormat: Text.PlainText
                         text: !operationRow.operation ? "" : operationRow.operation.suspended ? words.i18n("Paused · %1", operationRow.operation.title || operationRow.operation.label)
                             : operationRow.operation.title ? words.i18nc("what is being done, as “Copying…”, then to what", "%1 %2", operationRow.operation.label, operationRow.operation.title) : operationRow.operation.label
                         color: operationRow.operation && operationRow.operation.suspended ? tone.waitingText : tone.text
@@ -1574,6 +1586,7 @@ Item {
                     Text {
                         Layout.preferredWidth: 44
                         horizontalAlignment: Text.AlignRight
+                        textFormat: Text.PlainText
                         text: operationRow.known ? Math.round(operationRow.operation.progress*100)+"%" : "—"
                         color: tone.secondaryText
                         font.features: ({ "tnum": 1 })
@@ -1605,7 +1618,7 @@ Item {
                 PillAction { objectName: "submit-folder"; text: pane.renamePath.length || pane.renamePlaceId.length ? words.i18n("Rename") : words.i18n("Create"); onClicked: pane.submitName() }
                 PillAction { objectName: "cancel-folder"; text: words.i18n("Cancel"); onClicked: { pane.creatingFolder=false; pane.renamePlaceId="" } }
             }
-            Text { Layout.fillWidth: true; visible: text.length>0 && !(pane.browser && pane.browser.listingFailed); text: pane.browser ? pane.browser.error : ""; color: tone.errorText; wrapMode: Text.Wrap }
+            Text { Layout.fillWidth: true; visible: text.length>0 && !(pane.browser && pane.browser.listingFailed); textFormat: Text.PlainText; text: pane.browser ? pane.browser.error : ""; color: tone.errorText; wrapMode: Text.Wrap }
             GridView {
                 id: files
                 objectName: "files-grid"
@@ -1916,8 +1929,8 @@ Item {
                                 visible: status === Image.Ready
                             }
                         }
-                        Text { text: modelData.name; color: tone.text; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle }
-                        Text { text: modelData.detail; color: tone.secondaryText; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; font.pixelSize: 11 }
+                        Text { textFormat: Text.PlainText; text: modelData.name; color: tone.text; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle }
+                        Text { textFormat: Text.PlainText; text: modelData.detail; color: tone.secondaryText; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; font.pixelSize: 11 }
                     }
                     TapHandler {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -2026,6 +2039,7 @@ Item {
                         wrapMode: Text.Wrap
                         color: tone.secondaryText
                         readonly property string typed: pane.browser ? pane.browser.filter.trim() : ""
+                        textFormat: Text.PlainText
                         text: !pane.browser ? "" : pane.browser.listingFailed ? pane.browser.error
                             : pane.browser.searching ? words.i18n("Searching…") : pane.browser.busy ? words.i18n("Loading…") : pane.browser.error ? ""
                             : typed.length && pane.browser.placeKind === "folder" ? words.i18n("Nothing here matches “%1”", typed)
@@ -2047,7 +2061,7 @@ Item {
                         Accessible.role: Accessible.Button
                         Accessible.name: text
                         Accessible.onPressAction: activate()
-                        Text { id: wayBackLabel; anchors.centerIn: parent; text: wayBack.text; color: tone.text }
+                        Text { id: wayBackLabel; anchors.centerIn: parent; textFormat: Text.PlainText; text: wayBack.text; color: tone.text }
                         HoverHandler { id: wayBackHover; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus }
                         TapHandler { id: wayBackTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: wayBack.activate() }
                     }
@@ -2074,7 +2088,7 @@ Item {
                 // On the grid's foot, the column's spacing above.
                 y: -height - 12
                 readonly property bool chosen: pane.selectedPath.length > 0 || (!!pane.selectedPaths && pane.selectedPaths.length > 0)
-                Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
+                Text { Layout.fillWidth: true; opacity: parent.chosen ? 1 : 0; Accessible.ignored: !parent.chosen; textFormat: Text.PlainText; text: pane.selectedPaths && pane.selectedPaths.length>1 ? words.i18np("1 selected", "%1 selected", pane.selectedPaths.length) : pane.selectedPath.split("/").pop(); elide: Text.ElideMiddle; color: tone.secondaryText; font.pixelSize: 13 }
                 PillAction {
                     objectName: "open-file"
                     opacity: parent.chosen ? 1 : 0
@@ -2112,6 +2126,7 @@ Item {
                     visible: !pane.saving
                     Layout.fillWidth: true
                     Layout.leftMargin: typePill.visible ? 6 : 0
+                    textFormat: Text.PlainText
                     text: pane.choosingFolder ? (pane.pickedFolder.length ? pane.pickedFolder.split("/").pop() || "/" : "")
                         : pane.pickedFiles.length > 1 ? words.i18np("1 chosen", "%1 chosen", pane.pickedFiles.length)
                         : pane.pickedFiles.length ? pane.pickedFiles[0].split("/").pop() : ""
@@ -2222,6 +2237,7 @@ Item {
             id: dragLabel
             anchors.centerIn: parent; color: tone.text
             readonly property string place: pane.incoming ? "" : pane.dropPlace
+            textFormat: Text.PlainText
             text: place === "add" ? words.i18n("Add to places")
                 : place === "trash:/" ? words.i18np("Move 1 to Trash", "Move %1 to Trash", parent.count)
                 : place.length ? words.i18np("Copy 1 to “%2”", "Copy %1 to “%2”", parent.count, pane.dropPlaceLabel)

@@ -157,6 +157,7 @@ Rectangle {
                     objectName: "ask-window-none"
                     x: 12
                     visible: window.matches.length === 0 && !window.askOffered
+                    textFormat: Text.PlainText
                     text: words.i18n("No Helper by that name")
                     color: window.secondaryText
                     font.pixelSize: 13
@@ -200,6 +201,7 @@ Rectangle {
                             width: Math.min(implicitWidth, parent.width - x - 12)
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                             text: row.modelData.title
                             color: window.primaryText
                             font.pixelSize: 15
@@ -211,6 +213,7 @@ Rectangle {
                             anchors.rightMargin: 12
                             anchors.baseline: rowTitle.baseline
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                             text: row.modelData.sub || ""
                             color: window.secondaryText
                             font.pixelSize: 13
