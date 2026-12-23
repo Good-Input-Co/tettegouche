@@ -238,6 +238,10 @@ The widget's `DockLayoutPins` does the same for the Layouts island's saved
 layouts: `pinnedLayouts`, `pinLayout` and `unpinLayout`, and it hears
 `layoutsRequested` from the dock to open the Layouts island. Without the dock
 the island offers no pin.
+How a folder in Apps is drawn comes from the dock too: `DockFolderLook` reads
+its Folder look from `shuffledockrc` and the appearance's main colour from
+`shufflelookrc`, and reads them again as they change. Without them a folder is
+a badge.
 
 ## Files
 
