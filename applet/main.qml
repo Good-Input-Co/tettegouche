@@ -255,6 +255,7 @@ PlasmoidItem {
                 Text {
                     id: doorNameText
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: ambient.corner.choiceName
                     color: tone.text
                     font.pixelSize: 14
