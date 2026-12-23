@@ -101,4 +101,7 @@ rg -q 'cfg_offerNotes' \
 rg -q '\-\-no-notes' "${project_root}/src/main.cpp" \
     "${project_root}/src/TettegoucheApplet.cpp"
 
+# Search stays ready after it opens an app: a finished launch must not quit it.
+rg -Fq 'setQuitLockEnabled(false)' "${project_root}/src/main.cpp"
+
 echo "Tettegouche source checks passed."
