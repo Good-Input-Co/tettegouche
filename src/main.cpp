@@ -314,6 +314,9 @@ int main(int argc, char **argv)
         QStringLiteral("io.github.carlsonjm.Tettegouche"));
     application.setOrganizationDomain(QStringLiteral("github.com/carlsonjm"));
     application.setQuitOnLastWindowClosed(false); // a hidden Files job still owns this process
+    // Nor when the last job ends: Qt takes a finished launch for a finished
+    // program, and Search leaves only when finishOrDeferQuit() says so.
+    application.setQuitLockEnabled(false);
     // Search and Files are Plasma surfaces: while the Plasma style brings
     // colours of its own, they paint in those rather than the programs'
     // scheme, and name them as their scheme so Files' title bar matches.
