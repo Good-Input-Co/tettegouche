@@ -1848,7 +1848,15 @@ Item {
                         radius: 6; color: "#28777777"; border.color: "#aaaaaa"
                     }
                 }
-                onMovementEnded: pane.browser.scroll=contentY
+                // The place in the folder is kept however the list moved: the
+                // wheel and the trackpad never end a movement, as a finger
+                // does. New files give the grid a new list, which takes it to
+                // its top; that is not the person's, and is not kept.
+                property bool relisted: false
+                function keepPlace() {
+                    if(pane.browser && !relisted && count>0) pane.browser.scroll=contentY
+                }
+                onContentYChanged: Qt.callLater(keepPlace)
                 // Whether a point, given in the scene, is on no file. Handlers
                 // declared on the grid sit on its scrolling content, so their
                 // own positions already count the scroll; read through the
@@ -2187,7 +2195,9 @@ Item {
         function onChanged() {
             pane.cancelFileDrag()
             if(pane.browser.busy)return
+            files.relisted=true
             Qt.callLater(function() {
+                files.relisted=false
                 const reveal=pane.browser.revealPath
                 const index=reveal.length ? pane.browser.entries.findIndex(e=>e.path===reveal) : -1
                 if(index>=0) {
