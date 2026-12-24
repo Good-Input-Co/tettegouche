@@ -531,16 +531,6 @@ Item {
                 launcher.applicationCatalog.tileSize = Math.max(0, Math.min(3, startSize + steps))
             }
         }
-        WheelHandler {
-            target: null
-            acceptedModifiers: Qt.ControlModifier
-            property real pending: 0
-            onWheel: event => {
-                pending += event.angleDelta.y
-                while (pending >= 120) { applicationGrid.resizeTiles(1); pending -= 120 }
-                while (pending <= -120) { applicationGrid.resizeTiles(-1); pending += 120 }
-            }
-        }
 
         delegate: Item {
             id: line

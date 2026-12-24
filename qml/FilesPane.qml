@@ -1766,16 +1766,6 @@ Item {
                         pane.browser.tileSize = Math.max(0, Math.min(3, startSize + steps))
                     }
                 }
-                WheelHandler {
-                    target: null
-                    acceptedModifiers: Qt.ControlModifier
-                    property real pending: 0
-                    onWheel: event => {
-                        pending += event.angleDelta.y
-                        while (pending >= 120) { pane.resizeTiles(1); pending -= 120 }
-                        while (pending <= -120) { pane.resizeTiles(-1); pending += 120 }
-                    }
-                }
                 model: pane.browser ? pane.browser.entries : []
                 MouseArea {
                     id: box

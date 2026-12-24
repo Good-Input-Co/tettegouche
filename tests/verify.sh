@@ -8,6 +8,7 @@ trap 'rm -rf -- "${build_dir}"' EXIT
 python3 "${project_root}/tests/verify-docs.py"
 python3 "${project_root}/tests/verify-public.py"
 python3 "${project_root}/tests/verify-plain-text.py"
+python3 "${project_root}/tests/verify-mouse.py"
 bash "${project_root}/tests/verify-source.sh"
 bash "${project_root}/tests/verify-package.sh"
 cmake -S "${project_root}" -B "${build_dir}" -DBUILD_TESTING=ON
