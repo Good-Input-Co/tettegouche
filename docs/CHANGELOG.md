@@ -9,6 +9,10 @@ history carries the implementation detail.
   every display, whatever the folder holds, at that size from the start rather
   than growing into it. An application's long name or file type no longer
   pushes Cancel and Open out of view.
+- Choosing a file, names that begin alike can be told apart: a long one goes on
+  over a second line and keeps its ending. Saving says when a folder can't be
+  saved in, opens a folder whose name is typed, and always starts with the name
+  the application asked for.
 - The places in Files fade at the foot of their list while more lie below.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.

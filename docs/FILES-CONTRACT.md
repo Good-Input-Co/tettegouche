@@ -128,7 +128,11 @@ in [INPUT.md](INPUT.md).
 - Opening a file picks it, by double-click, Enter, or a second tap on touch; a
   folder opens as itself. Saving, the name is chosen up to its ending, a file
   chosen lends its name, and a name already there is replaced only after
-  Replace. Saving is only into a folder.
+  Replace. Saving is only into a folder, and one that takes no files says so
+  before the application is answered. A folder's name typed opens it, and a
+  slash is never part of a name.
+- A name too long for its tile goes on over a second line, in the place of its
+  size, and keeps its ending. Files opened from Search keeps one line.
 - Cancel, ×, Esc, Search put away any other way, and the portal's own Close
   all answer that nothing was chosen. A second request gives up the first.
   Choosing never copies, moves or opens anything itself.

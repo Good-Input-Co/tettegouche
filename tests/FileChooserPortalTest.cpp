@@ -95,6 +95,10 @@ private Q_SLOTS:
         QCOMPARE(request.value(QStringLiteral("name")).toString(), QStringLiteral("Lake view.jpg"));
         QCOMPARE(request.value(QStringLiteral("folder")).toString(), QDir(home.path()).absolutePath());
         QCOMPARE(request.value(QStringLiteral("accept")).toString(), QStringLiteral("Export"));
+        // A slash in the name an application offers never reaches the field.
+        QCOMPARE(FileChooserPortal::readRequest(QStringLiteral("/h/2"), QStringLiteral("save"), QString(),
+                     {{QStringLiteral("current_name"), QStringLiteral("Either/Or.txt")}})
+                     .value(QStringLiteral("name")).toString(), QStringLiteral("Either-Or.txt"));
         // A folder that is not there is left out.
         const QVariantMap gone{{QStringLiteral("current_folder"), QByteArray("/nowhere/at/all")}};
         QVERIFY(FileChooserPortal::readRequest(QStringLiteral("/h/3"), QStringLiteral("save"), QString(), gone)

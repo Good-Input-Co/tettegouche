@@ -3696,6 +3696,13 @@ TestCase {
             wait(50)
             compare(s.width,wide)
             compare(s.ownHeight,tall)
+            // Names alike at the start show their endings, over two lines.
+            const tile=entries.length ? findChild(launcher,"file-entry-"+entries[7].name) : null
+            if (tile) {
+                const rest=findChild(tile,"file-name-rest")
+                verify(rest.visible && rest.truncated)
+                compare(tile.nameLines.join(""),entries[7].name)
+            }
         }
         filesMock.entries=held
         controller.pickParent=Qt.rect(600,100,400,500)
@@ -3791,6 +3798,31 @@ TestCase {
         name.forceActiveFocus()
         keyClick(Qt.Key_Return)
         compare(controller.picks[3][0],["/home/test/Shore"])
+        // A folder's name opens it, and is never offered to be replaced.
+        name.text="Projects"
+        keyClick(Qt.Key_Return)
+        compare(filesMock.navigated[filesMock.navigated.length-1],"/home/test/Projects")
+        compare(name.text,"Lake view.jpg")
+        // A folder that takes no files says so while another can be chosen.
+        filesMock.readOnly=true
+        mouseClick(accept,accept.width/2,accept.height/2)
+        const refused=findChild(launcher,"files-pick-read-only")
+        tryCompare(refused,"opened",true)
+        compare(controller.picks.length,4)
+        refused.reject()
+        tryCompare(refused,"opened",false)
+        filesMock.readOnly=false
+        // No file's name holds a slash, so none is typed.
+        name.forceActiveFocus(); name.selectAll()
+        keyClick("a"); keyClick("/"); keyClick("b")
+        compare(name.text,"ab")
+        // An application asking again under the same handle starts afresh.
+        const again=controller.pick
+        controller.pick=({})
+        controller.pick=Object.assign({},again,{name:"Second.jpg"})
+        compare(name.text,"Second.jpg")
+        tryCompare(s,"width",wide)
+        wait(250)
 
         // A folder: the one chosen, or the one shown.
         filesMock.selectedPath=""

@@ -1822,7 +1822,7 @@ private:
             m_entries.append(QVariantMap{{QStringLiteral("name"),f.text()},{QStringLiteral("path"),local},
                 {QStringLiteral("directory"),f.isDir()},{QStringLiteral("hidden"),f.isHidden()},{QStringLiteral("icon"),f.iconName()},
                 {QStringLiteral("thumbnail"),!f.isDir() && m_thumbnailSource ? m_thumbnailSource(local,typeOf(f),f.time(KFileItem::ModificationTime).toSecsSinceEpoch()) : QString()},
-                {QStringLiteral("detail"),kind==Kind::Trash ? detail : kind!=Kind::Folder ? folderLabel(local) : f.isDir()?i18n("Folder"):QLocale().formattedDataSize(f.size())}});
+                {QStringLiteral("detail"),kind==Kind::Trash ? detail : kind!=Kind::Folder ? folderLabel(local) : f.isDir()?i18n("Folder"):f.size()==1?i18n("1 byte"):QLocale().formattedDataSize(f.size())}});
         }
         m_rebuildMs=took.elapsed();
         Q_EMIT changed();

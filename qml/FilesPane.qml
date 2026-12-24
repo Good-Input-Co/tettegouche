@@ -68,6 +68,11 @@ Item {
             const name = saveName.text.trim()
             if (name.indexOf("/") >= 0) return
             const path = pane.browser.folder.replace(/\/$/, "") + "/" + name
+            // A folder's name opens it, and the file keeps its own.
+            const there = pane.browser.entries.find(e => e.path === path)
+            if (there && there.directory) { pane.browser.navigate(path); pane.startName(pane.pick.name); return }
+            // Said here, where another folder can still be chosen.
+            if (!pane.browser.canWrite) { readOnlyNotice.open(); return }
             // A name already there is replaced only once the person says so.
             if (pane.taken && pane.taken(path)) { replaceConfirm.path = path; replaceConfirm.open(); return }
             pane.picked([path], filter)
@@ -86,7 +91,9 @@ Item {
     }
     onPickChanged: {
         const p = pane.pick
-        if (!p || p.kind !== "save" || p.handle === startedFor) return
+        // Applications may reuse a handle, so each request starts afresh.
+        if (!p || !p.handle) { startedFor = ""; return }
+        if (p.kind !== "save" || p.handle === startedFor) return
         startedFor = p.handle
         startName(p.name)
         Qt.callLater(saveName.forceActiveFocus)
@@ -177,12 +184,31 @@ Item {
         if (all.length < 2 || crumbsWidth(all) <= room + 0.5) return 0
         for (let first = 1; first < all.length - 1; ++first)
             if (crumbsWidth(crumbsFrom(first)) <= room + 0.5) return first
-        return all.length - 1
+        // With no room even for "…", the folder shown stands alone.
+        return crumbsWidth(crumbsFrom(all.length - 1)) <= room + 0.5 ? all.length - 1 : all.length
     }
     function crumbsFrom(first) {
         const all = allCrumbs
         if (first <= 0 || all.length < 2) return all
+        if (first >= all.length) return [all[all.length - 1]]
         return [{label: "…", path: all[first - 1].path, folded: true}].concat(all.slice(first))
+    }
+    // Choosing for an application, a name too long for its tile goes on over
+    // a second line, in the place of its size, and keeps its ending: names
+    // that begin alike are told apart by it.
+    FontMetrics { id: nameFont }
+    function nameLines(name, room) {
+        if (!pane.picking || room <= 0 || nameFont.advanceWidth(name) <= room) return [name, ""]
+        let low = 1, high = name.length
+        while (low < high) {
+            const middle = Math.ceil((low + high) / 2)
+            if (nameFont.advanceWidth(name.slice(0, middle)) <= room) low = middle
+            else high = middle - 1
+        }
+        // At a gap between words, where one is near.
+        for (let at = low; at > low / 2; --at)
+            if (" _-".indexOf(name[at - 1]) >= 0) { low = at; break }
+        return [name.slice(0, low), name.slice(low)]
     }
     // While anything runs, its own row says so; the status line is for what
     // has just finished.
@@ -634,6 +660,14 @@ Item {
                 onTriggered: pane.pickFilterChosen(index)
             }
         }
+    }
+    SheetConfirm {
+        id: readOnlyNotice
+        objectName: "files-pick-read-only"
+        title: words.i18n("This folder can't be saved in")
+        body: words.i18n("You don't have permission to add files here. Choose another folder, or go to Home.")
+        action: words.i18n("Go to Home")
+        onAccepted: pane.browser.navigate(pane.browser.homePath)
     }
     // Saving over a file already there is said plainly first.
     SheetConfirm {
@@ -1927,6 +1961,7 @@ Item {
                     z: tileFinger.active ? 1 : 0
                     Behavior on scale { NumberAnimation { duration: pane.ms(tileFinger.active ? 160 : 120); easing.type: Easing.OutCubic } }
                     width: files.cellWidth; height: files.cellHeight
+                    readonly property var nameLines: pane.nameLines(modelData.name, width-16)
                     Rectangle { anchors.fill: parent; anchors.margins: 4; radius: pane.paperRadius; color: parent.selected ? tone.chosen : "transparent" }
                     // The drop target's grey tint marks it on any ground; its edge is the ink.
                     Rectangle { anchors.fill: parent; anchors.margins: 4; radius: pane.paperRadius; color: "#30444444"; border.color: tone.text; border.width: 2; visible: (pane.draggingFiles || pane.incoming) && pane.dropFolder===modelData.path }
@@ -1958,8 +1993,9 @@ Item {
                                 visible: status === Image.Ready
                             }
                         }
-                        Text { textFormat: Text.PlainText; text: modelData.name; color: tone.text; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle }
-                        Text { textFormat: Text.PlainText; text: modelData.detail; color: tone.secondaryText; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; font.pixelSize: 11 }
+                        Text { textFormat: Text.PlainText; text: tile.nameLines[0]; color: tone.text; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle }
+                        Text { objectName: "file-name-rest"; visible: text.length>0; textFormat: Text.PlainText; text: tile.nameLines[1]; color: tone.text; width: parent.width; topPadding: -4; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideLeft }
+                        Text { visible: !tile.nameLines[1].length; textFormat: Text.PlainText; text: modelData.detail; color: tone.secondaryText; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; font.pixelSize: 11 }
                     }
                     TapHandler {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -2145,7 +2181,7 @@ Item {
                     objectName: "files-pick-type"
                     // Beside wide places it gives way first, so the buttons
                     // stay in the row and the file picked keeps its name.
-                    most: Math.max(72, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
+                    most: Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
                     visible: !pane.saving && !pane.choosingFolder && pickRow.filters.length > 0
                     label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")
                     chevron: pickRow.filters.length > 1
@@ -2190,6 +2226,8 @@ Item {
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
                         selectByMouse: true
+                        // No file's name holds one, so it is never typed.
+                        validator: RegularExpressionValidator { regularExpression: /[^\/]*/ }
                         Accessible.role: Accessible.EditableText
                         Accessible.name: words.i18n("Name")
                         Keys.onReturnPressed: pane.acceptPick()
@@ -2205,7 +2243,7 @@ Item {
                 PickButton {
                     id: pickAccept
                     objectName: "files-pick-accept"
-                    most: Math.min(168, filesSide.width * 0.35)
+                    most: typePill.visible ? Math.min(168, filesSide.width * 0.35) : 168
                     label: pane.picking && pane.pick.accept ? pane.pick.accept
                         : pane.saving || (pane.picking && pane.pick.kind === "saveFiles") ? words.i18n("Save")
                         : pane.choosingFolder ? words.i18n("Choose") : words.i18n("Open")
