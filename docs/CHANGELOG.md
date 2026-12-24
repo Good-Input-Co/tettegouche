@@ -5,6 +5,11 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Show desktop, Layouts and the quick note can stand in the screen's corner,
+  behind a small chevron, where the desktop is laid out for it: push the
+  pointer into the corner, tap the chevron, or press it, slide and let go on
+  the one you want. Music, downloads and the rest then share the other side,
+  music nearest the dock.
 - The Media island no longer comes up for a streaming site's trailers and
   previews, and other media comes up once it has played for three seconds,
   so sound that only starts and stops leaves the panel alone.

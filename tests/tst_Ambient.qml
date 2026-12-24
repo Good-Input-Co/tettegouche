@@ -1993,4 +1993,268 @@ TestCase {
         mouseClick(opened.contentItem, 800, 40);
         tryCompare(closed, "count", 1);
     }
+
+    readonly property var cornerDoors: [
+        {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}},
+        {id: "layouts", generation: 1, kind: "layouts", state: "running", capabilities: {}},
+        {id: "desktop", generation: 1, kind: "desktop", state: "hidden", capabilities: {toggle: true}}]
+
+    Component {
+        id: cornerComponent
+        Applet.AmbientSurface { width: 400; height: 52; outlined: false; cornered: true; align: "start" }
+    }
+    function createCorner() {
+        const surface = createTemporaryObject(cornerComponent, testCase);
+        surface.activities = cornerDoors;
+        // Away from the corner, so the pointer opens nothing by itself.
+        mouseMove(testCase, 500, 150);
+        wait(320);
+        return surface;
+    }
+
+    // Tucked in the screen's corner, the doors are a chevron alone, and no
+    // island of theirs shows beside it.
+    function test_the_corner_at_rest() {
+        const surface = createCorner();
+        verify(!surface.corner.open);
+        compare(surface.corner.doors, ["desktop", "layouts", "note"]);
+        compare(surface.minimumUsefulWidth, 121);
+        compare(surface.plan.shown, {});
+        for (const kind of ["note", "layouts", "desktop"]) verify(!island(surface, kind).visible);
+        const hint = findChild(surface, "ambient-corner-hint");
+        compare(rightOf(surface, hint), 400);
+        compare(hint.Accessible.name, "Show desktop, Layouts, open, New quick note");
+        const chevron = findChild(surface, "ambient-corner-chevron");
+        verify(chevron.opacity < 0.7);
+        // Lit while the desktop shows.
+        surface.activities = [cornerDoors[0], cornerDoors[1],
+            {id: "desktop", generation: 2, kind: "desktop", state: "showing", capabilities: {toggle: true}}];
+        tryCompare(chevron, "opacity", 1);
+        // Settings may leave any of them out; with none, there is no chevron.
+        surface.activities = [cornerDoors[1]];
+        compare(surface.corner.doors, ["layouts"]);
+        compare(surface.minimumUsefulWidth, 45);
+        surface.activities = [];
+        verify(!surface.corner.visible);
+    }
+
+    // The pointer in the corner slides them out, Show desktop under it; gone,
+    // they slide back.
+    function test_the_corner_under_a_pointer() {
+        const surface = createCorner();
+        const invoked = spyOn(surface, "invokeRequested");
+        mouseMove(surface, 398, 50);
+        tryCompare(surface.corner, "open", true);
+        // Flung into the very corner and pressed at once, it is meant.
+        mouseClick(surface, 398, 50);
+        compare(invoked.count, 1);
+        compare(invoked.signalArguments[0][0], "desktop");
+        verify(surface.corner.open);
+        const plus = findChild(surface, "ambient-corner-note");
+        tryVerify(() => Math.abs(rightOf(surface, plus) - (400 - 83)) < 1);
+        mouseMove(surface, 300, 26);
+        wait(150);
+        verify(surface.corner.open);
+        const drawers = spyOn(surface, "drawerRequested");
+        mouseClick(surface, 298, 26);
+        compare(drawers.count, 1);
+        compare(drawers.signalArguments[0][0], "note");
+        mouseMove(surface, 100, 26);
+        tryCompare(surface.corner, "open", false);
+        // The second time as the first.
+        mouseMove(surface, 390, 26);
+        tryCompare(surface.corner, "open", true);
+        mouseMove(surface, 100, 26);
+        tryCompare(surface.corner, "open", false);
+    }
+
+    // A click on the chevron as the doors slide out from under it brings
+    // them, and does not land on the one that arrives there.
+    function test_a_click_on_the_chevron_only_brings_the_doors() {
+        const surface = createCorner();
+        const invoked = spyOn(surface, "invokeRequested");
+        mouseMove(surface, 382, 26);
+        mouseClick(surface, 382, 26);
+        wait(50);
+        compare(invoked.count, 0);
+        verify(surface.corner.open);
+    }
+
+    // One finger's press: out from the chevron, along the doors, and up.
+    function slideFinger(surface, dx, dy) {
+        const touch = touchEvent(surface);
+        touch.press(0, surface, 385, 26).commit();
+        for (let step = 1; step <= 6; ++step) {
+            touch.move(0, surface, 385 + dx * step / 6, 26 + (dy || 0) * step / 6).commit();
+            wait(16);
+        }
+        return touch;
+    }
+    function test_the_corner_under_one_drag_data() {
+        return [
+            {tag: "short, Show desktop", dx: -20, dy: 0, door: "desktop", name: "Show desktop"},
+            {tag: "further, Layouts", dx: -50, dy: 0, door: "layouts", name: "Layouts, open"},
+            {tag: "furthest, quick note", dx: -90, dy: 0, door: "note", name: "New quick note"},
+            {tag: "up and away, nothing", dx: -50, dy: -120, door: "", name: ""},
+            {tag: "past the last, nothing", dx: -260, dy: 0, door: "", name: ""},
+        ];
+    }
+    function test_the_corner_under_one_drag(data) {
+        const surface = createCorner();
+        const invoked = spyOn(surface, "invokeRequested");
+        const drawers = spyOn(surface, "drawerRequested");
+        const opened = spyOn(surface, "openRequested");
+        const touch = slideFinger(surface, data.dx, data.dy);
+        verify(surface.corner.sliding);
+        compare(surface.corner.choice, data.door);
+        compare(surface.corner.choiceName, data.name);
+        if (data.door) tryCompare(findChild(surface, "ambient-corner-face-" + data.door), "opacity", 1);
+        touch.release(0, surface, 385 + data.dx, 26 + data.dy).commit();
+        compare(invoked.count, data.door === "desktop" ? 1 : 0);
+        compare(opened.count, data.door === "layouts" ? 1 : 0);
+        compare(drawers.count, data.door === "note" ? 1 : 0);
+        verify(!surface.corner.sliding);
+        verify(!surface.corner.open);
+    }
+
+    // A tap or a hold brings them to look at; a tap on one opens it, and a
+    // finger that only looked leaves them to slide back.
+    function test_the_corner_under_a_tap() {
+        const surface = createCorner();
+        const opened = spyOn(surface, "openRequested");
+        const touch = touchEvent(surface);
+        touch.press(0, surface, 385, 26).commit();
+        touch.release(0, surface, 385, 26).commit();
+        verify(surface.corner.open);
+        compare(opened.count, 0);
+        wait(300);
+        touch.press(0, surface, 336, 26).commit();
+        touch.release(0, surface, 336, 26).commit();
+        compare(opened.count, 1);
+        compare(opened.signalArguments[0][0], "layouts");
+        verify(!surface.corner.open);
+        touch.press(0, surface, 385, 26).commit();
+        tryCompare(surface.corner, "open", true);
+        touch.release(0, surface, 385, 26).commit();
+        verify(surface.corner.open);
+        compare(opened.count, 1);
+        tryCompare(surface.corner, "open", false, 5000);
+    }
+
+    // A finger down for as long as a real tap leaves a pointer behind, which
+    // then goes; the doors stay all the same, long enough to tap one.
+    function test_the_corner_stays_after_a_tap_data() {
+        return [
+            {tag: "a touch", touch: true},
+            {tag: "a touch passed on as the mouse", touch: false},
+        ];
+    }
+    function test_the_corner_stays_after_a_tap(data) {
+        const surface = createCorner();
+        const invoked = spyOn(surface, "invokeRequested");
+        const drawers = spyOn(surface, "drawerRequested");
+        const touch = touchEvent(surface);
+        const tap = x => {
+            if (data.touch) touch.press(0, surface, x, 26).commit();
+            else mousePress(surface, x, 26);
+            wait(70);
+            if (data.touch) touch.release(0, surface, x, 26).commit();
+            else mouseRelease(surface, x, 26);
+            // The pointer it left goes.
+            if (!data.touch) mouseMove(testCase, 500, 150);
+        };
+        tap(385);
+        for (let i = 0; i < 12; ++i) {
+            wait(100);
+            verify(surface.corner.open, "still out after " + (i + 1) * 100 + " ms");
+        }
+        compare(invoked.count + drawers.count, 0);
+        tap(298);
+        compare(drawers.count, 1);
+        compare(drawers.signalArguments[0][0], "note");
+        if (data.touch) verify(!surface.corner.open);
+        else tryCompare(surface.corner, "open", false, 5000);
+        wait(400);
+        verify(!surface.corner.open);
+        tap(385);
+        wait(3000);
+        verify(surface.corner.open);
+        tryCompare(surface.corner, "open", false, 2000);
+    }
+
+    // The mouse taking over from a finger is a pointer again.
+    function test_the_mouse_after_a_tap_in_the_corner() {
+        const surface = createCorner();
+        const touch = touchEvent(surface);
+        touch.press(0, surface, 385, 26).commit();
+        wait(70);
+        touch.release(0, surface, 385, 26).commit();
+        wait(400);
+        verify(surface.corner.open);
+        mouseMove(surface, 360, 30);
+        mouseMove(surface, 340, 30);
+        verify(surface.corner.pointed);
+        mouseMove(surface, 100, 26);
+        tryCompare(surface.corner, "open", false, 1000);
+    }
+
+    function test_the_corner_from_the_keys() {
+        const surface = createCorner();
+        const invoked = spyOn(surface, "invokeRequested");
+        const opened = spyOn(surface, "openRequested");
+        const hint = findChild(surface, "ambient-corner-hint");
+        hint.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        verify(surface.corner.open);
+        verify(findChild(surface, "ambient-corner-desktop").activeFocus);
+        keyClick(Qt.Key_Left);
+        verify(findChild(surface, "ambient-corner-layouts").activeFocus);
+        wait(400);
+        verify(surface.corner.open);
+        keyClick(Qt.Key_Return);
+        compare(opened.count, 1);
+        keyClick(Qt.Key_Escape);
+        verify(!surface.corner.open);
+        verify(hint.activeFocus);
+        compare(invoked.count, 0);
+    }
+
+    // The side across the dock keeps what comes and goes: music nearest the
+    // end it gathers against, later ones beyond it, and of the quick note's
+    // island only the notes themselves.
+    function test_the_islands_gather_outward_without_the_doors() {
+        const surface = createSurface(900, []);
+        surface.outlined = false;
+        surface.align = "end";
+        surface.outward = true;
+        surface.doorless = true;
+        const bare = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
+        surface.activities = [bare];
+        settle();
+        verify(!island(surface, "note").visible);
+        compare(surface.naturalWidth, 0);
+        const pinned = {id: "note", generation: 2, kind: "note", state: "running", capabilities: {},
+            noteId: "n1", title: "Call the vet", colourHex: "#F2D98A"};
+        surface.activities = [pinned, transfer, media];
+        settle();
+        compare(shown(surface, "note"), ["pinned"]);
+        verify(leftOf(surface, island(surface, "media")) >= rightOf(surface, island(surface, "transfer")));
+        verify(leftOf(surface, island(surface, "transfer")) >= rightOf(surface, island(surface, "note")));
+        const at = rightOf(surface, island(surface, "media"));
+        verify(at <= 900 && at > 860);
+        surface.activities = [pinned, transfer, media, drive];
+        settle();
+        compare(rightOf(surface, island(surface, "media")), at);
+        verify(rightOf(surface, island(surface, "drive")) <= leftOf(surface, island(surface, "transfer")));
+        verify(rightOf(surface, island(surface, "note")) <= leftOf(surface, island(surface, "drive")));
+        const drawers = spyOn(surface, "drawerRequested");
+        tap(findChild(surface, "ambient-note-pinned"));
+        compare(drawers.signalArguments[0][0], "note:n1");
+        // Short of room, the fold stands farthest out.
+        surface.width = 190;
+        settle();
+        verify(surface.folded.length > 0);
+        verify(rightOf(surface, bubble(surface)) <= leftOf(surface, island(surface, "media")) + 1
+            || !island(surface, "media").visible);
+    }
 }

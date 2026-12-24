@@ -53,6 +53,16 @@ Item {
         const desktop = order.indexOf("desktop"), layouts = order.indexOf("layouts");
         return desktop >= 0 && (layouts < 0 || desktop < layouts);
     }
+    // The doors, Show desktop, Layouts and the quick note's +, stand tucked in
+    // the screen's corner (CornerDoors.qml) rather than as islands.
+    property bool cornered: false
+    // Another widget holds the doors: of the quick note's island this one
+    // keeps the pinned note and the notes on the window in use.
+    property bool doorless: false
+    // The first island stands nearest the end the group gathers against, music
+    // before any, and later ones beyond it, so none moves for a newcomer.
+    property bool outward: false
+    readonly property alias corner: cornerDoors
     // The room between islands a host sets, held to 4 to 32 px; 0 leaves
     // each look its own.
     property int spacing: 0
@@ -157,6 +167,7 @@ Item {
             : kind === "waiting" ? waitings.length : kind === "core" ? cores.length : 1), 0)
     // The least the band needs: each island's first piece.
     readonly property int minimumUsefulWidth: {
+        if (cornered) return cornerDoors.doorsWidth;
         const least = IslandRoom.minimumWidth(bandKinds, measure, available, gap);
         return least > 0 ? least + margin : 0;
     }
@@ -204,7 +215,12 @@ Item {
             // The quick note's island stands first, before what comes and
             // goes, and never takes the room as the newest.
             if (band === "note") {
+                bandNext[band] = outward ? 1000000 : 0;
+                continue;
+            }
+            if (band === "media" && outward) {
                 bandNext[band] = 0;
+                if (!(band in bandArrivals)) newest = band;
                 continue;
             }
             // Layouts' and Show desktop's islands stand next, doors as the
@@ -614,6 +630,9 @@ Item {
 
     // What each island could show now.
     function available(kind, piece) {
+        if (cornered) return false;
+        if (doorless && (kind === "layouts" || kind === "desktop"
+                || kind === "note" && piece !== "pinned" && piece !== "window")) return false;
         switch (kind + "." + piece) {
         case "media.toggle": return canToggle;
         case "media.title": case "media.art": case "media.player": return player !== null;
@@ -671,6 +690,13 @@ Item {
         const order = Object.keys(places).sort((a, b) => places[a] - places[b])
             .map(islandOf).filter(island => island !== null);
         let total = 0, at = 0, before = 0, last = "";
+        // Gathered outward, the first stands last, nearest the end, and the
+        // fold is the farthest from it.
+        if (outward) {
+            order.reverse();
+            total = bubble.slotWidth;
+            before = Math.min(1, bubble.presence);
+        }
         for (const island of order) {
             const share = Math.min(1, island.presence);
             // Doors stand together, as one row of actions: the names after
@@ -683,6 +709,7 @@ Item {
             before = Math.max(before, share);
             if (share > 0) last = island.kind;
         }
+        if (outward) return { at: at, total: total };
         const space = gap * Math.min(before, bubble.presence);
         if (kind === "fold") at = total + space;
         total += space + bubble.slotWidth;
@@ -713,6 +740,7 @@ Item {
     // desktop, or brings the windows back.
     function open(kind) {
         if (kind === "desktop") toggleDesktop();
+        else if (kind === "note" && doorless) openPinned();
         else if (kind === "note") drawerRequested("note");
         else if (kind === "layouts") openRequested("layouts");
         else if (kind === "drive") invoke(driveShown, "open");
@@ -728,6 +756,7 @@ Item {
     }
     // Where the open island grows from.
     function islandFor(kind) {
+        if (cornered) return cornerDoors.itemFor(kind);
         // Layouts grows from its own island where the band shows it; it and
         // Quick actions, asked for from Search, otherwise grow from the
         // band's end.
@@ -750,6 +779,7 @@ Item {
             : words.i18n("%1 is waiting, show it", waitingName);
         if (kind === "drive") return driveBlank ? words.i18n("%1, not formatted, format", driveName)
             : words.i18n("%1, open in Files", driveName);
+        if (kind === "note" && doorless) return pinnedNote ? words.i18n("Pinned note: %1", pinnedTitle) : "";
         if (kind === "note") return words.i18n("New quick note");
         if (kind === "layouts") return words.i18n("Layouts, open");
         if (kind === "desktop") return desktopShowing ? words.i18n("Bring the windows back") : words.i18n("Show desktop");
@@ -2085,6 +2115,14 @@ Item {
         }
     }
 
+    CornerDoors {
+        id: cornerDoors
+        objectName: "ambient-corner"
+        anchors.fill: parent
+        surface: surface
+        tone: tone
+    }
+
     // What has no room of its own folds in here, counted.
     Rectangle {
         id: bubble
@@ -2164,7 +2202,7 @@ Item {
             width: surface.artSize > 26 ? 20 : 16
             height: width
             visible: surface.bubbleKind === "note"
-            glyph: "plus"
+            glyph: surface.doorless ? "notes" : "plus"
         }
         SuiteIcon {
             anchors.centerIn: parent

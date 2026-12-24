@@ -484,7 +484,7 @@ is on an ordinary panel.
 | Setting | Values | Default |
 | --- | --- | --- |
 | `launcherPlacement` | `start`, the dot before the islands; `end`, after them; `none`, no dot, for a widget that shows islands alone | `start` |
-| `ambientShows` | `all`; `media`, the media island alone; `others`, every island but media, the quick note's and Layouts' among them | `all` |
+| `ambientShows` | `all`; `media`, the media island alone; `others`, every island but media, the quick note's and Layouts' among them; `live`, media and what comes and goes, with the pinned note and the notes on the window in use; `doors`, Show desktop, Layouts and the quick note's + in the screen's corner | `all` |
 | `ambientAlign` | `center`, `start` or `end` of the width the islands have | unset: against the dot, the widget as wide as its islands |
 | `islandOutline` | on, each island a faint pill; off, words and glyphs on the panel alone | on |
 | `islandSpacing` | the room between islands, 4 to 32 px, a value outside held to the nearer end; without an outline, also the room the group keeps from the end it is set against | unset: 8 px outlined, 24 px without |
@@ -501,6 +501,17 @@ settings show the same island still show it once: the widget added to the
 panel first keeps it, and the other leaves it, for media, for the quick
 note's island, for Layouts' and for the rest alike. Widgets on different panels share
 nothing.
+
+A host can part them the other way: `live` on one side and `doors` on the
+other. Gathered to the `end`, `live` stands music nearest that end, each later
+arrival beyond it and the pinned note farthest, so nothing already there moves
+for a newcomer, and the bubble that holds the rest is farthest of all. `doors`
+shows no islands. It keeps its doors behind a chevron at the display's edge,
+Show desktop in the very corner, then Layouts, then the +, in `doorOrder`,
+leaving out any its settings turn off; `CornerDoors.qml` draws them. The host
+gives that widget the band to the display's edge, which it can tell by the
+widget's `standsInCorner`, and at least `Layout.minimumWidth`, the doors slid
+out. A door's open island grows from the door.
 
 Without an outline, only room parts one island from the next: they stand
 24 px apart, three of Kirigami's large spacing, and the group keeps the same
