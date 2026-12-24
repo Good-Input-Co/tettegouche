@@ -143,6 +143,9 @@ in [INPUT.md](INPUT.md).
   slash is never part of a name.
 - A name too long for its tile goes on over a second line, in the place of its
   size, and keeps its ending. Files opened from Search keeps one line.
+- A drive that goes while it is being chosen from leaves Home in its place, and
+  that is said first, over everything else: nothing is saved or opened until it
+  is put away, and the name typed stays.
 - Cancel, ×, Esc, Search put away any other way, and the portal's own Close
   all answer that nothing was chosen. A second request gives up the first.
   Choosing never copies, moves or opens anything itself.

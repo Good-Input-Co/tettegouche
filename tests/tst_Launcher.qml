@@ -3100,6 +3100,7 @@ TestCase {
         function searchInside(text) { searchedFor = searchedFor.concat([text]) }
         signal filterCleared()
         signal pickRequested(var paths)
+        signal pickFolderLost(string name)
         property string selectedPath: ""
         property string focusedPath: ""
         property string pastedInto: ""
@@ -3936,6 +3937,37 @@ TestCase {
     }
     // Asked for while Search is closed, the chooser has its size at once: the
     // window comes up with nothing still widening or growing.
+    // A drive pulled out while saving to it is said before Save can write into
+    // Home, and the name typed is still there.
+    function test_filesPickDriveGone() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        controller.picks=[]; controller.takenPaths=[]
+        controller.pick={handle:"/gone/1",kind:"save",heading:"Save a file",app:"",multiple:false,directory:false,
+            filters:[],filter:-1,name:"Plan.txt",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const name=findChild(launcher,"files-pick-save-name")
+        const accept=findChild(launcher,"files-pick-accept")
+        name.text="My plan.txt"
+        filesMock.pickFolderLost("STICK")
+        const gone=findChild(launcher,"files-pick-drive-gone")
+        tryCompare(gone,"opened",true)
+        verify(gone.title.indexOf("STICK")>=0)
+        // Save behind it does nothing, and leaves it standing.
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks.length,0)
+        verify(gone.opened)
+        keyClick(Qt.Key_Return)
+        tryCompare(gone,"opened",false)
+        compare(controller.picks.length,0)
+        compare(name.text,"My plan.txt")
+        // Without an application asking, nothing is said here.
+        controller.pick=({})
+        filesMock.pickFolderLost("STICK")
+        verify(!gone.opened)
+    }
     // Choosing every file of a very large folder reads the folder through a
     // few times at most, never once for each file chosen.
     function test_filesPickThousands() {

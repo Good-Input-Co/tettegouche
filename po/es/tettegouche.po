@@ -1739,3 +1739,19 @@ msgstr "Snap Store"
 msgctxt "@info what updates an app"
 msgid "System updates"
 msgstr "Actualizaciones del sistema"
+
+#: qml/FilesPane.qml
+msgid "“%1” was removed"
+msgstr "Se ha retirado «%1»"
+
+#: qml/FilesPane.qml
+msgid "Nothing was saved. This is Home now, and you can choose another folder."
+msgstr "No se ha guardado nada. Ahora estás en la carpeta personal y puedes elegir otra."
+
+#: qml/FilesPane.qml
+msgid "This is Home now, and you can choose another folder."
+msgstr "Ahora estás en la carpeta personal y puedes elegir otra."
+
+#: qml/FilesPane.qml
+msgid "OK"
+msgstr "Aceptar"

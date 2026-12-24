@@ -724,6 +724,19 @@ Item {
         action: words.i18n("Go to Home")
         onAccepted: pane.browser.navigate(pane.browser.homePath)
     }
+    // The drive being chosen from went, and Home is shown in its place. It is
+    // said before anything more is chosen, so Save never writes there unseen.
+    SheetConfirm {
+        id: driveGone
+        objectName: "files-pick-drive-gone"
+        property string name: ""
+        notice: true
+        title: words.i18n("“%1” was removed", name)
+        body: pane.saving || (pane.picking && pane.pick.kind === "saveFiles")
+            ? words.i18n("Nothing was saved. This is Home now, and you can choose another folder.")
+            : words.i18n("This is Home now, and you can choose another folder.")
+        action: words.i18n("OK")
+    }
     // Saving over a file already there is said plainly first.
     SheetConfirm {
         id: replaceConfirm
@@ -2373,6 +2386,12 @@ Item {
         }
         function onApplicationChoiceNeeded(path) { pane.showOpenWith(path) }
         function onRunQuestionNeeded(path) { runConfirm.path = path; runConfirm.open() }
+        function onPickFolderLost(name) {
+            if (!pane.picking) return
+            replaceConfirm.close()
+            driveGone.name = name
+            driveGone.open()
+        }
         // A file opened while choosing for an application is the one
         // chosen; saving, its name is the name to save as.
         function onPickRequested(paths) {

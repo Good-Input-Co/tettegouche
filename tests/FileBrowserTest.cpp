@@ -473,6 +473,19 @@ private Q_SLOTS:
         for (const auto &place : browser.places())
             QVERIFY(place.toMap().value(QStringLiteral("path")).toString() != QStringLiteral("/run/media/user/good-server"));
         QVERIFY(browser.operationStatus().contains(QStringLiteral("good-server")));
+        // Choosing for an application, it is told so it can be asked about,
+        // once, and never when another folder is shown.
+        QSignalSpy lost(&browser,&FileBrowser::pickFolderLost);
+        browser.setPicking(true);
+        browser.mountsChanged(root+ssd);
+        browser.mountsChanged(root);
+        QCOMPARE(lost.count(),0);
+        browser.mountsChanged(root+ssd);
+        browser.go(QStringLiteral("/run/media/user/good-server"));
+        browser.mountsChanged(root);
+        QCOMPARE(browser.path(), QDir::homePath());
+        QCOMPARE(lost.count(),1);
+        QCOMPARE(lost.at(0).at(0).toString(),QStringLiteral("good-server"));
     }
     // Choosing for an application's Open or Save: only what it accepts is
     // listed, folders always, and a file opened goes to it, not to an
