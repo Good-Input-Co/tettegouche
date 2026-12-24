@@ -313,7 +313,7 @@ TestCase {
         verify(!bubble(surface).visible);
     }
 
-    function test_music_alone_is_centred_with_its_controls() {
+    function test_music_alone_is_centred() {
         const surface = createSurface(405, [media]);
         settle();
         const shape = island(surface, "media");
@@ -321,7 +321,6 @@ TestCase {
         compare(shape.height, 44);
         fuzzyCompare(leftOf(surface, shape) + shape.width / 2, surface.width / 2, 1);
         const transport = findChild(surface, "ambient-media-transport");
-        fuzzyCompare(leftOf(surface, transport) + transport.width / 2, surface.width / 2, 1);
         const toggle = findChild(surface, "ambient-media-toggle");
         verify(toggle.width >= 44 && toggle.height >= 44);
         verify(findChild(surface, "ambient-media-previous").visible);
@@ -356,6 +355,49 @@ TestCase {
             verify(shown(wide, "media").indexOf(piece) >= 0, piece);
     }
 
+    // The island is as wide as what it holds: the words end, and the time
+    // starts, the same small step from the controls, whatever the title, the
+    // room or the neighbour, a quick note's + in the corner among them.
+    function test_music_holds_no_empty_stretch() {
+        const bare = {id: "note", generation: 1, kind: "note", state: "running", capabilities: {}};
+        const long = Object.assign({}, media, {title: "Razor's Edge Collapse"});
+        for (const rows of [[bare, media], [bare, long], [bare, transfer, long]]) {
+            const surface = createSurface(900, []);
+            surface.doorless = true;
+            surface.outward = true;
+            surface.align = "end";
+            surface.activities = rows;
+            settle();
+            const transport = findChild(surface, "ambient-media-transport");
+            const words = findChild(surface, "ambient-media-title");
+            const time = findChild(surface, "ambient-media-time");
+            verify(time.visible && findChild(surface, "ambient-media-player").visible);
+            const before = leftOf(surface, transport) - rightOf(surface, words);
+            const after = leftOf(surface, time) - rightOf(surface, transport);
+            verify(before >= 0 && before <= 10, "before " + before);
+            verify(after >= 0 && after <= 10, "after " + after);
+        }
+    }
+
+    // A long title is cut short until everything else has its room, then
+    // shows whole, and is the first to give way.
+    function test_a_long_title_shows_whole_with_room_to_spare() {
+        const long = Object.assign({}, media, {title: "Razor's Edge of Night"});
+        const surface = createSurface(700, [long]);
+        settle();
+        const title = findChild(surface, "ambient-media-title");
+        verify(!title.truncated);
+        verify(shown(surface, "media").indexOf("whole") >= 0);
+        surface.width = Math.ceil(island(surface, "media").width) - 2;
+        settle();
+        verify(title.truncated);
+        for (const piece of ["title", "artist", "art", "skip", "time", "duration", "player"])
+            verify(shown(surface, "media").indexOf(piece) >= 0, piece);
+        compare(shown(surface, "media").indexOf("whole"), -1);
+        // A title that fits as it is asks for nothing more.
+        verify(shown(createSurface(700, [media]), "media").indexOf("whole") < 0);
+    }
+
     // Each kind is its own island, in the order they arrived, the whole group
     // centred; neither passes over the other or the band's edges.
     function test_neighbours_sit_side_by_side() {
@@ -379,19 +421,19 @@ TestCase {
     }
 
     // Beside a neighbour, an island reads what it is, then its words, then its
-    // buttons; play or pause is last.
-    function test_buttons_come_last_beside_a_neighbour() {
-        const surface = createSurface(460, [media, transfer]);
+    // buttons; music keeps its controls between its words and its time.
+    function test_music_keeps_its_order_beside_a_neighbour() {
+        const surface = createSurface(700, [media, transfer]);
         settle();
-        const shape = island(surface, "media");
         const transport = findChild(surface, "ambient-media-transport");
         const title = findChild(surface, "ambient-media-title");
         verify(findChild(surface, "ambient-media-toggle").visible && title.visible);
         verify(rightOf(surface, title) <= leftOf(surface, transport));
-        fuzzyCompare(rightOf(surface, transport), rightOf(surface, shape) - surface.inset, 1);
-        // The time, when it fits, reads before the controls.
-        const time = findChild(surface, "ambient-media-time-beside");
-        if (time.visible) verify(rightOf(surface, time) <= leftOf(surface, transport));
+        const time = findChild(surface, "ambient-media-time");
+        const player = findChild(surface, "ambient-media-player");
+        verify(time.visible && player.visible);
+        verify(leftOf(surface, time) >= rightOf(surface, transport));
+        verify(leftOf(surface, player) >= rightOf(surface, time));
         const cancel = findChild(surface, "ambient-transfer-cancel");
         verify(cancel.visible);
         fuzzyCompare(rightOf(surface, cancel), rightOf(surface, island(surface, "transfer")) - surface.inset, 1);
@@ -1077,8 +1119,14 @@ TestCase {
         compare(findChild(opened.contentItem, "ambient-island-layout-apps-1").text,
                 "Stack of Ghostty, Claude · Zen · Stack of Mail, Notes, Files");
         verify(findChild(opened.contentItem, "ambient-island-layout-1").height <= 64);
-        // It drops out of its island, as every island's card does.
-        verify(Math.abs(opened.openY + opened.openHeight - (540 + 44)) < 1);
+        // The apps' names start under the layout's, with no icons before
+        // them: the picture has those.
+        const apps = findChild(opened.contentItem, "ambient-island-layout-apps-1");
+        const named = findChild(opened.contentItem, "ambient-island-layout-name-1");
+        compare(apps.mapToItem(null, 0, 0).x, named.mapToItem(null, 0, 0).x);
+        compare(apps.width, named.width);
+        // It stands 8 above the band, as the dock's sheets do.
+        verify(Math.abs(opened.openY + opened.openHeight - (540 - 8)) < 1);
         const first = findChild(opened.contentItem, "ambient-island-layout-open-1");
         const second = findChild(opened.contentItem, "ambient-island-layout-open-2");
         compare(first.label, "Open");
@@ -1114,7 +1162,7 @@ TestCase {
         verify(opened !== null);
         opened.show();
         tryVerify(() => opened.expanded);
-        verify(opened.openY + opened.openHeight <= opened.height);
+        verify(opened.openY + opened.openHeight <= opened.height - 8);
     }
 
     // A layout kept with its place is drawn as its displays, each window
@@ -1135,6 +1183,25 @@ TestCase {
         compare(picture.desk[1].windows.length, 1);
         compare(picture.desk[1].windows[0].icon, "ferrite-icon");
         compare(findChild(opened.contentItem, "ambient-island-layout-apps-5").text, "Settings · Ferrite");
+    }
+
+    // A row of windows that runs past a display is drawn as far as its edge;
+    // with none in view, the display has a column for each group.
+    function test_a_layout_picture_stays_on_its_displays() {
+        const kept = (icon, x, shown) => ({apps: [icon], names: [icon], icons: [icon], stack: false,
+            display: "DP-1", shown: shown, displayX: 0, displayY: 0, displayWidth: 2194, displayHeight: 1463,
+            pictureX: x, pictureY: 0, pictureWidth: 0.5, pictureHeight: 1});
+        const host = createTemporaryObject(layoutsComponent, testCase, {layouts: [
+            {id: "6", name: "Row", atSignIn: false,
+             groups: [kept("zen", 0, true), kept("mail", 0.7, true), kept("notes", 2.8, true)]},
+            {id: "7", name: "Calls", atSignIn: false, groups: [kept("ghostty", 0, false), kept("kcalc", 2.8, true)]}]});
+        const opened = openLayouts(host);
+        const row = findChild(opened.contentItem, "ambient-island-layout-miniature-6").desk[0].windows;
+        compare(row.map(w => w.icon), ["zen", "mail"]);
+        fuzzyCompare(row[1].x + row[1].w, 1, 0.001);
+        const calls = findChild(opened.contentItem, "ambient-island-layout-miniature-7").desk[0].windows;
+        compare(calls.map(w => w.icon), ["ghostty", "kcalc"]);
+        compare(calls.map(w => w.x), [0, 0.5]);
     }
 
     // With none saved, the island says how to make one.

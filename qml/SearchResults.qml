@@ -362,6 +362,13 @@ Item {
             readonly property string pill: launcher.searchResults.resultPill
                 ? launcher.searchResults.resultPill(index) : ""
 
+            // A saved layout is drawn by its own map, and Layouts by the
+            // suite's glyph; every other row has its icon.
+            readonly property var layoutGroups: launcher.searchResults.resultLayout
+                ? launcher.searchResults.resultLayout(index) : []
+            readonly property string glyph: launcher.searchResults.resultGlyph
+                ? launcher.searchResults.resultGlyph(index) : ""
+
             readonly property bool hasChildren: childRows.length > 0
             // Gone in among its rows with Right: the result keeps a lighter
             // fill and the row the keys are on takes the full one.
@@ -415,11 +422,30 @@ Item {
                 anchors.rightMargin: 12
                 spacing: 12
 
-                Kirigami.Icon {
+                Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 32
                     height: 32
-                    source: resultDelegate.model.decoration
+                    Kirigami.Icon {
+                        objectName: "result-icon-" + resultDelegate.index
+                        anchors.fill: parent
+                        visible: resultDelegate.layoutGroups.length === 0 && resultDelegate.glyph === ""
+                        source: resultDelegate.model.decoration
+                    }
+                    LayoutMark {
+                        objectName: "result-layout-" + resultDelegate.index
+                        anchors.fill: parent
+                        visible: resultDelegate.layoutGroups.length > 0
+                        groups: resultDelegate.layoutGroups
+                    }
+                    SuiteIcon {
+                        objectName: "result-glyph-" + resultDelegate.index
+                        anchors.centerIn: parent
+                        width: 26
+                        height: 26
+                        visible: resultDelegate.glyph !== ""
+                        glyph: resultDelegate.glyph || "panels-top-left"
+                    }
                 }
 
                 Column {

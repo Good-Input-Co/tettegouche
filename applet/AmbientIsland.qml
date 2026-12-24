@@ -29,6 +29,7 @@ Window {
     property rect start: Qt.rect(0, 0, 44, 44)
     property real sideLeft: 0
     property real sideRight: width
+    property real sideTop: start.y
     property bool expanded: false
     signal closed()
 
@@ -47,8 +48,9 @@ Window {
     // as a panel tucked away under another surface does, is taken as ending
     // at the display's edge, so the card's foot stays on it.
     readonly property real bandFoot: Math.min(start.y + start.height, height)
-    // Every card, Layouts' too, drops out of the island it grew from.
-    readonly property real cardFoot: bandFoot
+    // A card drops out of the island it grew from. Layouts is a sheet to
+    // choose from, and stands as far above the band as the dock's sheets do.
+    readonly property real cardFoot: kind === "layouts" ? Math.min(sideTop, height) - 8 : bandFoot
     readonly property real openRoom: Math.max(120, cardFoot - 8)
     readonly property real openHeight: Math.min(content.implicitHeight + 36, openRoom)
     readonly property real openX: Math.max(8, Math.min(width - 8 - openWidth,
@@ -459,8 +461,9 @@ Window {
     // A saved layout drawn small: each group a card, a Stack's cards fanned
     // 5 px behind its front one, and its apps' names beneath.
     // A saved layout's desk, drawn small: each display it stood on, left to
-    // right, with the windows that were seen there, as shares of it. A layout
-    // kept without places is one display, its groups side by side.
+    // right, with the windows that were seen there, as shares of it, or, where
+    // none was in view, its groups side by side. A layout kept without places
+    // is one display, its groups side by side.
     component LayoutPicture: Item {
         id: picture
         property var groups: []
@@ -471,14 +474,28 @@ Window {
                 let on = displays.find(d => d.name === g.display);
                 if (!on) {
                     on = { name: g.display, x: Number(g.displayX) || 0, y: Number(g.displayY) || 0,
-                           w: g.displayWidth, h: g.displayHeight, windows: [] };
+                           w: g.displayWidth, h: g.displayHeight, kept: [], windows: [] };
                     displays.push(on);
                 }
-                if (g.shown && g.pictureWidth > 0 && g.pictureHeight > 0)
-                    on.windows.push({ x: g.pictureX, y: g.pictureY, w: g.pictureWidth, h: g.pictureHeight,
-                                      icon: g.icons && g.icons[0] ? g.icons[0] : "" });
+                const icon = g.icons && g.icons[0] ? g.icons[0] : "";
+                on.kept.push(icon);
+                const seen = inView(g);
+                if (seen) on.windows.push(Object.assign(seen, { icon: icon }));
+            }
+            for (const d of displays) {
+                if (d.windows.length > 0) continue;
+                const count = Math.min(4, d.kept.length);
+                d.windows = d.kept.slice(0, count).map((icon, i) => ({ x: i / count, y: 0, w: 1 / count, h: 1, icon: icon }));
             }
             return displays.sort((a, b) => a.x - b.x);
+        }
+        // The part of a group's window within its display. A row of windows
+        // can run past the display's edge, and what lies there was not seen.
+        function inView(g) {
+            if (!g.shown || !(g.pictureWidth > 0) || !(g.pictureHeight > 0)) return null;
+            const x = Math.max(0, g.pictureX), y = Math.max(0, g.pictureY);
+            const w = Math.min(1, g.pictureX + g.pictureWidth) - x, h = Math.min(1, g.pictureY + g.pictureHeight) - y;
+            return w > 0.02 && h > 0.02 ? { x: x, y: y, w: w, h: h } : null;
         }
         readonly property real deskLeft: desk.length ? Math.min(...desk.map(d => d.x)) : 0
         readonly property real deskTop: desk.length ? Math.min(...desk.map(d => d.y)) : 0
@@ -1233,8 +1250,9 @@ Window {
                         spacing: 8
                         Repeater {
                             model: overlay.savedLayouts
-                            // One line each: the layout's picture, its name
-                            // with its apps by icon and name, and Open.
+                            // One line each: the layout's picture, which
+                            // shows its apps' icons, its name with its apps
+                            // by name, and Open.
                             delegate: Rectangle {
                                 id: saved
                                 required property var modelData
@@ -1278,29 +1296,14 @@ Window {
                                         font.pixelSize: 15
                                         elide: Text.ElideRight
                                     }
-                                    Row {
+                                    Label {
+                                        objectName: "ambient-island-layout-apps-" + saved.modelData.id
                                         width: parent.width
-                                        spacing: 4
-                                        Repeater {
-                                            model: (saved.modelData.groups || []).slice(0, 4)
-                                            delegate: Kirigami.Icon {
-                                                required property var modelData
-                                                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                                                width: 16
-                                                height: 16
-                                                source: modelData.icons && modelData.icons[0] ? modelData.icons[0] : "application-x-executable"
-                                            }
-                                        }
-                                        Label {
-                                            objectName: "ambient-island-layout-apps-" + saved.modelData.id
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: Math.max(0, parent.width - x)
-                                            textFormat: Text.PlainText
-                                            text: overlay.appsLine(saved.modelData.groups || [])
-                                            font.pixelSize: 12
-                                            opacity: 0.66
-                                            elide: Text.ElideRight
-                                        }
+                                        textFormat: Text.PlainText
+                                        text: overlay.appsLine(saved.modelData.groups || [])
+                                        font.pixelSize: 12
+                                        opacity: 0.66
+                                        elide: Text.ElideRight
                                     }
                                     // Chosen: Pin to dock, where Shuffle's
                                     // dock is there, then Remove.

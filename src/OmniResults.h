@@ -777,6 +777,25 @@ public:
             return i18nc("@action:button opens a saved layout", "Open");
         return {};
     }
+    // The groups of the saved layout a row opens, which its icon draws; empty
+    // for any other row.
+    Q_INVOKABLE QVariantList resultLayout(int row) const {
+        const auto match = getQueryMatch(index(row, 0));
+        const auto data = coreMatch(match) ? match.data().toString() : QString();
+        if (!data.startsWith(QLatin1String("layout:"))) return {};
+        for (const auto &layout : m_coreLayouts ? m_coreLayouts() : QList<QVariantMap>{}) {
+            if (layout.value(QStringLiteral("id")).toString() == data.mid(7))
+                return layout.value(QStringLiteral("groups")).toList();
+        }
+        return {};
+    }
+    // The suite's own glyph a row takes in place of an icon from the theme:
+    // Layouts' mark, as its card and its Helper show it.
+    Q_INVOKABLE QString resultGlyph(int row) const {
+        const auto match = getQueryMatch(index(row, 0));
+        return coreMatch(match) && match.data().toString() == QLatin1String("layouts")
+            ? QStringLiteral("panels-top-left") : QString();
+    }
     // Every upkeep card Core lists, in Core's own order: its id, title, the
     // line under it, its icon and whether Core shows it behind the row's
     // More. Layouts follows Health check, behind More, where Core keeps

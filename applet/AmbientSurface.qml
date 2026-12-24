@@ -10,9 +10,9 @@ import "IslandRoom.js" as IslandRoom
 // Ambient's band: what is going on now, one island for each kind of it,
 // centred in the width the panel hands it or gathered against one end. The islands share the band by
 // turns (IslandRoom.js), and what cannot keep even its first piece folds into
-// a round bubble that counts what it holds. Music alone keeps its controls in
-// the middle; beside a neighbour, each island reads what it is, then its
-// words, then its buttons. The band shows through the islands, and where the
+// a round bubble that counts what it holds. An island reads what it is, then
+// its words, then its buttons; music keeps its controls in the middle, its
+// time and player at the end. The band shows through the islands, and where the
 // band is black they take the same black, the suite's, so they melt into it.
 // Opening an island is the applet's job; this surface only asks.
 Item {
@@ -157,7 +157,6 @@ Item {
     // The newest island has the room until urgency settles it.
     property string room: ""
 
-    readonly property bool alone: bandKinds.length === 1 && bandKinds[0] === "media"
     readonly property var plan: IslandRoom.layout(bandKinds, room, Math.max(0, width - margin), measure, available, gap, pillHeight)
     readonly property var folded: plan.folded
     readonly property string bubbleKind: folded.length > 0 ? folded[0] : ""
@@ -517,9 +516,13 @@ Item {
         const widest = Math.max(top, bottom);
         return widest > 0 ? 12 + Math.min(most, widest) : 0;
     }
-    function mediaWords(title) {
-        return title ? column(textWidth(strongMetrics, mediaTitle),
-            available("media", "artist") ? textWidth(smallMetrics, mediaArtist) : 0, 80) : 0;
+    // A song's words, 80 at most until everything else has its room, then
+    // whole, 160 at most.
+    readonly property int mediaWordsShort: 80
+    readonly property real mediaWordsWhole: Math.max(textWidth(strongMetrics, mediaTitle),
+        available("media", "artist") ? textWidth(smallMetrics, mediaArtist) : 0)
+    function mediaWords(title, whole) {
+        return title ? column(mediaWordsWhole, 0, whole ? 160 : mediaWordsShort) : 0;
     }
     function mediaClock(time, duration) {
         return column(time ? textWidth(plainMetrics, mediaTimeShape) + 2 : 0,
@@ -575,22 +578,13 @@ Item {
     function skipWidth() {
         return reach * ((capability(player, "previous") ? 1 : 0) + (capability(player, "next") ? 1 : 0));
     }
-    // Music alone: its controls in the middle, art and title on one side and
-    // time and player on the other, the sides alike so the controls stay put.
-    // With nothing yet on one side, it keeps no empty half.
+    // Music: art and title before its controls, time and player after them.
     function mediaStart(items) {
-        return (items.indexOf("art") >= 0 ? pictureLead : 0) + mediaWords(items.indexOf("title") >= 0);
+        return (items.indexOf("art") >= 0 ? pictureLead : 0) + mediaWords(items.indexOf("title") >= 0, items.indexOf("whole") >= 0);
     }
     function mediaEnd(items) {
         return mediaClock(items.indexOf("time") >= 0, items.indexOf("duration") >= 0)
             + (items.indexOf("player") >= 0 ? lead : 0);
-    }
-    function balanced(items) {
-        return alone && mediaStart(items) > 0 && mediaEnd(items) > 0;
-    }
-    function mediaSides(items) {
-        const start = mediaStart(items), end = mediaEnd(items);
-        return balanced(items) ? 2 * Math.max(start, end) : start + end;
     }
 
     // An island's whole width showing `items`.
@@ -598,7 +592,7 @@ Item {
         const has = piece => items.indexOf(piece) >= 0;
         if (kind === "media") {
             const middle = (has("toggle") ? reach : 0) + (has("skip") ? skipWidth() : 0);
-            return 2 * inset + middle + mediaSides(items);
+            return 2 * inset + middle + mediaStart(items) + mediaEnd(items);
         }
         if (kind === "transfer")
             return 2 * inset + (has("ring") ? lead : 0) + (has("cancel") ? reach : 0)
@@ -636,6 +630,7 @@ Item {
         switch (kind + "." + piece) {
         case "media.toggle": return canToggle;
         case "media.title": case "media.art": case "media.player": return player !== null;
+        case "media.whole": return player !== null && mediaWordsWhole > mediaWordsShort;
         case "media.skip": return capability(player, "previous") || capability(player, "next");
         case "media.artist": return tall && mediaArtist !== "";
         case "media.time": return player !== null && player.positionUs !== undefined;
@@ -1032,9 +1027,8 @@ Item {
         required property BandIsland island
         property string name: ""
         property bool shows: name === "" || island.has(name)
-        property bool when: true
         property real size: 0
-        readonly property bool showing: when && shows && size > 0
+        readonly property bool showing: shows && size > 0
         // Room for words, less the space either side.
         readonly property real inner: Math.max(0, size - 12)
         width: showing ? size : 0
@@ -1191,8 +1185,8 @@ Item {
 
     // ---------------------------------------------------------------- islands
 
-    // Music. Alone, its controls sit in the middle; beside a neighbour, its
-    // time and player move before them.
+    // Music: art and words, its controls in the middle, then the time and
+    // the player at the end, alone or beside a neighbour.
     BandIsland {
         id: mediaIsland
         kind: "media"
@@ -1216,7 +1210,7 @@ Item {
             id: mediaWordsPiece
             island: mediaIsland
             name: "title"
-            size: surface.mediaWords(true)
+            size: surface.mediaWords(true, mediaIsland.has("whole"))
             Column {
                 x: 6
                 width: mediaWordsPiece.inner
@@ -1236,13 +1230,6 @@ Item {
                 }
             }
         }
-        Piece {
-            island: mediaIsland
-            when: surface.balanced(mediaIsland.items)
-            size: Math.max(0, surface.mediaEnd(mediaIsland.items) - surface.mediaStart(mediaIsland.items))
-        }
-        MediaClock { when: !surface.alone; tag: "-beside" }
-        MediaPlayerIcon { when: !surface.alone; tag: "-beside" }
         Row {
             objectName: "ambient-media-transport"
             anchors.verticalCenter: parent.verticalCenter
@@ -1283,53 +1270,42 @@ Item {
             }
         }
         Piece {
+            id: clock
             island: mediaIsland
-            when: surface.balanced(mediaIsland.items)
-            size: Math.max(0, surface.mediaStart(mediaIsland.items) - surface.mediaEnd(mediaIsland.items))
-        }
-        MediaClock { when: surface.alone }
-        MediaPlayerIcon { when: surface.alone }
-    }
-
-    component MediaClock: Piece {
-        id: clock
-        property string tag: ""
-        island: mediaIsland
-        shows: mediaIsland.has("time") || mediaIsland.has("duration")
-        size: surface.mediaClock(mediaIsland.has("time"), mediaIsland.has("duration"))
-        Column {
-            x: 6
-            width: clock.inner
-            anchors.verticalCenter: parent.verticalCenter
-            Label {
-                objectName: "ambient-media-time" + clock.tag
-                anchors.right: parent.right
-                visible: mediaIsland.has("time")
-                textFormat: Text.PlainText
-                text: surface.mediaTime
-                font.features: ({ "tnum": 1 })
-            }
-            Detail {
-                objectName: "ambient-media-duration" + clock.tag
-                anchors.right: parent.right
-                visible: mediaIsland.has("duration")
-                text: surface.mediaDuration
-                font.features: ({ "tnum": 1 })
+            shows: mediaIsland.has("time") || mediaIsland.has("duration")
+            size: surface.mediaClock(mediaIsland.has("time"), mediaIsland.has("duration"))
+            Column {
+                x: 6
+                width: clock.inner
+                anchors.verticalCenter: parent.verticalCenter
+                Label {
+                    objectName: "ambient-media-time"
+                    anchors.right: parent.right
+                    visible: mediaIsland.has("time")
+                    textFormat: Text.PlainText
+                    text: surface.mediaTime
+                    font.features: ({ "tnum": 1 })
+                }
+                Detail {
+                    objectName: "ambient-media-duration"
+                    anchors.right: parent.right
+                    visible: mediaIsland.has("duration")
+                    text: surface.mediaDuration
+                    font.features: ({ "tnum": 1 })
+                }
             }
         }
-    }
-    component MediaPlayerIcon: Piece {
-        id: playerIcon
-        property string tag: ""
-        island: mediaIsland
-        name: "player"
-        size: surface.lead
-        Kirigami.Icon {
-            objectName: "ambient-media-player" + playerIcon.tag
-            anchors.centerIn: parent
-            width: surface.artSize > 26 ? 24 : 18
-            height: width
-            source: surface.player && surface.player.icon ? surface.player.icon : "audio-x-generic-symbolic"
+        Piece {
+            island: mediaIsland
+            name: "player"
+            size: surface.lead
+            Kirigami.Icon {
+                objectName: "ambient-media-player"
+                anchors.centerIn: parent
+                width: surface.artSize > 26 ? 24 : 18
+                height: width
+                source: surface.player && surface.player.icon ? surface.player.icon : "audio-x-generic-symbolic"
+            }
         }
     }
 

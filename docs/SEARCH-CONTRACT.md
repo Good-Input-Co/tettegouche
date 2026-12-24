@@ -596,7 +596,9 @@ beneath, or "Save what's open as a layout" with none. Each saved layout is
 found by the start of its name or of a word in it, three letters or more, or
 its whole name however short: "Open your Coding layout", its groups' apps
 beneath ("Ghostty, Claude · Zen"), and one Open pill at the row's end, the
-light pill, 32 tall. Search holds the layouts as Core last listed them
+light pill, 32 tall. Its icon is the layout's own map by its shapes alone, each
+display it stood on an outline with the windows seen there in it, 32 across, or a
+column for each group where none was in view (`qml/LayoutMark.qml`); Layouts itself has the mark its card has. Search holds the layouts as Core last listed them
 (`Layouts()`), reads them again on `LayoutsChanged`, and asks Core nothing
 while typing.
 

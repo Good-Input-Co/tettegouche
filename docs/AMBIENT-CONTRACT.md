@@ -243,8 +243,8 @@ Core island and nothing else changes.
 ### Layouts
 
 Search's Layouts result opens the Layouts island in place, the way a Core
-question does: dropped out of the island it grew from, as every island's
-card is, or grown up from the band's end over the desk, on a surface of its
+question does: grown from its island or the band's end over the desk, and
+standing 8 above the band as the dock's sheets do, on a surface of its
 own that is never a window Cards takes as a card, so it never becomes part of a
 layout. It opens once, on the first widget on Search's display to hear the
 ask, with its islands shown or not; where they are not, it grows from the dot.
@@ -255,10 +255,10 @@ change.
 The island's title reads "Layouts · 2 saved". Each saved layout is one line,
 56 tall: its picture, each display it stood on drawn small, left to right,
 with each window seen there where it sat and its front app's icon in it, as
-Settings' map of a layout shows them (a layout kept without places is one
-display, a column for each group, each with its icon); its name; beneath the name each group's
-front app by its icon from the app menu, then its apps by the menu's names,
-group by group, "Zen Browser · Stack of Mail, Ghostty · Claude"; then an Open
+Settings' map of a layout shows them, and nothing past the display's edge (a
+display with none in view, or a layout kept without places, has a column for
+each group, four at most, each with its icon); its name; beneath the
+name its apps by the app menu's names, group by group, "Zen Browser · Stack of Mail, Ghostty · Claude"; then an Open
 pill, 32 tall, the first row's filled. Past what fits, the island scrolls. A tap on a row off its pill shows its own Remove
 (`RemoveLayout`), and before it, where Shuffle's dock is there, Pin to dock,
 or Unpin from dock once the dock holds it, both under Open on one line. The
@@ -436,7 +436,7 @@ together and settle without overshoot.
 
 | Island | Its pieces, the last to go first |
 | --- | --- |
-| Media | play or pause, title (the artist rides with it), art, previous and next, time, length, player |
+| Media | play or pause, title (the artist rides with it), art, previous and next, time, length, player, the rest of a long title or artist |
 | Transfer | progress ring (the percentage rides inside it), name, size, source, Cancel |
 | End | how it ended, Show in Files, name, what happened |
 | Drive | icon, size, Open, name |
@@ -447,9 +447,9 @@ together and settle without overshoot.
 | Layouts | disc with the layouts' mark |
 
 Beside a neighbour, an island reads what it is, then its words, then its
-buttons last. Media alone keeps its controls at its centre, with art and title
-on one side and the time and player on the other, the sides alike when both
-hold something. Media shows one player at a time: the one that started playing
+buttons last. Media keeps its controls in the middle, with art and title on one
+side and the time and player at the end, alone or beside a neighbour, and is only as
+wide as what it holds. Media shows one player at a time: the one that started playing
 last, or one you picked in the open island, where the others wait. Several
 transfers show their count, and several ends theirs.
 
