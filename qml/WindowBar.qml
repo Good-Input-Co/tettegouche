@@ -22,8 +22,10 @@ TopBar {
     wash: tone.controlHover
     press: tone.controlPressed
 
-    // Search stands in the middle of a wide window and takes all the room of
-    // a narrow one: where it starts, from the window's left edge, and its width.
-    readonly property real fieldWidth: width >= 900 ? 500 : width - before - after - 16
+    // Search stands in the middle of a wide window and takes the room of a
+    // narrow one, all but a piece of bar to hold the window by: where it starts,
+    // from the window's left edge, and its width.
+    readonly property int spare: 56
+    readonly property real fieldWidth: width >= 900 ? 500 : width - before - after - 8 - spare
     readonly property real fieldX: width >= 900 ? Math.round((width - fieldWidth) / 2) : before + 8
 }
