@@ -72,14 +72,16 @@ Item {
             const path = pane.browser.folder.replace(/\/$/, "") + "/" + name
             // A folder's name opens it, and the file keeps its own.
             if (pane.browser.folderHere(path)) { pane.browser.navigate(path); pane.startName(pane.pick.name); return }
-            // A name already there is replaced only once the person says so.
-            if (pane.taken && pane.taken(path)) { replaceConfirm.path = path; replaceConfirm.open(); return }
             // Said here, where another folder can still be chosen.
             if (!pane.browser.canWrite) { readOnlyNotice.open(); return }
+            // A name already there is replaced only once the person says so.
+            if (pane.taken && pane.taken(path)) { replaceConfirm.path = path; replaceConfirm.open(); return }
             pane.picked([path], filter)
         } else if (pane.choosingFolder) {
-            // Several files being saved go into the folder chosen.
-            if (pane.pick.kind === "saveFiles" && pane.pickedFolder === pane.browser.folder && !pane.browser.canWrite) {
+            // Several files being saved go into the folder shown. A search, or
+            // a folder still loading, doesn't say whether it takes them.
+            if (pane.pick.kind === "saveFiles" && pane.pickedFolder === pane.browser.folder
+                && pane.browser.inFolder && !pane.browser.busy && !pane.browser.canWrite) {
                 readOnlyNotice.open(); return
             }
             pane.picked([pane.pickedFolder], -1)

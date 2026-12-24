@@ -1142,8 +1142,13 @@ public:
     }
     Q_INVOKABLE void refresh() {
         ++m_listingGeneration;
-        if(m_look) m_look->kill();
-        if(m_lister){disconnect(m_lister,nullptr,this,nullptr); m_lister->stop(); m_lister->deleteLater();}
+        if(m_lister) {
+            disconnect(m_lister,nullptr,this,nullptr); m_lister->stop();
+            // The last one to list stays until the next has opened: KDE drops
+            // what it was still reading of a folder that nothing holds.
+            if(m_look) m_lister->deleteLater(); else { dropSpent(); m_spent=m_lister; }
+        }
+        if(m_look) { m_look->kill(); m_look=nullptr; }
         m_lister=new KCoreDirLister(this); m_lister->setAutoErrorHandlingEnabled(false); m_lister->setDelayedMimeTypes(true);
         // A search's results arrive while it runs and can be used at once, so
         // it is searching rather than busy.
@@ -1158,6 +1163,8 @@ public:
             m_busy=false; m_searching=false; m_showArrived.stop();
             if(kindOf(path())==Kind::Folder) { const QFileInfo info(path()); m_writable=!info.exists() || info.isWritable(); }
             rebuild();
+            // What can be done with the files chosen is known again.
+            Q_EMIT selectionChanged();
             // KDE's Recent drops a file that no longer exists while it answers,
             // and can skip the file after it; asked again, it answers whole.
             if(m_askRecentAgain) { m_askRecentAgain=false; m_lister->updateDirectory(m_lister->url()); }
@@ -1166,14 +1173,14 @@ public:
         Q_EMIT selectionChanged();
         Q_EMIT changed();
         // Recent and a search are asked afresh; KDE watches only folders.
-        if(kind!=Kind::Folder) { m_lister->openUrl(listingUrl(),KCoreDirLister::Reload); return; }
+        if(kind!=Kind::Folder) { m_lister->openUrl(listingUrl(),KCoreDirLister::Reload); dropSpent(); return; }
         // KDE asks a folder here, and waits, before it lists or watches it. So
         // the folder is first asked elsewhere: one on a drive that has stopped
         // answering stays loading, and everything else goes on.
         m_look=KIO::stat(listingUrl(),KIO::StatJob::SourceSide,KIO::StatBasic|KIO::StatResolveSymlink,KIO::HideProgressInfo);
         m_look->setUiDelegate(nullptr);
         // Gone or closed to this person, the listing says so itself.
-        connect(m_look,&KJob::result,m_lister,[this]{ m_lister->openUrl(listingUrl()); });
+        connect(m_look,&KJob::result,m_lister,[this]{ m_look=nullptr; m_lister->openUrl(listingUrl()); dropSpent(); });
     }
 Q_SIGNALS:
     void changed();
@@ -1565,6 +1572,8 @@ private:
     int m_current=0, m_sort=0;
     // The folder being asked whether it answers.
     QPointer<KIO::StatJob> m_look;
+    QPointer<KCoreDirLister> m_spent;
+    void dropSpent() { if(m_spent) m_spent->deleteLater(); m_spent=nullptr; }
     bool m_writable=false;
     bool m_hidden=false, m_busy=false, m_opening=false, m_remembered=true;
     bool m_selecting=false, m_restoring=false, m_searching=false, m_askRecentAgain=false;

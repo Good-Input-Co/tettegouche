@@ -1371,6 +1371,19 @@ private Q_SLOTS:
         disconnect(watching);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.canWrite());
+        // Refreshed as files arrive, it still ends up with every one of them.
+        for (const auto &name : {QStringLiteral("one.txt"), QStringLiteral("two.txt"), QStringLiteral("three.txt")}) {
+            QFile made(dir.filePath(name));
+            QVERIFY(made.open(QIODevice::WriteOnly));
+            made.close();
+            browser.refresh();
+        }
+        const auto arrived=[&browser] {
+            const auto entries=browser.entries();
+            return std::count_if(entries.cbegin(),entries.cend(),[](const QVariant &e) {
+                return e.toMap().value(QStringLiteral("path")).toString().endsWith(QLatin1String(".txt")); });
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy() && arrived()==3,5000);
         // A folder is known by its path though what is typed leaves it out.
         browser.setFilter(QStringLiteral("nothing like it"));
         QVERIFY(browser.folderHere(dir.filePath(QStringLiteral("open"))));

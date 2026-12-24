@@ -3848,6 +3848,12 @@ TestCase {
         compare(controller.picks.length,6)
         refused.reject()
         tryCompare(refused,"opened",false)
+        // A folder still loading hasn't said no, so it isn't refused.
+        filesMock.busy=true
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks[6][0],["/home/test"])
+        verify(!refused.opened)
+        filesMock.busy=false
         filesMock.readOnly=false
 
         // An application's own long words leave Cancel and Open in view.
