@@ -1127,6 +1127,21 @@ Item {
             // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
             Kirigami.WheelHandler { target: placesList; verticalStepSize: Qt.styleHints.wheelScrollLines * 80 / 3 }
             model: pane.browser ? pane.browser.places : []
+            // Places that go on below fade at the foot, as the files do.
+            Rectangle {
+                objectName: "files-places-fade"
+                parent: placesList
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 32
+                z: 1
+                visible: placesList.contentY + placesList.height < placesList.originY + placesList.contentHeight - 1
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+                    GradientStop { position: 1; color: tone.surface }
+                }
+            }
             // Folders carried onto the places' empty room become places.
             Rectangle {
                 objectName: "files-places-add-drop"

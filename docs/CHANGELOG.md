@@ -9,6 +9,7 @@ history carries the implementation detail.
   every display, whatever the folder holds, at that size from the start rather
   than growing into it. An application's long name or file type no longer
   pushes Cancel and Open out of view.
+- The places in Files fade at the foot of their list while more lie below.
 - Meta+N starts a quick note from anywhere, as the + on the panel does, and
   puts it away when pressed again. System Settings' Shortcuts lists it beside
   Meta+G and Meta+E.
