@@ -31,6 +31,8 @@ Current sources are:
   (§ Waiting applications);
 - a fact Split Rock's Core asks attention for, such as the drive filling up,
   from Core's bus interface where Split Rock is installed (§ Core);
+- windows a saved layout brought from other workspaces, from Kadunce
+  (§ Moved windows);
 - the quick note's island, while Gooseberry is installed, with the note pinned
   in Gooseberry beside its door (§ Quick note);
 - Layouts' island, while Split Rock's Core keeps a layout that can open on
@@ -315,6 +317,20 @@ open the Layouts island, with Save what's open, so a first layout can always
 be made. A card asked for while an earlier one never grew open, or is on its
 way out, takes that one's place rather than waiting on it.
 
+### Moved windows
+
+An app that opens only one window, already open on another workspace, has it
+brought over by a saved layout. Kadunce moved it and can put it back
+(Kadunce's `docs/REQUESTS.md` § Brought over), and says so
+(`layoutBroughtOverChanged`); Ambient then reads how many (`layoutBroughtOver`)
+and asks nothing on a timer. The island says "Moved 3 windows here", or "Moved
+Claude here" for one whose name fits whole, and beneath, "For the Work layout",
+the name as Core gives it with `LayoutOpened`; a long one is cut, never the
+words around it. Put back returns them (`putBackBroughtOver`) and leaves the
+layout open; a tap elsewhere does nothing. It lasts a minute, or until they
+are put back or set aside, or none of them is left there. Folded, it opens
+Layouts. Without Kadunce there is no such island.
+
 ### Quick note
 
 While Gooseberry is installed with its Capture action, the test Search's Notes
@@ -408,7 +424,7 @@ just because the applet started.
 Each kind of activity is its own island: media, transfers under way, ends
 waiting out their minute (§ Ends), drives plugged in (§ Drives), a shared
 screen (§ Shared screen), applications waiting (§ Waiting applications),
-Core's facts (§ Core), the quick note (§ Quick note) and Layouts (§ Layouts).
+Core's facts (§ Core), moved windows (§ Moved windows), the quick note (§ Quick note) and Layouts (§ Layouts).
 The islands sit side by side in the order they arrived, the quick note's first
 and Layouts' next, an end in its transfer's place, the group against the
 launcher dot, or placed in the width the host hands Ambient as it asks
@@ -426,7 +442,7 @@ keeps its first piece; then each takes one more piece per turn in its own
 order, and stops at the first that does not fit. The newest island takes its
 turn first for 2.4 s; after that the more urgent goes first: a waiting
 application, a shared screen, a drive, a transfer's end, a transfer, media,
-then a fact from Core, which never takes room from what is happening now,
+then the windows a layout moved, then a fact from Core, which never takes room from what is happening now,
 then the quick note's island, then Layouts'. Names, such as a player or where
 a transfer comes from, wait until every island has had the rest, so they are
 the first to go; a song's title and artist are not names. What cannot keep even
@@ -443,6 +459,7 @@ together and settle without overshoot.
 | Shared screen | Stop, red dot, who receives it |
 | Waiting application | icon, name, question |
 | Core | icon, what it is and how it stands, Don't tell me again (Windows programs only), detail and what can be done |
+| Moved windows | Put back with what was moved, the layouts' mark, for which layout |
 | Quick note | dot with a plus, Layouts' disc while Layouts' island is there, pinned note (its bead and first words) |
 | Layouts | disc with the layouts' mark |
 

@@ -1477,6 +1477,54 @@ TestCase {
         compare(findChild(surface, "ambient-core-name").text, "Mail and 2 more didn't open");
     }
 
+    // What a layout brought from other workspaces: how many, for which layout,
+    // and Put back, the one thing on it that acts.
+    function test_what_a_layout_moved_can_be_put_back() {
+        const moved = {id: "moved:t1", generation: 6, kind: "moved", state: "running", count: 3, name: "",
+            layout: "Work", capabilities: {back: true}};
+        const surface = createSurface(640, [moved]);
+        settle();
+        const shape = island(surface, "moved");
+        verify(shape.visible);
+        compare(findChild(surface, "ambient-moved-name").text, "Moved 3 windows here");
+        compare(findChild(surface, "ambient-moved-detail").text, "For the Work layout");
+        const back = findChild(surface, "ambient-moved-back");
+        verify(back.visible);
+        compare(back.Accessible.name, "Put back 3 windows");
+        compare(back.Accessible.description, "Returns them to where they were. The Work layout stays open.");
+        const invoked = spyOn(surface, "invokeRequested");
+        const opens = spyOn(surface, "openRequested");
+        mouseClick(shape, 14, shape.height / 2);
+        compare(invoked.count, 0);
+        compare(opens.count, 0);
+        mouseClick(back, back.width / 2, back.height / 2);
+        compare(invoked.count, 1);
+        compare(invoked.signalArguments[0][0], "moved:t1");
+        compare(invoked.signalArguments[0][1], 6);
+        compare(invoked.signalArguments[0][2], "back");
+
+        surface.activities = [Object.assign({}, moved, {count: 1, name: "Claude"})];
+        compare(findChild(surface, "ambient-moved-name").text, "Moved Claude here");
+        compare(back.Accessible.name, "Put back Claude");
+        compare(back.Accessible.description, "Returns it to where it was. The Work layout stays open.");
+        // A name that does not fit whole gives way to the count, and only a
+        // layout's name is cut; both are spoken whole.
+        const app = "Good Input Office Presentation Designer Professional";
+        const layout = "Monday morning invoices and the quarterly report";
+        surface.activities = [Object.assign({}, moved, {count: 1, name: app, layout: layout})];
+        settle();
+        compare(findChild(surface, "ambient-moved-name").text, "Moved 1 window here");
+        verify(!findChild(surface, "ambient-moved-name").truncated);
+        const detail = findChild(surface, "ambient-moved-detail");
+        verify(/^For the Mon.*… layout$/.test(detail.text), detail.text);
+        verify(!detail.truncated);
+        compare(back.Accessible.name, "Put back " + app);
+        verify(back.Accessible.description.indexOf(layout) > 0);
+        surface.activities = [Object.assign({}, moved, {layout: ""})];
+        verify(!findChild(surface, "ambient-moved-detail").visible);
+        compare(back.Accessible.description, "Returns them to where they were.");
+    }
+
     // The quick note's island: a dot with a plus that opens the quick note,
     // and the pinned note beside it, its colour's bead and first words, which
     // opens that note. Narrow, the pinned note goes first.

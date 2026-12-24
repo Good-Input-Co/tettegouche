@@ -8,6 +8,7 @@
 #include "IncomingFileProvider.h"
 #include "TetteTransferProvider.h"
 #include "CoreFactProvider.h"
+#include "MovedWindowsProvider.h"
 #include "NotesIslandProvider.h"
 #include "ShowDesktopProvider.h"
 #include <memory>
@@ -68,6 +69,7 @@ private:
     ScreenShareProvider m_screen;
     WaitingAppProvider m_waiting;
     CoreFactProvider m_core;
+    MovedWindowsProvider m_moved;
     NotesIslandProvider m_noteIsland;
     ShowDesktopProvider m_desktop;
     QVariantList m_rows;

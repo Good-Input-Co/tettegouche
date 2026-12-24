@@ -56,6 +56,7 @@ add_library(tettegouche-activities STATIC
     src/FinishNotices.cpp src/FinishNotices.h
     src/DriveActivityProvider.cpp src/DriveActivityProvider.h src/DriveRules.h
     src/WaitingAppProvider.cpp src/WaitingAppProvider.h
+    src/MovedWindowsProvider.cpp src/MovedWindowsProvider.h
     src/ShowDesktopProvider.cpp src/ShowDesktopProvider.h
     src/ActivityModel.cpp src/ActivityModel.h src/ActivityUtils.h src/PlasmaMatch.h)
 target_include_directories(tettegouche-activities PUBLIC src)
@@ -434,6 +435,12 @@ if(BUILD_TESTING)
     add_test(NAME core-fact-provider-test COMMAND dbus-run-session
         --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:core-fact-provider-test>)
     set_tests_properties(core-fact-provider-test PROPERTIES TIMEOUT 60)
+    # What a layout moved, over a stand-in for Kadunce on a private bus.
+    qt_add_executable(moved-windows-provider-test tests/MovedWindowsProviderTest.cpp)
+    target_link_libraries(moved-windows-provider-test PRIVATE tettegouche-activities Qt6::Test)
+    add_test(NAME moved-windows-provider-test COMMAND dbus-run-session
+        --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:moved-windows-provider-test>)
+    set_tests_properties(moved-windows-provider-test PROPERTIES TIMEOUT 60)
     # The quick note's island, over a stand-in for Gooseberry on a private bus
     # and its entry in a temporary home.
     qt_add_executable(notes-island-provider-test tests/NotesIslandProviderTest.cpp)

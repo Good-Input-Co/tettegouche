@@ -168,7 +168,8 @@ Item {
     readonly property int bubbleCount: folded.reduce((count, kind) => count
         + (kind === "transfer" ? running.length : kind === "arrived" ? endings.length
             : kind === "drive" ? drives.length : kind === "screen" ? screens.length
-            : kind === "waiting" ? waitings.length : kind === "core" ? cores.length : 1), 0)
+            : kind === "waiting" ? waitings.length : kind === "core" ? cores.length
+            : kind === "moved" ? movedShown.count : 1), 0)
     // The least the band needs: each island's first piece.
     readonly property int minimumUsefulWidth: {
         if (cornered) return cornerDoors.doorsWidth;
@@ -467,6 +468,43 @@ Item {
     readonly property string coreNotNow: coreShown && coreShown.dismissText ? coreShown.dismissText
         : words.i18n("Not now")
 
+    // Windows a saved layout brought here from other workspaces: how many, or
+    // the app's name for one, which layout, and Put back. A name too long to
+    // stand whole gives way to the count, and a layout's is cut, never the
+    // words around it; a screen reader hears both whole.
+    readonly property var moves: activities.filter(activity => activity.kind === "moved")
+    readonly property var movedShown: moves.length > 0 ? moves[moves.length - 1] : null
+    readonly property int movedMost: 220
+    function movedCount(count) {
+        return words.i18ncp("@info windows a saved layout brought from other workspaces", "Moved 1 window here",
+            "Moved %1 windows here", count);
+    }
+    readonly property string movedWhole: movedShown === null ? ""
+        : movedShown.count === 1 && movedShown.name
+        ? words.i18nc("@info an app a saved layout brought from another workspace", "Moved %1 here", movedShown.name)
+        : movedCount(movedShown.count)
+    readonly property string movedName: movedShown !== null && textWidth(strongMetrics, movedWhole) > movedMost
+        ? movedCount(movedShown.count) : movedWhole
+    function movedFor(layout) {
+        return words.i18nc("@info the saved layout that brought the windows", "For the %1 layout", layout);
+    }
+    readonly property string movedDetail: {
+        if (movedShown === null || !movedShown.layout) return "";
+        const whole = movedFor(movedShown.layout);
+        if (textWidth(smallMetrics, whole) <= movedMost) return whole;
+        const room = movedMost - textWidth(smallMetrics, movedFor("")) - 2;
+        return movedFor(smallMetrics.elidedText(movedShown.layout, Text.ElideRight, room));
+    }
+    readonly property string backLabel: words.i18nc("@action:button returns moved windows to where they were", "Put back")
+    readonly property string backSpoken: movedShown === null ? ""
+        : movedShown.count === 1 && movedShown.name ? words.i18n("Put back %1", movedShown.name)
+        : words.i18np("Put back 1 window", "Put back %1 windows", movedShown.count)
+    readonly property string backHint: {
+        if (movedShown === null) return "";
+        const to = words.i18np("Returns it to where it was.", "Returns them to where they were.", movedShown.count);
+        return movedShown.layout ? words.i18nc("%1 is a sentence", "%1 The %2 layout stays open.", to, movedShown.layout) : to;
+    }
+
     // The quick note's island, there while Gooseberry is installed: a dot
     // with a plus that starts a quick note or resumes it, and beside it the
     // note pinned in Gooseberry, a bead of its colour and its first words.
@@ -561,6 +599,10 @@ Item {
         return column(name ? textWidth(strongMetrics, coreName) : 0,
             detail ? textWidth(smallMetrics, coreDetail) : 0, 220);
     }
+    function movedWords(name, detail) {
+        return column(name ? textWidth(strongMetrics, movedName) : 0,
+            detail ? textWidth(smallMetrics, movedDetail) : 0, movedMost);
+    }
     // "Don't tell me again": 12 after the words, then the pill, its words with
     // 14 either side.
     function neverWidth() {
@@ -616,6 +658,9 @@ Item {
         if (kind === "core")
             return 2 * inset + (has("icon") ? lead : 0) + coreWords(has("name"), has("detail"))
                 + (has("never") ? neverWidth() : 0);
+        if (kind === "moved")
+            return 2 * inset + (has("icon") ? lead : 0) + movedWords(has("name"), has("detail"))
+                + (has("back") ? pillWidth(backLabel) : 0);
         if (kind === "note")
             return 2 * inset + (has("dot") ? (has("door") || has("desktop") || has("window") ? actionSlot : reach) : 0)
                 + (has("door") ? actionSlot : 0) + (has("desktop") ? actionSlot : 0) + (has("window") ? actionSlot : 0)
@@ -683,6 +728,9 @@ Item {
         case "core.icon": case "core.name": return coreShown !== null;
         case "core.detail": return tall && coreDetail !== "";
         case "core.never": return capability(coreShown, "never");
+        case "moved.back": return capability(movedShown, "back");
+        case "moved.name": case "moved.icon": return movedShown !== null;
+        case "moved.detail": return tall && movedDetail !== "";
         case "note.dot": return noteShown !== null;
         case "note.door": return noteShown !== null && layoutsDoor !== null;
         case "note.pinned": return pinnedNote !== null;
@@ -702,7 +750,7 @@ Item {
         return kind === "media" ? mediaIsland : kind === "transfer" ? transferIsland
             : kind === "arrived" ? arrivedIsland : kind === "drive" ? driveIsland
             : kind === "screen" ? screenIsland : kind === "waiting" ? waitingIsland
-            : kind === "core" ? coreIsland : kind === "note" ? noteIsland
+            : kind === "core" ? coreIsland : kind === "moved" ? movedIsland : kind === "note" ? noteIsland
             : kind === "layouts" ? layoutsIsland : kind === "desktop" ? desktopIsland : null;
     }
     // Islands sit in the order they arrived, the fold last; each takes its
@@ -764,7 +812,9 @@ Item {
         if (kind === "desktop") toggleDesktop();
         else if (kind === "note" && doorless) openPinned();
         else if (kind === "note") drawerRequested("note");
-        else if (kind === "layouts") openRequested("layouts");
+        // Folded, what a layout moved opens Layouts: a count alone puts
+        // nothing back.
+        else if (kind === "layouts" || kind === "moved") openRequested("layouts");
         else if (kind === "drive") invoke(driveShown, "open");
         else if (kind === "waiting") invoke(waitingShown, "raise");
         else if (kind === "core" && coreAsks) openRequested("core");
@@ -805,6 +855,7 @@ Item {
         if (kind === "note") return words.i18n("New quick note");
         if (kind === "layouts") return words.i18n("Layouts, open");
         if (kind === "desktop") return desktopShowing ? words.i18n("Bring the windows back") : words.i18n("Show desktop");
+        if (kind === "moved") return movedWhole;
         if (kind === "core") return coreShown && coreShown.actionText
             ? words.i18n("%1, %2", coreName, coreShown.actionText) : coreName;
         return words.i18n("%1, open", endingName);
@@ -816,7 +867,7 @@ Item {
         if (kind === "media") invoke(player, "setAside");
         else for (const activity of kind === "transfer" ? running : kind === "drive" ? drives
                 : kind === "screen" ? screens : kind === "waiting" ? waitings
-                : kind === "core" ? cores : endings)
+                : kind === "core" ? cores : kind === "moved" ? moves : endings)
             invoke(activity, "setAside");
     }
 
@@ -1823,6 +1874,90 @@ Item {
         }
     }
 
+    // Windows a saved layout brought here: the layouts' mark, how many and for
+    // which layout, and Put back. Only the pill is a tap, since it moves them.
+    BandIsland {
+        id: movedIsland
+        kind: "moved"
+        opens: false
+        Piece {
+            island: movedIsland
+            name: "icon"
+            size: surface.lead
+            SuiteIcon {
+                objectName: "ambient-moved-icon"
+                anchors.centerIn: parent
+                width: surface.artSize > 26 ? 20 : 16
+                height: width
+                glyph: "panels-top-left"
+            }
+        }
+        Piece {
+            id: movedWordsPiece
+            island: movedIsland
+            shows: movedIsland.has("name") || movedIsland.has("detail")
+            size: surface.movedWords(movedIsland.has("name"), movedIsland.has("detail"))
+            Column {
+                x: 6
+                width: movedWordsPiece.inner
+                anchors.verticalCenter: parent.verticalCenter
+                Label {
+                    objectName: "ambient-moved-name"
+                    width: parent.width
+                    visible: movedIsland.has("name")
+                    textFormat: Text.PlainText
+                    text: surface.movedName
+                    font.weight: Font.DemiBold
+                }
+                Detail {
+                    objectName: "ambient-moved-detail"
+                    width: parent.width
+                    visible: movedIsland.has("detail")
+                    text: surface.movedDetail
+                }
+            }
+        }
+        Piece {
+            id: backPiece
+            island: movedIsland
+            name: "back"
+            size: surface.pillWidth(surface.backLabel)
+            Rectangle {
+                objectName: "ambient-moved-back"
+                anchors.centerIn: parent
+                width: backPiece.size - 8
+                height: Math.min(30, surface.pillHeight - 12)
+                radius: height / 2
+                color: "transparent"
+                KeyFace { anchors.fill: parent; z: -1; colors: tone; pressed: backArea.pressed }
+                scale: backArea.pressed ? 1.06 : 1
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: surface.backSpoken
+                Accessible.description: surface.backHint
+                Accessible.onPressAction: surface.invoke(surface.movedShown, "back")
+                Keys.onReturnPressed: surface.invoke(surface.movedShown, "back")
+                Keys.onEnterPressed: surface.invoke(surface.movedShown, "back")
+                Keys.onSpacePressed: surface.invoke(surface.movedShown, "back")
+                border.width: activeFocus ? 1 : 0
+                border.color: tone.text
+                Behavior on scale { NumberAnimation { duration: surface.ms(90) } }
+                Label {
+                    anchors.centerIn: parent
+                    textFormat: Text.PlainText
+                    text: surface.backLabel
+                    font.weight: Font.DemiBold
+                }
+            }
+            // The pill takes a finger across the island's full height.
+            MouseArea {
+                id: backArea
+                anchors.fill: parent
+                onClicked: surface.invoke(surface.movedShown, "back")
+            }
+        }
+    }
+
     // The quick note's island: the dot with a plus, and the pinned note
     // beside it. A tap on the dot, or anywhere off the pinned note, opens the
     // quick note; a tap on the pinned note opens that note. It stays: a drag
@@ -2243,7 +2378,7 @@ Item {
             anchors.centerIn: parent
             width: surface.artSize > 26 ? 20 : 16
             height: width
-            visible: surface.bubbleKind === "layouts"
+            visible: surface.bubbleKind === "layouts" || surface.bubbleKind === "moved"
             glyph: "panels-top-left"
         }
         SuiteIcon {
