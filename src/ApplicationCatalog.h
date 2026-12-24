@@ -20,6 +20,8 @@
 #include <functional>
 #include <memory>
 
+class QTimer;
+
 namespace AppStream
 {
 class Pool;
@@ -302,10 +304,12 @@ private:
     [[nodiscard]] const Entry *entryAt(int row) const;
     [[nodiscard]] QString softwareId(const Entry &entry) const;
 
-    // When the list m_entries came from was written; set by reading it.
+    // When the list m_entries came from was written; set by reading it, and
+    // unset for one too fresh to be sure it was read.
     QDateTime m_listRead;
     QVector<Entry> m_entries;
     DockFolderLook *m_dockLook;
+    QTimer *m_readAgain = nullptr;
     // Names, case folded, that more than one shown application has.
     QSet<QString> m_sharedNames;
     QVector<Row> m_visibleRows;

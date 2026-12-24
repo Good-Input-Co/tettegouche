@@ -566,6 +566,32 @@ private Q_SLOTS:
         QCOMPARE(catalog.applicationRow(whiskey), -1);
     }
 
+    // KDE looks at its list at most once in a second and a half. Search opened
+    // inside that time still reads the list from before, and must not take it
+    // for the new one.
+    void followsAnInstallJustAfterAnotherLook()
+    {
+        const QString xray = QStringLiteral("xray.desktop");
+        const QString path = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/") + xray;
+        const QString old = QStringLiteral("alpha.desktop");
+        const auto cleanup = qScopeGuard([&] { QFile::remove(path); });
+        ApplicationCatalog catalog;
+        // What earlier cases changed has been announced.
+        QTest::qWait(3000);
+        QSignalSpy announced(KSycoca::self(), &KSycoca::databaseChanged);
+        QTest::qSleep(1600);
+        QVERIFY(KService::serviceByStorageId(old));
+        write(path, "[Desktop Entry]\nType=Application\nName=Xray\nExec=true\n");
+        QCOMPARE(QProcess::execute(QStringLiteral("kbuildsycoca6"), {}), 0);
+        catalog.refresh();
+        QCOMPARE(catalog.applicationRow(xray), -1);
+        // The next look opens the new list, and nothing is announced.
+        QTest::qSleep(1600);
+        QVERIFY(KService::serviceByStorageId(old));
+        QTRY_VERIFY_WITH_TIMEOUT(catalog.applicationRow(xray) >= 0, 15000);
+        QCOMPARE(announced.size(), 0);
+    }
+
     // Flatpak exports an application as a link, in a system folder of links
     // that nothing in KDE rebuilds its list for. Apps finds it on its own.
     void followsAFlatpakInstall()
