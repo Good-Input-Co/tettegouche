@@ -270,6 +270,15 @@ PlasmoidItem {
 
     // What a saved layout moved here, said over the fold it has no room to
     // leave.
+    Timer {
+        interval: Kirigami.Units.toolTipDelay
+        running: ambient.movedHinted
+        onTriggered: movedHint.visible = true
+    }
+    Connections {
+        target: ambient
+        function onMovedHintedChanged() { if (!ambient.movedHinted) movedHint.visible = false; }
+    }
     PlasmaCore.Dialog {
         id: movedHint
         type: PlasmaCore.Dialog.Tooltip
@@ -278,15 +287,6 @@ PlasmoidItem {
         flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
         visualParent: ambient.foldItem
         visible: false
-        Timer {
-            interval: Kirigami.Units.toolTipDelay
-            running: ambient.movedHinted
-            onTriggered: movedHint.visible = true
-        }
-        Connections {
-            target: ambient
-            function onMovedHintedChanged() { if (!ambient.movedHinted) movedHint.visible = false; }
-        }
         mainItem: Item {
             width: movedHintFace.width
             height: movedHintFace.height + 4
