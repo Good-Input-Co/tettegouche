@@ -3702,6 +3702,8 @@ TestCase {
                 const rest=findChild(tile,"file-name-rest")
                 verify(rest.visible && rest.truncated)
                 compare(tile.nameLines.join(""),entries[7].name)
+                const parted=pane.nameLines("Holidayphotographs.txt",tile.nameRoom)
+                verify(parted[1].length>=4)
             }
         }
         filesMock.entries=held

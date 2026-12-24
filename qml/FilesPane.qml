@@ -205,9 +205,12 @@ Item {
             if (nameFont.advanceWidth(name.slice(0, middle)) <= room) low = middle
             else high = middle - 1
         }
-        // At a gap between words, where one is near.
-        for (let at = low; at > low / 2; --at)
-            if (" _-".indexOf(name[at - 1]) >= 0) { low = at; break }
+        // At a gap between words or before the ending, where one is near;
+        // never leaving a letter or two alone on the second line.
+        const fits = low
+        low = Math.max(1, Math.min(low, name.length - 4))
+        for (let at = fits; at > fits / 2; --at)
+            if (" _-".indexOf(name[at - 1]) >= 0 || name[at] === "." && at === name.lastIndexOf(".")) { low = at; break }
         return [name.slice(0, low), name.slice(low)]
     }
     // While anything runs, its own row says so; the status line is for what
@@ -1961,7 +1964,8 @@ Item {
                     z: tileFinger.active ? 1 : 0
                     Behavior on scale { NumberAnimation { duration: pane.ms(tileFinger.active ? 160 : 120); easing.type: Easing.OutCubic } }
                     width: files.cellWidth; height: files.cellHeight
-                    readonly property var nameLines: pane.nameLines(modelData.name, width-16)
+                    readonly property var nameLines: pane.nameLines(modelData.name, nameRoom)
+                    readonly property real nameRoom: width - (pane.picking ? 10 : 16)
                     Rectangle { anchors.fill: parent; anchors.margins: 4; radius: pane.paperRadius; color: parent.selected ? tone.chosen : "transparent" }
                     // The drop target's grey tint marks it on any ground; its edge is the ink.
                     Rectangle { anchors.fill: parent; anchors.margins: 4; radius: pane.paperRadius; color: "#30444444"; border.color: tone.text; border.width: 2; visible: (pane.draggingFiles || pane.incoming) && pane.dropFolder===modelData.path }
@@ -1974,7 +1978,7 @@ Item {
                     }
                     Column {
                         anchors.top: parent.top; anchors.topMargin: 12
-                        width: parent.width-16; anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
+                        width: tile.nameRoom; anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
                         // A hidden file, shown by the eye, is dimmed.
                         opacity: modelData.hidden ? 0.45 : 1
                         Item {
