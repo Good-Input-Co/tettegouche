@@ -1523,7 +1523,12 @@ Item {
         color: "transparent"
         visible: !root.launcherController.guestMode
 
+        // A click beside Search puts it away, unless that would lose the name
+        // typed for a file being saved or several files chosen for an
+        // application; then only Cancel, the close button and Esc do.
         TapHandler {
+            enabled: !root.picking || (root.pick.kind === "open"
+                && (!root.fileBrowser || root.fileBrowser.selectedPaths.length < 2))
             onTapped: event => {
                 const point = sheet.mapFromItem(backdrop, event.position.x, event.position.y)
                 if (!sheet.contains(point)) root.launcherController.close()
@@ -1701,11 +1706,16 @@ Item {
                 + drawerHandle.sectionGap + 54 + (filesLoader.item ? filesLoader.item.tile.height : 132))
             : 340
         // Choosing a file for an application, it stands centred over the
-        // window that asked, as far as the room allows.
+        // window that asked, as far as the room allows. A window it would
+        // nearly cover, a quarter or a narrow half, has no room to frame it:
+        // it is centred on the screen then, as with no window.
+        readonly property real pickClear: 32
         readonly property rect pickParent: root.picking && root.launcherController.pickParent
             ? root.launcherController.pickParent : Qt.rect(0, 0, 0, 0)
         readonly property bool overParent: !root.launcherController.guestMode
-            && !root.launcherController.drawerExpanded && pickParent.width > 0 && pickParent.height > 0
+            && !root.launcherController.drawerExpanded
+            && pickParent.width >= pickSize.width + 2 * pickClear
+            && pickParent.height >= pickSize.height + 2 * pickClear
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
             : overParent

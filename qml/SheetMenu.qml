@@ -89,10 +89,15 @@ C.Popup {
     function step(by) {
         const choices = chosenLines()
         if (!choices.length) return
-        const at = choices.indexOf(lines.children[current])
+        // The first press goes on from the choice that is on, where one is.
+        const at = current >= 0 ? choices.indexOf(lines.children[current])
+            : choices.findIndex(line => line.checkable && line.checked)
         const next = at < 0 ? (by > 0 ? 0 : choices.length - 1)
             : (at + by + choices.length) % choices.length
-        current = Array.prototype.indexOf.call(lines.children, choices[next])
+        // The children are a list and no array, so an array's own search
+        // finds nothing in them.
+        for (let i = 0; i < lines.children.length; ++i)
+            if (lines.children[i] === choices[next]) { current = i; return }
     }
     contentItem: Column {
         id: lines
