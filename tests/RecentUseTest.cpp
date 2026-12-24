@@ -219,6 +219,13 @@ private Q_SLOTS:
         QCOMPARE(places.placeOf(link + QStringLiteral("/b.txt")), QStringLiteral("/mnt/office drive"));
         QCOMPARE(places.placeOf(QStringLiteral("/run/user/1000/gvfs/smb/b.txt")), QStringLiteral("/run/user/1000/gvfs"));
         QCOMPARE(places.placeOf(QStringLiteral("/mnt/asleep/b.txt")), QStringLiteral("/mnt/asleep"));
+        // A link beside the way there, and one that goes up before it goes on.
+        QVERIFY(QFile::link(QStringLiteral("Shared/plan.txt"), home(QStringLiteral("plan"))));
+        QCOMPARE(places.placeOf(home(QStringLiteral("plan"))), QStringLiteral("/mnt/office drive"));
+        QVERIFY(QDir().mkpath(home(QStringLiteral("deep/er"))));
+        QVERIFY(QFile::link(home(QStringLiteral("deep/er")), home(QStringLiteral("down"))));
+        QCOMPARE(places.placeOf(home(QStringLiteral("down/../../Shared/b.txt"))), QStringLiteral("/mnt/office drive"));
+        QVERIFY(places.placeOf(home(QStringLiteral("down/../Shared/b.txt"))).isEmpty());
         QVERIFY(places.placeOf(QStringLiteral("/mnt/disk/b.txt")).isEmpty());
         QVERIFY(places.placeOf(QStringLiteral("/mnt/office drives/b.txt")).isEmpty());
         QVERIFY(places.placeOf(home(QStringLiteral("Documents/notes.txt"))).isEmpty());
@@ -255,20 +262,62 @@ private Q_SLOTS:
         QCOMPARE(asked, (QStringList{drive + QStringLiteral("/plan.txt"), other + QStringLiteral("/list.txt")}));
         answers.at(1)({true, 1000});
         QTRY_COMPARE(names(recent), (QStringList{QStringLiteral("list.txt"), QStringLiteral("notes.txt")}));
-        // Opened again while the first drive is silent, it is asked no more.
+        // Opened again while the first drive is silent, it is asked no more;
+        // the one that answered shows at once, and is asked again.
         recent.refresh();
+        QCOMPARE(names(recent), (QStringList{QStringLiteral("list.txt"), QStringLiteral("notes.txt")}));
+        QCOMPARE(asked.count(other + QStringLiteral("/list.txt")), 2);
         QCOMPARE(asked.count(drive + QStringLiteral("/plan.txt")), 1);
         QVERIFY(!asked.contains(drive + QStringLiteral("/gone.txt")));
         answers.at(0)({true, 1000});
         QCOMPARE(asked.last(), drive + QStringLiteral("/gone.txt"));
         answers.last()({false, 0});
+        QTRY_COMPARE(names(recent), (QStringList{QStringLiteral("plan.txt"), QStringLiteral("list.txt"), QStringLiteral("notes.txt")}));
+        // Gone since: it leaves once its drive says so.
+        answers.at(2)({false, 0});
         QTRY_COMPARE(names(recent), (QStringList{QStringLiteral("plan.txt"), QStringLiteral("notes.txt")}));
         QCOMPARE(role(recent, 0, RecentUse::WhereRole), QStringLiteral("Office"));
         QCOMPARE(role(recent, 0, RecentUse::IconRole), QStringLiteral("text-plain"));
-        // Opening it asks again first, and waits for nothing either.
+        // Opening it asks again first, and waits for nothing either; however
+        // often it is pressed, its silent drive is asked once.
         const auto before = asked.size();
         QVERIFY(recent.open(0));
+        QVERIFY(recent.open(0));
         QCOMPARE(asked.size(), before + 1);
+        QCOMPARE(asked.last(), drive + QStringLiteral("/plan.txt"));
+        // Answered as gone, it opens nothing and is asked no more.
+        answers.last()({false, 0});
+        QCOMPARE(asked.size(), before + 1);
+    }
+
+    // Drives gone silent never take up all that KDE asks at once.
+    void asksFewDrivesAtOnce()
+    {
+        RecentUse recent;
+        recent.setPlaces([] {
+            QByteArray list;
+            for (int i = 0; i < 4; ++i) {
+                list += "30 22 0:40 / /drive" + QByteArray::number(i) + " rw - nfs4 host:/x rw\n";
+            }
+            return DistantPlaces(list);
+        });
+        QList<RecentUse::Answered> answers;
+        recent.setAsker([&](RecentUse *, const QString &, const RecentUse::Answered &answered) { answers.append(answered); });
+        recent.setReader([] {
+            QList<RecentUse::Used> record;
+            for (int i = 0; i < 4; ++i) {
+                record.append({QStringLiteral("/drive%1/notes").arg(i), uint(40 - i)});
+            }
+            return record;
+        });
+        recent.refresh();
+        recent.refresh();
+        QCOMPARE(answers.size(), 2);
+        answers.at(1)({true, 1000});
+        QCOMPARE(answers.size(), 3);
+        QTRY_COMPARE(recent.count(), 1);
+        // A name that doesn't tell its kind names no application.
+        QVERIFY(recent.applicationFor(0).isEmpty());
     }
 
     // KDE itself is asked the same way of a place that does answer.

@@ -113,10 +113,15 @@ void RecentUse::refresh()
 {
     m_record = m_reader ? m_reader() : QList<Used>{};
     m_distant = m_places();
-    // Asked afresh, except of a place that has yet to answer: it is asked
-    // nothing more until it does.
-    m_answers.clear();
+    // Asked afresh, and shown as last answered until then, so nothing moves
+    // under a finger. A place that has yet to answer is asked nothing more
+    // until it does, and none of its files are shown.
+    m_answers.removeIf([this](const auto &answer) { return !m_answered.contains(answer.key()); });
+    m_answered.clear();
+    const QStringList asking = m_asking.keys();
+    m_silent = QSet<QString>(asking.cbegin(), asking.cend());
     m_toAsk.clear();
+    m_toOpen.clear();
     rebuild();
 }
 
@@ -184,23 +189,28 @@ void RecentUse::rebuild()
                 const QFileInfo info(path);
                 answer.isFile = info.isFile();
                 answer.modified = answer.isFile ? info.lastModified().toMSecsSinceEpoch() : 0;
-            } else if (m_answers.contains(path)) {
-                answer = m_answers.value(path);
             } else {
-                ask(place, path);
+                if (!m_answered.contains(path)) {
+                    ask(place, path);
+                }
+                if (!m_silent.contains(place)) {
+                    answer = m_answers.value(path);
+                }
             }
             if (!answer.isFile) {
                 continue;
             }
             seen.insert(path);
-            // Its kind is told from its name there, not by reading it.
-            const QString mimeType = mimes.mimeTypeForFile(path,
-                place.isEmpty() ? QMimeDatabase::MatchDefault : QMimeDatabase::MatchExtension).name();
+            // Its kind is told from its name there, not by reading it; one its
+            // name doesn't tell is left for KDE to find as it opens.
+            const QMimeType kind = mimes.mimeTypeForFile(path,
+                place.isEmpty() ? QMimeDatabase::MatchDefault : QMimeDatabase::MatchExtension);
+            const QString mimeType = !place.isEmpty() && kind.isDefault() ? QString() : kind.name();
             const QString thumbnail = m_thumbnails ? m_thumbnails(path, mimeType, answer.modified) : QString();
             // Where it is, by its folder's name; a file at home says only when.
             const QString folder = path.left(path.size() - name.size() - 1);
             const QString where = folder == QDir::homePath() ? QString() : folder.mid(folder.lastIndexOf(QLatin1Char('/')) + 1);
-            files.append({File, name, mimes.mimeTypeForName(mimeType).iconName(), thumbnail, {}, path,
+            files.append({File, name, kind.iconName(), thumbnail, {}, path,
                           mimeType, where, used.lastUsed});
         }
     }
@@ -226,20 +236,37 @@ void RecentUse::ask(const QString &place, const QString &path)
 
 void RecentUse::askNext(const QString &place)
 {
-    // One question at a time to each place, so one that never answers holds up
-    // one question and no other place.
-    if (m_asking.contains(place) || m_toAsk.value(place).isEmpty()) {
+    // One question at a time to each place, and to few places at once: KDE
+    // asks at most five of anything for a whole program, Files' folders
+    // among them, and a silent place keeps its one for as long as it is silent.
+    const bool opening = m_toOpen.contains(place);
+    if (m_asking.contains(place) || m_asking.size() >= PlacesAsked
+        || (!opening && m_toAsk.value(place).isEmpty())) {
         return;
     }
-    const QString path = m_toAsk[place].takeFirst();
+    // What the person is waiting for goes first.
+    const QString path = opening ? m_toOpen.value(place).item.path : m_toAsk[place].takeFirst();
     m_asking.insert(place, path);
     m_asker(this, path, [this, place, path](const Answer &answer) {
         m_asking.remove(place);
+        const bool wasSilent = m_silent.remove(place);
+        const Answer before = m_answers.value(path);
         m_answers.insert(path, answer);
-        if (answer.isFile) {
+        m_answered.insert(path);
+        if (wasSilent || before.isFile != answer.isFile || before.modified != answer.modified) {
             m_showAnswers.start();
         }
-        askNext(place);
+        if (m_toOpen.contains(place) && m_toOpen.value(place).item.path == path) {
+            const Opening asked = m_toOpen.take(place);
+            // One answered long after is no longer what the person is doing.
+            if (answer.isFile && !asked.until.hasExpired()) {
+                openFile(asked.item);
+            }
+        }
+        const QStringList waiting = QStringList(place) + m_toOpen.keys() + m_toAsk.keys();
+        for (const QString &next : waiting) {
+            askNext(next);
+        }
     });
 }
 
@@ -291,12 +318,10 @@ bool RecentUse::open(int row)
     }
     // Gone since the record was read: nothing opens. On a drive that may not
     // answer, that is known only once it has.
-    if (!m_distant.placeOf(item.path).isEmpty()) {
-        m_asker(this, item.path, [this, item](const Answer &answer) {
-            if (answer.isFile) {
-                openFile(item);
-            }
-        });
+    const QString place = m_distant.placeOf(item.path);
+    if (!place.isEmpty()) {
+        m_toOpen.insert(place, {item, QDeadlineTimer(OpenWait)});
+        askNext(place);
         return true;
     }
     if (!QFileInfo(item.path).isFile()) {

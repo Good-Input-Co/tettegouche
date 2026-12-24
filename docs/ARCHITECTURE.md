@@ -240,7 +240,8 @@ A recent file on this computer's own drives is looked at there and then. One on
 a place that may not answer (a network drive, one opened on demand, or one a
 program provides) is asked for through KIO, one question at a time to each
 place, and is offered once answered; `DistantPlaces` tells such a place from
-the system's own list of mounts and the path's name, without touching it.
+the system's own list of mounts and the path's name, without touching it. While
+a place stays silent, its other files aren't asked for and aren't offered.
 The same answer tells an application's sheet in Apps whether to offer Pin to
 dock; it asks the Bottom Surface's `pinApplication` or `unpinApplication`.
 The widget's `DockLayoutPins` does the same for the Layouts island's saved

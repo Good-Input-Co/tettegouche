@@ -6,10 +6,13 @@
 #pragma once
 
 #include <QByteArray>
-#include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QString>
+#include <QStringList>
+
+#include <climits>
+#include <unistd.h>
 
 // The folders where something other than this computer's own drives answers: a
 // drive on the network, one opened on demand, or one a program provides. A
@@ -41,32 +44,38 @@ public:
         }
     }
 
-    // The distant place a path is on, or nothing. A link is followed only
-    // while it is on this computer's own drives.
+    // The distant place a path is on, or nothing. Each folder on the way there
+    // is looked for in the list before its link is read, and a link is read
+    // without asking after what it points to, so no distant place is touched.
     QString placeOf(const QString &path) const
     {
-        QString place = QDir::cleanPath(path);
-        for (int links = 0; links < MostLinks; ++links) {
-            QString linked;
-            // Each folder on the way there, from the top.
-            for (qsizetype end = place.indexOf(QLatin1Char('/'), 1);; end = place.indexOf(QLatin1Char('/'), end + 1)) {
-                const QString here = end < 0 ? place : place.left(end);
-                if (m_places.value(here)) {
-                    return here;
-                }
-                const QString target = QFile::symLinkTarget(here);
-                if (!target.isEmpty()) {
-                    linked = QDir::cleanPath(target + place.mid(here.size()));
-                    break;
-                }
-                if (end < 0) {
-                    break;
-                }
+        QStringList ahead = path.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        QString at;
+        for (int links = 0; !ahead.isEmpty();) {
+            const QString name = ahead.takeFirst();
+            if (name == QLatin1String(".")) {
+                continue;
             }
-            if (linked.isEmpty()) {
+            if (name == QLatin1String("..")) {
+                at.truncate(qMax(qsizetype(0), at.lastIndexOf(QLatin1Char('/'))));
+                continue;
+            }
+            const QString here = at + QLatin1Char('/') + name;
+            if (m_places.value(here)) {
+                return here;
+            }
+            const QString target = linkAt(here);
+            if (target.isEmpty()) {
+                at = here;
+                continue;
+            }
+            if (++links > MostLinks) {
                 return {};
             }
-            place = linked;
+            if (target.startsWith(QLatin1Char('/'))) {
+                at.clear();
+            }
+            ahead = target.split(QLatin1Char('/'), Qt::SkipEmptyParts) + ahead;
         }
         return {};
     }
@@ -75,10 +84,20 @@ private:
     // As many links as the system itself follows.
     static constexpr int MostLinks = 40;
 
+    // What a link says, or nothing where there is none. Qt's own answer also
+    // asks after the link's target, which would wait for a silent one.
+    static QString linkAt(const QString &path)
+    {
+        QByteArray target(PATH_MAX, Qt::Uninitialized);
+        const auto length = ::readlink(QFile::encodeName(path).constData(), target.data(), size_t(target.size()));
+        return length > 0 ? QFile::decodeName(target.left(length)) : QString();
+    }
+
     static bool distant(const QByteArray &kind)
     {
         static const QList<QByteArray> kinds{"nfs", "nfs4", "cifs", "smb3", "smbfs", "autofs", "afs", "ceph",
-                                             "9p", "coda", "ncpfs", "ocfs2", "gfs2", "lustre", "glusterfs"};
+                                             "9p", "coda", "ncpfs", "ocfs2", "gfs2", "lustre", "glusterfs",
+                                             "beegfs", "davfs", "virtiofs", "vboxsf"};
         return kinds.contains(kind) || kind == "fuse" || kind.startsWith("fuse.");
     }
 

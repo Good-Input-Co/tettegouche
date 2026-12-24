@@ -9,8 +9,10 @@
 #include "UseRecord.h"
 
 #include <QAbstractListModel>
+#include <QDeadlineTimer>
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QTimer>
 #include <QVector>
@@ -118,6 +120,13 @@ private:
         QString where;
         uint lastUsed = 0;
     };
+    // A file waiting for its place to answer before it opens.
+    struct Opening {
+        Item item;
+        QDeadlineTimer until;
+    };
+    static constexpr int PlacesAsked = 2;
+    static constexpr int OpenWait = 15000;
     void rebuild();
     void ask(const QString &place, const QString &path);
     void askNext(const QString &place);
@@ -132,11 +141,16 @@ private:
     DistantPlaces m_distant;
     std::function<DistantPlaces()> m_places;
     Asker m_asker;
-    // By path, since the record was last read.
+    // By path: what was last answered, and which since the record was read.
     QHash<QString, Answer> m_answers;
+    QSet<QString> m_answered;
+    // Places still silent when the record was last read.
+    QSet<QString> m_silent;
     // By place: what is still to ask it, and what it has yet to answer.
     QHash<QString, QStringList> m_toAsk;
     QHash<QString, QString> m_asking;
+    // By place: the last file asked to open there.
+    QHash<QString, Opening> m_toOpen;
     QTimer m_showAnswers;
     int m_applicationCount = 0;
     bool m_withheld = false;
