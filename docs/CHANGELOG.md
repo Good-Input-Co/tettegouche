@@ -24,7 +24,10 @@ history carries the implementation detail.
 - Choosing thousands of files at once no longer holds Search still.
 - A drive pulled out while you save to it is said before anything else can be
   saved, where Save could write to Home unnoticed. The name you typed stays.
-- A click beside the window for choosing a file no longer cancels it.
+- A click beside the window for choosing a file no longer cancels it while
+  saving or with several files chosen.
+- The arrow keys and Enter choose from the menus in Search, starting from the
+  choice that is on.
 - The places in Files fade at the foot of their list while more lie below.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.

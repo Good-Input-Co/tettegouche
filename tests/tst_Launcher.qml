@@ -3935,8 +3935,8 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }
-    // A click beside the chooser leaves it and what was typed; beside Search
-    // itself it still puts Search away.
+    // A click beside the chooser leaves it while a name or several chosen
+    // files would be lost; else it puts it away, as beside Search itself.
     function test_filesPickClickBeside() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
@@ -3951,9 +3951,21 @@ TestCase {
         mouseClick(launcher,4,launcher.height/2)
         compare(controller.closes,closes)
         compare(name.text,"My plan.txt")
-        controller.pick=({})
+        controller.pick={handle:"/beside/2",kind:"open",heading:"Open files",app:"",multiple:true,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        filesMock.selectedPaths=["/files/a.txt","/files/b.txt"]
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes)
+        filesMock.selectedPaths=["/files/a.txt"]
         mouseClick(launcher,4,launcher.height/2)
         compare(controller.closes,closes+1)
+        filesMock.selectedPaths=[]
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes+2)
+        filesMock.selectedPaths=Qt.binding(() => filesMock.selectedPath.length ? [filesMock.selectedPath] : [])
+        controller.pick=({})
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes+3)
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }
@@ -4092,6 +4104,30 @@ TestCase {
         for (const c of "a.png") keyClick(c)
         compare(controller.pickFilters,[0])
         compare(name.text,"a.png")
+        // The keys choose from the pill as well: it opens, Up and Down move
+        // from the format that is on, and Enter takes the one they stand on.
+        on(0)
+        name.text="Lake.png"; controller.pickFilters=[]
+        type.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(types,"opened",true)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        tryCompare(types,"opened",false)
+        compare(controller.pickFilters,[1])
+        compare(name.text,"Lake.jpg")
+        on(1)
+        // And a finger.
+        touchEvent(type).press(0,type).commit()
+        touchEvent(type).release(0,type).commit()
+        tryCompare(types,"opened",true)
+        for (const l of types.contentItem.children) if (l.text==="PNG image") line=l
+        touchEvent(line).press(0,line).commit()
+        touchEvent(line).release(0,line).commit()
+        tryCompare(types,"opened",false)
+        compare(controller.pickFilters,[1,0])
+        compare(name.text,"Lake.png")
+        on(0)
         // One format is nothing to choose, and its ending is still given.
         controller.pick=ask("photo",[png],0)
         verify(!type.visible)

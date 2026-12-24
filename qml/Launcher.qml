@@ -1523,11 +1523,12 @@ Item {
         color: "transparent"
         visible: !root.launcherController.guestMode
 
-        // A click beside Search puts it away. Choosing a file for an
-        // application, that would lose the name typed or the files chosen, so
-        // only Cancel, the close button and Esc do.
+        // A click beside Search puts it away, unless that would lose the name
+        // typed for a file being saved or several files chosen for an
+        // application; then only Cancel, the close button and Esc do.
         TapHandler {
-            enabled: !root.picking
+            enabled: !root.picking || (root.pick.kind === "open"
+                && (!root.fileBrowser || root.fileBrowser.selectedPaths.length < 2))
             onTapped: event => {
                 const point = sheet.mapFromItem(backdrop, event.position.x, event.position.y)
                 if (!sheet.contains(point)) root.launcherController.close()
