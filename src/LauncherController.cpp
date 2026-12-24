@@ -1209,6 +1209,8 @@ bool LauncherController::popOutFilesWindow()
         view->setIcon(QIcon::fromTheme(QStringLiteral("co.goodinput.tettegouche-files"), QIcon::fromTheme(QStringLiteral("system-file-manager"))));
         view->setResizeMode(QQuickView::SizeRootObjectToView);
         view->setMinimumSize(QSize(420, 320));
+        // The window draws its own bar (qml/WindowBar.qml).
+        view->setFlags(Qt::Window | Qt::FramelessWindowHint);
         view->setInitialProperties({
             {QStringLiteral("fileBrowser"), QVariant::fromValue<QObject *>(files)},
             {QStringLiteral("launcherController"), QVariant::fromValue<QObject *>(this)},
@@ -1322,6 +1324,8 @@ bool LauncherController::popOutModeWindow(const QString &mode)
         view->setIcon(QIcon::fromTheme(service ? service->icon() : QStringLiteral("co.goodinput.tettegouche")));
         view->setResizeMode(QQuickView::SizeRootObjectToView);
         view->setMinimumSize(QSize(420, 320));
+        // The window draws its own bar (qml/WindowBar.qml).
+        view->setFlags(Qt::Window | Qt::FramelessWindowHint);
         view->setInitialProperties(properties);
         view->setSource(QUrl(source));
         if (view->status() == QQuickView::Error) return false;

@@ -67,6 +67,12 @@ Rectangle {
         }
     }
 
+    WindowBar {
+        id: bar
+        page: window
+        tone: tone
+        icon: "../assets/co.goodinput.tettegouche-people.svg"
+    }
     Item {
         x: window.contentInset
         width: window.width - 2 * window.contentInset
@@ -77,8 +83,9 @@ Rectangle {
             objectName: "people-window-search"
             tone: tone
             placeholder: words.i18n("Find a person")
-            y: 14
-            width: parent.width
+            x: bar.fieldX - window.contentInset
+            y: 4
+            width: bar.fieldWidth
             onTextChanged: window.find()
             onAccepted: pane.submit()
         }
