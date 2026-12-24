@@ -8,16 +8,16 @@ import org.kde.ki18n
 import org.kde.kirigami as Kirigami
 
 // Apps in a window of its own, as Pop out leaves it: the same tiles and
-// folders as in Search, under Search's field, less the row of modes, whose
-// work the window's own title bar does. Starting an application leaves the
+// folders as in Search, under Search's field, less the row of modes, in
+// the window's own bar. Starting an application leaves the
 // window open, as a window stays; Search closes when you choose.
 Rectangle {
     id: window
     objectName: "apps-window"
     required property var applicationCatalog
     required property var launcherController
-    // Esc with nothing left to clear; the window closes, as its title bar's
-    // close does.
+    // Esc with nothing left to clear; the window closes, as its close button
+    // does.
     signal dismissed()
     // A duration at Plasma's animation speed: 1 ms when it is instant.
     function ms(base) { return Math.max(1, Math.round(base * Math.max(0, Kirigami.Units.longDuration) / 200)) }
@@ -129,15 +129,21 @@ Rectangle {
         }
     }
 
-    // Search's own field, the width of the window.
+    // Search's own field, in the window's bar.
+    WindowBar {
+        id: bar
+        page: window
+        tone: tone
+        icon: "../assets/co.goodinput.tettegouche-apps.svg"
+    }
     WindowField {
         id: field
         objectName: "apps-window-search"
         tone: tone
         placeholder: words.i18n("Find an app")
-        x: window.contentInset
-        y: 14
-        width: window.width - 2 * window.contentInset
+        x: bar.fieldX
+        y: 4
+        width: bar.fieldWidth
         onTextChanged: window.narrow()
         onAccepted: if (window.applicationCatalog.rowCount() > 0) window.runCatalogApplication(0, "")
     }

@@ -159,7 +159,9 @@ qt_add_resources(tettegouche "tettegouche_qml"
     FILES qml/Launcher.qml qml/SearchField.qml qml/ModeRow.qml qml/DotMark.qml qml/RecentRow.qml qml/SavedFavorites.qml qml/SavedPills.qml qml/PageDots.qml qml/SavedShelves.qml qml/SavedSiteFace.qml qml/HelpersRow.qml
         qml/SearchResults.qml qml/QuickActionRow.qml qml/AppsGrid.qml qml/AppsFolder.qml qml/FilesPane.qml qml/NotesPane.qml qml/PeoplePane.qml qml/ModePill.qml qml/SuiteIcon.qml qml/LayoutMark.qml
         qml/WindowActions.qml qml/FilesWindow.qml qml/AppsWindow.qml
-        qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml
+        qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml qml/WindowBar.qml
+        assets/co.goodinput.tettegouche-apps.svg assets/co.goodinput.tettegouche-ask.svg
+        assets/co.goodinput.tettegouche-files.svg assets/co.goodinput.tettegouche-people.svg
         qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
         assets/icons/lucide/chevron-down.svg
         assets/icons/lucide/chevron-left.svg
@@ -231,6 +233,9 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/settings-ink.svg
         assets/icons/lucide/wrench-ink.svg
 )
+# The windows' own bar, the same folder in every Good Input app (topbar/README.md).
+include(topbar/topbar.cmake)
+goodinput_topbar(tettegouche /topbar)
 target_link_libraries(tettegouche PRIVATE
     tettegouche-core
     tettegouche-launcher
@@ -547,7 +552,8 @@ if(BUILD_TESTING)
             math(EXPR first "(${part} - 1) * ${launcher_share}")
             list(SUBLIST launcher_cases ${first} ${launcher_share} part_cases)
             add_test(NAME launcher-controls-${part}-test
-                COMMAND ${QMLTESTRUNNER_EXECUTABLE} -input ${launcher_cases_file} ${part_cases})
+                COMMAND ${QMLTESTRUNNER_EXECUTABLE} -import ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/qml
+                    -input ${launcher_cases_file} ${part_cases})
             set_tests_properties(launcher-controls-${part}-test PROPERTIES
                 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
                 TIMEOUT 180)

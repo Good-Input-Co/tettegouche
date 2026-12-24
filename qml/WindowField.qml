@@ -6,7 +6,7 @@
 import QtQuick
 import org.kde.ki18n
 
-// Search's own field at the top of a mode's window: the sunk well with the
+// Search's own field in the bar of a mode's window: the sunk well with the
 // eye, what is typed, and Clear once anything is.
 Rectangle {
     id: field
@@ -20,7 +20,7 @@ Rectangle {
         filter.forceActiveFocus()
         filter.insert(filter.cursorPosition, words)
     }
-    height: 44
+    height: 36
     radius: height / 2
     color: "transparent"
     KI18nContext {
@@ -54,7 +54,7 @@ Rectangle {
         color: field.tone.primaryText
         selectionColor: field.tone.selection
         selectedTextColor: field.tone.selectedText
-        font.pixelSize: 17
+        font.pixelSize: 15
         font.weight: Font.Medium
         clip: true
         inputMethodHints: Qt.ImhNoPredictiveText
@@ -67,7 +67,7 @@ Rectangle {
             textFormat: Text.PlainText
             text: field.placeholder
             color: field.tone.placeholderText
-            font.pixelSize: 17
+            font.pixelSize: 15
             font.weight: Font.Medium
         }
     }

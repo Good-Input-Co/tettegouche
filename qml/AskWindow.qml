@@ -12,7 +12,7 @@ pragma ComponentBehavior: Bound
 // Ask in a window of its own, as Pop out leaves it: Search's field, the
 // Helpers' tiles under it while nothing is typed, and once something is,
 // Ask's answer over the Helpers that match it, one row each. A Helper opens
-// on its own and the window stays, as a window does; its title bar closes it.
+// on its own and the window stays, as a window does; its close button closes it.
 Rectangle {
     id: window
     objectName: "ask-window"
@@ -103,6 +103,12 @@ Rectangle {
         }
     }
 
+    WindowBar {
+        id: bar
+        page: window
+        tone: tone
+        icon: "../assets/co.goodinput.tettegouche-ask.svg"
+    }
     Item {
         id: body
         x: window.contentInset
@@ -115,8 +121,9 @@ Rectangle {
             tone: tone
             placeholder: window.askOffered ? words.i18n("Find a Helper or Ask a question")
                 : words.i18n("Look over the computer, free up space…")
-            y: 14
-            width: parent.width
+            x: bar.fieldX - window.contentInset
+            y: 4
+            width: bar.fieldWidth
             onAccepted: window.submit()
         }
 
