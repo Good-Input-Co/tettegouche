@@ -146,6 +146,7 @@ in [INPUT.md](INPUT.md).
 - A drive that goes while it is being chosen from leaves Home in its place, and
   that is said first, over everything else: nothing is saved or opened until it
   is put away, and the name typed stays.
+- A click beside it does nothing, so a typed name isn't lost.
 - Cancel, ×, Esc, Search put away any other way, and the portal's own Close
   all answer that nothing was chosen. A second request gives up the first.
   Choosing never copies, moves or opens anything itself.

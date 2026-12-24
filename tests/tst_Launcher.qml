@@ -3937,6 +3937,26 @@ TestCase {
     }
     // Asked for while Search is closed, the chooser has its size at once: the
     // window comes up with nothing still widening or growing.
+    // A click beside the chooser leaves it and what was typed; beside Search
+    // itself it still puts Search away.
+    function test_filesPickClickBeside() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        controller.pick={handle:"/beside/1",kind:"save",heading:"Save a file",app:"",multiple:false,directory:false,
+            filters:[],filter:-1,name:"Plan.txt",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const name=findChild(launcher,"files-pick-save-name")
+        name.text="My plan.txt"
+        const closes=controller.closes
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes)
+        compare(name.text,"My plan.txt")
+        controller.pick=({})
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes+1)
+    }
     // A drive pulled out while saving to it is said before Save can write into
     // Home, and the name typed is still there.
     function test_filesPickDriveGone() {
