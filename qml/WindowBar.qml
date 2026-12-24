@@ -21,6 +21,13 @@ TopBar {
     ground: tone.surface
     wash: tone.controlHover
     press: tone.controlPressed
+    words: ({
+        menu: i18n("%1, window menu", name),
+        minimize: i18n("Minimize"),
+        maximize: i18n("Maximize"),
+        restore: i18n("Restore size"),
+        close: i18n("Close")
+    })
 
     // Search stands in the middle of a wide window and takes the room of a
     // narrow one, all but a piece of bar to hold the window by: where it starts,
