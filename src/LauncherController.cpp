@@ -721,6 +721,7 @@ void LauncherController::openFor(bool toType)
     refreshContext();
     m_runnerManager->setupMatchSession();
     m_results->setQueryString(QString());
+    if (m_catalog) m_catalog->refresh();
     if (m_recent) {
         m_recent->setWithheld(!m_shares.activities().isEmpty());
         m_recent->refresh();

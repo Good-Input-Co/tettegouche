@@ -10,12 +10,14 @@
 
 #include "ApplicationCatalog.h"
 
+#include <KService>
 #include <KSycoca>
 
 #include <QCoreApplication>
 #include <QStringList>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QSettings>
 #include <QScopeGuard>
 #include <QSignalSpy>
@@ -530,6 +532,38 @@ private Q_SLOTS:
         catalog.setHidden(catalog.applicationRow(QStringLiteral("beta.desktop")), false);
         catalog.setShowHidden(false);
         QCOMPARE(catalog.hiddenCount(), 0);
+    }
+
+    // A result asks about an application while an install rewrites KDE's list,
+    // so the new list is opened before KDE's own watch sees it and no change
+    // is ever announced. Apps still follows: once the install settles, and at
+    // once when Search opens.
+    void followsAnInstallWhileSearchIsUsed()
+    {
+        const QString whiskey = QStringLiteral("whiskey.desktop");
+        const QString path = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/") + whiskey;
+        const QString old = QStringLiteral("alpha.desktop");
+        // Gone again however this ends, so no later case counts it.
+        const auto cleanup = qScopeGuard([&] { QFile::remove(path); });
+        ApplicationCatalog catalog;
+        QSignalSpy announced(KSycoca::self(), &KSycoca::databaseChanged);
+        const auto rebuiltElsewhere = [&] {
+            // Past the time KDE waits between two looks at its list.
+            QTest::qSleep(1600);
+            QCOMPARE(QProcess::execute(QStringLiteral("kbuildsycoca6"), {}), 0);
+            QVERIFY(KService::serviceByStorageId(old));
+        };
+
+        write(path, "[Desktop Entry]\nType=Application\nName=Whiskey\nExec=true\n");
+        rebuiltElsewhere();
+        QCOMPARE(catalog.applicationRow(whiskey), -1);
+        QTRY_VERIFY_WITH_TIMEOUT(catalog.applicationRow(whiskey) >= 0, 15000);
+        QCOMPARE(announced.size(), 0);
+
+        QVERIFY(QFile::remove(path));
+        rebuiltElsewhere();
+        catalog.refresh();
+        QCOMPARE(catalog.applicationRow(whiskey), -1);
     }
 
     // Flatpak exports an application as a link, in a system folder of links
