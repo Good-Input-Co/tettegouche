@@ -1057,6 +1057,8 @@ public:
         if (picking == m_picking && foldersOnly == m_pickFolders) return;
         m_picking = picking; m_pickFolders = picking && foldersOnly;
         if (!picking) { m_accepted.clear(); m_acceptedTypes.clear(); }
+        // Several being chosen, or a file chosen, stays with its own request.
+        setSelecting(false);
         Q_EMIT pickingChanged(); rebuild();
     }
     void setAccepted(const QStringList &patterns, const QStringList &mimeTypes) {

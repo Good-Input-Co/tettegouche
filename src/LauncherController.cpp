@@ -18,6 +18,7 @@
 
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
+#include <KIO/StatJob>
 #include <KLocalizedString>
 #include <KConfigGroup>
 #include <KRunner/ResultsModel>
@@ -855,12 +856,24 @@ void LauncherController::pickFiles(const QVariantMap &request)
     if (!openOrOpening()) open();
     whenShown([this, handle] {
         if (m_pick.value(QStringLiteral("handle")).toString() != handle) return;
-        const QString folder = m_pick.value(QStringLiteral("folder")).toString();
-        if (!folder.isEmpty()) m_fileBrowser->navigate(folder);
         // Trash and a search are no place to save, so Home stands in.
-        else if (m_pick.value(QStringLiteral("kind")).toString() != QLatin1String("open")
+        if (m_pick.value(QStringLiteral("kind")).toString() != QLatin1String("open")
                      ? !m_fileBrowser->inFolder() : m_fileBrowser->placeKind() == QLatin1String("trash"))
             m_fileBrowser->navigate(QDir::homePath());
+        const QString folder = m_pick.value(QStringLiteral("folder")).toString();
+        const QString standing = m_fileBrowser->path();
+        if (!folder.isEmpty() && folder != standing) {
+            // The folder the application names, once it is known to be there.
+            // One that is gone, or on a drive that has stopped answering,
+            // leaves the folder shown, and whoever has moved on stays there.
+            auto *look = KIO::stat(QUrl::fromLocalFile(folder), KIO::StatJob::SourceSide, KIO::StatBasic, KIO::HideProgressInfo);
+            look->setUiDelegate(nullptr);
+            connect(look, &KJob::result, this, [this, look, handle, folder, standing] {
+                if (look->error() || !look->statResult().isDir()) return;
+                if (m_pick.value(QStringLiteral("handle")).toString() == handle && m_fileBrowser->path() == standing)
+                    m_fileBrowser->navigate(folder);
+            });
+        }
         Q_EMIT drawerRequested(QStringLiteral("files"));
     });
 }

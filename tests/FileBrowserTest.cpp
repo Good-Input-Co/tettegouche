@@ -516,6 +516,12 @@ private Q_SLOTS:
         QTRY_COMPARE(browser.path(),root.filePath(QStringLiteral("trip")));
         QCOMPARE(picked.count(),1);
         browser.back(); QTRY_VERIFY(!browser.busy());
+        // Several being chosen for one application never reach the next.
+        browser.setSelecting(true);
+        browser.toggleSelected(root.filePath(QStringLiteral("shore.png")));
+        browser.setPicking(false);
+        QVERIFY(!browser.selecting());
+        QVERIFY(browser.selectedPaths().isEmpty());
         // Asked for a folder, only folders.
         browser.setPicking(true,true);
         QCOMPARE(names(browser),QStringList{QStringLiteral("trip")});

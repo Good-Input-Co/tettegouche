@@ -44,6 +44,8 @@ Item {
     readonly property bool picking: !!pick && !!pick.handle
     readonly property bool saving: picking && pick.kind === "save"
     readonly property bool choosingFolder: picking && !!pick.directory
+    // The application takes one answer, so choosing several never starts.
+    readonly property bool oneFile: picking && !pick.multiple
     // Whether a path is taken, asked before Save replaces it.
     property var taken: null
     signal picked(var paths, int filter)
@@ -60,7 +62,7 @@ Item {
     readonly property bool canAcceptPick: !pane.picking ? false
         : pane.saving ? saveName.text.trim().length > 0 && !!pane.browser && pane.browser.inFolder
         : pane.choosingFolder ? pane.pickedFolder.length > 0
-        : pane.pickedFiles.length > 0
+        : pane.pickedFiles.length > 0 && (!pane.oneFile || pane.pickedFiles.length === 1)
     function acceptPick() {
         if (!pane.canAcceptPick) return
         const filter = pane.pick.filter === undefined ? -1 : pane.pick.filter
@@ -1956,6 +1958,9 @@ Item {
                     Accessible.selected: selected
                     Accessible.focused: files.activeFocus && pane.browser.focusedPath===modelData.path
                     Accessible.onPressAction: { pane.browser.selectedPath=modelData.path; pane.browser.openSelected() }
+                    // Among several being chosen, one to tick. An application's
+                    // files are ticked, and the folders between them open.
+                    readonly property bool ticks: !!pane.browser && pane.browser.selecting && !(pane.picking && modelData.directory)
                     readonly property bool selected: pane.selectedPaths ? pane.selectedPaths.indexOf(modelData.path)>=0 : false
                     // A finger on a file lifts it, as a touched piece lifts
                     // across the suite.
@@ -1974,7 +1979,7 @@ Item {
                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10
                         glyph: parent.selected ? "check" : "circle"
                         width: 18; height: 18
-                        visible: pane.browser && pane.browser.selecting
+                        visible: tile.ticks
                     }
                     Column {
                         anchors.top: parent.top; anchors.topMargin: 12
@@ -2005,11 +2010,12 @@ Item {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.NoModifier
                         onTapped: {
-                            if(pane.browser.selecting) pane.browser.toggleSelected(modelData.path)
+                            if(tile.ticks) pane.browser.toggleSelected(modelData.path)
+                            else if(pane.browser.selecting) pane.browser.focusedPath=modelData.path
                             else pane.browser.selectedPath=modelData.path
                             files.forceActiveFocus()
                         }
-                        onDoubleTapped: { if(!pane.browser.selecting) { pane.browser.selectedPath=modelData.path; pane.browser.openSelected() } }
+                        onDoubleTapped: { if(!tile.ticks) { pane.browser.selectedPath=modelData.path; pane.browser.openSelected() } }
                     }
                     // Touch grammar: a tap opens, and a touch and hold starts
                     // choosing several; choosing, a tap adds or removes. A hold
@@ -2023,7 +2029,7 @@ Item {
                         onPressedChanged: if(pressed) { held=false; dragged=false }
                         onTapped: {
                             if(held)return
-                            if(pane.browser.selecting) { pane.browser.toggleSelected(modelData.path); return }
+                            if(tile.ticks) { pane.browser.toggleSelected(modelData.path); return }
                             // Choosing for an application, a tap picks a file out
                             // and a second tap on it opens it, as a double-click
                             // does; a folder still opens at once.
@@ -2041,6 +2047,10 @@ Item {
                         }
                         onLongPressed: {
                             held=true
+                            if(pane.picking && (pane.oneFile || modelData.directory)) {
+                                if(!pane.browser.selecting)pane.browser.selectedPath=modelData.path
+                                return
+                            }
                             if(pane.selectedPaths.indexOf(modelData.path)<0) {
                                 if(pane.browser.selecting)pane.browser.toggleSelected(modelData.path)
                                 else pane.browser.selectedPath=modelData.path
@@ -2077,7 +2087,7 @@ Item {
                     TapHandler {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.ControlModifier
-                        onTapped: { pane.browser.toggleSelected(modelData.path); files.forceActiveFocus() }
+                        onTapped: { if(pane.oneFile)pane.browser.selectedPath=modelData.path; else pane.browser.toggleSelected(modelData.path); files.forceActiveFocus() }
                     }
                     TapHandler {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

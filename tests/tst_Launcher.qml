@@ -3871,6 +3871,44 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }
+    // Choosing several for an application, its files are ticked and folders
+    // still open; one that takes a single file never starts choosing several.
+    function test_filesPickSeveral() {
+        launcher.fileBrowser=filesMock
+        filesMock.selecting=false
+        filesMock.selectedPath=""
+        const asked={handle:"/request/6",kind:"open",heading:"Open files",app:"",multiple:true,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        controller.pick=asked
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(600)
+        const touch=touchEvent(launcher)
+        const tile=name=>findChild(launcher,"file-entry-"+name)
+        const tap=(item,held)=>{
+            touch.press(0,item,item.width/2,40).commit(); wait(held?700:30)
+            touch.release(0,item,item.width/2,40).commit(); wait(600)
+        }
+        tap(tile("Notes.txt"),true)
+        verify(filesMock.selecting)
+        verify(tile("Notes.txt").ticks && !tile("Projects").ticks)
+        const toggled=filesMock.toggles, opened=filesMock.openCalls
+        tap(tile("Projects"))
+        compare(filesMock.toggles,toggled)
+        compare(filesMock.openCalls,opened+1)
+        compare(filesMock.selectedPath,"/home/test/Projects")
+        filesMock.selecting=false
+        filesMock.selectedPath=""
+        controller.pick=Object.assign({},asked,{handle:"/request/7",multiple:false})
+        tap(tile("Notes.txt"),true)
+        verify(!filesMock.selecting)
+        compare(filesMock.selectedPath,"/home/test/Notes.txt")
+        verify(findChild(launcher,"files-pick-accept").enabled)
+        filesMock.selectedPath=""
+        controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
     // Asked for while Search is closed, the chooser has its size at once: the
     // window comes up with nothing still widening or growing.
     function test_filesPickOutOfSight() {

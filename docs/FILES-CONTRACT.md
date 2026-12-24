@@ -125,6 +125,10 @@ in [INPUT.md](INPUT.md).
 - Only what the application accepts is listed, by its name patterns and types,
   with every folder; asked for a folder, only folders. The type pill changes
   which of its types is listed, and the one on is sent back.
+- The folder an application names is looked for without waiting on it: one that
+  is gone, or on a drive that never answers, leaves the folder shown.
+- Choosing several is offered only where the application takes several, and ends
+  with its request. Its files are ticked; folders still open.
 - Opening a file picks it, by double-click, Enter, or a second tap on touch; a
   folder opens as itself. Saving, the name is chosen up to its ending, a file
   chosen lends its name, and a name already there is replaced only after
