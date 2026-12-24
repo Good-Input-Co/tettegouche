@@ -62,8 +62,8 @@ Kickoff is.
 Tap the dot in the panel, or press `Meta`. Before you type, Search offers Apps
 and Files, Notes where Gooseberry is installed, People once it is turned on
 (it is off by default) and a people provider is installed, Helpers where Split Rock is installed, and below them what you used lately: files, and applications that
-are not already open or pinned in the dock. To go straight to one of them,
-press the dot and slide toward the islands. Search stays ready after you close
+are not already open or pinned in the dock. To open Apps, Files or
+Helpers in a window of its own, press the dot and slide toward the islands. Search stays ready after you close
 it, so it opens at once next time, and Tettegouche adds no background service
 to do it.
 

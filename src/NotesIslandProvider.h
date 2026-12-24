@@ -63,6 +63,10 @@ public:
     // the application, or a new one where it is not there. False, doing
     // nothing, where the application is not installed with its Capture action.
     static bool openOnCard(const QString &noteId, QObject *parent);
+    // The application's own window with every note, beside the card in front
+    // where Kadunce can: opened by its Board action, or brought forward where
+    // it is open. False, doing nothing, where the application lacks it.
+    static bool openBoard(QObject *parent);
     // The Capture action: asked of the application on the bus where it
     // runs, so the panel shows nothing starting; else the action is run.
     static void toggleCard(const KServiceAction &capture, QObject *parent);

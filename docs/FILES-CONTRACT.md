@@ -202,6 +202,7 @@ in [INPUT.md](INPUT.md).
 
 ## Files' own window
 
+- The dot's slide opens Files in this window, not in Search.
 - Pop out opens Files in an ordinary window in the same process, starting with
   the tabs, folder and view Files in Search has, and Search closes. Each window
   has a `FileBrowser` of its own after that, so Pop out again opens another
@@ -215,8 +216,8 @@ in [INPUT.md](INPUT.md).
   Spread a window is awaited as a launch from Search is and takes Search's
   card.
 - Files in Search opens Files in Search, whatever windows are open. While a
-  window is open, `Meta+E`, a folder or file another application asks to show,
-  and a drive reach the window last used instead, brought forward and back
+  window is open, `Meta+E`, the dot's slide, a folder or file another
+  application asks to show, and a drive reach the window last used instead, brought forward and back
   from minimized. A question a copy asks comes back to the Files that started
   the copy.
 - Each window's copies and moves are told to Ambient with Search's. A window

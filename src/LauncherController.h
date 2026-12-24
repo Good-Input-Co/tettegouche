@@ -305,13 +305,17 @@ public Q_SLOTS:
     Q_SCRIPTABLE void revealItems(const QStringList &locations);
     // The same, with the first one's Properties open.
     Q_SCRIPTABLE void showItemProperties(const QStringList &locations);
-    // Meta+G opens Apps and Meta+E Files, and the dot's slide any of Apps,
-    // Files or Notes ("notes"); the one already open closes
+    // Meta+G opens Apps and Meta+E Files, and the dot's slide Notes
+    // ("notes"); the one already open closes
     // the launcher instead. With Files in its own window, Files brings that
     // window forward. The panel's quick note island asks for "note", a new
     // quick note, and "note:" with an id for its pinned note; each opens in
     // Notes at Search's size.
     Q_SCRIPTABLE void openDrawer(const QString &drawer);
+    // The dot's slide: "apps", "files" or "helpers" (Ask) in a window of its
+    // own, brought forward where one is open; Search closes if it is shown.
+    // What has no window of its own, such as Notes, opens in Search.
+    Q_SCRIPTABLE void openWindow(const QString &mode);
     Q_SCRIPTABLE void open();
     // The widget's settings changed: a launcher started with others leaves
     // for one started with these, when nothing keeps it. True when it is

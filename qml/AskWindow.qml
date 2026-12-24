@@ -126,6 +126,9 @@ Rectangle {
             tone: tone
             words: words
             searchField: field
+            // Two rows as Search's sheet holds them, centred in a wider
+            // window: 840 less the inset at each side.
+            maxRowWidth: 840 - 2 * window.contentInset
             roomHeight: window.height - (field.y + field.height + tiles.gap) - window.contentInset
         }
 

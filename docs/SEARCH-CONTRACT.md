@@ -17,8 +17,10 @@ Files, Notes, Ask or People is open, Pop out in each of them, and Close,
 last; at rest, Close alone; back at rest, an expanded Search comes back to
 its own size. Pop out in Apps, Ask or People opens that mode's own window:
 Search's field, with what was typed, over the same tiles, Helpers or people,
-under the window's own title bar. Ask's window shows Ask's answer and the
-Helpers that match once something is typed. Each window is its own
+under the window's own title bar. The dot's slide opens Apps and Ask in the
+same windows with nothing typed, or brings an open one forward. Ask's window
+shows Ask's answer and the Helpers that match once something is typed, and
+keeps the tiles in the rows Search's sheet holds, centred in a wider window. Each window is its own
 application to the desktop (io.github.carlsonjm.Tettegouche.Apps, .Ask,
 .People, with Good Input's tile icons), so Kadunce makes it a card, and in
 Spread it takes Search's card as Files' window does. What is started there

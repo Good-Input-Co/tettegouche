@@ -545,6 +545,22 @@ void TettegoucheApplet::openDrawer(const QString &drawer)
     startLauncher(setting(QStringLiteral("useKadunce"), true), {}, drawer);
 }
 
+void TettegoucheApplet::openDoor(const QString &door)
+{
+    // Notes' window is the notes application's own; one without it has its
+    // place in Search.
+    if (door == QLatin1String("notes") && NotesIslandProvider::openBoard(this)) return;
+    if (door != QLatin1String("apps") && door != QLatin1String("files") && door != QLatin1String("helpers")) {
+        openDrawer(door);
+        return;
+    }
+    Request opening;
+    opening.flags = launchFlags();
+    opening.drawer = door;
+    opening.window = true;
+    request(opening);
+}
+
 void TettegoucheApplet::refreshPearlDoors()
 {
     setPearlDoors();
@@ -756,7 +772,7 @@ void TettegoucheApplet::forward(const Request &request)
     auto call = QDBusMessage::createMethodCall(LauncherService, QStringLiteral("/Launcher"), LauncherService,
         !request.showFile.isEmpty() ? QStringLiteral("showFile")
             : !request.drive.isEmpty() ? QStringLiteral("showDrive")
-            : !request.drawer.isEmpty() ? QStringLiteral("openDrawer")
+            : !request.drawer.isEmpty() ? (request.window ? QStringLiteral("openWindow") : QStringLiteral("openDrawer"))
             : request.toType ? QStringLiteral("toggleToType") : QStringLiteral("toggle"));
     if (!request.showFile.isEmpty()) call.setArguments({request.showFile});
     else if (!request.drive.isEmpty()) call.setArguments({request.drive});
@@ -783,12 +799,15 @@ void TettegoucheApplet::start(const Request &request)
     else if (!request.drive.isEmpty()) arguments << QStringLiteral("--drive") << request.drive;
     else if (!request.drawer.isEmpty()) arguments << QStringLiteral("--drawer") << request.drawer;
     else if (request.toType) arguments << QStringLiteral("--type");
+    if (request.window) arguments << QStringLiteral("--window");
     // Started while another is still on its way, the new process hands its
     // request to that one once it answers.
-    m_launcherShown = true;
+    // A window of its own is no Search: the dot stays closed and the panel
+    // leaves the keys to the window.
+    m_launcherShown = !request.window;
     m_starting.start();
     Q_EMIT launcherActiveChanged();
-    Q_EMIT invocationRequested();
+    if (!request.window) Q_EMIT invocationRequested();
     // In a scope of its own, as a command started from a launcher is, so the
     // panel going does not take the launcher with it. It is started as a
     // command, not as its desktop entry, so no startup is announced for it.

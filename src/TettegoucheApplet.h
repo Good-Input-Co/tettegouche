@@ -75,10 +75,13 @@ public:
     void setAmbientActivities(const QVariantList &activities);
     Q_INVOKABLE void launch(bool useKadunce);
     // "apps" or "files": opens the launcher on that drawer, as Meta+G and Meta+E do;
-    // "notes" opens it on Notes, as the dot's slide does; "note" on the quick
+    // "notes" opens it on Notes; "note" on the quick
     // note's page, and "note:" with a note's id on that note's page, as the
     // quick note's island does.
     Q_INVOKABLE void openDrawer(const QString &drawer);
+    // One of pearlDoors, as the dot's slide opens it: Apps, Files and the
+    // Helpers in a window of their own, and Notes in the notes application's.
+    Q_INVOKABLE void openDoor(const QString &door);
     QStringList pearlDoors() const { return m_pearlDoors; }
     bool askOffered() const { return m_askOffered; }
     // Looks again for Notes, as a press on the dot does.
@@ -160,6 +163,8 @@ private:
         QString showFile, drawer, drive;
         // Asked by Search's key, not its button: Search opens ready to type.
         bool toType = false;
+        // The drawer opens in a window of its own, and Search stays closed.
+        bool window = false;
     };
     // The widget's settings, as the launcher's arguments.
     QStringList launchFlags();
