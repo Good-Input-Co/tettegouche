@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Apps shows what was just installed or removed even when Search was in use at
+  the time, where it could keep the old list until Search next started.
 - Meta+N starts a quick note from anywhere, as the + on the panel does, and
   puts it away when pressed again. System Settings' Shortcuts lists it beside
   Meta+G and Meta+E.

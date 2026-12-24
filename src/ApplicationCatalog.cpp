@@ -63,6 +63,12 @@ int spanOf(qint64 days, qint64 first, qint64 second, qint64 third)
     return days < first ? 0 : days < second ? 1 : days < third ? 2 : 3;
 }
 
+// When KDE's application list was last written.
+QDateTime listWritten()
+{
+    return QFileInfo(KSycoca::absoluteFilePath()).lastModified();
+}
+
 // When Apps first found each application, as JSON: {id: milliseconds since
 // the epoch}, 0 for one already here when Apps began keeping count.
 const QString ArrivalsKey = QStringLiteral("Browse/arrivals");
@@ -70,7 +76,7 @@ const QString ArrivalsKey = QStringLiteral("Browse/arrivals");
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent)
     : QAbstractListModel(parent)
-    , m_entries(readEntries())
+    , m_entries(readEntries(m_listRead))
     , m_dockLook(new DockFolderLook(this))
 {
     // Installed, removed or edited while Search runs, Apps follows.
@@ -121,8 +127,11 @@ ApplicationCatalog::ApplicationCatalog(QObject *parent)
 
 ApplicationCatalog::~ApplicationCatalog() = default;
 
-QVector<ApplicationCatalog::Entry> ApplicationCatalog::readEntries()
+QVector<ApplicationCatalog::Entry> ApplicationCatalog::readEntries(QDateTime &listRead)
 {
+    // Taken before the list is read: one written meanwhile counts as newer.
+    KSycoca::self()->ensureCacheValid();
+    listRead = listWritten();
     QVector<Entry> entries;
     QSet<QString> seen;
     const KService::List applications = KApplicationTrader::query(
@@ -192,6 +201,16 @@ void ApplicationCatalog::checkInstalled()
         }
     }
     KSycoca::self()->ensureCacheValid();
+    refresh();
+}
+
+void ApplicationCatalog::refresh()
+{
+    // KDE says its list changed only when its own watch is the first to see
+    // the new one. Anything here that asks about an application in between,
+    // as results do while someone types during an install, opens the new list
+    // first, and then nothing is said. So Apps looks for itself.
+    if (listWritten() != m_listRead) reload();
 }
 
 void ApplicationCatalog::reload()
@@ -200,7 +219,7 @@ void ApplicationCatalog::reload()
     // by id, so they hold over the new list; a folder whose applications have
     // gone stops being drawn, as it would at the next start.
     const int wasHidden = hiddenCount();
-    QVector<Entry> entries = readEntries();
+    QVector<Entry> entries = readEntries(m_listRead);
     noteArrivals(entries);
     rebuildVisibleRows(&entries);
     if (hiddenCount() != wasHidden) Q_EMIT hiddenCountChanged();
