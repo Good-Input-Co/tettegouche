@@ -3936,6 +3936,85 @@ TestCase {
     }
     // Asked for while Search is closed, the chooser has its size at once: the
     // window comes up with nothing still widening or growing.
+    // Saving in one of several formats: the format is chosen from the pill, and
+    // the name's ending goes with it unless the person gave it their own.
+    function test_filesPickFormats() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        controller.takenPaths=[]
+        const png={name:"PNG image",patterns:["*.png"],mimeTypes:[],endings:["png"],ending:"png"}
+        const jpeg={name:"JPEG image",patterns:["*.jpg","*.jpeg"],mimeTypes:[],endings:["jpg","jpeg"],ending:"jpg"}
+        const any={name:"All files",patterns:["*"],mimeTypes:[],endings:[],ending:""}
+        const ask=(name,filters,filter)=>({handle:"/format/"+name+filters.length,kind:"save",heading:"Save a picture",app:"",multiple:false,
+            directory:false,filters:filters,filter:filter,name:name,folder:"",accept:"",files:[]})
+        const on=index=>{ controller.pick=Object.assign({},controller.pick,{filter:index}) }
+        controller.picks=[]; controller.pickFilters=[]
+        controller.pick=ask("drawing",[png,jpeg,any],0)
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const type=findChild(launcher,"files-pick-type")
+        const name=findChild(launcher,"files-pick-save-name")
+        const accept=findChild(launcher,"files-pick-accept")
+        const pane=findChild(launcher,"files-pane")
+        tryCompare(type,"visible",true)
+        compare(type.label,"PNG image")
+        compare(name.text,"drawing.png")
+        compare(name.selectedText,"drawing")
+        // The name has the line above, clear of the format and the buttons.
+        const field=findChild(launcher,"files-pick-field")
+        tryVerify(()=>field.mapToItem(launcher,0,field.height).y<=type.mapToItem(launcher,0,0).y)
+        verify(field.width>300)
+        verify(type.width+accept.width<=field.width)
+        // From the pill.
+        mouseClick(type,type.width/2,type.height/2)
+        const types=findChild(launcher,"files-pick-types")
+        tryCompare(types,"opened",true)
+        let line=null
+        for (const l of types.contentItem.children) if (l.text==="JPEG image") line=l
+        mouseClick(line,line.width/2,line.height/2)
+        compare(controller.pickFilters,[1])
+        compare(name.text,"drawing.jpg")
+        tryCompare(types,"opened",false)
+        on(1)
+        // Another of the same format's endings is as good.
+        name.text="Lake.jpeg"; pane.choosePickType(1); compare(name.text,"Lake.jpeg")
+        // An ending of the person's own stays; all files change nothing.
+        name.text="Lake.bak"; pane.choosePickType(0); compare(name.text,"Lake.bak")
+        name.text="Lake.jpg"; pane.choosePickType(2); compare(name.text,"Lake.jpg")
+        // A dot in a name is no ending, and a hidden file keeps its name.
+        compare(pane.withEnding("Plan v1.2",png),"Plan v1.2.png")
+        compare(pane.withEnding("Mr. Loon",png),"Mr. Loon.png")
+        compare(pane.withEnding("Lake.",png),"Lake.png")
+        compare(pane.withEnding("Lake.PNG",png),"Lake.PNG")
+        compare(pane.withEnding("Lake.mp3",png),"Lake.mp3")
+        compare(pane.withEnding(".hidden",png),".hidden")
+        compare(pane.withEnding("Lake",any),"Lake")
+        // Typed without one, it is given on saving; the format goes back too.
+        name.text="Shore"; name.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(controller.picks[0][0],["/home/test/Shore.jpg"])
+        compare(controller.picks[0][1],1)
+        // A name taken is found with its ending on.
+        controller.takenPaths=["/home/test/Shore.jpg"]
+        name.text="Shore"; name.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        const replace=findChild(launcher,"files-pick-replace")
+        tryCompare(replace,"opened",true)
+        replace.reject(); tryCompare(replace,"opened",false)
+        controller.takenPaths=[]
+        // Another format's ending, typed, chooses that format.
+        controller.pickFilters=[]
+        name.forceActiveFocus(); name.selectAll()
+        for (const c of "a.png") keyClick(c)
+        compare(controller.pickFilters,[0])
+        compare(name.text,"a.png")
+        // One format is nothing to choose, and its ending is still given.
+        controller.pick=ask("photo",[png],0)
+        verify(!type.visible)
+        compare(name.text,"photo.png")
+        controller.pick=({})
+    }
     function test_filesPickOutOfSight() {
         launcher.fileBrowser=filesMock
         const s=findChild(launcher,"launcher-sheet"), window=launcher.Window.window

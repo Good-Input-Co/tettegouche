@@ -63,15 +63,52 @@ Item {
         : pane.saving ? saveName.text.trim().length > 0 && !!pane.browser && pane.browser.inFolder && !pane.browser.busy
         : pane.choosingFolder ? pane.pickedFolder.length > 0
         : pane.pickedFiles.length > 0 && (!pane.oneFile || pane.pickedFiles.length === 1)
+    // Saving, the format chosen: its endings and the one a new name is given.
+    readonly property var pickFilters: picking && pick.filters ? pick.filters : []
+    readonly property var pickFormat: picking && pick.filter >= 0 && pick.filter < pickFilters.length ? pickFilters[pick.filter] : null
+    // The longest of a format's endings a name has, or nothing.
+    function endingIn(name, format) {
+        const lower = name.toLowerCase()
+        let found = ""
+        for (const e of format && format.endings ? format.endings : [])
+            if (e.length > found.length && lower.length > e.length + 1 && lower.endsWith("." + e)) found = e
+        return found
+    }
+    // A name without an ending takes its format's. One the person gave an
+    // ending keeps it, and so does a hidden file's name.
+    function withEnding(name, format) {
+        if (!format || !format.ending || !name.length || name.startsWith(".") || pane.endingIn(name, format).length
+            || /\.(?=[0-9]*[A-Za-z])[A-Za-z0-9]{1,5}$/.test(name)) return name
+        return name.replace(/\.+$/, "") + "." + format.ending
+    }
+    // Another format changes the ending the last one gave.
+    function choosePickType(index) {
+        const last = pane.pickFormat, next = pane.pickFilters[index]
+        pane.pickFilterChosen(index)
+        if (!pane.saving || !next || !next.ending) return
+        const old = pane.endingIn(saveName.text, last)
+        const name = old.length && !pane.endingIn(saveName.text, next).length
+            ? saveName.text.slice(0, -old.length) + next.ending : pane.withEnding(saveName.text, next)
+        if (name !== saveName.text) pane.startName(name)
+    }
+    // An ending typed that is another format's chooses that format.
+    function followTypedEnding() {
+        if (!pane.pickFormat || !(pane.pickFormat.endings || []).length || pane.endingIn(saveName.text, pane.pickFormat).length) return
+        const typed = pane.pickFilters.findIndex(f => pane.endingIn(saveName.text, f).length > 0)
+        if (typed >= 0) pane.pickFilterChosen(typed)
+    }
     function acceptPick() {
         if (!pane.canAcceptPick) return
         const filter = pane.pick.filter === undefined ? -1 : pane.pick.filter
         if (pane.saving) {
-            const name = saveName.text.trim()
-            if (name.indexOf("/") >= 0) return
-            const path = pane.browser.folder.replace(/\/$/, "") + "/" + name
+            const typed = saveName.text.trim()
+            if (typed.indexOf("/") >= 0) return
+            const folder = pane.browser.folder.replace(/\/$/, "") + "/"
             // A folder's name opens it, and the file keeps its own.
-            if (pane.browser.folderHere(path)) { pane.browser.navigate(path); pane.startName(pane.pick.name); return }
+            if (pane.browser.folderHere(folder + typed)) { pane.browser.navigate(folder + typed); pane.startName(pane.withEnding(pane.pick.name || "", pane.pickFormat)); return }
+            const name = pane.withEnding(typed, pane.pickFormat)
+            if (name !== typed) saveName.text = name
+            const path = folder + name
             // Said here, where another folder can still be chosen.
             if (!pane.browser.canWrite) { readOnlyNotice.open(); return }
             // A name already there is replaced only once the person says so.
@@ -102,7 +139,7 @@ Item {
         if (!p || !p.handle) { startedFor = ""; return }
         if (p.kind !== "save" || p.handle === startedFor) return
         startedFor = p.handle
-        startName(p.name)
+        startName(withEnding(p.name || "", p.filters && p.filter >= 0 ? p.filters[p.filter] : null))
         Qt.callLater(saveName.forceActiveFocus)
     }
     property string startedFor: ""
@@ -667,7 +704,7 @@ Item {
                 text: modelData.name
                 checkable: true
                 checked: !!pane.pick && pane.pick.filter === index
-                onTriggered: pane.pickFilterChosen(index)
+                onTriggered: pane.choosePickType(index)
             }
         }
     }
@@ -2185,23 +2222,31 @@ Item {
             }
             // Choosing for an application: the types it takes and the file
             // picked, or the name to save as, then Cancel and Open or Save.
-            RowLayout {
+            // Saving in one of several formats, the name has a line of its own
+            // above them, except while the on-screen keys leave no room for it.
+            GridLayout {
                 id: pickRow
                 objectName: "files-pick-row"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 40
+                Layout.preferredHeight: nameAbove ? 88 : 40
                 Layout.topMargin: 4
                 visible: pane.picking
-                spacing: 8
-                readonly property var filters: pane.picking && pane.pick.filters ? pane.pick.filters : []
+                columnSpacing: 8
+                rowSpacing: 8
+                readonly property bool formats: pane.saving && filters.length > 1
+                readonly property bool nameAbove: formats && !pane.compact
+                readonly property int line: nameAbove ? 1 : 0
+                readonly property var filters: pane.pickFilters
                 readonly property int filter: pane.picking && pane.pick.filter !== undefined ? pane.pick.filter : -1
                 PickButton {
                     id: typePill
                     objectName: "files-pick-type"
+                    Layout.row: pickRow.line
+                    Layout.column: 0
                     // Beside wide places it gives way first, so the buttons
                     // stay in the row and the file picked keeps its name.
-                    most: Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
-                    visible: !pane.saving && !pane.choosingFolder && pickRow.filters.length > 0
+                    most: pickRow.formats && !pickRow.nameAbove ? 112 : Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
+                    visible: pane.saving ? pickRow.formats : !pane.choosingFolder && pickRow.filters.length > 0
                     label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")
                     chevron: pickRow.filters.length > 1
                     enabled: pickRow.filters.length > 1
@@ -2210,11 +2255,13 @@ Item {
                 }
                 Text {
                     objectName: "files-pick-name"
-                    visible: !pane.saving
+                    Layout.row: pickRow.line
+                    Layout.column: 1
+                    visible: !pane.saving || pickRow.nameAbove
                     Layout.fillWidth: true
                     Layout.leftMargin: typePill.visible ? 6 : 0
                     textFormat: Text.PlainText
-                    text: pane.choosingFolder ? (pane.pickedFolder.length ? pane.pickedFolder.split("/").pop() || "/" : "")
+                    text: pane.saving ? "" : pane.choosingFolder ? (pane.pickedFolder.length ? pane.pickedFolder.split("/").pop() || "/" : "")
                         : pane.pickedFiles.length > 1 ? words.i18np("1 chosen", "%1 chosen", pane.pickedFiles.length)
                         : pane.pickedFiles.length ? pane.pickedFiles[0].split("/").pop() : ""
                     elide: Text.ElideMiddle
@@ -2223,6 +2270,9 @@ Item {
                 }
                 Rectangle {
                     objectName: "files-pick-field"
+                    Layout.row: 0
+                    Layout.column: pickRow.nameAbove ? 0 : 1
+                    Layout.columnSpan: pickRow.nameAbove ? 4 : 1
                     visible: pane.saving
                     Layout.fillWidth: true
                     Layout.rightMargin: 2
@@ -2249,6 +2299,7 @@ Item {
                         validator: RegularExpressionValidator { regularExpression: /[^\/]*/ }
                         Accessible.role: Accessible.EditableText
                         Accessible.name: words.i18n("Name")
+                        onTextEdited: pane.followTypedEnding()
                         Keys.onReturnPressed: pane.acceptPick()
                         Keys.onEnterPressed: pane.acceptPick()
                     }
@@ -2256,12 +2307,16 @@ Item {
                 PickButton {
                     id: pickCancel
                     objectName: "files-pick-cancel"
+                    Layout.row: pickRow.line
+                    Layout.column: 2
                     label: words.i18n("Cancel")
                     onActivated: pane.pickCancelled()
                 }
                 PickButton {
                     id: pickAccept
                     objectName: "files-pick-accept"
+                    Layout.row: pickRow.line
+                    Layout.column: 3
                     most: typePill.visible ? Math.min(168, filesSide.width * 0.35) : 168
                     label: pane.picking && pane.pick.accept ? pane.pick.accept
                         : pane.saving || (pane.picking && pane.pick.kind === "saveFiles") ? words.i18n("Save")

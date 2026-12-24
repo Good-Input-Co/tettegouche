@@ -97,7 +97,8 @@ public:
     // The request as Search reads it: "handle", "kind" ("open", "save" or
     // "saveFiles"), "heading" (what the application wants, in Search's own
     // words), "app" (its name, or empty), "multiple", "directory",
-    // "filters" (each with "name", "patterns" and "mimeTypes"), "filter"
+    // "filters" (each with "name", "patterns", "mimeTypes", the "endings" its
+    // names have and the "ending" a new name is given, or empty), "filter"
     // (the one to start on, or -1), "name" (a name to save as), "folder"
     // (where to start), "accept" (the application's word for Open or Save,
     // or empty) and "files" (the names Save files is to write).

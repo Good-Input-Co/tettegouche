@@ -126,6 +126,11 @@ in [INPUT.md](INPUT.md).
 - Only what the application accepts is listed, by its name patterns and types,
   with every folder; asked for a folder, only folders. The type pill changes
   which of its types is listed, and the one on is sent back.
+- Saving, the same pill offers the application's formats where it has several,
+  on the line under the name; with the on-screen keys up the two share a line.
+  A name without an ending takes its format's, and the next one chosen changes
+  it. An ending the person typed stays, and one that is another format's
+  chooses that format. A type of several kinds, or of any, adds none.
 - The folder an application names is looked for without waiting on it: one that
   is gone, or on a drive that never answers, leaves the folder shown.
 - Choosing several is offered only where the application takes several, and ends

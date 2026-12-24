@@ -18,6 +18,9 @@ history carries the implementation detail.
   next, where folders took a tick instead of opening. Opening a folder on a
   drive that has stopped answering, there or because an application asks for it,
   no longer holds Search still.
+- Saving a file for an application, its formats can be chosen beside Cancel and
+  Save, where they were left out and the first was always used. The name takes
+  the format's ending, unless you type one of your own.
 - The places in Files fade at the foot of their list while more lie below.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.
