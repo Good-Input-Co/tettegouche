@@ -557,10 +557,11 @@ Item {
         property string label
         property bool main: false
         property bool chevron: false
+        property real most: 168
         signal activated()
         // An application's own words can be long; they give way before the
         // buttons beside them do.
-        implicitWidth: Math.min(168, Math.ceil(pickLabel.implicitWidth) + (chevron ? 42 : 32))
+        implicitWidth: Math.min(most, Math.ceil(pickLabel.implicitWidth) + (chevron ? 42 : 32))
         implicitHeight: 40
         Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: 40
@@ -1386,6 +1387,7 @@ Item {
             }
         }
         ColumnLayout {
+            id: filesSide
             // Never wider than the room it has, whatever its rows hold.
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; spacing: 12
             RowLayout {
@@ -2141,6 +2143,9 @@ Item {
                 PickButton {
                     id: typePill
                     objectName: "files-pick-type"
+                    // Beside wide places it gives way first, so the buttons
+                    // stay in the row and the file picked keeps its name.
+                    most: Math.max(72, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
                     visible: !pane.saving && !pane.choosingFolder && pickRow.filters.length > 0
                     label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")
                     chevron: pickRow.filters.length > 1
@@ -2192,12 +2197,15 @@ Item {
                     }
                 }
                 PickButton {
+                    id: pickCancel
                     objectName: "files-pick-cancel"
                     label: words.i18n("Cancel")
                     onActivated: pane.pickCancelled()
                 }
                 PickButton {
+                    id: pickAccept
                     objectName: "files-pick-accept"
+                    most: Math.min(168, filesSide.width * 0.35)
                     label: pane.picking && pane.pick.accept ? pane.pick.accept
                         : pane.saving || (pane.picking && pane.pick.kind === "saveFiles") ? words.i18n("Save")
                         : pane.choosingFolder ? words.i18n("Choose") : words.i18n("Open")

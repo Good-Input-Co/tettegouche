@@ -1756,12 +1756,15 @@ Item {
         // Placed by its working height, so it grows downward with no motion
         // of its own; the keys never move it.
         Behavior on y { enabled: root.launcherController.guestMode; NumberAnimation { duration: root.ms(220); easing.type: Easing.OutCubic } }
-        Behavior on width { enabled: root.sheetSettled; NumberAnimation { id: sheetWiden; duration: root.ms(220); easing.type: Easing.OutCubic } }
+        readonly property bool inSight: !root.Window.window || root.Window.window.visible
+        // Out of sight, a new size is simply taken: a chooser asked for while
+        // Search is closed is never seen growing into its own.
+        Behavior on width { enabled: root.sheetSettled && sheet.inSight; NumberAnimation { id: sheetWiden; duration: root.ms(220); easing.type: Easing.OutCubic } }
         // The keys' own easing already moves the sheet; chasing it would lag.
         // With the keys moving, the edge follows them frame by frame; showing
         // whole sections, it goes to its one size in a single motion timed
         // with theirs.
-        Behavior on height { enabled: root.sheetSettled && (!keysMotion.running || sheet.wholeSections); NumberAnimation { id: sheetResize; duration: root.ms(220); easing.type: Easing.OutCubic } }
+        Behavior on height { enabled: root.sheetSettled && sheet.inSight && (!keysMotion.running || sheet.wholeSections); NumberAnimation { id: sheetResize; duration: root.ms(220); easing.type: Easing.OutCubic } }
         // Floating, it is a note that closes; in Spread, a card's paper.
         radius: root.launcherController.guestMode ? root.paperRadius : root.noteRadius
         color: root.surfaceColor

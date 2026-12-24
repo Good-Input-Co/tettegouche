@@ -3813,6 +3813,19 @@ TestCase {
         wait(50)
         verify(accept.mapToItem(row,accept.width,0).x<=row.width+0.5)
         verify(type.width<=168)
+        // With the places at their widest the type gives way, so the buttons
+        // stay in the row and the file picked keeps its name.
+        filesMock.placesWidth=240
+        tryCompare(findChild(launcher,"files-places"),"width",240)
+        filesMock.selectedPath="/home/test/Notes.txt"
+        for (const words of ["","Insert the chosen pictures into the page"]) {
+            controller.pick=Object.assign({},controller.pick,{accept:words})
+            wait(50)
+            verify(accept.mapToItem(row,accept.width,0).x<=row.width+0.5)
+            verify(findChild(launcher,"files-pick-name").width>=40)
+        }
+        filesMock.selectedPath=""
+        filesMock.placesWidth=0
         const app=findChild(launcher,"pick-app"), close=findChild(launcher,"window-close")
         verify(app.mapToItem(launcher,app.width,0).x<=close.mapToItem(launcher,0,0).x)
 
@@ -3823,6 +3836,24 @@ TestCase {
         verify(findChild(launcher,"window-expand").visible)
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
+    }
+    // Asked for while Search is closed, the chooser has its size at once: the
+    // window comes up with nothing still widening or growing.
+    function test_filesPickOutOfSight() {
+        launcher.fileBrowser=filesMock
+        const s=findChild(launcher,"launcher-sheet"), window=launcher.Window.window
+        tryCompare(s,"width",s.targetWidth)
+        window.visible=false
+        controller.pick={handle:"/request/5",kind:"open",heading:"Open",app:"Kate",multiple:false,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        const width=s.width, height=s.height, wide=s.targetWidth, tall=s.targetHeight
+        controller.pick=({})
+        const after=s.width
+        window.visible=true
+        compare(width,wide)
+        compare(height,tall)
+        compare(after,s.targetWidth)
+        verify(wide<after)
     }
     // Each window button names itself, and the name is what its tooltip
     // shows under a pointer: Expand or Make smaller, Pop out by what it
