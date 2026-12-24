@@ -1739,3 +1739,19 @@ msgstr "Snap Store"
 msgctxt "@info what updates an app"
 msgid "System updates"
 msgstr "Mises à jour du système"
+
+#: qml/WindowBar.qml
+msgid "%1, window menu"
+msgstr "%1, menu de la fenêtre"
+
+#: qml/WindowBar.qml
+msgid "Minimize"
+msgstr "Réduire"
+
+#: qml/WindowBar.qml
+msgid "Maximize"
+msgstr "Agrandir"
+
+#: qml/WindowBar.qml
+msgid "Restore size"
+msgstr "Restaurer la taille"
