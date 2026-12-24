@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QHash>
 #include <QString>
@@ -78,6 +79,19 @@ public:
             ahead = target.split(QLatin1Char('/'), Qt::SkipEmptyParts) + ahead;
         }
         return {};
+    }
+
+    // Whether a path is on one, by the system's list as it was within the last
+    // second, for asking about many files at once.
+    static bool holds(const QString &path)
+    {
+        static DistantPlaces places;
+        static QElapsedTimer age;
+        if (!age.isValid() || age.hasExpired(1000)) {
+            places = now();
+            age.start();
+        }
+        return !places.placeOf(path).isEmpty();
     }
 
 private:

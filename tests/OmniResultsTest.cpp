@@ -35,6 +35,11 @@ struct Results : OmniResults {
     // unless a check says otherwise.
     Results() { m_fileExists = [](const QString &) { return true; }; }
     void realFiles() { m_fileExists = [](const QString &path) { return QFileInfo::exists(path); }; }
+    void askAbout(std::function<bool(const QString &)> distant, std::function<bool(const QString &)> exists)
+    {
+        m_distant = std::move(distant);
+        m_fileExists = std::move(exists);
+    }
     using OmniResults::lessThan;
     QString testQuery;
     QString queryString() const override { return testQuery.isNull() ? OmniResults::queryString() : testQuery; }
@@ -702,6 +707,28 @@ int main(int argc, char **argv)
             != QStringLiteral("chrome notes.pdf")) return 156;
         owned.setAllFiles(true);
         if (owned.rowCount() != 3) return 157;
+    }
+    {
+        // A file on a drive that can stop answering is listed on KDE's word,
+        // and nothing there is asked while someone types.
+        Results far;
+        far.testQuery = QStringLiteral("budget");
+        QStringList asked;
+        far.askAbout([](const QString &path) { return path.startsWith(QStringLiteral("/far/share")); },
+                     [&asked](const QString &path) { asked.append(path); return false; });
+        Stream stream;
+        far.setSourceModel(&stream);
+        for (const auto &path : {QStringLiteral("/far/share/house/budget.pdf"), QStringLiteral("/here/budget.pdf")}) {
+            KRunner::QueryMatch match(&files);
+            match.setId(path);
+            match.setText(QFileInfo(path).fileName());
+            match.setData(QUrl::fromLocalFile(path));
+            stream.add({match});
+        }
+        far.invalidate();
+        if (far.rowCount() != 1 || matchFilePath(far.getQueryMatch(far.index(0, 0)))
+            != QStringLiteral("/far/share/house/budget.pdf")) return 907;
+        if (asked != QStringList{QStringLiteral("/here/budget.pdf")}) return 908;
     }
     {
         // Three thousand files arriving a hundred batches at a time, as a
