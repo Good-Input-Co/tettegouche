@@ -2266,7 +2266,8 @@ Item {
                     Layout.column: 0
                     // Beside wide places it gives way first, so the buttons
                     // stay in the row and the file picked keeps its name.
-                    most: pickRow.formats && !pickRow.nameAbove ? 112 : Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
+                    most: pickRow.nameAbove ? Math.max(48, Math.min(240, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 24))
+                        : pickRow.formats ? 112 : Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
                     visible: pane.saving ? pickRow.formats : !pane.choosingFolder && pickRow.filters.length > 0
                     label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")
                     chevron: pickRow.filters.length > 1
