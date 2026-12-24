@@ -1363,6 +1363,14 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(!browser.listingFailed());
         QVERIFY(browser.canWrite());
+        // A folder just gone to is never asked before it has answered.
+        QList<bool> asked;
+        const auto watching = connect(&browser, &FileBrowser::selectionChanged, this, [&] { asked.append(browser.canWrite()); });
+        browser.navigate(dir.path());
+        QVERIFY(!asked.isEmpty() && !asked.contains(true));
+        disconnect(watching);
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
+        QVERIFY(browser.canWrite());
         browser.navigate(locked);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.listingFailed());

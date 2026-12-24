@@ -60,7 +60,7 @@ Item {
         return e && e.directory ? e.path : pane.browser.folder
     }
     readonly property bool canAcceptPick: !pane.picking ? false
-        : pane.saving ? saveName.text.trim().length > 0 && !!pane.browser && pane.browser.inFolder
+        : pane.saving ? saveName.text.trim().length > 0 && !!pane.browser && pane.browser.inFolder && !pane.browser.busy
         : pane.choosingFolder ? pane.pickedFolder.length > 0
         : pane.pickedFiles.length > 0 && (!pane.oneFile || pane.pickedFiles.length === 1)
     function acceptPick() {

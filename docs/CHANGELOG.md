@@ -15,7 +15,8 @@ history carries the implementation detail.
   the application asked for.
 - Choosing several files for one application no longer carries over into the
   next, where folders took a tick instead of opening. A drive that has stopped
-  answering no longer holds Search still when an application asks for a file on it.
+  answering no longer holds Search still when it is opened, or when an
+  application asks for a file on it.
 - The places in Files fade at the foot of their list while more lie below.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.

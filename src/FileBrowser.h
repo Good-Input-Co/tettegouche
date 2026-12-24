@@ -703,6 +703,9 @@ public:
     // New folders and pastes are offered only where they can land.
     bool canWrite() const {
         if (kindOf(path()) != Kind::Folder || m_listingFailed) return false;
+        // Until the folder has answered, it isn't asked here: one on a drive
+        // that has stopped answering would hold the whole window still.
+        if (m_busy) return false;
         const QFileInfo info(path());
         return !info.exists() || info.isWritable();
     }
@@ -1136,9 +1139,12 @@ public:
     }
     Q_INVOKABLE void refresh() {
         ++m_listingGeneration;
-        Q_EMIT selectionChanged();
         if(m_lister){disconnect(m_lister,nullptr,this,nullptr); m_lister->stop(); m_lister->deleteLater();}
         m_lister=new KCoreDirLister(this); m_lister->setAutoErrorHandlingEnabled(false); m_lister->setDelayedMimeTypes(true);
+        // KDE starts watching a folder by asking it here and waiting. So it is
+        // watched from its first answer on: until then, one on a drive that has
+        // stopped answering would hold the whole window still.
+        m_lister->setAutoUpdate(false);
         // A search's results arrive while it runs and can be used at once, so
         // it is searching rather than busy.
         const auto kind=kindOf(path());
@@ -1149,6 +1155,7 @@ public:
         connect(m_lister,&KCoreDirLister::itemsDeleted,this,[this]{showArrived();});
         connect(m_lister,&KCoreDirLister::refreshItems,this,[this]{showArrived();});
         connect(m_lister,qOverload<>(&KCoreDirLister::completed),this,[this]{
+            m_lister->setAutoUpdate(true);
             m_busy=false; m_searching=false; m_showArrived.stop(); rebuild();
             // KDE's Recent drops a file that no longer exists while it answers,
             // and can skip the file after it; asked again, it answers whole.
@@ -1156,6 +1163,8 @@ public:
         });
         connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job);Q_EMIT changed();});
         // Recent and a search are asked afresh; KDE watches only folders.
+        // Said only now it is busy, so nothing asks the new folder first.
+        Q_EMIT selectionChanged();
         Q_EMIT changed(); m_lister->openUrl(listingUrl(), kind==Kind::Folder ? KCoreDirLister::NoFlags : KCoreDirLister::Reload);
     }
 Q_SIGNALS:

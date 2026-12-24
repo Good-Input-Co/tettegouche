@@ -723,7 +723,9 @@ void LauncherController::openFor(bool toType)
     m_runnerManager->setupMatchSession();
     m_results->setQueryString(QString());
     if (m_catalog) m_catalog->refresh();
-    if (m_recent) {
+    // Choosing a file for an application shows nothing recent, and reading it
+    // asks each file, which one on a drive that has stopped answering holds up.
+    if (m_recent && m_pick.isEmpty()) {
         m_recent->setWithheld(!m_shares.activities().isEmpty());
         m_recent->refresh();
     }
