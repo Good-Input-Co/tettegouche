@@ -53,7 +53,15 @@ Item {
     signal pickFilterChosen(int filter)
     function entryFor(path) { return pane.browser ? pane.browser.entries.find(e => e.path === path) : undefined }
     // The files chosen, never a folder, or the folder to choose.
-    readonly property var pickedFiles: (pane.selectedPaths || []).filter(p => { const e = pane.entryFor(p); return !!e && !e.directory })
+    // The folder is read through once, not once for each file chosen: with
+    // thousands chosen that held Search still.
+    readonly property var pickedFiles: {
+        const chosen = pane.picking && !pane.choosingFolder && pane.selectedPaths ? pane.selectedPaths : []
+        if (!chosen.length || !pane.browser) return []
+        const files = new Set()
+        for (const e of pane.browser.entries) if (!e.directory) files.add(e.path)
+        return chosen.filter(p => files.has(p))
+    }
     readonly property string pickedFolder: {
         if (!pane.choosingFolder || !pane.browser) return ""
         const e = pane.entryFor(pane.selectedPath)

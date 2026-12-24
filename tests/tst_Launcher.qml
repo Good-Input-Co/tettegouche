@@ -3936,6 +3936,33 @@ TestCase {
     }
     // Asked for while Search is closed, the chooser has its size at once: the
     // window comes up with nothing still widening or growing.
+    // Choosing every file of a very large folder reads the folder through a
+    // few times at most, never once for each file chosen.
+    function test_filesPickThousands() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        const held=filesMock.entries
+        const many=[{name:"Inside",path:"/home/test/Inside",directory:true,icon:"folder",detail:"Folder"}]
+        const count=1000
+        let reads=0
+        for (let i=0;i<count;++i) many.push({name:"p"+i,get path() { ++reads; return "/home/test/p"+i },directory:false,icon:"text-plain",detail:""})
+        controller.pick={handle:"/many/1",kind:"open",heading:"Open files",app:"",multiple:true,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        filesMock.entries=many
+        const pane=findChild(launcher,"files-pane")
+        const chosen=many.map(e => e.path)
+        wait(50)
+        reads=0
+        filesMock.selectedPaths=chosen
+        // The folder among them is no file to open.
+        compare(pane.pickedFiles.length,count)
+        verify(reads>=count && reads<20*count, reads+" reads")
+        filesMock.selectedPath=""
+        filesMock.entries=held
+        controller.pick=({})
+    }
     // Saving in one of several formats: the format is chosen from the pill, and
     // the name's ending goes with it unless the person gave it their own.
     function test_filesPickFormats() {

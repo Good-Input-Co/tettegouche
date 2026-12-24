@@ -814,16 +814,18 @@ public:
         int first=visible.indexOf(t.anchor);
         if (first<0) { first=last; t.anchor=p; }
         if (!additive) t.selection.clear();
+        const QSet<QString> chosen(t.selection.cbegin(),t.selection.cend());
         for (int i=std::min(first,last); i<=std::max(first,last); ++i)
-            if (!t.selection.contains(visible[i])) t.selection.append(visible[i]);
+            if (!chosen.contains(visible[i])) t.selection.append(visible[i]);
         t.selected=t.selection.size()==1 ? t.selection.first() : QString(); Q_EMIT selectionChanged();
     }
     bool working() const { return !m_operations.isEmpty(); }
     Q_INVOKABLE void selectPaths(const QStringList &paths) {
         QStringList valid;
+        const QSet<QString> wanted(paths.cbegin(),paths.cend());
         for (const auto &entry : m_entries) {
             const auto p=entry.toMap().value(QStringLiteral("path")).toString();
-            if (paths.contains(p)) valid.append(p);
+            if (wanted.contains(p)) valid.append(p);
         }
         auto &tab=m_tabs[m_current];
         if (tab.selection==valid) return;
