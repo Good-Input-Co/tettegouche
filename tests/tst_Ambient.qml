@@ -267,9 +267,9 @@ TestCase {
         verify(none.text.indexOf("display") >= 0);
     }
 
-    function openLayouts(host) {
+    function openLayouts(host, surface) {
         const opened = createTemporaryObject(islandComponent, testCase,
-            {surface: createSurface(460, []), layouts: host, kind: "layouts",
+            {surface: surface || createSurface(460, []), layouts: host, kind: "layouts",
              start: Qt.rect(40, 540, 44, 44), sideLeft: 0, sideRight: 460});
         verify(opened !== null);
         opened.show();
@@ -1523,6 +1523,56 @@ TestCase {
         surface.activities = [Object.assign({}, moved, {layout: ""})];
         verify(!findChild(surface, "ambient-moved-detail").visible);
         compare(back.Accessible.description, "Returns them to where they were.");
+    }
+
+    // With no room for it, what a layout moved folds to a count. Pointed at,
+    // it says what it is, and the Layouts card it opens leads with the
+    // message and Put back until they can no longer go back.
+    function test_what_a_layout_moved_leads_the_layouts_card() {
+        const moved = {id: "moved:t1", generation: 6, kind: "moved", state: "running", count: 4, name: "",
+            layout: "Work", capabilities: {back: true}};
+        const surface = createSurface(48, [moved]);
+        settle();
+        const fold = bubble(surface);
+        verify(fold.visible);
+        verify(!island(surface, "moved").visible);
+        verify(!surface.movedHinted);
+        mouseMove(fold, fold.width / 2, fold.height / 2);
+        tryVerify(() => surface.movedHinted);
+        compare(surface.movedWhole, "Moved 4 windows here");
+        compare(surface.movedDetailWhole, "For the Work layout");
+        const opens = spyOn(surface, "openRequested");
+        mouseClick(fold, fold.width / 2, fold.height / 2);
+        compare(opens.count, 1);
+        compare(opens.signalArguments[0][0], "layouts");
+
+        const host = createTemporaryObject(layoutsComponent, testCase);
+        const opened = openLayouts(host, surface);
+        const lead = findChild(opened.contentItem, "ambient-island-moved");
+        const title = findChild(opened.contentItem, "ambient-island-layouts-title");
+        verify(lead.visible);
+        verify(lead.mapToItem(null, 0, 0).y < title.mapToItem(null, 0, 0).y);
+        compare(findChild(opened.contentItem, "ambient-island-moved-name").text, "Moved 4 windows here");
+        compare(findChild(opened.contentItem, "ambient-island-moved-detail").text, "For the Work layout");
+        const back = findChild(opened.contentItem, "ambient-island-moved-back");
+        compare(back.label, "Put back");
+        compare(back.Accessible.name, "Put back 4 windows");
+        // Gone from what there is, it goes from the card, and Layouts stays.
+        surface.activities = [];
+        tryVerify(() => !lead.visible);
+        verify(title.visible);
+        verify(opened.expanded);
+        // Not shown in this band, it still leads the card.
+        surface.everything = [moved];
+        tryVerify(() => lead.visible);
+        wait(360);
+        const invoked = spyOn(surface, "invokeRequested");
+        tap(back);
+        compare(invoked.count, 1);
+        compare(invoked.signalArguments[0][0], "moved:t1");
+        compare(invoked.signalArguments[0][1], 6);
+        compare(invoked.signalArguments[0][2], "back");
+        tryVerify(() => !opened.expanded);
     }
 
     // The quick note's island: a dot with a plus that opens the quick note,

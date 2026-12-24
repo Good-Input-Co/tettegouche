@@ -209,6 +209,7 @@ PlasmoidItem {
             NumberAnimation { duration: root.ms(140); easing.type: Easing.OutCubic }
         }
         activities: Plasmoid.ambientActivities.filter(activity => root.shows(activity))
+        everything: Plasmoid.ambientActivities
         align: root.ambientAlign
         onNaturalWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         onOccupiedWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
@@ -262,6 +263,63 @@ PlasmoidItem {
                     color: tone.text
                     font.pixelSize: 14
                     font.weight: Font.DemiBold
+                }
+            }
+        }
+    }
+
+    // What a saved layout moved here, said over the fold it has no room to
+    // leave.
+    PlasmaCore.Dialog {
+        id: movedHint
+        type: PlasmaCore.Dialog.Tooltip
+        location: PlasmaCore.Types.Floating
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+        visualParent: ambient.foldItem
+        visible: false
+        Timer {
+            interval: Kirigami.Units.toolTipDelay
+            running: ambient.movedHinted
+            onTriggered: movedHint.visible = true
+        }
+        Connections {
+            target: ambient
+            function onMovedHintedChanged() { if (!ambient.movedHinted) movedHint.visible = false; }
+        }
+        mainItem: Item {
+            width: movedHintFace.width
+            height: movedHintFace.height + 4
+            Rectangle {
+                id: movedHintFace
+                width: movedHintWords.width + 16
+                height: movedHintWords.height + 8
+                radius: 8
+                color: tone.keyFill
+                border.width: 1
+                border.color: tone.wash(0.14)
+                Column {
+                    id: movedHintWords
+                    anchors.centerIn: parent
+                    Text {
+                        width: Math.min(implicitWidth, 260)
+                        textFormat: Text.PlainText
+                        text: ambient.movedWhole
+                        color: tone.text
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        width: Math.min(implicitWidth, 260)
+                        visible: text !== ""
+                        textFormat: Text.PlainText
+                        text: ambient.movedDetailWhole
+                        color: tone.text
+                        opacity: 0.66
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                    }
                 }
             }
         }

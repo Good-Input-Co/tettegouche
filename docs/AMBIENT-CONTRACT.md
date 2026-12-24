@@ -328,8 +328,9 @@ Claude here" for one whose name fits whole, and beneath, "For the Work layout",
 the name as Core gives it with `LayoutOpened`; a long one is cut, never the
 words around it. Put back returns them (`putBackBroughtOver`) and leaves the
 layout open; a tap elsewhere does nothing. It lasts a minute, or until they
-are put back or set aside, or none of them is left there. Folded, it opens
-Layouts. Without Kadunce there is no such island.
+are put back or set aside, or none of them is left there. Folded, it
+says the same when pointed at, and a tap opens Layouts, whose card leads with
+the message and Put back for as long as they can be put back. Without Kadunce there is no such island.
 
 ### Quick note
 

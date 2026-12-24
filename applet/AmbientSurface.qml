@@ -472,7 +472,10 @@ Item {
     // the app's name for one, which layout, and Put back. A name too long to
     // stand whole gives way to the count, and a layout's is cut, never the
     // words around it; a screen reader hears both whole.
-    readonly property var moves: activities.filter(activity => activity.kind === "moved")
+    // The Layouts card leads with them wherever it opens, so they are read
+    // from everything there is, shown in this band or not.
+    property var everything: activities
+    readonly property var moves: everything.filter(activity => activity.kind === "moved")
     readonly property var movedShown: moves.length > 0 ? moves[moves.length - 1] : null
     readonly property int movedMost: 220
     function movedCount(count) {
@@ -495,6 +498,11 @@ Item {
         const room = movedMost - textWidth(smallMetrics, movedFor("")) - 2;
         return movedFor(smallMetrics.elidedText(movedShown.layout, Text.ElideRight, room));
     }
+    readonly property string movedDetailWhole: movedShown !== null && movedShown.layout ? movedFor(movedShown.layout) : ""
+    // Folded, it is a picture and a count: pointed at, it says what it is.
+    readonly property bool movedHinted: bubbleHover.hovered && !opened && movedShown !== null
+        && (bubbleKind === "moved" || (bubbleKind === "layouts" && folded.indexOf("moved") >= 0))
+    readonly property Item foldItem: bubble
     readonly property string backLabel: words.i18nc("@action:button returns moved windows to where they were", "Put back")
     readonly property string backSpoken: movedShown === null ? ""
         : movedShown.count === 1 && movedShown.name ? words.i18n("Put back %1", movedShown.name)
@@ -812,8 +820,8 @@ Item {
         if (kind === "desktop") toggleDesktop();
         else if (kind === "note" && doorless) openPinned();
         else if (kind === "note") drawerRequested("note");
-        // Folded, what a layout moved opens Layouts: a count alone puts
-        // nothing back.
+        // Folded, what a layout moved opens Layouts, whose card leads with it
+        // and Put back: a count alone puts nothing back.
         else if (kind === "layouts" || kind === "moved") openRequested("layouts");
         else if (kind === "drive") invoke(driveShown, "open");
         else if (kind === "waiting") invoke(waitingShown, "raise");
@@ -2415,6 +2423,10 @@ Item {
             border.color: tone.text
             opacity: 0.5
             visible: bubble.activeFocus
+        }
+        HoverHandler {
+            id: bubbleHover
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         }
         // A small bubble still takes a finger across the band.
         MouseArea {
