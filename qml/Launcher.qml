@@ -1548,12 +1548,15 @@ Item {
         // Working: typing, Apps, Files and Notes, one size whatever the
         // first screen shows, Search's largest, so its tabs never borrow the
         // resting size. Ask keeps the height of what it holds, up to it.
-        readonly property real fullHeight: Math.max(restingHeight,
-            Math.min(root.launcherController.availableArea.height - 40, universalHeight))
+        // Choosing a file for an application is a size of its own.
+        readonly property real fullHeight: root.picking
+            ? Math.min(root.launcherController.availableArea.height - 40, pickSize.height)
+            : Math.max(restingHeight,
+                Math.min(root.launcherController.availableArea.height - 40, universalHeight))
         readonly property real sectionsMedium: Math.min(universalHeight,
             Math.max(416, mediumChrome + firstRow.wholeReach(416 - mediumChrome)))
         readonly property bool resting: query.text.length === 0 && !root.drawerOpen && root.modeShown === ""
-            && !root.peopleShown
+            && !root.peopleShown && !root.picking
         // Floating, Search rests as tall as the sections under the field
         // need, up to its largest size: the field alone 148, Recent apps 328,
         // Recent files 524, both 704, its largest. Sections that need more
@@ -1591,7 +1594,8 @@ Item {
         readonly property real ownHeight: medium ? mediumHeight
             : resting ? (sectionsOver ? Math.min(restingHeight, universalHeight) : restingHeight)
             : root.peopleShown && !root.launcherController.guestSizesItself ? peopleHeight
-            : root.launcherController.guestSizesItself ? Math.max(fullHeight, mediumHeight) : fullHeight
+            : root.launcherController.guestSizesItself && !root.picking
+            ? Math.max(fullHeight, mediumHeight) : fullHeight
         readonly property real restHeight: root.launcherController.guestSizesItself
             ? ownHeight
             : root.launcherController.guestMode
@@ -1603,6 +1607,13 @@ Item {
         // sections and as wide as eight applications want, never scaled up
         // with a large display; only a smaller screen trims it.
         readonly property real universalWidth: 840
+        // Choosing a file for an application, it is a dialog over that
+        // application's window and not a place to work in: narrower, four
+        // files across beside the places' names, and three rows with the
+        // next showing. One size from the first frame, whatever the folder
+        // holds, on every display.
+        readonly property size pickSize: Qt.size(680, 624)
+        readonly property real floatingWidth: root.picking ? pickSize.width : universalWidth
         readonly property real universalHeight: 2 * root.contentInset + 56 + root.fieldHeight
             + firstRow.gap + firstRow.headHeight + firstRow.appHeight
             + firstRow.gap + firstRow.headHeight + 2 * firstRow.cardHeight + firstRow.cardGap
@@ -1636,7 +1647,7 @@ Item {
                      root.launcherController.availableArea.height - freeHeight - 10))
         readonly property real home: overParent ? parentTop
             : root.launcherController.availableArea.y
-            + (root.launcherController.drawerExpanded ? 10 : Math.max(centredTop, clearTop))
+            + (root.launcherController.drawerExpanded ? 10 : root.picking ? centredTop : Math.max(centredTop, clearTop))
         // Over the window that asked, its place height is centred on that
         // window, never so low that its height would come within 10 of the
         // room's bottom.
@@ -1651,8 +1662,9 @@ Item {
         // above the screen's bottom as its top is below the screen's top, so
         // the space above and below it match, and never within 10 of the
         // bottom of the room. Resting, a mode or typing all end there, and
-        // what does not fit scrolls inside. Expand fills the room.
-        readonly property real roomBelow: (root.launcherController.drawerExpanded
+        // what does not fit scrolls inside. Expand fills the room, and the
+        // chooser keeps its size wherever the window it stands over is.
+        readonly property real roomBelow: (root.launcherController.drawerExpanded || root.picking
                 ? root.launcherController.availableArea.y + root.launcherController.availableArea.height - 10
                 : Math.min(root.launcherController.availableArea.y
                                + root.launcherController.availableArea.height - 10,
@@ -1710,7 +1722,7 @@ Item {
             ? Math.max(highest, Math.min(keysLine - height, root.launcherController.guestY))
             : Math.max(highest, Math.min(home, keysLine - holdHeight))
         // The size it is going to, which what it holds is laid out at.
-        readonly property real ownWidth: Math.min(universalWidth,
+        readonly property real ownWidth: Math.min(floatingWidth,
             root.launcherController.availableArea.width - 40)
         readonly property real targetWidth: root.launcherController.guestSizesItself
             ? ownWidth
@@ -1718,7 +1730,7 @@ Item {
             ? root.launcherController.guestWidth
             : root.launcherController.drawerExpanded
                 ? Math.max(1, root.launcherController.availableArea.width - 20)
-                : Math.min(universalWidth, root.launcherController.availableArea.width - 40)
+                : Math.min(floatingWidth, root.launcherController.availableArea.width - 40)
         readonly property real targetHeight: root.launcherController.guestSizesItself
             ? whole(Math.max(Math.min(restHeight, 120), Math.min(restHeight, keysLine - y)), keysLineTo - y)
             : root.launcherController.guestMode

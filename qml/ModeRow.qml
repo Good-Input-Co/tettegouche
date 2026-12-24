@@ -243,6 +243,7 @@ Item {
     // which application asks, in place of the modes: "Open a picture" and,
     // dimmer, "for Kate".
     Row {
+        id: pickTitle
         objectName: "pick-title"
         z: 1
         x: 2
@@ -250,6 +251,7 @@ Item {
         visible: launcher.picking
         spacing: 10
         Text {
+            id: pickHeading
             objectName: "pick-heading"
             anchors.baseline: pickApp.baseline
             textFormat: Text.PlainText
@@ -265,6 +267,10 @@ Item {
             objectName: "pick-app"
             anchors.verticalCenter: parent.verticalCenter
             visible: text.length > 0
+            // A long name gives way before Close does.
+            width: Math.min(implicitWidth, Math.max(0,
+                modeRow.width - windowActions.width - pickTitle.x - pickHeading.width - 2 * pickTitle.spacing))
+            elide: Text.ElideRight
             textFormat: Text.PlainText
             text: launcher.picking && launcher.pick.app ? words.i18nc("the application a file is chosen for", "for %1", launcher.pick.app) : ""
             color: tone.secondaryText

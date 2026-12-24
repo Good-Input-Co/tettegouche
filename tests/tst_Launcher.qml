@@ -3669,6 +3669,13 @@ TestCase {
             filters:[{name:"Images",patterns:["*.jpg"],mimeTypes:[]},{name:"All files",patterns:["*"],mimeTypes:[]}],
             filter:0,name:"",folder:"",accept:"",files:[]}
         verify(launcher.picking)
+        // Its own size, from before Files has opened, inside the room.
+        const sized=findChild(launcher,"launcher-sheet")
+        const wide=Math.min(sized.pickSize.width,controller.availableArea.width-40)
+        const tall=Math.min(sized.pickSize.height,controller.availableArea.height-40)
+        verify(sized.pickSize.width<sized.universalWidth)
+        compare(sized.targetWidth,wide)
+        compare(sized.ownHeight,tall)
         launcher.setDrawerOpen(true,"files")
         tryCompare(launcher,"drawerProgress",1)
         wait(250)
@@ -3682,10 +3689,25 @@ TestCase {
         const s=findChild(launcher,"launcher-sheet")
         const before=s.x
         compare(before,(controller.availableArea.width-s.width)/2)
+        // One size, whatever the folder holds.
+        const held=filesMock.entries
+        for (const entries of [[],Array.from({length:80},(_,i)=>({path:"/home/test/"+i,name:"A very long file name that goes on ".repeat(5)+i,directory:false,detail:"1 KiB",icon:"text-plain"}))]) {
+            filesMock.entries=entries
+            wait(50)
+            compare(s.width,wide)
+            compare(s.ownHeight,tall)
+        }
+        filesMock.entries=held
         controller.pickParent=Qt.rect(600,100,400,500)
         tryCompare(s,"x",controller.availableArea.width-20-s.width)
         controller.pickParent=Qt.rect(100,100,600,500)
         tryCompare(s,"x",Math.max(20,100+(600-s.width)/2))
+        // A window low or high in the room moves it and never sizes it.
+        for (const top of [0,60,200,400]) {
+            controller.pickParent=Qt.rect(100,top,600,500)
+            wait(20)
+            compare(s.targetHeight,tall)
+        }
         controller.pickParent=Qt.rect(0,0,0,0)
         tryCompare(s,"x",before)
         compare(findChild(launcher,"pick-heading").text,"Open a picture")
@@ -3782,9 +3804,21 @@ TestCase {
         mouseClick(accept,accept.width/2,accept.height/2)
         compare(controller.picks[5][0],["/home/test/Projects"])
 
+        // An application's own long words leave Cancel and Open in view.
         filesMock.selectedPath=""
+        controller.pick={handle:"/request/4",kind:"open",heading:"Open files",app:"An application with a very long name ".repeat(4),multiple:true,directory:false,
+            filters:[{name:"Every kind of picture this application takes (*.jpg *.png *.webp *.tiff)",patterns:["*"],mimeTypes:[]},{name:"All files",patterns:["*"],mimeTypes:[]}],
+            filter:0,name:"",folder:"",accept:"",files:[]}
+        tryCompare(row,"visible",true)
+        wait(50)
+        verify(accept.mapToItem(row,accept.width,0).x<=row.width+0.5)
+        verify(type.width<=168)
+        const app=findChild(launcher,"pick-app"), close=findChild(launcher,"window-close")
+        verify(app.mapToItem(launcher,app.width,0).x<=close.mapToItem(launcher,0,0).x)
+
         controller.pick=({})
         verify(!launcher.picking)
+        tryCompare(s,"width",Math.min(s.universalWidth,controller.availableArea.width-40))
         verify(findChild(launcher,"files-pill").visible)
         verify(findChild(launcher,"window-expand").visible)
         launcher.setDrawerOpen(false)

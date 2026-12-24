@@ -558,7 +558,9 @@ Item {
         property bool main: false
         property bool chevron: false
         signal activated()
-        implicitWidth: pickLabel.implicitWidth + (chevron ? 42 : 32)
+        // An application's own words can be long; they give way before the
+        // buttons beside them do.
+        implicitWidth: Math.min(168, Math.ceil(pickLabel.implicitWidth) + (chevron ? 42 : 32))
         implicitHeight: 40
         Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: 40
@@ -582,9 +584,11 @@ Item {
         Text {
             id: pickLabel
             x: 16
+            width: pickButton.width - (pickButton.chevron ? 42 : 32)
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: pickButton.label
+            elide: Text.ElideRight
             color: pickButton.main ? tone.mainText : tone.text
             font.pixelSize: 14
             font.weight: Font.DemiBold
