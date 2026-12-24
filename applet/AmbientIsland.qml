@@ -67,7 +67,8 @@ Window {
     }
 
     // What a saved layout brought here, while it can be put back.
-    readonly property var moved: kind === "layouts" && surface ? surface.movedShown || null : null
+    readonly property var moved: kind === "layouts" && surface && surface.movedShown
+        && surface.capability(surface.movedShown, "back") ? surface.movedShown : null
     function putMovedBack() {
         if (moved) surface.invoke(moved, "back");
         dismiss();
