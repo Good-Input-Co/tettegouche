@@ -5,12 +5,14 @@
 
 #pragma once
 
+#include "DistantPlaces.h"
 #include "UseRecord.h"
 
 #include <QAbstractListModel>
 #include <QHash>
 #include <QList>
 #include <QString>
+#include <QTimer>
 #include <QVector>
 
 #include <functional>
@@ -20,7 +22,9 @@
 // already open, or one hidden from Apps is left out, and so is a file that is
 // gone, a folder, or anything not on this machine: what is left is what would
 // otherwise be reached the long way. The record is read when Search opens and
-// filtered again when what is open or pinned changes; nothing is watched.
+// filtered again when what is open or pinned changes; nothing is watched. A file
+// on a drive that may have stopped answering joins the others once the drive
+// has answered for it, so Search never waits for one.
 class RecentUse final : public QAbstractListModel
 {
     Q_OBJECT
@@ -50,6 +54,14 @@ public:
     using Excluded = std::function<bool(const QString &applicationId, const QString &name)>;
     using Thumbnails = std::function<QString(const QString &path, const QString &mimeType, qint64 modified)>;
 
+    // What a place answered about a path, and how one is asked without waiting.
+    struct Answer {
+        bool isFile = false;
+        qint64 modified = 0;
+    };
+    using Answered = std::function<void(const Answer &)>;
+    using Asker = std::function<void(RecentUse *recent, const QString &path, const Answered &answered)>;
+
     // The most kept of each: as many as the first screen ever shows.
     static constexpr int ApplicationsKept = 8;
     static constexpr int FilesKept = 8;
@@ -65,6 +77,8 @@ public:
     void setReader(Reader reader) { m_reader = std::move(reader); }
     void setExcluded(Excluded excluded) { m_excluded = std::move(excluded); }
     void setThumbnails(Thumbnails thumbnails) { m_thumbnails = std::move(thumbnails); }
+    void setPlaces(std::function<DistantPlaces()> places) { m_places = std::move(places); }
+    void setAsker(Asker asker) { m_asker = std::move(asker); }
     // While the screen is shared, nothing is offered, so no file's name is on
     // show to whoever is watching.
     void setWithheld(bool withheld);
@@ -105,12 +119,25 @@ private:
         uint lastUsed = 0;
     };
     void rebuild();
+    void ask(const QString &place, const QString &path);
+    void askNext(const QString &place);
+    void openFile(const Item &item);
+    static void askElsewhere(RecentUse *recent, const QString &path, const Answered &answered);
 
     Reader m_reader;
     Excluded m_excluded;
     Thumbnails m_thumbnails;
     QList<Used> m_record;
     QVector<Item> m_items;
+    DistantPlaces m_distant;
+    std::function<DistantPlaces()> m_places;
+    Asker m_asker;
+    // By path, since the record was last read.
+    QHash<QString, Answer> m_answers;
+    // By place: what is still to ask it, and what it has yet to answer.
+    QHash<QString, QStringList> m_toAsk;
+    QHash<QString, QString> m_asking;
+    QTimer m_showAnswers;
     int m_applicationCount = 0;
     bool m_withheld = false;
     bool m_applicationsOffered = true;

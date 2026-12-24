@@ -104,6 +104,7 @@ add_library(tettegouche-launcher STATIC
     src/SavedSites.cpp
     src/SavedSites.h
     src/RecentUse.h
+    src/DistantPlaces.h
     src/NotesDoor.cpp
     src/NotesDoor.h
     src/PeopleClient.cpp
@@ -397,7 +398,7 @@ if(BUILD_TESTING)
     target_include_directories(saved-sites-test PRIVATE src)
     target_link_libraries(saved-sites-test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME saved-sites-test COMMAND saved-sites-test)
-    qt_add_executable(recent-use-test tests/RecentUseTest.cpp src/RecentUse.cpp src/RecentUse.h src/UseRecord.h)
+    qt_add_executable(recent-use-test tests/RecentUseTest.cpp src/RecentUse.cpp src/RecentUse.h src/DistantPlaces.h src/UseRecord.h)
     target_include_directories(recent-use-test PRIVATE src)
     target_link_libraries(recent-use-test PRIVATE KF6::KIOGui KF6::Service Plasma::ActivitiesStats Qt6::DBus Qt6::Test)
     # A private bus that starts no desktop service, so nothing reaches the

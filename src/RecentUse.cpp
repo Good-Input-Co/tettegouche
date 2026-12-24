@@ -9,6 +9,7 @@
 #include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/OpenUrlJob>
+#include <KIO/StatJob>
 #include <KService>
 #include <PlasmaActivities/Stats/Query>
 #include <PlasmaActivities/Stats/ResultSet>
@@ -26,6 +27,8 @@
 
 #include <algorithm>
 
+#include <sys/stat.h>
+
 namespace
 {
 const QString ApplicationScheme = QStringLiteral("applications:");
@@ -37,7 +40,13 @@ const QString File = QStringLiteral("file");
 RecentUse::RecentUse(QObject *parent)
     : QAbstractListModel(parent)
     , m_reader(&RecentUse::readRecord)
+    , m_places(&DistantPlaces::now)
+    , m_asker(&RecentUse::askElsewhere)
 {
+    // Answers that come together are shown together.
+    m_showAnswers.setSingleShot(true);
+    m_showAnswers.setInterval(30);
+    connect(&m_showAnswers, &QTimer::timeout, this, &RecentUse::rebuild);
 }
 
 int RecentUse::rowCount(const QModelIndex &parent) const
@@ -103,6 +112,11 @@ void RecentUse::setOffered(bool applications, bool files)
 void RecentUse::refresh()
 {
     m_record = m_reader ? m_reader() : QList<Used>{};
+    m_distant = m_places();
+    // Asked afresh, except of a place that has yet to answer: it is asked
+    // nothing more until it does.
+    m_answers.clear();
+    m_toAsk.clear();
     rebuild();
 }
 
@@ -158,21 +172,35 @@ void RecentUse::rebuild()
             }
             // A folder belongs to Files, and a file that is gone or hidden is
             // not offered.
-            const QFileInfo info(url.toLocalFile());
-            if (!info.isFile() || info.isHidden()) {
+            const QString path = QDir::cleanPath(url.toLocalFile());
+            const QString name = path.mid(path.lastIndexOf(QLatin1Char('/')) + 1);
+            if (name.startsWith(QLatin1Char('.')) || seen.contains(path)) {
                 continue;
             }
-            const QString path = info.absoluteFilePath();
-            if (seen.contains(path)) {
+            // One on a drive that may not answer is offered once it has.
+            const QString place = m_distant.placeOf(path);
+            Answer answer;
+            if (place.isEmpty()) {
+                const QFileInfo info(path);
+                answer.isFile = info.isFile();
+                answer.modified = answer.isFile ? info.lastModified().toMSecsSinceEpoch() : 0;
+            } else if (m_answers.contains(path)) {
+                answer = m_answers.value(path);
+            } else {
+                ask(place, path);
+            }
+            if (!answer.isFile) {
                 continue;
             }
             seen.insert(path);
-            const QString mimeType = mimes.mimeTypeForFile(info).name();
-            const QString thumbnail = m_thumbnails
-                ? m_thumbnails(path, mimeType, info.lastModified().toMSecsSinceEpoch()) : QString();
+            // Its kind is told from its name there, not by reading it.
+            const QString mimeType = mimes.mimeTypeForFile(path,
+                place.isEmpty() ? QMimeDatabase::MatchDefault : QMimeDatabase::MatchExtension).name();
+            const QString thumbnail = m_thumbnails ? m_thumbnails(path, mimeType, answer.modified) : QString();
             // Where it is, by its folder's name; a file at home says only when.
-            const QString where = info.absolutePath() == QDir::homePath() ? QString() : info.dir().dirName();
-            files.append({File, info.fileName(), mimes.mimeTypeForName(mimeType).iconName(), thumbnail, {}, path,
+            const QString folder = path.left(path.size() - name.size() - 1);
+            const QString where = folder == QDir::homePath() ? QString() : folder.mid(folder.lastIndexOf(QLatin1Char('/')) + 1);
+            files.append({File, name, mimes.mimeTypeForName(mimeType).iconName(), thumbnail, {}, path,
                           mimeType, where, used.lastUsed});
         }
     }
@@ -185,6 +213,46 @@ void RecentUse::rebuild()
     if (countChanges) {
         Q_EMIT countChanged();
     }
+}
+
+void RecentUse::ask(const QString &place, const QString &path)
+{
+    QStringList &waiting = m_toAsk[place];
+    if (!waiting.contains(path) && m_asking.value(place) != path) {
+        waiting.append(path);
+    }
+    askNext(place);
+}
+
+void RecentUse::askNext(const QString &place)
+{
+    // One question at a time to each place, so one that never answers holds up
+    // one question and no other place.
+    if (m_asking.contains(place) || m_toAsk.value(place).isEmpty()) {
+        return;
+    }
+    const QString path = m_toAsk[place].takeFirst();
+    m_asking.insert(place, path);
+    m_asker(this, path, [this, place, path](const Answer &answer) {
+        m_asking.remove(place);
+        m_answers.insert(path, answer);
+        if (answer.isFile) {
+            m_showAnswers.start();
+        }
+        askNext(place);
+    });
+}
+
+void RecentUse::askElsewhere(RecentUse *recent, const QString &path, const Answered &answered)
+{
+    auto *job = KIO::stat(QUrl::fromLocalFile(path), KIO::StatJob::SourceSide,
+                          KIO::StatBasic | KIO::StatResolveSymlink | KIO::StatTime, KIO::HideProgressInfo);
+    job->setUiDelegate(nullptr);
+    connect(job, &KJob::result, recent, [job, answered] {
+        const KIO::UDSEntry entry = job->statResult();
+        const bool isFile = !job->error() && S_ISREG(entry.numberValue(KIO::UDSEntry::UDS_FILE_TYPE, 0));
+        answered({isFile, isFile ? entry.numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME, 0) * 1000 : 0});
+    });
 }
 
 QString RecentUse::kindFor(int row) const
@@ -221,17 +289,31 @@ bool RecentUse::open(int row)
         noteApplicationUsed(item.applicationId);
         return true;
     }
-    // Gone since the record was read: nothing opens.
+    // Gone since the record was read: nothing opens. On a drive that may not
+    // answer, that is known only once it has.
+    if (!m_distant.placeOf(item.path).isEmpty()) {
+        m_asker(this, item.path, [this, item](const Answer &answer) {
+            if (answer.isFile) {
+                openFile(item);
+            }
+        });
+        return true;
+    }
     if (!QFileInfo(item.path).isFile()) {
         return false;
     }
+    openFile(item);
+    return true;
+}
+
+void RecentUse::openFile(const Item &item)
+{
     const QUrl url = QUrl::fromLocalFile(item.path);
     auto *job = new KIO::OpenUrlJob(url, item.mimeType, this);
     job->setRunExecutables(false);
     job->setShowOpenOrExecuteDialog(false);
     job->start();
     noteUsed(url.toString());
-    return true;
 }
 
 QList<RecentUse::Used> RecentUse::readRecord()
