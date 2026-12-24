@@ -4,6 +4,7 @@ Name=Files
 GenericName=File Manager
 Comment=Open folders in Tettegouche's Files
 Exec=tettegouche --folder %u
+SingleMainWindow=true
 Icon=co.goodinput.tettegouche-files
 Terminal=false
 MimeType=inode/directory;
