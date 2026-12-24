@@ -101,6 +101,8 @@ Q_SIGNALS:
     // A layout was saved, removed or switched, or Core came or went.
     void layoutsChanged();
     void currentLayoutRead(const QVariantMap &layout);
+    // Core opened the layout of this name, whole or not.
+    void layoutCame(const QString &name);
 private Q_SLOTS:
     void ownerChanged(const QString &name, const QString &oldOwner, const QString &newOwner);
     void factChanged(const QVariantMap &fact, const QDBusMessage &message);

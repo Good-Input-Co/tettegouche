@@ -66,6 +66,14 @@ Window {
         dismiss();
     }
 
+    // What a saved layout brought here, while it can be put back.
+    readonly property var moved: kind === "layouts" && surface && surface.movedShown
+        && surface.capability(surface.movedShown, "back") ? surface.movedShown : null
+    function putMovedBack() {
+        if (moved) surface.invoke(moved, "back");
+        dismiss();
+    }
+
     // The keeper of saved layouts, for Layouts: the widget, which asks Split
     // Rock's Core. It lists `layouts`, reads `currentLayout` on
     // readCurrentLayout(), and saves, opens, and removes them.
@@ -1224,6 +1232,55 @@ Window {
                     visible: overlay.kind === "layouts" && !overlay.savingLayout
                     width: parent.width
                     spacing: 12
+                    // What a layout brought here from other workspaces comes
+                    // first while it can be put back.
+                    Rectangle {
+                        objectName: "ambient-island-moved"
+                        visible: overlay.moved !== null
+                        width: parent.width
+                        height: Math.max(56, movedLines.implicitHeight + 16)
+                        radius: 10
+                        color: tone.wash(0.075)
+                        Column {
+                            id: movedLines
+                            x: 12
+                            width: parent.width - x - 10 - putBack.width - 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+                            Label {
+                                objectName: "ambient-island-moved-name"
+                                width: parent.width
+                                textFormat: Text.PlainText
+                                text: overlay.surface ? overlay.surface.movedWhole : ""
+                                font.pixelSize: 15
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                            }
+                            Label {
+                                objectName: "ambient-island-moved-detail"
+                                width: parent.width
+                                visible: text !== ""
+                                textFormat: Text.PlainText
+                                text: overlay.surface ? overlay.surface.movedDetailWhole : ""
+                                font.pixelSize: 12
+                                opacity: 0.66
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                            }
+                        }
+                        PillButton {
+                            id: putBack
+                            objectName: "ambient-island-moved-back"
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 32
+                            label: overlay.surface ? overlay.surface.backLabel : ""
+                            Accessible.name: overlay.surface ? overlay.surface.backSpoken : ""
+                            Accessible.description: overlay.surface ? overlay.surface.backHint : ""
+                            onActivated: overlay.putMovedBack()
+                        }
+                    }
                     CardTitle {
                         objectName: "ambient-island-layouts-title"
                         name: words.i18nc("@title the saved layouts", "Layouts")

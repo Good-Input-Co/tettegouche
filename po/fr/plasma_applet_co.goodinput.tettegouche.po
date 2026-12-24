@@ -411,3 +411,54 @@ msgstr "Téléchargement"
 msgctxt "bytes written so far"
 msgid "%1 so far"
 msgstr "%1 pour l’instant"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgctxt "@info windows a saved layout brought from other workspaces"
+msgid "Moved 1 window here"
+msgid_plural "Moved %1 windows here"
+msgstr[0] "1 fenêtre déplacée ici"
+msgstr[1] "%1 fenêtres déplacées ici"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgctxt "@info an app a saved layout brought from another workspace"
+msgid "Moved %1 here"
+msgstr "%1 déplacé ici"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgctxt "@info the saved layout that brought the windows"
+msgid "For the %1 layout"
+msgstr "Pour la disposition %1"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgctxt "@action:button returns moved windows to where they were"
+msgid "Put back"
+msgstr "Remettre"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgid "Put back %1"
+msgstr "Remettre %1"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgid "Put back 1 window"
+msgid_plural "Put back %1 windows"
+msgstr[0] "Remettre 1 fenêtre"
+msgstr[1] "Remettre %1 fenêtres"
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgid "Returns it to where it was."
+msgid_plural "Returns them to where they were."
+msgstr[0] "La remet où elle était."
+msgstr[1] "Les remet où elles étaient."
+
+#: applet/AmbientSurface.qml
+#, kde-format
+msgctxt "%1 is a sentence"
+msgid "%1 The %2 layout stays open."
+msgstr "%1 La disposition %2 reste ouverte."

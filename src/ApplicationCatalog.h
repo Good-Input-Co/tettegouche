@@ -20,6 +20,8 @@
 #include <functional>
 #include <memory>
 
+class QTimer;
+
 namespace AppStream
 {
 class Pool;
@@ -148,6 +150,9 @@ public:
     // it when an application was installed or removed; called when Apps
     // opens and when a folder applications live in changes.
     Q_INVOKABLE void checkInstalled();
+    // Reads KDE's application list again when it was written since Apps last
+    // read it, whether or not KDE said so; called as Search opens.
+    void refresh();
     // The row an application is drawn at, by its desktop file id, or -1.
     Q_INVOKABLE [[nodiscard]] int applicationRow(const QString &applicationId) const;
 
@@ -267,7 +272,7 @@ private:
     // With `entries`, they replace the list read before, inside the same
     // reset of the model.
     void rebuildVisibleRows(QVector<Entry> *entries = nullptr);
-    [[nodiscard]] static QVector<Entry> readEntries();
+    [[nodiscard]] static QVector<Entry> readEntries(QDateTime &listRead);
     void sortEntries(QVector<int> &rows) const;
     void storeFolders();
     void storeOpenFolders();
@@ -299,8 +304,12 @@ private:
     [[nodiscard]] const Entry *entryAt(int row) const;
     [[nodiscard]] QString softwareId(const Entry &entry) const;
 
+    // When the list m_entries came from was written; set by reading it, and
+    // unset for one too fresh to be sure it was read.
+    QDateTime m_listRead;
     QVector<Entry> m_entries;
     DockFolderLook *m_dockLook;
+    QTimer *m_readAgain = nullptr;
     // Names, case folded, that more than one shown application has.
     QSet<QString> m_sharedNames;
     QVector<Row> m_visibleRows;

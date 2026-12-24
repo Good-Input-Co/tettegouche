@@ -242,12 +242,13 @@ void CoreFactProvider::layoutsMoved(const QDBusMessage &message) {
 void CoreFactProvider::layoutOpened(const QString &id, int, int missed, const QStringList &missedNames,
                                     const QDBusMessage &message) {
     if (!m_owner.isEmpty() && message.service() != m_owner) return;
+    QString name;
+    for (const auto &layout : std::as_const(m_layouts))
+        if (layout.value(QStringLiteral("id")).toString() == id) name = layout.value(QStringLiteral("name")).toString();
+    Q_EMIT layoutCame(name);
     if (missed <= 0 || missedNames.isEmpty()) return;
     m_missed = missedNames;
-    m_missedLayout.clear();
-    for (const auto &layout : std::as_const(m_layouts)) {
-        if (layout.value(QStringLiteral("id")).toString() == id) m_missedLayout = layout.value(QStringLiteral("name")).toString();
-    }
+    m_missedLayout = name;
     m_missedFor.start();
     Q_EMIT changed();
 }

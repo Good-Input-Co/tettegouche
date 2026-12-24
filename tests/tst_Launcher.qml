@@ -3047,6 +3047,7 @@ TestCase {
         property bool listingFailed: false
         readonly property bool canWrite: inFolder && !listingFailed && !readOnly
         property bool readOnly: false
+        function folderHere(path) { return entries.some(e => e.path === path && e.directory) }
         readonly property string homePath: "/home/test"
         property string folder: placeKind === "recent" ? "" : "/home/test"
         property string searchText: ""
@@ -3669,6 +3670,13 @@ TestCase {
             filters:[{name:"Images",patterns:["*.jpg"],mimeTypes:[]},{name:"All files",patterns:["*"],mimeTypes:[]}],
             filter:0,name:"",folder:"",accept:"",files:[]}
         verify(launcher.picking)
+        // Its own size, from before Files has opened, inside the room.
+        const sized=findChild(launcher,"launcher-sheet")
+        const wide=Math.min(sized.pickSize.width,controller.availableArea.width-40)
+        const tall=Math.min(sized.pickSize.height,controller.availableArea.height-40)
+        verify(sized.pickSize.width<sized.universalWidth)
+        compare(sized.targetWidth,wide)
+        compare(sized.ownHeight,tall)
         launcher.setDrawerOpen(true,"files")
         tryCompare(launcher,"drawerProgress",1)
         wait(250)
@@ -3682,10 +3690,34 @@ TestCase {
         const s=findChild(launcher,"launcher-sheet")
         const before=s.x
         compare(before,(controller.availableArea.width-s.width)/2)
+        // One size, whatever the folder holds.
+        const held=filesMock.entries
+        for (const entries of [[],Array.from({length:80},(_,i)=>({path:"/home/test/"+i,name:"A very long file name that goes on ".repeat(5)+i,directory:false,detail:"1 KiB",icon:"text-plain"}))]) {
+            filesMock.entries=entries
+            wait(50)
+            compare(s.width,wide)
+            compare(s.ownHeight,tall)
+            // Names alike at the start show their endings, over two lines.
+            const tile=entries.length ? findChild(launcher,"file-entry-"+entries[7].name) : null
+            if (tile) {
+                const rest=findChild(tile,"file-name-rest")
+                verify(rest.visible && rest.truncated)
+                compare(tile.nameLines.join(""),entries[7].name)
+                const parted=pane.nameLines("Holidayphotographs.txt",tile.nameRoom)
+                verify(parted[1].length>=4)
+            }
+        }
+        filesMock.entries=held
         controller.pickParent=Qt.rect(600,100,400,500)
         tryCompare(s,"x",controller.availableArea.width-20-s.width)
         controller.pickParent=Qt.rect(100,100,600,500)
         tryCompare(s,"x",Math.max(20,100+(600-s.width)/2))
+        // A window low or high in the room moves it and never sizes it.
+        for (const top of [0,60,200,400]) {
+            controller.pickParent=Qt.rect(100,top,600,500)
+            wait(20)
+            compare(s.targetHeight,tall)
+        }
         controller.pickParent=Qt.rect(0,0,0,0)
         tryCompare(s,"x",before)
         compare(findChild(launcher,"pick-heading").text,"Open a picture")
@@ -3769,6 +3801,31 @@ TestCase {
         name.forceActiveFocus()
         keyClick(Qt.Key_Return)
         compare(controller.picks[3][0],["/home/test/Shore"])
+        // A folder's name opens it, and is never offered to be replaced.
+        name.text="Projects"
+        keyClick(Qt.Key_Return)
+        compare(filesMock.navigated[filesMock.navigated.length-1],"/home/test/Projects")
+        compare(name.text,"Lake view.jpg")
+        // A folder that takes no files says so while another can be chosen.
+        filesMock.readOnly=true
+        mouseClick(accept,accept.width/2,accept.height/2)
+        const refused=findChild(launcher,"files-pick-read-only")
+        tryCompare(refused,"opened",true)
+        compare(controller.picks.length,4)
+        refused.reject()
+        tryCompare(refused,"opened",false)
+        filesMock.readOnly=false
+        // No file's name holds a slash, so none is typed.
+        name.forceActiveFocus(); name.selectAll()
+        keyClick("a"); keyClick("/"); keyClick("b")
+        compare(name.text,"ab")
+        // An application asking again under the same handle starts afresh.
+        const again=controller.pick
+        controller.pick=({})
+        controller.pick=Object.assign({},again,{name:"Second.jpg"})
+        compare(name.text,"Second.jpg")
+        tryCompare(s,"width",wide)
+        wait(250)
 
         // A folder: the one chosen, or the one shown.
         filesMock.selectedPath=""
@@ -3781,14 +3838,112 @@ TestCase {
         filesMock.selectedPath="/home/test/Projects"
         mouseClick(accept,accept.width/2,accept.height/2)
         compare(controller.picks[5][0],["/home/test/Projects"])
-
+        // Several files being saved are held to the same: not where none can go.
         filesMock.selectedPath=""
+        filesMock.readOnly=true
+        controller.pick={handle:"/request/8",kind:"saveFiles",heading:"Choose where to save",app:"",multiple:false,directory:true,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:["a.txt","b.txt"]}
+        mouseClick(accept,accept.width/2,accept.height/2)
+        tryCompare(refused,"opened",true)
+        compare(controller.picks.length,6)
+        refused.reject()
+        tryCompare(refused,"opened",false)
+        // A folder still loading hasn't said no, so it isn't refused.
+        filesMock.busy=true
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks[6][0],["/home/test"])
+        verify(!refused.opened)
+        filesMock.busy=false
+        filesMock.readOnly=false
+
+        // An application's own long words leave Cancel and Open in view.
+        filesMock.selectedPath=""
+        controller.pick={handle:"/request/4",kind:"open",heading:"Open files",app:"An application with a very long name ".repeat(4),multiple:true,directory:false,
+            filters:[{name:"Every kind of picture this application takes (*.jpg *.png *.webp *.tiff)",patterns:["*"],mimeTypes:[]},{name:"All files",patterns:["*"],mimeTypes:[]}],
+            filter:0,name:"",folder:"",accept:"",files:[]}
+        tryCompare(row,"visible",true)
+        wait(50)
+        verify(accept.mapToItem(row,accept.width,0).x<=row.width+0.5)
+        verify(type.width<=168)
+        // With the places at their widest the type gives way, so the buttons
+        // stay in the row and the file picked keeps its name.
+        filesMock.placesWidth=240
+        tryCompare(findChild(launcher,"files-places"),"width",240)
+        filesMock.selectedPath="/home/test/Notes.txt"
+        for (const words of ["","Insert the chosen pictures into the page"]) {
+            controller.pick=Object.assign({},controller.pick,{accept:words})
+            wait(50)
+            verify(accept.mapToItem(row,accept.width,0).x<=row.width+0.5)
+            verify(findChild(launcher,"files-pick-name").width>=40)
+        }
+        filesMock.selectedPath=""
+        filesMock.placesWidth=0
+        const app=findChild(launcher,"pick-app"), close=findChild(launcher,"window-close")
+        verify(app.mapToItem(launcher,app.width,0).x<=close.mapToItem(launcher,0,0).x)
+
         controller.pick=({})
         verify(!launcher.picking)
+        tryCompare(s,"width",Math.min(s.universalWidth,controller.availableArea.width-40))
         verify(findChild(launcher,"files-pill").visible)
         verify(findChild(launcher,"window-expand").visible)
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
+    }
+    // Choosing several for an application, its files are ticked and folders
+    // still open; one that takes a single file never starts choosing several.
+    function test_filesPickSeveral() {
+        launcher.fileBrowser=filesMock
+        filesMock.selecting=false
+        filesMock.selectedPath=""
+        const asked={handle:"/request/6",kind:"open",heading:"Open files",app:"",multiple:true,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        controller.pick=asked
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(600)
+        const touch=touchEvent(launcher)
+        const tile=name=>findChild(launcher,"file-entry-"+name)
+        const tap=(item,held)=>{
+            touch.press(0,item,item.width/2,40).commit(); wait(held?700:30)
+            touch.release(0,item,item.width/2,40).commit(); wait(600)
+        }
+        tap(tile("Notes.txt"),true)
+        verify(filesMock.selecting)
+        verify(tile("Notes.txt").ticks && !tile("Projects").ticks)
+        const toggled=filesMock.toggles, opened=filesMock.openCalls
+        tap(tile("Projects"))
+        compare(filesMock.toggles,toggled)
+        compare(filesMock.openCalls,opened+1)
+        compare(filesMock.selectedPath,"/home/test/Projects")
+        filesMock.selecting=false
+        filesMock.selectedPath=""
+        controller.pick=Object.assign({},asked,{handle:"/request/7",multiple:false})
+        tap(tile("Notes.txt"),true)
+        verify(!filesMock.selecting)
+        compare(filesMock.selectedPath,"/home/test/Notes.txt")
+        verify(findChild(launcher,"files-pick-accept").enabled)
+        filesMock.selectedPath=""
+        controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // Asked for while Search is closed, the chooser has its size at once: the
+    // window comes up with nothing still widening or growing.
+    function test_filesPickOutOfSight() {
+        launcher.fileBrowser=filesMock
+        const s=findChild(launcher,"launcher-sheet"), window=launcher.Window.window
+        tryCompare(s,"width",s.targetWidth)
+        window.visible=false
+        controller.pick={handle:"/request/5",kind:"open",heading:"Open",app:"Kate",multiple:false,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        const width=s.width, height=s.height, wide=s.targetWidth, tall=s.targetHeight
+        controller.pick=({})
+        const after=s.width
+        window.visible=true
+        compare(width,wide)
+        compare(height,tall)
+        compare(after,s.targetWidth)
+        verify(wide<after)
     }
     // Each window button names itself, and the name is what its tooltip
     // shows under a pointer: Expand or Make smaller, Pop out by what it

@@ -516,6 +516,12 @@ private Q_SLOTS:
         QTRY_COMPARE(browser.path(),root.filePath(QStringLiteral("trip")));
         QCOMPARE(picked.count(),1);
         browser.back(); QTRY_VERIFY(!browser.busy());
+        // Several being chosen for one application never reach the next.
+        browser.setSelecting(true);
+        browser.toggleSelected(root.filePath(QStringLiteral("shore.png")));
+        browser.setPicking(false);
+        QVERIFY(!browser.selecting());
+        QVERIFY(browser.selectedPaths().isEmpty());
         // Asked for a folder, only folders.
         browser.setPicking(true,true);
         QCOMPARE(names(browser),QStringList{QStringLiteral("trip")});
@@ -1357,11 +1363,48 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(!browser.listingFailed());
         QVERIFY(browser.canWrite());
+        // A folder just gone to is never asked before it has answered.
+        QList<bool> asked;
+        const auto watching = connect(&browser, &FileBrowser::selectionChanged, this, [&] { asked.append(browser.canWrite()); });
+        browser.navigate(dir.path());
+        QVERIFY(!asked.isEmpty() && !asked.contains(true));
+        disconnect(watching);
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
+        QVERIFY(browser.canWrite());
+        // Refreshed as files arrive, it still ends up with every one of them.
+        for (const auto &name : {QStringLiteral("one.txt"), QStringLiteral("two.txt"), QStringLiteral("three.txt")}) {
+            QFile made(dir.filePath(name));
+            QVERIFY(made.open(QIODevice::WriteOnly));
+            made.close();
+            browser.refresh();
+        }
+        const auto arrived=[&browser] {
+            const auto entries=browser.entries();
+            return std::count_if(entries.cbegin(),entries.cend(),[](const QVariant &e) {
+                return e.toMap().value(QStringLiteral("path")).toString().endsWith(QLatin1String(".txt")); });
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy() && arrived()==3,5000);
+        // A folder is known by its path though what is typed leaves it out.
+        browser.setFilter(QStringLiteral("nothing like it"));
+        QVERIFY(browser.folderHere(dir.filePath(QStringLiteral("open"))));
+        QVERIFY(!browser.folderHere(dir.filePath(QStringLiteral("not here"))));
+        browser.setFilter({});
         browser.navigate(locked);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.listingFailed());
         QVERIFY(!browser.canWrite());
         QCOMPARE(browser.error(), QStringLiteral("You don't have permission to open “locked”."));
+        // Refreshed, it still says why, never that the folder is empty.
+        browser.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
+        QTest::qWait(100);
+        QVERIFY(browser.listingFailed());
+        // So does a second Files opened there beside it, on the tab it saved.
+        FileBrowser beside;
+        QCOMPARE(beside.path(), locked);
+        beside.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(beside.listingFailed(),5000);
+        QCOMPARE(beside.error(), browser.error());
         browser.navigate(readOnly);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(!browser.listingFailed());
@@ -1370,6 +1413,11 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.listingFailed());
         QCOMPARE(browser.error(), QStringLiteral("“gone” isn't there any more."));
+        browser.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
+        QTest::qWait(100);
+        QVERIFY(browser.listingFailed());
+        QVERIFY(!browser.canWrite());
     }
 
 

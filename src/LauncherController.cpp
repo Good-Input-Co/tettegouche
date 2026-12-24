@@ -18,6 +18,7 @@
 
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
+#include <KIO/StatJob>
 #include <KLocalizedString>
 #include <KConfigGroup>
 #include <KRunner/ResultsModel>
@@ -721,7 +722,10 @@ void LauncherController::openFor(bool toType)
     refreshContext();
     m_runnerManager->setupMatchSession();
     m_results->setQueryString(QString());
-    if (m_recent) {
+    if (m_catalog) m_catalog->refresh();
+    // Choosing a file for an application shows nothing recent, and reading it
+    // asks each file, which one on a drive that has stopped answering holds up.
+    if (m_recent && m_pick.isEmpty()) {
         m_recent->setWithheld(!m_shares.activities().isEmpty());
         m_recent->refresh();
     }
@@ -854,12 +858,28 @@ void LauncherController::pickFiles(const QVariantMap &request)
     if (!openOrOpening()) open();
     whenShown([this, handle] {
         if (m_pick.value(QStringLiteral("handle")).toString() != handle) return;
-        const QString folder = m_pick.value(QStringLiteral("folder")).toString();
-        if (!folder.isEmpty()) m_fileBrowser->navigate(folder);
         // Trash and a search are no place to save, so Home stands in.
-        else if (m_pick.value(QStringLiteral("kind")).toString() != QLatin1String("open")
+        if (m_pick.value(QStringLiteral("kind")).toString() != QLatin1String("open")
                      ? !m_fileBrowser->inFolder() : m_fileBrowser->placeKind() == QLatin1String("trash"))
             m_fileBrowser->navigate(QDir::homePath());
+        const QString folder = m_pick.value(QStringLiteral("folder")).toString();
+        const QString standing = m_fileBrowser->path();
+        if (!folder.isEmpty() && folder != standing) {
+            // The folder the application names, once it is known to be there.
+            // One that is gone, or on a drive that has stopped answering,
+            // leaves the folder shown, and whoever has moved on stays there.
+            // A link to a folder is followed, as Downloads kept on another disk is.
+            auto *look = KIO::stat(QUrl::fromLocalFile(folder), KIO::StatJob::SourceSide,
+                                   KIO::StatBasic | KIO::StatResolveSymlink, KIO::HideProgressInfo);
+            look->setUiDelegate(nullptr);
+            m_pickLook = look;
+            connect(look, &KJob::result, this, [this, look, handle, folder, standing] {
+                if (look->error() || !look->statResult().isDir()) return;
+                if (m_pick.value(QStringLiteral("handle")).toString() == handle && m_fileBrowser->path() == standing
+                    && m_fileBrowser->selectedPaths().isEmpty())
+                    m_fileBrowser->navigate(folder);
+            });
+        }
         Q_EMIT drawerRequested(QStringLiteral("files"));
     });
 }
@@ -907,9 +927,17 @@ QRectF LauncherController::pickParent() const
     return m_pickParent.translated(-here.topLeft());
 }
 
+// A folder that never answers would keep one of KDE's few file workers, and
+// a handful of those leave no folder able to list.
+void LauncherController::stopPickLook()
+{
+    if (m_pickLook) m_pickLook->kill();
+}
+
 void LauncherController::withdrawPick(const QString &handle)
 {
     if (m_pick.value(QStringLiteral("handle")).toString() != handle) return;
+    stopPickLook();
     m_pick.clear();
     if (m_fileBrowser) m_fileBrowser->setPicking(false);
     Q_EMIT pickChanged();
@@ -955,6 +983,7 @@ bool LauncherController::pickTaken(const QString &path) const
 void LauncherController::endPick(uint response, const QStringList &paths, int filter)
 {
     const QString handle = m_pick.value(QStringLiteral("handle")).toString();
+    stopPickLook();
     m_pick.clear();
     if (m_fileBrowser) m_fileBrowser->setPicking(false);
     Q_EMIT pickChanged();
@@ -1180,6 +1209,8 @@ bool LauncherController::popOutFilesWindow()
         view->setIcon(QIcon::fromTheme(QStringLiteral("co.goodinput.tettegouche-files"), QIcon::fromTheme(QStringLiteral("system-file-manager"))));
         view->setResizeMode(QQuickView::SizeRootObjectToView);
         view->setMinimumSize(QSize(420, 320));
+        // The window draws its own bar (qml/WindowBar.qml).
+        view->setFlags(Qt::Window | Qt::FramelessWindowHint);
         view->setInitialProperties({
             {QStringLiteral("fileBrowser"), QVariant::fromValue<QObject *>(files)},
             {QStringLiteral("launcherController"), QVariant::fromValue<QObject *>(this)},
@@ -1293,6 +1324,8 @@ bool LauncherController::popOutModeWindow(const QString &mode)
         view->setIcon(QIcon::fromTheme(service ? service->icon() : QStringLiteral("co.goodinput.tettegouche")));
         view->setResizeMode(QQuickView::SizeRootObjectToView);
         view->setMinimumSize(QSize(420, 320));
+        // The window draws its own bar (qml/WindowBar.qml).
+        view->setFlags(Qt::Window | Qt::FramelessWindowHint);
         view->setInitialProperties(properties);
         view->setSource(QUrl(source));
         if (view->status() == QQuickView::Error) return false;

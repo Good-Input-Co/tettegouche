@@ -10,12 +10,14 @@
 
 #include "ApplicationCatalog.h"
 
+#include <KService>
 #include <KSycoca>
 
 #include <QCoreApplication>
 #include <QStringList>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QSettings>
 #include <QScopeGuard>
 #include <QSignalSpy>
@@ -530,6 +532,64 @@ private Q_SLOTS:
         catalog.setHidden(catalog.applicationRow(QStringLiteral("beta.desktop")), false);
         catalog.setShowHidden(false);
         QCOMPARE(catalog.hiddenCount(), 0);
+    }
+
+    // A result asks about an application while an install rewrites KDE's list,
+    // so the new list is opened before KDE's own watch sees it and no change
+    // is ever announced. Apps still follows: once the install settles, and at
+    // once when Search opens.
+    void followsAnInstallWhileSearchIsUsed()
+    {
+        const QString whiskey = QStringLiteral("whiskey.desktop");
+        const QString path = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/") + whiskey;
+        const QString old = QStringLiteral("alpha.desktop");
+        // Gone again however this ends, so no later case counts it.
+        const auto cleanup = qScopeGuard([&] { QFile::remove(path); });
+        ApplicationCatalog catalog;
+        QSignalSpy announced(KSycoca::self(), &KSycoca::databaseChanged);
+        const auto rebuiltElsewhere = [&] {
+            // Past the time KDE waits between two looks at its list.
+            QTest::qSleep(1600);
+            QCOMPARE(QProcess::execute(QStringLiteral("kbuildsycoca6"), {}), 0);
+            QVERIFY(KService::serviceByStorageId(old));
+        };
+
+        write(path, "[Desktop Entry]\nType=Application\nName=Whiskey\nExec=true\n");
+        rebuiltElsewhere();
+        QCOMPARE(catalog.applicationRow(whiskey), -1);
+        QTRY_VERIFY_WITH_TIMEOUT(catalog.applicationRow(whiskey) >= 0, 15000);
+        QCOMPARE(announced.size(), 0);
+
+        QVERIFY(QFile::remove(path));
+        rebuiltElsewhere();
+        catalog.refresh();
+        QCOMPARE(catalog.applicationRow(whiskey), -1);
+    }
+
+    // KDE looks at its list at most once in a second and a half. Search opened
+    // inside that time still reads the list from before, and must not take it
+    // for the new one.
+    void followsAnInstallJustAfterAnotherLook()
+    {
+        const QString xray = QStringLiteral("xray.desktop");
+        const QString path = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/") + xray;
+        const QString old = QStringLiteral("alpha.desktop");
+        const auto cleanup = qScopeGuard([&] { QFile::remove(path); });
+        ApplicationCatalog catalog;
+        // What earlier cases changed has been announced.
+        QTest::qWait(3000);
+        QSignalSpy announced(KSycoca::self(), &KSycoca::databaseChanged);
+        QTest::qSleep(1600);
+        QVERIFY(KService::serviceByStorageId(old));
+        write(path, "[Desktop Entry]\nType=Application\nName=Xray\nExec=true\n");
+        QCOMPARE(QProcess::execute(QStringLiteral("kbuildsycoca6"), {}), 0);
+        catalog.refresh();
+        QCOMPARE(catalog.applicationRow(xray), -1);
+        // The next look opens the new list, and nothing is announced.
+        QTest::qSleep(1600);
+        QVERIFY(KService::serviceByStorageId(old));
+        QTRY_VERIFY_WITH_TIMEOUT(catalog.applicationRow(xray) >= 0, 15000);
+        QCOMPARE(announced.size(), 0);
     }
 
     // Flatpak exports an application as a link, in a system folder of links

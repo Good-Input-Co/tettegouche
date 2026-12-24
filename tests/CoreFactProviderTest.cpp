@@ -471,7 +471,10 @@ private Q_SLOTS:
         CoreFactProvider provider(QDBusConnection::sessionBus());
         QTRY_COMPARE(provider.layouts().size(), 1);
         // Everything in its place: nothing to say.
+        QSignalSpy came(&provider, &CoreFactProvider::layoutCame);
         Q_EMIT core.LayoutOpened(QStringLiteral("1"), 3, 0, {});
+        QTRY_COMPARE(came.count(), 1);
+        QCOMPARE(came.first().first().toString(), QStringLiteral("Coding"));
         QTest::qWait(100);
         QVERIFY(provider.activities().isEmpty());
 

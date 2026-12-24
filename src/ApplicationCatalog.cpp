@@ -63,6 +63,17 @@ int spanOf(qint64 days, qint64 first, qint64 second, qint64 third)
     return days < first ? 0 : days < second ? 1 : days < third ? 2 : 3;
 }
 
+// KDE looks for a newer list at most once in a second and a half, so one
+// written a moment ago may not be the one it reads yet. Past this many
+// milliseconds it is.
+constexpr int ListSettles = 2000;
+
+// When KDE's application list was last written.
+QDateTime listWritten()
+{
+    return QFileInfo(KSycoca::absoluteFilePath()).lastModified();
+}
+
 // When Apps first found each application, as JSON: {id: milliseconds since
 // the epoch}, 0 for one already here when Apps began keeping count.
 const QString ArrivalsKey = QStringLiteral("Browse/arrivals");
@@ -70,9 +81,15 @@ const QString ArrivalsKey = QStringLiteral("Browse/arrivals");
 
 ApplicationCatalog::ApplicationCatalog(QObject *parent)
     : QAbstractListModel(parent)
-    , m_entries(readEntries())
+    , m_entries(readEntries(m_listRead))
     , m_dockLook(new DockFolderLook(this))
 {
+    // A list written only just now is read once more when KDE has it.
+    m_readAgain = new QTimer(this);
+    m_readAgain->setSingleShot(true);
+    m_readAgain->setInterval(ListSettles);
+    connect(m_readAgain, &QTimer::timeout, this, &ApplicationCatalog::refresh);
+    if (!m_listRead.isValid()) m_readAgain->start();
     // Installed, removed or edited while Search runs, Apps follows.
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &ApplicationCatalog::reload);
     // KDE's list only changes when something rebuilds it, and nothing does
@@ -121,8 +138,16 @@ ApplicationCatalog::ApplicationCatalog(QObject *parent)
 
 ApplicationCatalog::~ApplicationCatalog() = default;
 
-QVector<ApplicationCatalog::Entry> ApplicationCatalog::readEntries()
+QVector<ApplicationCatalog::Entry> ApplicationCatalog::readEntries(QDateTime &listRead)
 {
+    // Taken before the list is read: one written meanwhile counts as newer.
+    // One written only just now may still be read as it was before, so it
+    // isn't counted as read at all, and is read again.
+    const QDateTime now = QDateTime::currentDateTime();
+    KSycoca::self()->ensureCacheValid();
+    listRead = listWritten();
+    const qint64 age = listRead.msecsTo(now);
+    if (age < ListSettles && age > -ListSettles) listRead = {};
     QVector<Entry> entries;
     QSet<QString> seen;
     const KService::List applications = KApplicationTrader::query(
@@ -192,6 +217,16 @@ void ApplicationCatalog::checkInstalled()
         }
     }
     KSycoca::self()->ensureCacheValid();
+    refresh();
+}
+
+void ApplicationCatalog::refresh()
+{
+    // KDE says its list changed only when its own watch is the first to see
+    // the new one. Anything here that asks about an application in between,
+    // as results do while someone types during an install, opens the new list
+    // first, and then nothing is said. So Apps looks for itself.
+    if (listWritten() != m_listRead) reload();
 }
 
 void ApplicationCatalog::reload()
@@ -200,7 +235,8 @@ void ApplicationCatalog::reload()
     // by id, so they hold over the new list; a folder whose applications have
     // gone stops being drawn, as it would at the next start.
     const int wasHidden = hiddenCount();
-    QVector<Entry> entries = readEntries();
+    QVector<Entry> entries = readEntries(m_listRead);
+    if (!m_listRead.isValid()) m_readAgain->start();
     noteArrivals(entries);
     rebuildVisibleRows(&entries);
     if (hiddenCount() != wasHidden) Q_EMIT hiddenCountChanged();

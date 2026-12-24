@@ -235,7 +235,11 @@ QVariantMap FileChooserPortal::readRequest(const QString &handle, const QString 
         if (name.isEmpty()) name = file.fileName();
         if (folder.isEmpty()) folder = file.absolutePath();
     }
-    if (!folder.isEmpty() && (!QDir::isAbsolutePath(folder) || !QFileInfo(folder).isDir())) folder.clear();
+    // A page's or a song's title can hold what no file's name can.
+    name.replace(QLatin1Char('/'), QLatin1Char('-'));
+    // Whether it is there is asked later, away from the screen: a drive that
+    // has stopped answering would hold everything still.
+    if (!QDir::isAbsolutePath(folder)) folder.clear();
     QStringList files;
     for (const QByteArray &bytes : optionValue<QList<QByteArray>>(options, QStringLiteral("files"))) {
         QByteArray plain = bytes;

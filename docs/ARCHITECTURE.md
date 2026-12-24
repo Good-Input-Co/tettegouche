@@ -183,7 +183,9 @@ Tettegouche's own confidence policy, described in
 [SEARCH-CONTRACT.md](SEARCH-CONTRACT.md).
 
 Apps reads visible applications from `KApplicationTrader`, again whenever
-KDE's application list changes, and orders them by
+KDE's application list changes. KDE announces a change only when its own watch
+is the first to see it, so Apps also compares when the list was written once an
+install settles and as Search opens. It orders applications by
 display name, by use, or by when each application arrived: when Apps first
 found it, kept by desktop file id, since a desktop file's own dates change at
 every update. Those already there when Apps began keeping count are Older. By name it is one

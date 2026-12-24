@@ -113,18 +113,30 @@ in [INPUT.md](INPUT.md).
   Tettegouche for the file chooser; the service and portal files are installed
   aside under `share/tettegouche`, and Shuffle places them. Applications that
   draw their own picker keep it.
-- A request opens Search on Files at Search's own size, even while Files has a
-  window: the top line says what the application wants, in Search's words
+- A request opens Search on Files, even while Files has a window, at a size of
+  its own (`pickSize` in `qml/Launcher.qml`): 680 wide and 624 tall, four files
+  across beside the places' names, the same on every display and in every
+  folder, trimmed only by a smaller screen. It has that size from its first
+  frame, and stands centred over the window that asked, or in the room. The top
+  line says what the application wants, in Search's words
   ("Open a picture", "Save a file", "Choose a folder"), and which application
   asks, in place of the modes, Expand and Pop out. Search's other screens are
   not reachable until it is answered.
 - Only what the application accepts is listed, by its name patterns and types,
   with every folder; asked for a folder, only folders. The type pill changes
   which of its types is listed, and the one on is sent back.
+- The folder an application names is looked for without waiting on it: one that
+  is gone, or on a drive that never answers, leaves the folder shown.
+- Choosing several is offered only where the application takes several, and ends
+  with its request. Its files are ticked; folders still open.
 - Opening a file picks it, by double-click, Enter, or a second tap on touch; a
   folder opens as itself. Saving, the name is chosen up to its ending, a file
   chosen lends its name, and a name already there is replaced only after
-  Replace. Saving is only into a folder.
+  Replace. Saving is only into a folder, and one that takes no files says so
+  before the application is answered. A folder's name typed opens it, and a
+  slash is never part of a name.
+- A name too long for its tile goes on over a second line, in the place of its
+  size, and keeps its ending. Files opened from Search keeps one line.
 - Cancel, ×, Esc, Search put away any other way, and the portal's own Close
   all answer that nothing was chosen. A second request gives up the first.
   Choosing never copies, moves or opens anything itself.

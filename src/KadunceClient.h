@@ -46,6 +46,12 @@ inline void tell(const QString &name, const QVariantList &arguments = {})
 }
 
 inline const QString OpenBeside = QStringLiteral("openBeside");
+// The windows a saved layout brought over from other workspaces ({token,
+// count, names}, empty for none), putting them back by that token, and the
+// signal that either changed.
+inline const QString BroughtOver = QStringLiteral("layoutBroughtOver");
+inline const QString PutBackBroughtOver = QStringLiteral("putBackBroughtOver");
+inline const QString BroughtOverChanged = QStringLiteral("layoutBroughtOverChanged");
 
 // The next window one of these applications opens shares the view with the
 // card in front where both fit, and has a view of its own after it where they

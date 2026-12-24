@@ -8,14 +8,14 @@ import org.kde.ki18n
 import org.kde.kirigami as Kirigami
 
 // Files in a window of its own, as Pop out leaves it: the same Files, with
-// its tabs and folder as they were, under the header Files has in Search,
-// less Back and the corner, whose work the window's own title bar does.
+// its tabs and folder as they were, under the window's own bar, which holds
+// the search Files has in Search, less Back and the corner.
 Rectangle {
     id: window
     required property var fileBrowser
     required property var launcherController
-    // Esc with nothing left to clear; the window closes, as its title bar's
-    // close does.
+    // Esc with nothing left to clear; the window closes, as its close button
+    // does.
     signal dismissed()
     // A duration at Plasma's animation speed: 1 ms when it is instant.
     function ms(base) { return Math.max(1, Math.round(base * Math.max(0, Kirigami.Units.longDuration) / 200)) }
@@ -33,8 +33,8 @@ Rectangle {
     }
 
     // The window is named for the place it shows, last in its path: a
-    // drive's name at its top, as the title bar shows where window names are
-    // on, and the task switcher always.
+    // drive's name at its top, as the task switcher and Shuffle's panel show
+    // it.
     readonly property string placeName: {
         const crumbs = window.fileBrowser ? window.fileBrowser.crumbs : []
         return crumbs && crumbs.length > 0 ? String(crumbs[crumbs.length - 1].label || "") : ""
@@ -77,15 +77,18 @@ Rectangle {
 
     // Search centred, with the actions button inside it, where Search's
     // Files has it.
+    WindowBar {
+        id: bar
+        page: window
+        tone: tone
+        icon: "../assets/co.goodinput.tettegouche-files.svg"
+    }
     Item {
         id: header
         objectName: "files-window-header"
-        x: window.contentInset
-        y: 14
-        width: window.width - 2 * window.contentInset
-        height: 44
-        // Across the window, as Search's Files has it.
-        readonly property real fieldWidth: width
+        x: bar.fieldX
+        width: bar.fieldWidth
+        height: bar.tall
 
         // The folder's actions, where the eye was inside search, as in
         // Search's Files: New folder, the order, the size and Show hidden on
@@ -141,8 +144,8 @@ Rectangle {
             readonly property bool lit: filter.activeFocus || filter.text.length > 0
             x: (parent.width - width) / 2
             anchors.verticalCenter: parent.verticalCenter
-            width: header.fieldWidth
-            height: 44
+            width: parent.width
+            height: 36
             radius: height / 2
             color: "transparent"
             // Search's own field face: the sunk well.
@@ -175,7 +178,7 @@ Rectangle {
                 color: tone.primaryText
                 selectionColor: tone.selection
                 selectedTextColor: tone.selectedText
-                font.pixelSize: 17
+                font.pixelSize: 15
                 font.weight: Font.Medium
                 clip: true
                 inputMethodHints: Qt.ImhNoPredictiveText
@@ -187,7 +190,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: words.i18n("Find a file")
                     color: tone.placeholderText
-                    font.pixelSize: 17
+                    font.pixelSize: 15
                     font.weight: Font.Medium
                 }
             }
@@ -238,7 +241,7 @@ Rectangle {
         foldWorded: false
         carryArea: window
         x: window.contentInset
-        y: header.y + header.height + 16
+        y: header.y + header.height + 12
         width: window.width - 2 * window.contentInset
         height: Math.max(0, window.height - y - window.contentInset)
         onCarryOut: paths => window.launcherController.carryOut(paths, Qt.rect(0, 0, window.width, window.height), window.fileBrowser)

@@ -267,9 +267,9 @@ TestCase {
         verify(none.text.indexOf("display") >= 0);
     }
 
-    function openLayouts(host) {
+    function openLayouts(host, surface) {
         const opened = createTemporaryObject(islandComponent, testCase,
-            {surface: createSurface(460, []), layouts: host, kind: "layouts",
+            {surface: surface || createSurface(460, []), layouts: host, kind: "layouts",
              start: Qt.rect(40, 540, 44, 44), sideLeft: 0, sideRight: 460});
         verify(opened !== null);
         opened.show();
@@ -1475,6 +1475,104 @@ TestCase {
         compare(findChild(surface, "ambient-core-detail").text, "The rest is in place");
         surface.activities = [Object.assign({}, missed, {missed: ["Mail", "Notes", "Files"]})];
         compare(findChild(surface, "ambient-core-name").text, "Mail and 2 more didn't open");
+    }
+
+    // What a layout brought from other workspaces: how many, for which layout,
+    // and Put back, the one thing on it that acts.
+    function test_what_a_layout_moved_can_be_put_back() {
+        const moved = {id: "moved:t1", generation: 6, kind: "moved", state: "running", count: 3, name: "",
+            layout: "Work", capabilities: {back: true}};
+        const surface = createSurface(640, [moved]);
+        settle();
+        const shape = island(surface, "moved");
+        verify(shape.visible);
+        compare(findChild(surface, "ambient-moved-name").text, "Moved 3 windows here");
+        compare(findChild(surface, "ambient-moved-detail").text, "For the Work layout");
+        const back = findChild(surface, "ambient-moved-back");
+        verify(back.visible);
+        compare(back.Accessible.name, "Put back 3 windows");
+        compare(back.Accessible.description, "Returns them to where they were. The Work layout stays open.");
+        const invoked = spyOn(surface, "invokeRequested");
+        const opens = spyOn(surface, "openRequested");
+        mouseClick(shape, 14, shape.height / 2);
+        compare(invoked.count, 0);
+        compare(opens.count, 0);
+        mouseClick(back, back.width / 2, back.height / 2);
+        compare(invoked.count, 1);
+        compare(invoked.signalArguments[0][0], "moved:t1");
+        compare(invoked.signalArguments[0][1], 6);
+        compare(invoked.signalArguments[0][2], "back");
+
+        surface.activities = [Object.assign({}, moved, {count: 1, name: "Claude"})];
+        compare(findChild(surface, "ambient-moved-name").text, "Moved Claude here");
+        compare(back.Accessible.name, "Put back Claude");
+        compare(back.Accessible.description, "Returns it to where it was. The Work layout stays open.");
+        // A name that does not fit whole gives way to the count, and only a
+        // layout's name is cut; both are spoken whole.
+        const app = "Good Input Office Presentation Designer Professional";
+        const layout = "Monday morning invoices and the quarterly report";
+        surface.activities = [Object.assign({}, moved, {count: 1, name: app, layout: layout})];
+        settle();
+        compare(findChild(surface, "ambient-moved-name").text, "Moved 1 window here");
+        verify(!findChild(surface, "ambient-moved-name").truncated);
+        const detail = findChild(surface, "ambient-moved-detail");
+        verify(/^For the Mon.*… layout$/.test(detail.text), detail.text);
+        verify(!detail.truncated);
+        compare(back.Accessible.name, "Put back " + app);
+        verify(back.Accessible.description.indexOf(layout) > 0);
+        surface.activities = [Object.assign({}, moved, {layout: ""})];
+        verify(!findChild(surface, "ambient-moved-detail").visible);
+        compare(back.Accessible.description, "Returns them to where they were.");
+    }
+
+    // With no room for it, what a layout moved folds to a count. Pointed at,
+    // it says what it is, and the Layouts card it opens leads with the
+    // message and Put back until they can no longer go back.
+    function test_what_a_layout_moved_leads_the_layouts_card() {
+        const moved = {id: "moved:t1", generation: 6, kind: "moved", state: "running", count: 4, name: "",
+            layout: "Work", capabilities: {back: true}};
+        const surface = createSurface(48, [moved]);
+        settle();
+        const fold = bubble(surface);
+        verify(fold.visible);
+        verify(!island(surface, "moved").visible);
+        verify(!surface.movedHinted);
+        mouseMove(fold, fold.width / 2, fold.height / 2);
+        tryVerify(() => surface.movedHinted);
+        compare(surface.movedWhole, "Moved 4 windows here");
+        compare(surface.movedDetailWhole, "For the Work layout");
+        const opens = spyOn(surface, "openRequested");
+        mouseClick(fold, fold.width / 2, fold.height / 2);
+        compare(opens.count, 1);
+        compare(opens.signalArguments[0][0], "layouts");
+
+        const host = createTemporaryObject(layoutsComponent, testCase);
+        const opened = openLayouts(host, surface);
+        const lead = findChild(opened.contentItem, "ambient-island-moved");
+        const title = findChild(opened.contentItem, "ambient-island-layouts-title");
+        verify(lead.visible);
+        verify(lead.mapToItem(null, 0, 0).y < title.mapToItem(null, 0, 0).y);
+        compare(findChild(opened.contentItem, "ambient-island-moved-name").text, "Moved 4 windows here");
+        compare(findChild(opened.contentItem, "ambient-island-moved-detail").text, "For the Work layout");
+        const back = findChild(opened.contentItem, "ambient-island-moved-back");
+        compare(back.label, "Put back");
+        compare(back.Accessible.name, "Put back 4 windows");
+        // Gone from what there is, it goes from the card, and Layouts stays.
+        surface.activities = [];
+        tryVerify(() => !lead.visible);
+        verify(title.visible);
+        verify(opened.expanded);
+        // Not shown in this band, it still leads the card.
+        surface.everything = [moved];
+        tryVerify(() => lead.visible);
+        wait(360);
+        const invoked = spyOn(surface, "invokeRequested");
+        tap(back);
+        compare(invoked.count, 1);
+        compare(invoked.signalArguments[0][0], "moved:t1");
+        compare(invoked.signalArguments[0][1], 6);
+        compare(invoked.signalArguments[0][2], "back");
+        tryVerify(() => !opened.expanded);
     }
 
     // The quick note's island: a dot with a plus that opens the quick note,
