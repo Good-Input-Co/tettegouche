@@ -736,17 +736,72 @@ private Q_SLOTS:
         QVERIFY(entryNamed(browser,QStringLiteral("folder")).value(QStringLiteral("thumbnail")).toString().isEmpty());
         QQuickView view; showPane(view,browser);
         QCOMPARE(view.status(),QQuickView::Ready);
+        // The size a thumbnail is drawn from, once it is ready. The tile is
+        // found again each time: KDE lists the folder again after files are
+        // written to it, and the grid then makes new tiles.
+        const auto shown=[&view](const QString &name) {
+            const auto *image=findItem(view.rootObject(),QStringLiteral("file-thumbnail-")+name);
+            return image && image->property("status").toInt()==1
+                ? QSizeF(image->property("implicitWidth").toReal(),image->property("implicitHeight").toReal()) : QSizeF();
+        };
         for (const auto &name : {QStringLiteral("photo.jpg"),QStringLiteral("clip.mp4"),odd}) {
-            QQuickItem *image=nullptr;
-            QTRY_VERIFY2((image=findItem(view.rootObject(),QStringLiteral("file-thumbnail-")+name)),qPrintable(name));
-            QTRY_COMPARE_WITH_TIMEOUT(image->property("status").toInt(),1,10000);
-            QVERIFY(image->property("implicitWidth").toReal()>0);
+            QTRY_VERIFY2_WITH_TIMEOUT(shown(name).width()>0,qPrintable(name),10000);
         }
         // The wide picture keeps its shape.
-        auto *image=findItem(view.rootObject(),QStringLiteral("file-thumbnail-")+odd);
-        const auto shape=image->property("implicitWidth").toReal()*2-image->property("implicitHeight").toReal()*3;
+        QSizeF size; QTRY_VERIFY((size=shown(odd)).width()>0);
+        const auto shape=size.width()*2-size.height()*3;
         QVERIFY2(std::abs(shape)<=3,qPrintable(QString::number(shape)));
         QTRY_COMPARE(FileThumbnails::running(),0);
+    }
+    // Scrolled by the wheel, a long folder stays where it is as files arrive,
+    // change and go, at rest and while it is still being scrolled.
+    void wheelKeepsItsPlace() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+        QDir root(dir.path()); QVERIFY(root.mkdir(QStringLiteral("long")));
+        const QString folder=root.filePath(QStringLiteral("long"));
+        const auto write=[&folder](const QString &name,const QByteArray &text) {
+            QFile f(folder+QLatin1Char('/')+name); return f.open(QIODevice::WriteOnly) && f.write(text)==text.size();
+        };
+        for (int i=0;i<160;++i) QVERIFY(write(QStringLiteral("file-%1.txt").arg(i,3,10,QLatin1Char('0')),"text"));
+        FileBrowser browser; QQuickView view; showPane(view,browser);
+        QCOMPARE(view.status(),QQuickView::Ready);
+        browser.navigate(folder); QTRY_COMPARE(browser.entries().size(),160);
+        QQuickItem *tile=nullptr; QTRY_VERIFY((tile=findItem(view.rootObject(),QStringLiteral("file-entry-file-000.txt"))));
+        auto *grid=tile->parentItem(); while (grid && !grid->property("cellWidth").isValid()) grid=grid->parentItem();
+        QVERIFY(grid);
+        // Whatever settles after the folder is written is over.
+        QTest::qWait(1200);
+        const auto place=[grid]{ return grid->property("contentY").toReal(); };
+        const auto wheel=[&view,grid]{ QTest::wheelEvent(&view,grid->mapToScene(QPointF(grid->width()/2,grid->height()/2)),QPoint(0,-120)); };
+        const auto rest=[&place]{ qreal last=-1; for (int i=0;i<40 && last!=place();++i) { last=place(); QTest::qWait(60); } return place(); };
+        for (int i=0;i<5;++i) wheel();
+        QTRY_VERIFY(place()>0);
+        const auto kept=rest();
+        QSignalSpy relisted(&browser,&FileBrowser::changed);
+        // One arrives, one changes and one goes, all below what is shown.
+        QVERIFY(write(QStringLiteral("zz-new.txt"),"new")); QTRY_COMPARE(browser.entries().size(),161);
+        QTest::qWait(100); QCOMPARE(place(),kept);
+        relisted.clear(); QVERIFY(write(QStringLiteral("zz-new.txt"),"changed")); QTRY_VERIFY(relisted.count()>0);
+        QTest::qWait(100); QCOMPARE(place(),kept);
+        QVERIFY(QFile::remove(folder+QStringLiteral("/zz-new.txt"))); QTRY_COMPARE(browser.entries().size(),160);
+        QTest::qWait(100); QCOMPARE(place(),kept);
+        // Listed again the moment the list stops, as a download does over and
+        // over, it does not go back to where it stopped before.
+        relisted.clear();
+        for (int i=0;i<4;++i) {
+            const auto before=place();
+            wheel(); QTRY_VERIFY(place()>before);
+            const auto stopped=rest();
+            browser.setFilter(i%2 ? QString() : QStringLiteral("file-"));
+            QTest::qWait(60); QCOMPARE(place(),stopped);
+        }
+        QVERIFY(relisted.count()>=4);
+        // Another folder still opens at its top.
+        browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy());
+        browser.navigate(folder); QTRY_COMPARE(browser.entries().size(),160);
+        QTest::qWait(100); QCOMPARE(place(),0.0);
     }
     // At most four thumbnails are made at once, and leaving the folder cancels
     // the rest.
