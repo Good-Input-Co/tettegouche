@@ -1399,6 +1399,12 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QTest::qWait(100);
         QVERIFY(browser.listingFailed());
+        // So does a second Files opened there beside it, on the tab it saved.
+        FileBrowser beside;
+        QCOMPARE(beside.path(), locked);
+        beside.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(beside.listingFailed(),5000);
+        QCOMPARE(beside.error(), browser.error());
         browser.navigate(readOnly);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(!browser.listingFailed());

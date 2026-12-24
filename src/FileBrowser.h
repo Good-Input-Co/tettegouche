@@ -1174,7 +1174,16 @@ public:
             // and can skip the file after it; asked again, it answers whole.
             if(m_askRecentAgain) { m_askRecentAgain=false; m_lister->updateDirectory(m_lister->url()); }
         });
-        connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_listed=false;m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job);Q_EMIT changed();});
+        connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_listed=false;m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job->error(),job->errorText());Q_EMIT changed();});
+        // KDE keeps a failed folder that another Files still has open, and calls
+        // it whole and empty here; that it isn't is only said by giving up.
+        connect(m_lister,&KCoreDirLister::canceled,this,[this]{
+            if(m_listingFailed || kindOf(path())!=Kind::Folder || !(m_busy || m_lister->items().isEmpty())) return;
+            const QFileInfo info(path());
+            m_listed=false; m_busy=false; m_listingFailed=true;
+            m_error=listingError(!info.exists() ? KIO::ERR_DOES_NOT_EXIST : info.isReadable() ? KIO::ERR_CANNOT_READ : KIO::ERR_ACCESS_DENIED,path());
+            Q_EMIT changed();
+        });
         Q_EMIT selectionChanged();
         Q_EMIT changed();
         // Recent and a search are asked afresh; KDE watches only folders.
@@ -1619,10 +1628,10 @@ private:
         QDBusConnection::sessionBus().asyncCall(use);
     }
     // Why a place could not be listed, said plainly; KIO's own words otherwise.
-    QString listingError(KIO::Job *job) const {
+    QString listingError(int error, const QString &detail) const {
         const auto p = path();
         const auto name = QFileInfo(p).fileName().isEmpty() ? p : QFileInfo(p).fileName();
-        switch (job->error()) {
+        switch (error) {
         case KIO::ERR_ACCESS_DENIED:
         case KIO::ERR_CANNOT_ENTER_DIRECTORY:
         case KIO::ERR_CANNOT_OPEN_FOR_READING:
@@ -1630,7 +1639,7 @@ private:
         case KIO::ERR_DOES_NOT_EXIST:
             return i18n("“%1” isn't there any more.", name);
         default:
-            return job->errorString();
+            return KIO::buildErrorString(error, detail);
         }
     }
     KCoreDirLister *m_lister=nullptr;
