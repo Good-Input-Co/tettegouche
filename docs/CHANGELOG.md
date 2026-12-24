@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Hold the music island and turn the wheel to choose how much of it shows,
+  from everything down to play or pause, as a held card is sized. It keeps the
+  size you leave it at.
 - The music island keeps its controls in the middle and its time and player at
   the end again, whatever stands beside it, with no empty stretch between
   them, and shows a long title whole where there is room for everything else.

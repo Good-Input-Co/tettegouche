@@ -218,6 +218,8 @@ PlasmoidItem {
         outward: root.ambientShows === "live" && root.ambientAlign === "end"
         doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"
         spacing: Plasmoid.configuration.islandSpacing || 0
+        musicSize: Plasmoid.configuration.musicSize || ""
+        onMusicSized: size => Plasmoid.configuration.musicSize = size
         opaque: root.bandOpaque
         rises: Plasmoid.location !== PlasmaCore.Types.TopEdge
         monotonicClock: () => Plasmoid.monotonicNowUs()
