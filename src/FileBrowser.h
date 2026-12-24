@@ -1166,6 +1166,8 @@ public:
         connect(m_lister,qOverload<>(&KCoreDirLister::completed),this,[this]{
             m_listed=kindOf(path())==Kind::Folder;
             m_busy=false; m_searching=false; m_showArrived.stop();
+            // A folder that answers after it had failed is well again.
+            if(m_listingFailed) { m_listingFailed=false; m_error.clear(); }
             if(kindOf(path())==Kind::Folder) { const QFileInfo info(path()); m_writable=!info.exists() || info.isWritable(); }
             rebuild();
             // What can be done with the files chosen is known again.
@@ -1180,6 +1182,9 @@ public:
         connect(m_lister,&KCoreDirLister::canceled,this,[this]{
             if(m_listingFailed || kindOf(path())!=Kind::Folder || !(m_busy || m_lister->items().isEmpty())) return;
             const QFileInfo info(path());
+            // An empty folder's update can be given up by another Files leaving
+            // it; one that opens is still only empty.
+            if(!m_busy && info.isReadable() && info.isExecutable()) return;
             m_listed=false; m_busy=false; m_listingFailed=true;
             m_error=listingError(!info.exists() ? KIO::ERR_DOES_NOT_EXIST : info.isReadable() ? KIO::ERR_CANNOT_READ : KIO::ERR_ACCESS_DENIED,path());
             Q_EMIT changed();
