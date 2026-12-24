@@ -3708,14 +3708,21 @@ TestCase {
             }
         }
         filesMock.entries=held
-        controller.pickParent=Qt.rect(600,100,400,500)
+        controller.pickParent=Qt.rect(400,0,800,730)
         tryCompare(s,"x",controller.availableArea.width-20-s.width)
-        controller.pickParent=Qt.rect(100,100,600,500)
-        tryCompare(s,"x",Math.max(20,100+(600-s.width)/2))
+        controller.pickParent=Qt.rect(20,0,800,730)
+        tryCompare(s,"x",Math.max(20,20+(800-s.width)/2))
         // A window low or high in the room moves it and never sizes it.
         for (const top of [0,60,200,400]) {
-            controller.pickParent=Qt.rect(100,top,600,500)
+            controller.pickParent=Qt.rect(100,top,800,730)
             wait(20)
+            compare(s.targetHeight,tall)
+        }
+        // One it would nearly cover, across or down, leaves it on the screen's
+        // own middle, at the same size.
+        for (const small of [Qt.rect(0,0,600,730),Qt.rect(0,0,740,730),Qt.rect(0,0,900,678),Qt.rect(500,300,400,300)]) {
+            controller.pickParent=small
+            tryCompare(s,"x",before)
             compare(s.targetHeight,tall)
         }
         controller.pickParent=Qt.rect(0,0,0,0)

@@ -117,7 +117,8 @@ in [INPUT.md](INPUT.md).
   its own (`pickSize` in `qml/Launcher.qml`): 680 wide and 624 tall, four files
   across beside the places' names, the same on every display and in every
   folder, trimmed only by a smaller screen. It has that size from its first
-  frame, and stands centred over the window that asked, or in the room. The top
+  frame, and stands centred over the window that asked, or in the room where
+  that window is too small to frame it or there is none. The top
   line says what the application wants, in Search's words
   ("Open a picture", "Save a file", "Choose a folder"), and which application
   asks, in place of the modes, Expand and Pop out. Search's other screens are

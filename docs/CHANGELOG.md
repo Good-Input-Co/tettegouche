@@ -7,7 +7,8 @@ history carries the implementation detail.
 
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
-  than growing into it. An application's long name or file type no longer
+  than growing into it. Over a window it would nearly cover, it stands in the
+  middle of the screen instead. An application's long name or file type no longer
   pushes Cancel and Open out of view.
 - Choosing a file, names that begin alike can be told apart: a long one goes on
   over a second line and keeps its ending. Saving says when a folder can't be
