@@ -55,9 +55,10 @@ The on-screen keys lie over the launcher and reserve no space. The launcher
 reads where they lie from the compositor's report to the focused window, which
 Qt gives as the keyboard rectangle, and keeps its sheet above them itself.
 
-`Meta+G` and `Meta+E` are registered once per Plasma process in KDE's shortcut
-settings, under Tettegouche, by whichever Tettegouche widget came first. A
-press starts the launcher with `--drawer apps` or `--drawer files`, or asks a
+`Meta+G`, `Meta+E` and `Meta+N` are registered once per Plasma process in KDE's
+shortcut settings, under Tettegouche, by whichever Tettegouche widget came
+first. `Meta+N` does what the quick note island's + does; a press of the others
+starts the launcher with `--drawer apps` or `--drawer files`, or asks a
 running one through `openDrawer` on its D-Bus interface. A slide from the dot
 opens `apps`, `files` or `helpers` in a window of its own, with `--drawer NAME
 --window` or `openWindow`, and `notes` through the notes application's Board

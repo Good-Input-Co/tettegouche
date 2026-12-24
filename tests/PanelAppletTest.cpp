@@ -666,7 +666,7 @@ private Q_SLOTS:
 
     void launcherKeysAnswerOnce()
     {
-        // Two widgets in one Plasma share one pair of keys; one launcher answers.
+        // Two widgets in one Plasma share one set of keys; one launcher answers.
         auto keys = LauncherKeys::acquire();
         QCOMPARE(LauncherKeys::acquire(), keys);
         QVERIFY(keys->action(QStringLiteral("apps")));
@@ -685,9 +685,11 @@ private Q_SLOTS:
         keys->action(QStringLiteral("apps"))->trigger();
         QCOMPARE(first, QStringList{QStringLiteral("files")});
         QCOMPARE(second, QStringList{QStringLiteral("apps")});
+        keys->action(QStringLiteral("note"))->trigger();
+        QCOMPARE(second, (QStringList{QStringLiteral("apps"), QStringLiteral("note")}));
         keys->detach(&later);
         keys->action(QStringLiteral("apps"))->trigger();
-        QCOMPARE(second, QStringList{QStringLiteral("apps")});
+        QCOMPARE(second, (QStringList{QStringLiteral("apps"), QStringLiteral("note")}));
     }
 
     void nearestRightTaskBoundaryWidth()

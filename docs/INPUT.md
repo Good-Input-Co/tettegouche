@@ -9,6 +9,7 @@ than repeat it.
 | Search | Tap the dot | `Meta` |
 | Apps | Tap Apps in Search | `Meta+G` |
 | Files | Tap Files in Search | `Meta+E` |
+| Quick note | Tap the + on the quick note's island | `Meta+N` |
 | Ambient | Tap the island | — |
 
 ## Search
@@ -245,6 +246,18 @@ than repeat it.
 | Tap or click Trash among the places | Shows what Trash holds, each with the folder it came from. With files chosen, Restore puts them back and Delete for good, after asking, removes them. |
 | A drive among the places | Says how much room it has left. |
 
+## Quick note
+
+| Input | What happens |
+| --- | --- |
+| `Meta+N`, or tap or click the + on the quick note's island, or the island away from its pinned note | Starts a quick note on Gooseberry's own card, large and ready to type, which stays up beside the work; again while you write in it, puts it away. Without Gooseberry's card, opens Search's Notes. Meta+N works with the island off too, and is listed and changed as Meta+G is. |
+| In the quick note's card, type | Writes the note, kept as it is typed. |
+| In the quick note's card, tap or click Colour, Checklist, Remind or the window button | Shows the note's colours, turns it into a checklist or back, shows the reminders Gooseberry offers, or the windows to stick it to; a choice applies and folds the row away. |
+| In the quick note's card, tap or click Done | Finishes the note and closes the card. |
+| In the quick note's card, tap or click Open in Notes | Hands the note to Gooseberry's own card, or Search's Notes on that note where the card can't take it, and closes the card. |
+| With the quick note's card open, Esc or a tap outside it | Closes the card and keeps the note as written, to carry on from the + or Search's Notes. |
+| Tap or click the pinned note on the quick note's island | Opens that note on Gooseberry's own card. |
+
 ## Ambient
 
 | Input | What happens |
@@ -259,13 +272,6 @@ than repeat it.
 | Tap or click the island that says an app didn't open, after a saved layout opened | Takes the line away and opens the Layouts island. Set aside, or after a minute, it goes and opens nothing. |
 | Tap or click Don't tell me again on a Windows program's island | Split Rock's Core stops telling about Windows programs for good and takes the fact off the island. Only that fact has the pill. |
 | Tap or click Stop on the shared screen's island | Ends the share. A tap elsewhere on that island does nothing. |
-| Tap or click the dot with a plus on the quick note's island, or the island away from its pinned note | Starts a quick note on Gooseberry's own card, large and ready to type, which stays up beside the work; again while you write in it, puts it away. Without Gooseberry's card, opens Search's Notes. |
-| In the quick note's card, type | Writes the note, kept as it is typed. |
-| In the quick note's card, tap or click Colour, Checklist, Remind or the window button | Shows the note's colours, turns it into a checklist or back, shows the reminders Gooseberry offers, or the windows to stick it to; a choice applies and folds the row away. |
-| In the quick note's card, tap or click Done | Finishes the note and closes the card. |
-| In the quick note's card, tap or click Open in Notes | Hands the note to Gooseberry's own card, or Search's Notes on that note where the card can't take it, and closes the card. |
-| With the quick note's card open, Esc or a tap outside it | Closes the card and keeps the note as written, to carry on from the + or Search's Notes. |
-| Tap or click the pinned note on the quick note's island | Opens that note on Gooseberry's own card. |
 | Tap or click the disc on Layouts' island | Opens the Layouts island in place, grown from it. |
 | Tap or click Layouts' disc beside the quick note's + | Opens the Layouts island in place, dropped out of that button. |
 | Tap or click the disc on Show desktop's island, or its disc before the quick note's + | Every window steps aside and the desktop shows; the disc is lit. Again, or bringing any window forward, puts the windows back where they were. |

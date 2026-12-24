@@ -40,8 +40,12 @@ LauncherKeys::LauncherKeys()
                           i18n("Open Apps"), QKeySequence(Qt::META | Qt::Key_G));
     m_files = drawerAction(this, QStringLiteral("open-files-drawer"),
                            i18n("Open Files"), QKeySequence(Qt::META | Qt::Key_E));
+    // The quick note's +, from the keyboard.
+    m_note = drawerAction(this, QStringLiteral("quick-note"),
+                          i18n("New quick note"), QKeySequence(Qt::META | Qt::Key_N));
     connect(m_apps, &QAction::triggered, this, [this] { press(QStringLiteral("apps")); });
     connect(m_files, &QAction::triggered, this, [this] { press(QStringLiteral("files")); });
+    connect(m_note, &QAction::triggered, this, [this] { press(QStringLiteral("note")); });
 }
 
 LauncherKeys::~LauncherKeys() = default;
@@ -59,7 +63,9 @@ void LauncherKeys::detach(QObject *owner)
 
 QAction *LauncherKeys::action(const QString &drawer) const
 {
-    return drawer == QLatin1String("files") ? m_files : drawer == QLatin1String("apps") ? m_apps : nullptr;
+    return drawer == QLatin1String("files") ? m_files
+        : drawer == QLatin1String("apps") ? m_apps
+        : drawer == QLatin1String("note") ? m_note : nullptr;
 }
 
 void LauncherKeys::press(const QString &drawer)
