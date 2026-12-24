@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Meta+N starts a quick note from anywhere, as the + on the panel does, and
+  puts it away when pressed again. System Settings' Shortcuts lists it beside
+  Meta+G and Meta+E.
 - Hold the music island and turn the wheel to choose how much of it shows,
   from everything down to play or pause, as a held card is sized. It keeps the
   size you leave it at.

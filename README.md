@@ -49,7 +49,7 @@ Every other input is in [docs/INPUT.md](docs/INPUT.md).
 <details>
 <summary>Changing the keys</summary>
 
-`Meta+G` and `Meta+E` are listed under Tettegouche, or Search where Shuffle is
+`Meta+G`, `Meta+E` and `Meta+N` are listed under Tettegouche, or Search where Shuffle is
 installed, in System Settings' Shortcuts, where you can change them. Dolphin
 takes `Meta+E` when it is installed; give the key to Tettegouche there. `Meta`
 works with nothing to set: Tettegouche is Plasma's application launcher, as
@@ -282,7 +282,7 @@ lays out on a panel without Shuffle.
   Type the name of an application and press `Enter` to open it.
 - `Meta+G` opens Apps. `Meta+E` opens Files, unless Dolphin already has that
   key; System Settings' **Shortcuts** page, under Dolphin and Tettegouche,
-  moves it.
+  moves it. `Meta+N` starts a quick note.
 
 Without Kadunce, Search opens in its own window. That is a full setup, not a
 reduced one.
