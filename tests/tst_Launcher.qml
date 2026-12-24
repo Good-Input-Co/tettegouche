@@ -3935,8 +3935,6 @@ TestCase {
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }
-    // Asked for while Search is closed, the chooser has its size at once: the
-    // window comes up with nothing still widening or growing.
     // A click beside the chooser leaves it and what was typed; beside Search
     // itself it still puts Search away.
     function test_filesPickClickBeside() {
@@ -3956,6 +3954,8 @@ TestCase {
         controller.pick=({})
         mouseClick(launcher,4,launcher.height/2)
         compare(controller.closes,closes+1)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
     }
     // A drive pulled out while saving to it is said before Save can write into
     // Home, and the name typed is still there.
@@ -3987,6 +3987,8 @@ TestCase {
         controller.pick=({})
         filesMock.pickFolderLost("STICK")
         verify(!gone.opened)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
     }
     // Choosing every file of a very large folder reads the folder through a
     // few times at most, never once for each file chosen.
@@ -4011,9 +4013,11 @@ TestCase {
         // The folder among them is no file to open.
         compare(pane.pickedFiles.length,count)
         verify(reads>=count && reads<20*count, reads+" reads")
-        filesMock.selectedPath=""
+        filesMock.selectedPaths=Qt.binding(() => filesMock.selectedPath.length ? [filesMock.selectedPath] : [])
         filesMock.entries=held
         controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
     }
     // Saving in one of several formats: the format is chosen from the pill, and
     // the name's ending goes with it unless the person gave it their own.
@@ -4093,7 +4097,11 @@ TestCase {
         verify(!type.visible)
         compare(name.text,"photo.png")
         controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
     }
+    // Asked for while Search is closed, the chooser has its size at once: the
+    // window comes up with nothing still widening or growing.
     function test_filesPickOutOfSight() {
         launcher.fileBrowser=filesMock
         const s=findChild(launcher,"launcher-sheet"), window=launcher.Window.window
