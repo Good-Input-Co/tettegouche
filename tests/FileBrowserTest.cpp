@@ -1394,6 +1394,11 @@ private Q_SLOTS:
         QVERIFY(browser.listingFailed());
         QVERIFY(!browser.canWrite());
         QCOMPARE(browser.error(), QStringLiteral("You don't have permission to open “locked”."));
+        // Refreshed, it still says why, never that the folder is empty.
+        browser.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
+        QTest::qWait(100);
+        QVERIFY(browser.listingFailed());
         browser.navigate(readOnly);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(!browser.listingFailed());
@@ -1402,6 +1407,11 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.listingFailed());
         QCOMPARE(browser.error(), QStringLiteral("“gone” isn't there any more."));
+        browser.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
+        QTest::qWait(100);
+        QVERIFY(browser.listingFailed());
+        QVERIFY(!browser.canWrite());
     }
 
 

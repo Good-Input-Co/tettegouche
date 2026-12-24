@@ -1143,11 +1143,15 @@ public:
     Q_INVOKABLE void refresh() {
         ++m_listingGeneration;
         if(m_lister) {
-            disconnect(m_lister,nullptr,this,nullptr); m_lister->stop();
-            // The last one to list stays until the next has opened: KDE drops
-            // what it was still reading of a folder that nothing holds.
-            if(m_look) m_lister->deleteLater(); else { dropSpent(); m_spent=m_lister; }
+            disconnect(m_lister,nullptr,this,nullptr);
+            // One that listed its folder whole stays until the next has opened,
+            // and goes on reading what is arriving there, which KDE would drop
+            // with it. One that failed or was cut short goes at once: what it
+            // read would be shown as the whole folder.
+            if(m_listed) { dropSpent(); m_spent=m_lister; }
+            else { m_lister->stop(); m_lister->deleteLater(); }
         }
+        m_listed=false;
         if(m_look) { m_look->kill(); m_look=nullptr; }
         m_lister=new KCoreDirLister(this); m_lister->setAutoErrorHandlingEnabled(false); m_lister->setDelayedMimeTypes(true);
         // A search's results arrive while it runs and can be used at once, so
@@ -1160,6 +1164,7 @@ public:
         connect(m_lister,&KCoreDirLister::itemsDeleted,this,[this]{showArrived();});
         connect(m_lister,&KCoreDirLister::refreshItems,this,[this]{showArrived();});
         connect(m_lister,qOverload<>(&KCoreDirLister::completed),this,[this]{
+            m_listed=kindOf(path())==Kind::Folder;
             m_busy=false; m_searching=false; m_showArrived.stop();
             if(kindOf(path())==Kind::Folder) { const QFileInfo info(path()); m_writable=!info.exists() || info.isWritable(); }
             rebuild();
@@ -1169,7 +1174,7 @@ public:
             // and can skip the file after it; asked again, it answers whole.
             if(m_askRecentAgain) { m_askRecentAgain=false; m_lister->updateDirectory(m_lister->url()); }
         });
-        connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job);Q_EMIT changed();});
+        connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_listed=false;m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job);Q_EMIT changed();});
         Q_EMIT selectionChanged();
         Q_EMIT changed();
         // Recent and a search are asked afresh; KDE watches only folders.
@@ -1574,6 +1579,8 @@ private:
     QPointer<KIO::StatJob> m_look;
     QPointer<KCoreDirLister> m_spent;
     void dropSpent() { if(m_spent) m_spent->deleteLater(); m_spent=nullptr; }
+    // The folder shown was listed to its end.
+    bool m_listed=false;
     bool m_writable=false;
     bool m_hidden=false, m_busy=false, m_opening=false, m_remembered=true;
     bool m_selecting=false, m_restoring=false, m_searching=false, m_askRecentAgain=false;
