@@ -39,9 +39,8 @@ Item {
             required property var modelData
             readonly property int row: modelData
             readonly property var info: launcher.applicationCatalog.item(row)
-            // A folder is a tile of its own: a paper folder of its kind,
-            // its name under it. A tap opens
-            // it in place, its applications on lines under its own.
+            // A folder is a tile of its own, its name under it. A tap
+            // opens it in place, its applications on lines under its own.
             readonly property bool isFolder: info.kind === "folder"
             readonly property string folder: isFolder ? launcher.applicationCatalog.folderId(row) : ""
             readonly property bool open: isFolder && launcher.applicationCatalog.isOpen(row)
@@ -144,28 +143,19 @@ Item {
                     source: catalogDelegate.isFolder ? "" : catalogDelegate.info.icon
                 }
 
-                // A paper folder of its kind, drawn in the room an
-                // application's icon has and keeping the margin a themed
-                // icon keeps, so it reads no bigger than the applications
-                // beside it and its tabs start where their tops do. A plain
-                // image, so an icon theme's own folder never stands in.
-                Image {
-                    id: folderFace
+                // Drawn as Shuffle's dock draws its folders, in the room an
+                // application's icon has.
+                AppsFolder {
                     objectName: "apps-folder-tile"
-                    readonly property string kind: catalogDelegate.isFolder
-                        ? (catalogDelegate.info.folderKind || "plain") : ""
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     anchors.topMargin: 10
                     width: applicationGrid.tile.icon
                     height: width
                     visible: catalogDelegate.isFolder
-                    source: kind ? Qt.resolvedUrl("../assets/folders/paper-" + kind + ".svg") : ""
-                    sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
-                    sourceSize.height: Math.ceil(height * Screen.devicePixelRatio)
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                    mipmap: true
+                    icons: catalogDelegate.isFolder ? catalogDelegate.info.folderIcons || [] : []
+                    kind: catalogDelegate.isFolder ? catalogDelegate.info.folderKind || "plain" : "plain"
+                    dockLook: launcher.applicationCatalog.dockLook || null
                 }
 
                 TextInput {

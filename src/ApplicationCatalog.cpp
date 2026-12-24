@@ -71,6 +71,7 @@ const QString ArrivalsKey = QStringLiteral("Browse/arrivals");
 ApplicationCatalog::ApplicationCatalog(QObject *parent)
     : QAbstractListModel(parent)
     , m_entries(readEntries())
+    , m_dockLook(new DockFolderLook(this))
 {
     // Installed, removed or edited while Search runs, Apps follows.
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &ApplicationCatalog::reload);
@@ -104,7 +105,7 @@ ApplicationCatalog::ApplicationCatalog(QObject *parent)
         Folder kept{folder.value(QStringLiteral("id")).toString(),
                     folder.value(QStringLiteral("name")).toString().trimmed(), {},
                     folder.value(QStringLiteral("kind")).toString()};
-        if (!folderKinds().contains(kept.kind)) kept.kind.clear();
+        if (!isFolderKind(kept.kind)) kept.kind.clear();
         for (const QJsonValue &application : folder.value(QStringLiteral("apps")).toArray()) {
             const QString id = application.toString();
             if (!id.isEmpty() && !kept.applications.contains(id)) {
@@ -258,7 +259,7 @@ QVariant ApplicationCatalog::data(const QModelIndex &index, int role) const
         case FolderIdRole:
             return folder->id;
         case FolderKindRole:
-            return folderLook(*folder);
+            return folderKind(*folder);
         case FolderIconsRole: {
             QVector<int> members;
             for (const QString &id : folder->applications) {
@@ -548,12 +549,12 @@ QList<SharedKind> sharedKinds()
 const QString PlainKind = QStringLiteral("plain");
 }
 
-QStringList ApplicationCatalog::folderKinds()
+bool ApplicationCatalog::isFolderKind(const QString &kind)
 {
-    QStringList kinds;
-    for (const SharedKind &kind : sharedKinds()) kinds.append(kind.kind);
-    kinds.append(PlainKind);
-    return kinds;
+    const QList<SharedKind> kinds = sharedKinds();
+    return kind == PlainKind || std::any_of(kinds.cbegin(), kinds.cend(), [&kind](const SharedKind &shared) {
+        return shared.kind == kind;
+    });
 }
 
 int ApplicationCatalog::sharedKind(const QStringList &applicationIds) const
@@ -583,19 +584,11 @@ QString ApplicationCatalog::nameFor(const QStringList &applicationIds) const
     return found >= 0 ? sharedKinds().at(found).name : i18nc("@label an Apps folder with no name", "Folder");
 }
 
-QString ApplicationCatalog::folderLook(const Folder &folder) const
+QString ApplicationCatalog::folderKind(const Folder &folder) const
 {
     if (!folder.kind.isEmpty()) return folder.kind;
     const int found = sharedKind(folder.applications);
     return found >= 0 ? sharedKinds().at(found).kind : PlainKind;
-}
-
-void ApplicationCatalog::setFolderKind(const QString &folderId, const QString &kind)
-{
-    const int at = folderIndex(folderId);
-    if (at < 0 || !folderKinds().contains(kind) || m_folders.at(at).kind == kind) return;
-    m_folders[at].kind = kind;
-    storeFolders();
 }
 
 QString ApplicationCatalog::gather(int row, const QString &applicationId)

@@ -248,10 +248,11 @@ TestCase {
         property var putIn: []
         property int takenOut: -1
         readonly property int folderCount: 0
-        readonly property var folderKinds: ["games", "media", "code", "office", "graphics", "internet",
-                                            "system", "tools", "plain"]
-        property var kindSet: []
-        function setFolderKind(id, kind) { kindSet = [id, kind] }
+        // Shuffle's dock's Folder look, as Search reads it.
+        property QtObject dockLook: QtObject {
+            property string look: "badge"
+            property string mainColor: ""
+        }
         function isFolder(row) { return row >= 0 && row < count && get(row).isFolder === true }
         function folderId(row) { return isFolder(row) ? get(row).folderId : "" }
         function folderName(row) { return isFolder(row) ? get(row).name : "" }
@@ -1156,6 +1157,48 @@ TestCase {
         catalog.clear()
         catalog.openSet = ({})
     }
+    // A folder is drawn as the dock draws its own: a badge of its first four
+    // applications across and then down, or the front of a folder in the
+    // dock's other two looks.
+    function test_folderLooks() {
+        const art = createTemporaryObject(folderArt, launcher)
+        const app = at => Array.from(findChild(art, "apps-folder-badge").children)
+            .filter(child => child.objectName === "apps-folder-app")[at]
+        verify(findChild(art, "apps-folder-badge").visible)
+        verify(!findChild(art, "apps-folder-front").visible)
+        compare(app(0).source, "one")
+        compare(app(1).source, "two")
+        compare(app(3).source, "four")
+        verify(!app(4))
+        verify(app(1).x > app(0).x && app(1).y === app(0).y)
+        verify(app(2).y > app(0).y && app(2).x === app(0).x)
+        art.dockLook = catalog.dockLook
+        catalog.dockLook.look = "pearl"
+        verify(!findChild(art, "apps-folder-badge").visible)
+        verify(findChild(art, "apps-folder-front").visible)
+        verify(findChild(art, "apps-folder-glyph").source.toString().endsWith("/gamepad-2-ink.svg"))
+        verify(art.inkDark)
+        catalog.dockLook.look = "color"
+        catalog.dockLook.mainColor = "#203040"
+        compare(art.front, "#203040")
+        compare(art.page, art.accent)
+        verify(!art.inkDark)
+        verify(findChild(art, "apps-folder-glyph").source.toString().endsWith("/gamepad-2.svg"))
+        art.kind = "plain"
+        verify(!findChild(art, "apps-folder-glyph").visible)
+        catalog.dockLook.look = "badge"
+        catalog.dockLook.mainColor = ""
+        verify(findChild(art, "apps-folder-badge").visible)
+    }
+    Component {
+        id: folderArt
+        App.AppsFolder {
+            width: 48
+            height: 48
+            icons: ["one", "two", "three", "four", "five"]
+            kind: "games"
+        }
+    }
     function test_folders() {
         controller.opened()
         controller.catalogActivated = -1
@@ -1194,21 +1237,7 @@ TestCase {
         const folderSheet = findChild(launcher, "apps-folder-sheet")
         mouseClick(header(), header().width / 2, header().height / 2, Qt.RightButton)
         tryCompare(folderSheet, "opened", true)
-        // Its looks, a paper folder for each kind, the one in use on a
-        // plate; a tap or Right draws it in another, and the sheet stays.
-        const looks = findChild(launcher, "apps-folder-looks")
-        verify(looks.visible)
-        compare(findChild(header(), "apps-folder-tile").source.toString().indexOf("paper-plain.svg") > 0, true)
-        compare(folderSheet.kind, "plain")
-        // A Repeater's looks are the row's children, not its objects'.
-        const office = Array.from(looks.children).find(look => look.objectName === "apps-folder-look-office")
-        compare(Array.from(looks.children).filter(look => look.objectName.startsWith("apps-folder-look-")).length, 9)
-        mouseClick(office, office.width / 2, office.height / 2)
-        compare(JSON.stringify(catalog.kindSet), JSON.stringify(["f1", "office"]))
-        compare(folderSheet.kind, "office")
-        verify(folderSheet.opened)
-        keyClick(Qt.Key_Right)
-        compare(JSON.stringify(catalog.kindSet), JSON.stringify(["f1", "graphics"]))
+        verify(!findChild(launcher, "apps-folder-looks"))
         const rename = findChild(launcher, "apps-folder-sheet-rename")
         mouseClick(rename, rename.width / 2, rename.height / 2)
         tryCompare(launcher, "renamingFolder", "f1")

@@ -81,13 +81,13 @@ private Q_SLOTS:
     {
         const QString applications = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/applications/");
         write(applications + QStringLiteral("alpha.desktop"),
-              "[Desktop Entry]\nType=Application\nName=Alpha\nExec=true\n"
+              "[Desktop Entry]\nType=Application\nName=Alpha\nIcon=alpha\nExec=true\n"
               "Actions=new-window;quiet;private-window;\n\n"
               "[Desktop Action new-window]\nName=New Window\nExec=true\n\n"
               "[Desktop Action quiet]\nName=Quiet\nExec=true\nNoDisplay=true\n\n"
               "[Desktop Action private-window]\nName=New Private Window\nIcon=view-private\nExec=true\n");
         write(applications + QStringLiteral("beta.desktop"),
-              "[Desktop Entry]\nType=Application\nName=Beta\nExec=true\n");
+              "[Desktop Entry]\nType=Application\nName=Beta\nIcon=beta\nExec=true\n");
         // KDE's menu editor, kept out of Apps as the real one is not.
         write(applications + QStringLiteral("org.kde.kmenuedit.desktop"),
               "[Desktop Entry]\nType=Application\nName=Menu Editor\nExec=true\nNoDisplay=true\n");
@@ -298,36 +298,83 @@ private Q_SLOTS:
         QCOMPARE(catalog.folderCount(), 0);
     }
 
-    // A folder is drawn as a paper folder of the kind its applications
-    // share, plain when they share none; a look chosen for it stays, for the
-    // next catalog too, and only the looks there are can be chosen.
-    void drawsAFolderInTheLookChosen()
+    // A folder is of the kind its applications share, plain when they share
+    // none; one kept with a kind of its own keeps it, and only a known one.
+    void saysAFoldersKind()
+    {
+        const QString alpha = QStringLiteral("alpha.desktop");
+        const QString beta = QStringLiteral("beta.desktop");
+        const QString foldersKey = QStringLiteral("Browse/folders");
+        const auto kind = [](const ApplicationCatalog &of, const QString &id) {
+            return of.item(of.folderRow(id)).value(QStringLiteral("folderKind")).toString();
+        };
+        const auto keep = [&](const QString &as) {
+            QSettings().setValue(foldersKey, QStringLiteral(
+                R"([{"id":"kept","name":"Kept","apps":["%1","%2"],"kind":"%3"}])").arg(alpha, beta, as));
+        };
+        ApplicationCatalog catalog;
+        const QString folder = catalog.makeFolder({alpha, beta});
+        QCOMPARE(kind(catalog, folder), QStringLiteral("plain"));
+        QVERIFY(catalog.data(catalog.index(rowOf(catalog, QStringLiteral("zulu.desktop"))),
+                             ApplicationCatalog::FolderKindRole).toString().isEmpty());
+
+        keep(QStringLiteral("office"));
+        QCOMPARE(kind(ApplicationCatalog(), QStringLiteral("kept")), QStringLiteral("office"));
+        keep(QStringLiteral("nothing"));
+        ApplicationCatalog last;
+        QCOMPARE(kind(last, QStringLiteral("kept")), QStringLiteral("plain"));
+        QCOMPARE(last.folderName(last.folderRow(QStringLiteral("kept"))), QStringLiteral("Kept"));
+        last.removeFolder(QStringLiteral("kept"));
+        QCOMPARE(last.folderCount(), 0);
+    }
+
+    // A folder's icons are its first applications in the order the open
+    // folder has them, whichever that is and however they were put in.
+    void ordersAFoldersIconsAsItOpens()
     {
         const QString alpha = QStringLiteral("alpha.desktop");
         const QString beta = QStringLiteral("beta.desktop");
         ApplicationCatalog catalog;
-        QCOMPARE(catalog.folderKinds(),
-                 (QStringList{QStringLiteral("games"), QStringLiteral("media"), QStringLiteral("code"),
-                              QStringLiteral("office"), QStringLiteral("graphics"), QStringLiteral("internet"),
-                              QStringLiteral("system"), QStringLiteral("tools"), QStringLiteral("plain")}));
-        const QString folder = catalog.makeFolder({alpha, beta});
-        const auto look = [](const ApplicationCatalog &of, const QString &id) {
-            return of.data(of.index(of.folderRow(id)), ApplicationCatalog::FolderKindRole).toString();
+        const QHash<QString, QString> icons{
+            {alpha, catalog.applicationIcon(rowOf(catalog, alpha))},
+            {beta, catalog.applicationIcon(rowOf(catalog, beta))}};
+        QVERIFY(icons.value(alpha) != icons.value(beta));
+        const auto matches = [&] {
+            QStringList opened;
+            for (int row = 0; row < catalog.rowCount(); ++row) {
+                if (catalog.kind(row) == QLatin1String("member")) opened.append(icons.value(catalog.applicationId(row)));
+            }
+            const QStringList drawn = catalog.data(catalog.index(catalog.folderRow(catalog.folderList().first()
+                .toMap().value(QStringLiteral("id")).toString())), ApplicationCatalog::FolderIconsRole).toStringList();
+            return opened.size() == 2 && drawn == opened ? drawn : QStringList();
         };
-        QCOMPARE(look(catalog, folder), QStringLiteral("plain"));
-        QCOMPARE(catalog.item(catalog.folderRow(folder)).value(QStringLiteral("folderKind")).toString(),
-                 QStringLiteral("plain"));
-        catalog.setFolderKind(folder, QStringLiteral("office"));
-        QCOMPARE(look(catalog, folder), QStringLiteral("office"));
-        catalog.setFolderKind(folder, QStringLiteral("nothing"));
-        QCOMPARE(look(catalog, folder), QStringLiteral("office"));
-        QVERIFY(catalog.data(catalog.index(rowOf(catalog, QStringLiteral("zulu.desktop"))),
-                             ApplicationCatalog::FolderKindRole).toString().isEmpty());
+        const QString folder = catalog.makeFolder({beta, alpha});
+        QCOMPARE(matches(), (QStringList{icons.value(alpha), icons.value(beta)}));
+        catalog.setUseReader([&] { return QHash<QString, ApplicationUse>{{beta, {5, QDateTime::currentDateTime()}}}; });
+        catalog.setSortOrder(ApplicationCatalog::MostUsed);
+        QCOMPARE(matches(), (QStringList{icons.value(beta), icons.value(alpha)}));
+        catalog.setSortOrder(ApplicationCatalog::NameAscending);
+        catalog.removeFolder(folder);
+    }
 
-        ApplicationCatalog next;
-        QCOMPARE(look(next, folder), QStringLiteral("office"));
-        next.removeFolder(folder);
-        QCOMPARE(next.folderCount(), 0);
+    // Apps draws its folders in the dock's look, a badge where there is no
+    // dock, and follows a change of it.
+    void followsTheDocksFolderLook()
+    {
+        const QString config = QString::fromLocal8Bit(qgetenv("XDG_CONFIG_HOME"));
+        ApplicationCatalog catalog;
+        const DockFolderLook *look = catalog.dockLook();
+        QCOMPARE(look->look(), QStringLiteral("badge"));
+        QCOMPARE(look->mainColor(), QString());
+        write(config + QStringLiteral("/shuffledockrc"), "[Pins]\nfolderLook=color\n");
+        write(config + QStringLiteral("/shufflelookrc"), "[Look]\nMain=#9982bd\n");
+        QTRY_COMPARE(look->look(), QStringLiteral("color"));
+        QTRY_COMPARE(look->mainColor(), QStringLiteral("#9982bd"));
+        write(config + QStringLiteral("/shuffledockrc"), "[Pins]\nfolderLook=velvet\n");
+        QTRY_COMPARE(look->look(), QStringLiteral("badge"));
+        QVERIFY(QFile::remove(config + QStringLiteral("/shufflelookrc")));
+        QTRY_COMPARE(look->mainColor(), QString());
+        QVERIFY(QFile::remove(config + QStringLiteral("/shuffledockrc")));
     }
 
     // Each order, over the same applications, divided its own way: by when
@@ -545,7 +592,7 @@ private Q_SLOTS:
         QCOMPARE(catalog.data(catalog.index(rowOf(catalog, beta)), ApplicationCatalog::SourceRole).toString(),
                  QString());
 
-        write(path, "[Desktop Entry]\nType=Application\nName=Beta\nExec=true\n");
+        write(path, "[Desktop Entry]\nType=Application\nName=Beta\nIcon=beta\nExec=true\n");
         QTRY_VERIFY_WITH_TIMEOUT(rowOf(catalog, copy) >= 0, 15000);
         const auto source = [&catalog](const QString &id) {
             return catalog.data(catalog.index(rowOf(catalog, id)), ApplicationCatalog::SourceRole).toString();
