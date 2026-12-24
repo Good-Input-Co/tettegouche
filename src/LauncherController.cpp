@@ -868,11 +868,15 @@ void LauncherController::pickFiles(const QVariantMap &request)
             // The folder the application names, once it is known to be there.
             // One that is gone, or on a drive that has stopped answering,
             // leaves the folder shown, and whoever has moved on stays there.
-            auto *look = KIO::stat(QUrl::fromLocalFile(folder), KIO::StatJob::SourceSide, KIO::StatBasic, KIO::HideProgressInfo);
+            // A link to a folder is followed, as Downloads kept on another disk is.
+            auto *look = KIO::stat(QUrl::fromLocalFile(folder), KIO::StatJob::SourceSide,
+                                   KIO::StatBasic | KIO::StatResolveSymlink, KIO::HideProgressInfo);
             look->setUiDelegate(nullptr);
+            m_pickLook = look;
             connect(look, &KJob::result, this, [this, look, handle, folder, standing] {
                 if (look->error() || !look->statResult().isDir()) return;
-                if (m_pick.value(QStringLiteral("handle")).toString() == handle && m_fileBrowser->path() == standing)
+                if (m_pick.value(QStringLiteral("handle")).toString() == handle && m_fileBrowser->path() == standing
+                    && m_fileBrowser->selectedPaths().isEmpty())
                     m_fileBrowser->navigate(folder);
             });
         }
@@ -923,9 +927,17 @@ QRectF LauncherController::pickParent() const
     return m_pickParent.translated(-here.topLeft());
 }
 
+// A folder that never answers would keep one of KDE's few file workers, and
+// a handful of those leave no folder able to list.
+void LauncherController::stopPickLook()
+{
+    if (m_pickLook) m_pickLook->kill();
+}
+
 void LauncherController::withdrawPick(const QString &handle)
 {
     if (m_pick.value(QStringLiteral("handle")).toString() != handle) return;
+    stopPickLook();
     m_pick.clear();
     if (m_fileBrowser) m_fileBrowser->setPicking(false);
     Q_EMIT pickChanged();
@@ -971,6 +983,7 @@ bool LauncherController::pickTaken(const QString &path) const
 void LauncherController::endPick(uint response, const QStringList &paths, int filter)
 {
     const QString handle = m_pick.value(QStringLiteral("handle")).toString();
+    stopPickLook();
     m_pick.clear();
     if (m_fileBrowser) m_fileBrowser->setPicking(false);
     Q_EMIT pickChanged();

@@ -3047,6 +3047,7 @@ TestCase {
         property bool listingFailed: false
         readonly property bool canWrite: inFolder && !listingFailed && !readOnly
         property bool readOnly: false
+        function folderHere(path) { return entries.some(e => e.path === path && e.directory) }
         readonly property string homePath: "/home/test"
         property string folder: placeKind === "recent" ? "" : "/home/test"
         property string searchText: ""
@@ -3837,6 +3838,17 @@ TestCase {
         filesMock.selectedPath="/home/test/Projects"
         mouseClick(accept,accept.width/2,accept.height/2)
         compare(controller.picks[5][0],["/home/test/Projects"])
+        // Several files being saved are held to the same: not where none can go.
+        filesMock.selectedPath=""
+        filesMock.readOnly=true
+        controller.pick={handle:"/request/8",kind:"saveFiles",heading:"Choose where to save",app:"",multiple:false,directory:true,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:["a.txt","b.txt"]}
+        mouseClick(accept,accept.width/2,accept.height/2)
+        tryCompare(refused,"opened",true)
+        compare(controller.picks.length,6)
+        refused.reject()
+        tryCompare(refused,"opened",false)
+        filesMock.readOnly=false
 
         // An application's own long words leave Cancel and Open in view.
         filesMock.selectedPath=""

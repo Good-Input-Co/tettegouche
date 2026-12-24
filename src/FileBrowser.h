@@ -146,7 +146,7 @@ public:
         m_placesWidth = std::clamp(settings.value(QStringLiteral("Files/placesWidth"), 0).toInt(), 0, 240);
         connect(this, &FileBrowser::trashChanged, this, &FileBrowser::rebuildPlaces);
     }
-    ~FileBrowser() override { *m_alive=false; save(); }
+    ~FileBrowser() override { *m_alive=false; if(m_look) m_look->kill(); save(); }
     void setThumbnailSource(ThumbnailSource source) { m_thumbnailSource=std::move(source); rebuild(); }
     void setDetailReader(DetailReader reader) { m_detailReader=std::move(reader); }
     // A Files window of its own keeps its tabs to itself: only the Files in
@@ -702,12 +702,15 @@ public:
     bool listingFailed() const { return m_listingFailed; }
     // New folders and pastes are offered only where they can land.
     bool canWrite() const {
-        if (kindOf(path()) != Kind::Folder || m_listingFailed) return false;
-        // Until the folder has answered, it isn't asked here: one on a drive
-        // that has stopped answering would hold the whole window still.
-        if (m_busy) return false;
-        const QFileInfo info(path());
-        return !info.exists() || info.isWritable();
+        // As it was when the folder last answered: asked again here, one on a
+        // drive that has stopped answering would hold the whole window still.
+        return kindOf(path()) == Kind::Folder && !m_listingFailed && m_writable;
+    }
+    // Whether this is a folder in the place shown, hidden or left out by what
+    // is typed as well.
+    Q_INVOKABLE bool folderHere(const QString &p) const {
+        const auto item = m_lister && !m_busy ? listedItem(p) : KFileItem();
+        return !item.isNull() && item.isDir();
     }
     QString homePath() const { return QDir::homePath(); }
     bool busy() const { return m_busy; }
@@ -1139,33 +1142,38 @@ public:
     }
     Q_INVOKABLE void refresh() {
         ++m_listingGeneration;
+        if(m_look) m_look->kill();
         if(m_lister){disconnect(m_lister,nullptr,this,nullptr); m_lister->stop(); m_lister->deleteLater();}
         m_lister=new KCoreDirLister(this); m_lister->setAutoErrorHandlingEnabled(false); m_lister->setDelayedMimeTypes(true);
-        // KDE starts watching a folder by asking it here and waiting. So it is
-        // watched from its first answer on: until then, one on a drive that has
-        // stopped answering would hold the whole window still.
-        m_lister->setAutoUpdate(false);
         // A search's results arrive while it runs and can be used at once, so
         // it is searching rather than busy.
         const auto kind=kindOf(path());
-        m_lister->setShowHiddenFiles(m_hidden); m_entries.clear(); m_error.clear(); m_listingFailed=false;
+        m_lister->setShowHiddenFiles(m_hidden); m_entries.clear(); m_error.clear(); m_listingFailed=false; m_writable=false;
         m_busy=kind!=Kind::Search; m_searching=kind==Kind::Search; m_askRecentAgain=kind==Kind::Recent;
         m_showArrived.stop();
         connect(m_lister,&KCoreDirLister::itemsAdded,this,[this]{showArrived();});
         connect(m_lister,&KCoreDirLister::itemsDeleted,this,[this]{showArrived();});
         connect(m_lister,&KCoreDirLister::refreshItems,this,[this]{showArrived();});
         connect(m_lister,qOverload<>(&KCoreDirLister::completed),this,[this]{
-            m_lister->setAutoUpdate(true);
-            m_busy=false; m_searching=false; m_showArrived.stop(); rebuild();
+            m_busy=false; m_searching=false; m_showArrived.stop();
+            if(kindOf(path())==Kind::Folder) { const QFileInfo info(path()); m_writable=!info.exists() || info.isWritable(); }
+            rebuild();
             // KDE's Recent drops a file that no longer exists while it answers,
             // and can skip the file after it; asked again, it answers whole.
             if(m_askRecentAgain) { m_askRecentAgain=false; m_lister->updateDirectory(m_lister->url()); }
         });
         connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job);Q_EMIT changed();});
-        // Recent and a search are asked afresh; KDE watches only folders.
-        // Said only now it is busy, so nothing asks the new folder first.
         Q_EMIT selectionChanged();
-        Q_EMIT changed(); m_lister->openUrl(listingUrl(), kind==Kind::Folder ? KCoreDirLister::NoFlags : KCoreDirLister::Reload);
+        Q_EMIT changed();
+        // Recent and a search are asked afresh; KDE watches only folders.
+        if(kind!=Kind::Folder) { m_lister->openUrl(listingUrl(),KCoreDirLister::Reload); return; }
+        // KDE asks a folder here, and waits, before it lists or watches it. So
+        // the folder is first asked elsewhere: one on a drive that has stopped
+        // answering stays loading, and everything else goes on.
+        m_look=KIO::stat(listingUrl(),KIO::StatJob::SourceSide,KIO::StatBasic|KIO::StatResolveSymlink,KIO::HideProgressInfo);
+        m_look->setUiDelegate(nullptr);
+        // Gone or closed to this person, the listing says so itself.
+        connect(m_look,&KJob::result,m_lister,[this]{ m_lister->openUrl(listingUrl()); });
     }
 Q_SIGNALS:
     void changed();
@@ -1555,6 +1563,9 @@ private:
     quint64 m_listingGeneration=0;
     QList<Tab> m_tabs;
     int m_current=0, m_sort=0;
+    // The folder being asked whether it answers.
+    QPointer<KIO::StatJob> m_look;
+    bool m_writable=false;
     bool m_hidden=false, m_busy=false, m_opening=false, m_remembered=true;
     bool m_selecting=false, m_restoring=false, m_searching=false, m_askRecentAgain=false;
     ThumbnailSource m_thumbnailSource;

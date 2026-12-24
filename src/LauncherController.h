@@ -11,6 +11,7 @@
 #include "ScreenShareProvider.h"
 #include "WorkspaceContext.h"
 
+#include <KJob>
 #include <QByteArray>
 #include <QDateTime>
 #include <QList>
@@ -371,6 +372,8 @@ private:
     void endPick(uint response, const QStringList &paths = {}, int filter = -1);
     QVariantMap m_pick;
     QRectF m_pickParent;
+    QPointer<KJob> m_pickLook;
+    void stopPickLook();
     bool m_openedToType = false;
     QString m_typedAhead;
     QString m_showingMode;

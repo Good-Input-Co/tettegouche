@@ -1371,6 +1371,11 @@ private Q_SLOTS:
         disconnect(watching);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.canWrite());
+        // A folder is known by its path though what is typed leaves it out.
+        browser.setFilter(QStringLiteral("nothing like it"));
+        QVERIFY(browser.folderHere(dir.filePath(QStringLiteral("open"))));
+        QVERIFY(!browser.folderHere(dir.filePath(QStringLiteral("not here"))));
+        browser.setFilter({});
         browser.navigate(locked);
         QTRY_VERIFY_WITH_TIMEOUT(!browser.busy(),5000);
         QVERIFY(browser.listingFailed());
