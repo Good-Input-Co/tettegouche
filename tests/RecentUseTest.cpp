@@ -290,6 +290,30 @@ private Q_SLOTS:
         QCOMPARE(asked.size(), before + 1);
     }
 
+    // A drive put in place after Search last opened is known as one by the
+    // time a window changes or a file is opened, not at the next opening.
+    void learnsOfADriveBetweenOpenings()
+    {
+        const QString drive = home(QStringLiteral("Later"));
+        write(drive + QStringLiteral("/plan.txt"), "plan");
+        QByteArray list;
+        RecentUse recent;
+        recent.setPlaces([&list] { return DistantPlaces(list); });
+        QStringList asked;
+        recent.setAsker([&](RecentUse *, const QString &path, const RecentUse::Answered &) { asked.append(path); });
+        recent.setReader([drive] { return QList<RecentUse::Used>{{drive + QStringLiteral("/plan.txt"), 10}}; });
+        recent.refresh();
+        QCOMPARE(names(recent), QStringList{QStringLiteral("plan.txt")});
+        QVERIFY(asked.isEmpty());
+
+        list = "30 22 0:40 / " + QFile::encodeName(drive) + " rw - nfs4 host:/x rw\n";
+        QVERIFY(recent.open(0));
+        QCOMPARE(asked, QStringList{drive + QStringLiteral("/plan.txt")});
+        recent.refilter();
+        QCOMPARE(recent.count(), 0);
+        QCOMPARE(asked.size(), 1);
+    }
+
     // Drives gone silent never take up all that KDE asks at once.
     void asksFewDrivesAtOnce()
     {

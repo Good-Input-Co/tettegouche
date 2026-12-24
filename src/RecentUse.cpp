@@ -112,7 +112,6 @@ void RecentUse::setOffered(bool applications, bool files)
 void RecentUse::refresh()
 {
     m_record = m_reader ? m_reader() : QList<Used>{};
-    m_distant = m_places();
     // Asked afresh, and shown as last answered until then, so nothing moves
     // under a finger. A place that has yet to answer is asked nothing more
     // until it does, and none of its files are shown.
@@ -132,6 +131,9 @@ void RecentUse::refilter()
 
 void RecentUse::rebuild()
 {
+    // Afresh each time: a drive can be put in place while Search is closed,
+    // and a window changing asks for this too.
+    m_distant = m_places();
     QVector<Item> applications;
     QVector<Item> files;
     if (!m_withheld) {
@@ -318,6 +320,7 @@ bool RecentUse::open(int row)
     }
     // Gone since the record was read: nothing opens. On a drive that may not
     // answer, that is known only once it has.
+    m_distant = m_places();
     const QString place = m_distant.placeOf(item.path);
     if (!place.isEmpty()) {
         m_toOpen.insert(place, {item, QDeadlineTimer(OpenWait)});
