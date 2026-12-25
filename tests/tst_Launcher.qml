@@ -3752,6 +3752,27 @@ TestCase {
         controller.pick=Object.assign({},controller.pick,{filter:1})
         wait(0); type("plan"); compare(name().text,"plan.md"); compare(search.text,""); done()
     }
+    function test_aTypedEndingCountsOnce() {
+        launcher.fileBrowser=filesMock
+        controller.picks=[]; controller.takenPaths=[]
+        let asked=0
+        const typed=(name,keys) => {
+            controller.pick={handle:"/ending/"+(++asked),kind:"save",heading:"Save",app:"KWrite",multiple:false,directory:false,
+                filters:[],filter:-1,name:name,folder:"",accept:"",files:[]}
+            controller.opened(); controller.drawerRequested("files")
+            for (const c of keys) keyClick(c)
+            const text=findChild(launcher,"files-pick-save-name").text
+            controller.pick=({}); wait(0)
+            return text
+        }
+        compare(typed("note.txt","note two.txt"),"note two.txt")
+        compare(typed("note.txt","NOTE.TXT"),"NOTE.TXT")
+        compare(typed("note.txt","note two"),"note two.txt")
+        compare(typed("note.txt","note.md"),"note.md.txt")
+        compare(typed("a.tar.gz","b.tar.gz"),"b.tar.gz")
+        compare(typed("note.txt","a.txt.b"),"a.txt.b")
+        compare(typed("note",".txt"),".txt")
+    }
     function test_filesPick() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""

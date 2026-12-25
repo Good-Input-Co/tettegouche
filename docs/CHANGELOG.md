@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Saving a file, an ending typed along with the name counts once: "note.txt"
+  is no longer saved as "note.txt.txt".
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
 - Choosing a file with two displays opens over the application that asked, not

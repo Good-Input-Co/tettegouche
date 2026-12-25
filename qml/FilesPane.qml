@@ -94,7 +94,17 @@ Item {
     function startName(name) {
         saveName.text = name || ""
         const dot = saveName.text.lastIndexOf(".")
+        pane.keptEnding = dot > 0 ? saveName.text.slice(dot) : ""
         saveName.select(0, dot > 0 ? dot : saveName.text.length)
+    }
+    // Typed in front of the ending that was kept, the same ending counts once.
+    property string keptEnding: ""
+    function oneEnding() {
+        const ending = pane.keptEnding, at = saveName.text.length - ending.length
+        if (ending === "" || saveName.cursorPosition !== at || saveName.text.slice(at) !== ending
+            || saveName.text.slice(at - ending.length, at).toLowerCase() !== ending.toLowerCase()) return
+        saveName.remove(at, saveName.text.length)
+        pane.keptEnding = ""
     }
     onPickChanged: {
         const p = pane.pick
@@ -2259,6 +2269,7 @@ Item {
                         selectByMouse: true
                         // No file's name holds one, so it is never typed.
                         validator: RegularExpressionValidator { regularExpression: /[^\/]*/ }
+                        onTextEdited: pane.oneEnding()
                         Accessible.role: Accessible.EditableText
                         Accessible.name: words.i18n("Name")
                         Keys.onReturnPressed: pane.acceptPick()
