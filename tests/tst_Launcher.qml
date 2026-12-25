@@ -5270,6 +5270,7 @@ TestCase {
             tryCompare(sheet, "opened", false)
         }
         // The questions before something is deleted or run hold the same way.
+        const deletes = filesMock.deletes
         for (const name of ["delete-confirm", "trash-confirm", "run-confirm", "empty-trash-confirm"]) {
             const confirm = findChild(launcher, name)
             let accepted = 0
@@ -5288,6 +5289,7 @@ TestCase {
             confirm.accepted.disconnect(count)
             tryCompare(confirm, "opened", false)
         }
+        filesMock.deletes = deletes
         filesMock.selectedPath = ""
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
