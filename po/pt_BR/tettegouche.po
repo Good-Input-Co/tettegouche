@@ -1947,3 +1947,19 @@ msgid "Move or copy 1 to “%2”"
 msgid_plural "Move or copy %1 to “%2”"
 msgstr[0] "Mover ou copiar 1 para “%2”"
 msgstr[1] "Mover ou copiar %1 para “%2”"
+
+#: src/FileUndo.h
+msgid "“%1” is in use again, so the one it replaced stays in Trash."
+msgstr "“%1” está em uso de novo, então o item substituído fica na lixeira."
+
+#: qml/FilesPane.qml
+msgid "Replace moves the one there to Trash."
+msgstr "Substituir move o que está lá para a lixeira."
+
+#: qml/FilesPane.qml
+msgid "The one there can't go to Trash, so replacing it deletes it for good. %1"
+msgstr "O que está lá não pode ir para a lixeira, então substituí-lo o apaga de vez. %1"
+
+#: qml/FilesPane.qml
+msgid "Replace for good"
+msgstr "Substituir de vez"

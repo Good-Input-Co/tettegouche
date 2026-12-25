@@ -34,8 +34,9 @@ struct FileUndoCommand {
     struct Step {
         // Renamed stands for a whole file or folder that changed its address;
         // Carried for one file whose contents were written; Folder for a
-        // folder made on the way.
-        enum What { Carried, Renamed, Link, Folder };
+        // folder made on the way; Replaced for a file that went to Trash to
+        // make room for the one after it.
+        enum What { Carried, Renamed, Link, Folder, Replaced };
         What what = Carried;
         QUrl from, to;
         QString target;
@@ -65,7 +66,7 @@ public:
         const bool back = command.kind == Command::Move || command.kind == Command::Rename;
         if (back) for (const auto folder : std::as_const(folders)) m_turns.append({Turn::MakeFolder, folder});
         for (auto step = others.crbegin(); step != others.crend(); ++step)
-            m_turns.append({command.kind == Command::Trash ? Turn::Restore : back ? Turn::Return : Turn::Remove, *step});
+            m_turns.append({command.kind == Command::Trash || command.steps[*step].what == Step::Replaced ? Turn::Restore : back ? Turn::Return : Turn::Remove, *step});
         for (auto folder = folders.crbegin(); folder != folders.crend(); ++folder) m_turns.append({Turn::RemoveFolder, *folder});
         setTotalAmount(KJob::Files, m_turns.size());
     }
@@ -240,6 +241,10 @@ private:
                 || (deleted.isValid() && step.modified.isValid() && std::abs(deleted.secsTo(step.modified)) > 60);
             if (error || other) { Q_EMIT leftTrash(step.to); keep(i18n("“%1” is no longer in Trash.", nameOf(step.from))); return; }
             run(KIO::restoreFromTrash({step.to}, KIO::HideProgressInfo), [this, step](KIO::Job *job) {
+                if (job->error() == KIO::ERR_FILE_ALREADY_EXIST && step.what == Step::Replaced) {
+                    keep(i18n("“%1” is in use again, so the one it replaced stays in Trash.", nameOf(step.from)), true);
+                    return;
+                }
                 if (job->error()) { failed(step, job); return; }
                 Q_EMIT leftTrash(step.to);
                 done();
@@ -340,6 +345,10 @@ public:
     }
     // A folder of this job goes into one already there.
     void merging(KJob *job) { if (const auto command = m_followed.value(job)) command->merged = true; }
+    // A file this job replaces has gone to Trash.
+    void replaced(KJob *job, const QUrl &from, const QUrl &inTrash) {
+        if (const auto command = m_followed.value(job)) command->steps.append({Command::Step::Replaced, from, inTrash, {}, QDateTime::currentDateTimeUtc()});
+    }
     // Takes back the last thing done. The job is started by the caller's event loop.
     FileUndoJob *undo() {
         if (!available()) return nullptr;
@@ -366,7 +375,7 @@ public:
     // Restored or deleted in Trash another way: nothing is left to take back.
     void forgetTrash(const std::function<bool(const QUrl &)> &gone) {
         for (auto &command : m_commands)
-            if (command.kind == Command::Trash) command.steps.removeIf([&gone](const Command::Step &step) { return gone(step.to); });
+            command.steps.removeIf([&gone](const Command::Step &step) { return step.to.scheme() == QLatin1String("trash") && gone(step.to); });
         if (m_commands.removeIf([](const Command &command) { return command.steps.isEmpty(); })) Q_EMIT changed();
     }
     void clear() { m_commands.clear(); Q_EMIT changed(); }

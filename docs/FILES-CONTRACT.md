@@ -208,7 +208,9 @@ in [INPUT.md](INPUT.md).
 - No job receives an overwrite flag. A name already taken asks you, one
   question at a time: Replace, Skip, Keep both under KDE's suggested name, or
   Stop, with a choice for the rest; a folder merges instead of being replaced.
-  Nothing is replaced without Replace. In a copy or move of several, a file
+  Nothing is replaced without Replace, and a replaced file is moved to Trash
+  before the job goes on. Where Trash refuses it, the question comes back with
+  the reason, and only Replace for good deletes it. In a copy or move of several, a file
   that cannot be read is skipped and the rest go on; the job ends saying what
   was left behind, to Files and to Ambient. Any other error, or an unreadable
   file alone, stops the job with its message; items already done stay, and
@@ -220,11 +222,12 @@ in [INPUT.md](INPUT.md).
   process with no widgets cannot show.
 - Undo receives no overwrite either, and asks nothing: what cannot go back
   stays and is named. It removes a copy only while the copy is as the job left
-  it, by its time and kind, and a folder only when empty. What Replace replaced
-  is not brought back. What stayed is offered once more, then let go. Emptying
+  it, by its time and kind, and a folder only when empty. A
+  file that Replace moved to Trash comes back once the new one is gone. What
+  stayed is offered once more, then let go. Emptying
   Trash takes its records away.
-- Permanent deletion happens only in Trash or by Undo of a copy or an empty new
-  file, as above; in Trash only after a confirmation:
+- Permanent deletion happens only in Trash, by Replace for good, or by Undo of a
+  copy or an empty new file, as above; in Trash only after a confirmation:
   Empty Trash, from the folder's menu, giving the count and size, which also
   forgets the restore records; or Delete for good on items chosen in the Trash
   place. Restore there puts the chosen items back where they came from through

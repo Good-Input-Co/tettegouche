@@ -925,6 +925,15 @@ Item {
                 text: words.i18n("Merge puts what arrives into the folder that is there. A file already in it asks again.")
                 color: tone.secondaryText; font.pixelSize: 14; wrapMode: Text.Wrap
             }
+            Text {
+                objectName: "name-taken-trash"
+                Layout.fillWidth: true
+                visible: !!nameTakenSheet.question.canReplace && !nameTakenSheet.question.isFolder
+                textFormat: Text.PlainText
+                text: nameTakenSheet.question.noTrash ? words.i18n("The one there can't go to Trash, so replacing it deletes it for good. %1", nameTakenSheet.question.noTrash)
+                    : words.i18n("Replace moves the one there to Trash.")
+                color: nameTakenSheet.question.noTrash ? tone.errorText : tone.secondaryText; font.pixelSize: 14; wrapMode: Text.Wrap
+            }
             GridLayout {
                 visible: !nameTakenSheet.question.isFolder
                 columns: 2; columnSpacing: 16; rowSpacing: 6
@@ -945,7 +954,7 @@ Item {
                 PillAction { objectName: "name-taken-stop"; text: words.i18n("Stop"); onClicked: nameTakenSheet.reply("stop") }
                 PillAction { objectName: "name-taken-skip"; text: words.i18n("Skip"); visible: !!nameTakenSheet.question.canSkip; onClicked: nameTakenSheet.reply("skip") }
                 PillAction { objectName: "name-taken-keep"; text: words.i18n("Keep both"); visible: !!nameTakenSheet.question.canKeepBoth; onClicked: nameTakenSheet.reply("keep") }
-                PillAction { objectName: "name-taken-replace"; text: nameTakenSheet.question.isFolder ? words.i18n("Merge") : words.i18n("Replace"); visible: !!nameTakenSheet.question.canReplace; onClicked: nameTakenSheet.reply("replace") }
+                PillAction { objectName: "name-taken-replace"; text: nameTakenSheet.question.isFolder ? words.i18n("Merge") : nameTakenSheet.question.noTrash ? words.i18n("Replace for good") : words.i18n("Replace"); visible: !!nameTakenSheet.question.canReplace; onClicked: nameTakenSheet.reply("replace") }
             }
         }
     }

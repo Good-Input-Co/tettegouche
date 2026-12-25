@@ -109,6 +109,9 @@ private Q_SLOTS:
     void initTestCase() {
         QVERIFY(m_cache.isValid());
         qputenv("XDG_CACHE_HOME", m_cache.path().toUtf8());
+        // A replaced file goes to Trash: never the person's own. A script
+        // that made a data folder for the test keeps it.
+        if(!qgetenv("XDG_DATA_HOME").contains("tette"))qputenv("XDG_DATA_HOME", m_cache.filePath(QStringLiteral("data")).toUtf8());
     }
     // Inside the home folder the path starts at Home; elsewhere at the root.
     void crumbsStartAtHome() {
@@ -1831,6 +1834,64 @@ private Q_SLOTS:
         browser.dropFiles({at("Trip")},at("dst"),move); settle();
         QTRY_VERIFY(browser.isPlace(at("dst/Trip"))); QVERIFY(!browser.isPlace(at("Trip")));
         undo(); QTRY_VERIFY(browser.isPlace(at("Trip")));
+        FileUndo::shared()->clear();
+    }
+    // A file replaced goes to Trash first, for the rest too, and Undo brings it
+    // back. One that cannot is asked about again, saying so, before it goes.
+    void replacesThroughTrash() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+        FileUndo::shared()->clear();
+        const QDir root(dir.path());
+        const auto put=[&](const QString &p,const QByteArray &text){ QDir().mkpath(QFileInfo(root.filePath(p)).path()); QFile f(root.filePath(p)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(text); };
+        const auto read=[&](const QString &p){ QFile f(root.filePath(p)); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(none)"); };
+        const QStringList names{QStringLiteral("a.txt"),QStringLiteral("b.txt"),QStringLiteral("c.txt")};
+        for(const auto &n:names) { put(n,"new "+n.toLatin1()); put(QStringLiteral("dst/")+n,"old "+n.toLatin1()); }
+        QStringList paths; for(const auto &n:names)paths.append(root.filePath(n));
+        const auto dst=root.filePath(QStringLiteral("dst")), copy=QStringLiteral("copy"), move=QStringLiteral("move"), replace=QStringLiteral("replace");
+        const QDir trash(QString::fromLocal8Bit(qgetenv("XDG_DATA_HOME"))+QStringLiteral("/Trash/files"));
+        const auto inTrash=[&trash]{ return trash.entryList(QDir::Files|QDir::NoDotAndDotDot).size(); };
+        const auto before=inTrash();
+        FileBrowser browser; browser.navigate(dir.path());
+        const auto ready=[&]{ QTRY_VERIFY(!browser.working() && !browser.busy()); QTRY_COMPARE(browser.entries().size(),root.entryList(QDir::AllEntries|QDir::NoDotAndDotDot).size()); };
+        const auto untouched=[&]{ for(const auto &n:names) { QCOMPARE(read(n),"new "+n.toLatin1()); QCOMPARE(read(QStringLiteral("dst/")+n),"old "+n.toLatin1()); } QTRY_COMPARE(inTrash(),before); };
+        for(const auto &action:{copy,move})for(const bool rest:{true,false}) {
+            ready();
+            browser.dropFiles(paths,dst,action);
+            for(int i=0;i<(rest ? 1 : 3);++i) {
+                QTRY_COMPARE(browser.question().value(QStringLiteral("name")).toString(),names[i]);
+                QVERIFY(!browser.question().contains(QStringLiteral("noTrash")));
+                browser.answer(replace,rest);
+            }
+            ready();
+            QCOMPARE(browser.operationStatus(),QStringLiteral("Done"));
+            for(const auto &n:names) { QCOMPARE(read(QStringLiteral("dst/")+n),"new "+n.toLatin1()); QCOMPARE(root.exists(n),action==copy); }
+            QCOMPARE(inTrash(),before+3);
+            QVERIFY(browser.canUndo()); browser.undo(); ready();
+            QCOMPARE(browser.operationStatus(),QStringLiteral("Undone"));
+            untouched();
+        }
+        // The new one edited since: it stays, and the old one stays in Trash.
+        browser.dropFiles({paths[0]},dst,copy); QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(replace,false); ready();
+        QTest::qWait(20); put(QStringLiteral("dst/a.txt"),"edited");
+        browser.undo(); ready();
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("edited")); QCOMPARE(inTrash(),before+1);
+        QVERIFY(QFile::remove(root.filePath(QStringLiteral("dst/a.txt"))));
+        browser.undo(); ready(); untouched();
+        // Trash that cannot be written: asked again, and Stop leaves both.
+        const auto place=QFileInfo(trash.path()).path();
+        QVERIFY(QDir().rename(place,place+QStringLiteral(".away"))); { QFile f(place); QVERIFY(f.open(QIODevice::WriteOnly)); }
+        const auto back=qScopeGuard([&]{ QFile::remove(place); QDir().rename(place+QStringLiteral(".away"),place); });
+        browser.dropFiles({paths[0]},dst,copy); QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(replace,false);
+        QTRY_VERIFY(browser.question().contains(QStringLiteral("noTrash")));
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("old a.txt"));
+        browser.answer(QStringLiteral("stop"),false); ready();
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("old a.txt"));
+        // Said once for the rest, it is not asked for each.
+        browser.dropFiles(paths,dst,copy); QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(replace,true);
+        QTRY_VERIFY(browser.question().contains(QStringLiteral("noTrash"))); browser.answer(replace,true); ready();
+        for(const auto &n:names)QCOMPARE(read(QStringLiteral("dst/")+n),"new "+n.toLatin1());
         FileUndo::shared()->clear();
     }
     // On drives mounted for it by tests/verify-files-drives.sh: one too full,
