@@ -23,7 +23,6 @@ C.Dialog {
     property string action: ""
     // Something to know rather than to answer: its one pill puts it away.
     property bool notice: false
-    closePolicy: notice ? C.Popup.CloseOnEscape : C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
     // What going ahead does, said under the question.
     property string body: ""
     readonly property AnswerHold answerHold: AnswerHold {
@@ -31,7 +30,7 @@ C.Dialog {
         parent: question.parent
     }
     onAboutToShow: answerHold.hold()
-    closePolicy: answerHold.holding ? C.Popup.CloseOnEscape : C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
+    closePolicy: notice || answerHold.holding ? C.Popup.CloseOnEscape : C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
     modal: true
     dim: false
     focus: true
