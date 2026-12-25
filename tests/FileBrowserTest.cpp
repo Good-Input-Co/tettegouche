@@ -1,6 +1,9 @@
 #include "FileBrowser.h"
 #include "FileDetails.h"
 #include "FileThumbnails.h"
+#include <atomic>
+#include <functional>
+#include <thread>
 #include <KApplicationTrader>
 #include <KIO/DesktopExecParser>
 #include <KService>
@@ -1901,6 +1904,25 @@ private Q_SLOTS:
         QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("new a.txt")); QCOMPARE(read(QStringLiteral("dst/b.txt")),QByteArray("old b.txt")); QCOMPARE(read(QStringLiteral("dst/c.txt")),QByteArray("new c.txt"));
         QCOMPARE(inTrash(),before+2); QCOMPARE(QDir(dst).entryList(QDir::Files),names);
         browser.undo(); ready(); before+=2; untouched();
+        // As the old one leaves, something takes the new one away: it comes back.
+        const auto old=root.filePath(QStringLiteral("dst/a.txt")), beside=root.filePath(QStringLiteral("dst/a (1).txt"));
+        const auto onceGone=[&](const std::function<void()> &then) {
+            std::atomic_bool stop=false;
+            std::thread watch([&]{ while(!stop && QFile::exists(old)) {} if(!stop)then(); });
+            const auto join=qScopeGuard([&]{ stop=true; watch.join(); });
+            browser.dropFiles({paths[0]},dst,copy); QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(replace,false); ready();
+        };
+        onceGone([&]{ QFile::remove(beside); });
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("old a.txt")); QCOMPARE(inTrash(),before); QVERIFY(!browser.error().isEmpty());
+        FileUndo::shared()->clear();
+        // Something takes its name: the old one stays in Trash, Files says so,
+        // and Undo brings it back once the name is free.
+        onceGone([&]{ QFile f(old); if(f.open(QIODevice::WriteOnly))f.write("another"); });
+        QCOMPARE(browser.error(),QStringLiteral("The old “a.txt” is in Trash, and the new one is here as “a (1).txt”."));
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("another")); QCOMPARE(read(QStringLiteral("dst/a (1).txt")),QByteArray("new a.txt")); QCOMPARE(inTrash(),before+1);
+        browser.undo(); ready();
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("another")); QVERIFY(!QFile::exists(beside)); QCOMPARE(inTrash(),before+2);
+        QVERIFY(QFile::remove(old)); browser.undo(); ready(); ++before; untouched();
         // Trash that cannot be written: asked again, and Stop leaves both.
         const auto place=QFileInfo(trash.path()).path();
         QVERIFY(QDir().rename(place,place+QStringLiteral(".away"))); { QFile f(place); QVERIFY(f.open(QIODevice::WriteOnly)); }

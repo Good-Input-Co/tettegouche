@@ -2073,15 +2073,23 @@ private:
         job->setUiDelegate(nullptr);
         connect(job,&KJob::result,this,[this,question,held](KJob *job) {
             if(!job->error()) { settled(question,question.destination,held); return; }
-            question.arrived->of->stayed.append(i18n("“%1” could not be replaced, so the new one is beside it as “%2”.",question.destination.fileName(),question.arrived->beside.fileName()));
-            if(!held.isValid()) { settled(question,question.arrived->beside); return; }
+            const auto name=question.destination.fileName(), beside=question.arrived->beside.fileName();
+            const auto stays=[this,question,name,beside] {
+                question.arrived->of->stayed.append(i18n("“%1” could not be replaced, so the new one is beside it as “%2”.",name,beside));
+                settled(question,question.arrived->beside);
+            };
+            if(!held.isValid()) { stays(); return; }
             auto *back=KIO::restoreFromTrash({held},KIO::HideProgressInfo); back->setUiDelegate(nullptr);
-            connect(back,&KJob::result,this,[this,question] { settled(question,question.arrived->beside); });
+            connect(back,&KJob::result,this,[this,question,held,name,beside,stays](KJob *back) {
+                if(!back->error()) { stays(); return; }
+                question.arrived->of->stayed.append(i18n("The old “%1” is in Trash, and the new one is here as “%2”.",name,beside));
+                settled(question,question.arrived->beside,held);
+            });
         });
     }
     void settled(const Question &question,const QUrl &now,const QUrl &held={}) {
         const auto &arrived=*question.arrived;
-        FileUndo::shared()->tookName(arrived.command,arrived.beside,now,held);
+        FileUndo::shared()->tookName(arrived.command,arrived.beside,now,question.destination,held);
         if(held.isValid())checkTrash();
         if(--arrived.of->waiting)return;
         if(const auto end=std::exchange(arrived.of->end,{}))end();
