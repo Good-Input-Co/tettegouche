@@ -1947,3 +1947,15 @@ msgstr "El que hay no puede ir a la papelera, así que al reemplazarlo se elimin
 #: qml/FilesPane.qml
 msgid "Replace for good"
 msgstr "Reemplazar para siempre"
+
+#: src/FileBrowser.h
+msgid "Undone. What was copied is in Trash."
+msgstr "Deshecho. Lo copiado está en la papelera."
+
+#: src/FileUndo.h
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "“%1” y su original ya no son iguales, así que la copia se queda."
+
+#: src/FileUndo.h
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "“%1” no puede ir a la papelera, así que se queda. %2"

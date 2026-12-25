@@ -29,7 +29,8 @@ history carries the implementation detail.
   drive. Shift moves and Ctrl copies unasked, and KDE's own setting to move
   without asking is followed.
 - Files can undo a move, copy, rename, new folder, new file or a move to Trash,
-  with Ctrl+Z or Undo in its menus. It never replaces or deletes anything newer.
+  with Ctrl+Z or Undo in its menus. It never replaces or deletes anything newer,
+  and a copy it takes back goes to Trash.
 - A file you replace in Files goes to Trash, and Undo brings it back. Files says
   so first when one can't go to Trash.
 - Files' menu adds Duplicate, Copy location, New text file and Open terminal

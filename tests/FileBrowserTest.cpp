@@ -1698,6 +1698,9 @@ private Q_SLOTS:
         };
         const auto undo=[&]{ QVERIFY(browser.canUndo()); browser.undo(); QVERIFY(!browser.canUndo()); settle(); };
         QVERIFY(!browser.canUndo());
+        const QDir trash(QString::fromLocal8Bit(qgetenv("XDG_DATA_HOME"))+QStringLiteral("/Trash/files"));
+        const auto heldInTrash=[&trash]{ return trash.entryList(QDir::AllEntries|QDir::NoDotAndDotDot).size(); };
+        const auto before=heldInTrash();
 
         // Two files and a folder, moved and moved back.
         browser.dropFiles({at("a.txt"),at("b.txt"),at("Trip")},at("dst"),move); settle();
@@ -1748,7 +1751,8 @@ private Q_SLOTS:
         browser.dropFiles({at("a.txt"),at("Trip")},at("dst"),copy); settle();
         QCOMPARE(read("dst/Trip/list.txt"),QByteArray("list")); QVERIFY(QFileInfo(at("dst/Trip/short")).isSymLink());
         undo();
-        QCOMPARE(browser.operationStatus(),QStringLiteral("Undone"));
+        QCOMPARE(browser.operationStatus(),QStringLiteral("Undone. What was copied is in Trash."));
+        QCOMPARE(heldInTrash(),before+2); // the file, and the folder in one piece
         QVERIFY(!QFile::exists(at("dst/Trip")) && !QFile::exists(at("dst/a.txt"))); QCOMPARE(read("Trip/list.txt"),QByteArray("list"));
         browser.dropFiles({at("a.txt"),at("Trip")},at("dst"),copy); settle();
         QTest::qWait(30);
@@ -1761,6 +1765,27 @@ private Q_SLOTS:
         QVERIFY2(browser.error().startsWith(QStringLiteral("Undone, except 2 items:")),qPrintable(browser.error()));
         QVERIFY(!browser.canUndo());
         QVERIFY(QDir(at("dst/Trip")).removeRecursively());
+
+        // The original gone or changed since: the copy is the only one left of
+        // what was copied, so it stays, and so does a folder's that holds one.
+        put("only.txt","only"); settle();
+        for(const bool gone:{true,false}) {
+            put("only.txt","only"); settle();
+            browser.dropFiles({at("only.txt"),at("Trip")},at("dst"),copy); settle();
+            QTest::qWait(30);
+            if(gone) { QVERIFY(QFile::remove(at("only.txt")) && QFile::rename(at("Trip/day1/map.txt"),at("Trip/day1/away"))); }
+            else { put("only.txt","changed"); put("Trip/day1/map.txt","changed"); }
+            settle(); undo();
+            QCOMPARE(read("dst/only.txt"),QByteArray("only")); QCOMPARE(read("dst/Trip/day1/map.txt"),QByteArray("map"));
+            QVERIFY(!QFile::exists(at("dst/Trip/list.txt")));
+            QVERIFY2(browser.error().startsWith(QStringLiteral("Undone, except 2 items: “")),qPrintable(browser.error()));
+            QVERIFY(!browser.canUndo());
+            QVERIFY(browser.error().endsWith(QStringLiteral("” and its original are no longer the same, so the copy stays.")));
+            if(gone) QVERIFY(QFile::rename(at("Trip/day1/away"),at("Trip/day1/map.txt")));
+            else put("Trip/day1/map.txt","map");
+            QVERIFY(QDir(at("dst/Trip")).removeRecursively() && QFile::remove(at("dst/only.txt")));
+        }
+        QVERIFY(QFile::remove(at("only.txt"))); settle();
 
         // A folder merged into one already there: undone, that one stays, empty
         // as it was. A name taken in it is asked about first.
@@ -1839,7 +1864,7 @@ private Q_SLOTS:
         const auto dst=root.filePath(QStringLiteral("dst")), copy=QStringLiteral("copy"), move=QStringLiteral("move"), replace=QStringLiteral("replace");
         const QDir trash(QString::fromLocal8Bit(qgetenv("XDG_DATA_HOME"))+QStringLiteral("/Trash/files"));
         const auto inTrash=[&trash]{ return trash.entryList(QDir::Files|QDir::NoDotAndDotDot).size(); };
-        const auto before=inTrash();
+        auto before=inTrash();
         FileBrowser browser; browser.navigate(dir.path());
         const auto ready=[&]{ QTRY_VERIFY(!browser.working() && !browser.busy()); QTRY_COMPARE(browser.entries().size(),root.entryList(QDir::AllEntries|QDir::NoDotAndDotDot).size()); };
         const auto untouched=[&]{ for(const auto &n:names) { QCOMPARE(read(n),"new "+n.toLatin1()); QCOMPARE(read(QStringLiteral("dst/")+n),"old "+n.toLatin1()); } QTRY_COMPARE(inTrash(),before); };
@@ -1856,7 +1881,8 @@ private Q_SLOTS:
             for(const auto &n:names) { QCOMPARE(read(QStringLiteral("dst/")+n),"new "+n.toLatin1()); QCOMPARE(root.exists(n),action==copy); }
             QCOMPARE(inTrash(),before+3);
             QVERIFY(browser.canUndo()); browser.undo(); ready();
-            QCOMPARE(browser.operationStatus(),QStringLiteral("Undone"));
+            QCOMPARE(browser.operationStatus(),action==copy ? QStringLiteral("Undone. What was copied is in Trash.") : QStringLiteral("Undone"));
+            if(action==copy)before+=3;
             untouched();
         }
         // The new one edited since: it stays, and the old one stays in Trash.
@@ -1938,6 +1964,21 @@ private Q_SLOTS:
         while(browser.canUndo()) { browser.undo(); settle(); qInfo().noquote()<<"undo:"<<browser.operationStatus()<<browser.error(); }
         QVERIFY(whole());
         other.close(); QVERIFY(other.remove());
+        // Undo stopped while a file goes back: no part of it is left under its
+        // name, and the whole one stays on the drive.
+        QTRY_VERIFY(listed(QStringLiteral("Trip")));
+        browser.dropFiles(trip,pulled,QStringLiteral("move")); settle();
+        QVERIFY(!root.exists(QStringLiteral("Trip")));
+        browser.undo(); clock.start();
+        const auto back=[&]{ for(const auto &n:names)if(QFileInfo(root.filePath(n)).size()>0)return true; return false; };
+        while(!back() && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+        QVERIFY(!browser.operations().isEmpty());
+        browser.cancelOperation(browser.operations().first().toMap().value(QStringLiteral("id")).toString());
+        settle(); QTest::qWait(300);
+        QVERIFY(kept(pulled));
+        for(const auto &n:names)QVERIFY2(!root.exists(n) || same(dir.path(),n),qPrintable(n));
+        QVERIFY(browser.canUndo()); while(browser.canUndo()) { browser.undo(); settle(); }
+        QVERIFY(whole());
         QCOMPARE(QDir(pulled).entryList(QDir::AllEntries|QDir::NoDotAndDotDot),QStringList());
         QTRY_VERIFY(listed(QStringLiteral("Trip")));
 

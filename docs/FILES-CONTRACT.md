@@ -210,13 +210,14 @@ in [INPUT.md](INPUT.md).
   KIO's own undo manager is part of its widget library, whose questions a
   process with no widgets cannot show.
 - Undo receives no overwrite either, and asks nothing: what cannot go back
-  stays and is named. It removes a copy only while the copy is as the job left
-  it, by its time and kind, and a folder only when empty. A
-  file that Replace moved to Trash comes back once the new one is gone. What
-  stayed is offered once more, then let go. Emptying
+  stays and is named. A copy goes to Trash, never away for good, and only
+  while its original is there and both have one time and size; a folder copied
+  whole goes in one piece. Where Trash refuses it, the copy stays. A folder is
+  removed only when empty. A file that Replace moved to Trash comes back once
+  the new one is gone. What stayed is offered once more, then let go. Emptying
   Trash takes its records away.
-- Permanent deletion happens only in Trash, by Replace for good, or by Undo of a
-  copy or an empty new file, as above; in Trash only after a confirmation:
+- Permanent deletion happens only in Trash, by Replace for good, or by Undo of
+  a link or an empty new file; in Trash only after a confirmation:
   Empty Trash, from the folder's menu, giving the count and size, which also
   forgets the restore records; or Delete for good on items chosen in the Trash
   place. Restore there puts the chosen items back where they came from through
