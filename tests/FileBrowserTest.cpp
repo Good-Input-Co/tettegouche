@@ -1961,6 +1961,52 @@ private Q_SLOTS:
     // On drives mounted for it by tests/verify-files-drives.sh: one too full,
     // and one pulled out halfway. Each file is whole on one side or the other
     // throughout, and Undo brings back what went.
+    // Nothing out of sight stays chosen: left out by the typed text, gone from
+    // the folder, or behind in another one. One just made or renamed stays.
+    void nothingUnseenStaysChosen() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        const QDir root(dir.path());
+        for(const auto &n:{"plans","other"})QVERIFY(root.mkdir(QString::fromLatin1(n)));
+        for(const auto &n:{"a.txt","b.txt","c.md"}) { QFile f(root.filePath(QString::fromLatin1(n))); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(n); }
+        const auto at=[&](const char *n){ return root.filePath(QString::fromLatin1(n)); };
+        FileBrowser browser; browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy()); QTRY_COMPARE(browser.entries().size(),5);
+        QSignalSpy told(&browser,&FileBrowser::selectionChanged);
+        browser.setSelectedPath(at("plans")); told.clear();
+        browser.setFilter(QStringLiteral("nothing like it"));
+        QVERIFY(browser.entries().isEmpty()); QCOMPARE(browser.selectedPaths(),QStringList()); QCOMPARE(browser.selectedPath(),QString()); QVERIFY(!told.isEmpty());
+        browser.setFilter(QString()); QCOMPARE(browser.selectedPaths(),QStringList());
+        // Of several, those still shown stay chosen.
+        browser.selectPaths({at("a.txt"),at("b.txt"),at("c.md")}); browser.setFilter(QStringLiteral(".md"));
+        QCOMPARE(browser.selectedPaths(),QStringList{at("c.md")}); QCOMPARE(browser.selectedPath(),at("c.md"));
+        browser.setFilter(QString());
+        // Another order shows the same files, so the choice stays.
+        browser.selectPaths({at("a.txt"),at("c.md")}); const auto two=browser.selectedPaths(); QCOMPARE(two.size(),2);
+        for(const int sort:{1,2,3,0}) { browser.setSortMode(sort); QCOMPARE(browser.selectedPaths(),two); }
+        // One that vanishes is no longer chosen; the other is.
+        QVERIFY(QFile::remove(at("a.txt"))); QTRY_COMPARE(browser.selectedPaths(),QStringList{at("c.md")});
+        QVERIFY(QFile::remove(at("c.md"))); QTRY_COMPARE(browser.selectedPaths(),QStringList());
+        // Hidden files no longer shown.
+        { QFile f(at(".quiet")); QVERIFY(f.open(QIODevice::WriteOnly)); }
+        browser.setHidden(true); QTRY_VERIFY(!browser.busy()); QTRY_COMPARE(browser.entries().size(),4); browser.selectPaths({at(".quiet")}); QCOMPARE(browser.selectedPaths().size(),1);
+        browser.setHidden(false); QTRY_VERIFY(!browser.busy()); QCOMPARE(browser.selectedPaths(),QStringList());
+        // Another folder and back.
+        browser.setSelectedPath(at("b.txt")); browser.navigate(at("other")); QCOMPARE(browser.selectedPaths(),QStringList());
+        QTRY_VERIFY(!browser.busy()); browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy()); QCOMPARE(browser.selectedPaths(),QStringList());
+        // Another tab: the choice waits there, unless its file has gone.
+        browser.setSelectedPath(at("b.txt")); browser.addTab(); QTRY_VERIFY(!browser.busy()); QCOMPARE(browser.selectedPaths(),QStringList());
+        browser.selectTab(0); QTRY_VERIFY(!browser.busy()); QCOMPARE(browser.selectedPaths(),QStringList{at("b.txt")});
+        browser.selectTab(1); QTRY_VERIFY(!browser.busy()); QVERIFY(QFile::rename(at("b.txt"),QDir(at("other")).filePath(QStringLiteral("b.txt"))));
+        browser.selectTab(0); QTRY_VERIFY(!browser.busy()); QTRY_COMPARE(browser.selectedPaths(),QStringList());
+        // Just made, and just renamed.
+        browser.newFolder(QStringLiteral("fresh")); QTRY_VERIFY(!browser.working()); QTRY_VERIFY(!browser.busy());
+        QTest::qWait(300); QCOMPARE(browser.selectedPaths(),QStringList{at("fresh")});
+        browser.renameSelected(QStringLiteral("newer")); QTRY_VERIFY(!browser.working()); QTRY_COMPARE(browser.selectedPaths(),QStringList{at("newer")});
+        QTest::qWait(300); QCOMPARE(browser.selectedPaths(),QStringList{at("newer")});
+        // Renamed to a name the typed text leaves out.
+        browser.setFilter(QStringLiteral("new")); browser.renameSelected(QStringLiteral("later")); QTRY_VERIFY(!browser.working());
+        QTRY_VERIFY(browser.entries().isEmpty()); QTRY_COMPARE(browser.selectedPaths(),QStringList());
+        FileUndo::shared()->clear();
+    }
     void smallDrives() {
         const auto small=qEnvironmentVariable("TETTE_SMALL_DRIVE"), pulled=qEnvironmentVariable("TETTE_PULLED_DRIVE"), beside=qEnvironmentVariable("TETTE_PULLED_BESIDE");
         if(small.isEmpty())QSKIP("Run by tests/verify-files-drives.sh");

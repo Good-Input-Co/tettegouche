@@ -1072,7 +1072,7 @@ public:
             FileUndo::shared()->add({FileUndoCommand::Rename,{{FileUndoCommand::Step::Renamed,source,destination,{},{}}},source.fileName(),1,{}});
             Q_EMIT FileUndo::shared()->moved(source,destination);
         });
-        connect(job,&KJob::result,this,[this,destination,originalPath](KJob *j){ if(!j->error() && path()==originalPath)setSelectedPath(destination.toLocalFile()); });
+        connect(job,&KJob::result,this,[this,destination,originalPath](KJob *j){ if(!j->error() && path()==originalPath)chooseMade(destination.toLocalFile()); });
         watchOperation(job,i18n("Renaming…"));
     }
     bool canRestoreTrash() const { return !QSettings().value(QStringLiteral("Files/restoreTrash")).toStringList().isEmpty(); }
@@ -1336,7 +1336,7 @@ public:
             if(m_listed) { dropSpent(); m_spent=m_lister; }
             else { m_lister->stop(); m_lister->deleteLater(); }
         }
-        m_listed=false;
+        m_listed=false; m_madeNow.clear();
         if(m_look) { m_look->kill(); m_look=nullptr; }
         m_lister=new KCoreDirLister(this); m_lister->setAutoErrorHandlingEnabled(false); m_lister->setDelayedMimeTypes(true);
         // A search's results arrive while it runs and can be used at once, so
@@ -1361,7 +1361,7 @@ public:
             // and can skip the file after it; asked again, it answers whole.
             if(m_askRecentAgain) { m_askRecentAgain=false; m_lister->updateDirectory(m_lister->url()); }
         });
-        connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_listed=false;m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job->error(),job->errorText());Q_EMIT changed();});
+        connect(m_lister,&KCoreDirLister::jobError,this,[this](KIO::Job *job){m_listed=false;m_busy=false;m_searching=false;m_listingFailed=true;m_error=listingError(job->error(),job->errorText());if(dropUnseen())Q_EMIT selectionChanged();Q_EMIT changed();});
         // KDE keeps a failed folder that another Files still has open, and calls
         // it whole and empty here; that it isn't is only said by giving up.
         connect(m_lister,&KCoreDirLister::canceled,this,[this]{
@@ -1372,6 +1372,7 @@ public:
             if(!m_busy && info.isReadable() && info.isExecutable()) return;
             m_listed=false; m_busy=false; m_listingFailed=true;
             m_error=listingError(!info.exists() ? KIO::ERR_DOES_NOT_EXIST : info.isReadable() ? KIO::ERR_CANNOT_READ : KIO::ERR_ACCESS_DENIED,path());
+            if(dropUnseen())Q_EMIT selectionChanged();
             Q_EMIT changed();
         });
         Q_EMIT selectionChanged();
@@ -1773,7 +1774,7 @@ private:
             if (!finished->error() && generation==m_listingGeneration) {
                 setFilter(QString());
                 refresh();
-                setSelectedPath(destination);
+                chooseMade(destination);
                 Q_EMIT folderCreated();
             }
         });
@@ -1987,7 +1988,7 @@ private:
             else if(made.size()>1) m_operationStatus=compressing ? i18np("Made 1 archive.", "Made %1 archives.", made.size()) : i18np("Extracted 1 item.", "Extracted %1 items.", made.size());
             else m_operationStatus=compressing ? i18n("Made “%1”", made.first()) : i18n("Extracted to “%1”", made.first());
             if(made.size()==1 && QDir::cleanPath(path())==QDir::cleanPath(workingDirectory))
-                setSelectedPath(QDir(workingDirectory).filePath(made.first()));
+                chooseMade(QDir(workingDirectory).filePath(made.first()));
             Q_EMIT operationChanged();
         });
         ark->start();
@@ -2313,6 +2314,26 @@ private:
                 {QStringLiteral("detail"),kind==Kind::Trash ? detail : kind!=Kind::Folder ? folderLabel(local) : f.isDir()?i18n("Folder"):f.size()==1?i18n("1 byte"):QLocale().formattedDataSize(f.size())}});
         }
         m_rebuildMs=took.elapsed();
+        const bool fewer=dropUnseen();
         Q_EMIT changed();
+        if(fewer)Q_EMIT selectionChanged();
     }
+    // Nothing stays chosen that the place no longer shows, left out by the
+    // typed text or gone, so nothing is done to a file out of sight. One just
+    // made or renamed is chosen before its folder tells of it, and waits.
+    bool dropUnseen() {
+        auto &t=m_tabs[m_current];
+        if(t.selection.isEmpty())return false;
+        // Until a listing is whole, one it hasn't reached yet may still come.
+        const bool whole=!m_busy && !m_searching;
+        QSet<QString> seen; seen.reserve(m_entries.size());
+        for(const auto &entry:m_entries)seen.insert(entry.toMap().value(QStringLiteral("path")).toString());
+        if(!m_madeNow.isEmpty() && !listedItem(m_madeNow).isNull())m_madeNow.clear();
+        const auto dropped=t.selection.removeIf([&](const QString &p) { return !seen.contains(p) && p!=m_madeNow && (whole || !listedItem(p).isNull()); });
+        if(!dropped)return false;
+        t.selected=t.selection.size()==1 ? t.selection.first() : QString();
+        return true;
+    }
+    QString m_madeNow;
+    void chooseMade(const QString &p) { m_madeNow=listedItem(p).isNull() ? p : QString(); setSelectedPath(p); }
 };

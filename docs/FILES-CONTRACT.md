@@ -222,6 +222,9 @@ in [INPUT.md](INPUT.md).
   was left behind, to Files and to Ambient. Any other error, or an unreadable
   file alone, stops the job with its message; items already done stay, and
   the job says it finished only in part.
+- Nothing out of sight stays chosen: a file the typed text leaves out, one that
+  has gone, or one hidden again is no longer chosen, so no action meets a file
+  the person can't see. A question about files that have all gone closes.
 - Undo covers what Files did since Search started, latest first, in any of its
   windows, one record for them all. It is KIO's own jobs, recorded as each file
   is done, so a job stopped or failed halfway is taken back as far as it went.

@@ -31,6 +31,7 @@ C.Dialog {
         parent: question.parent
     }
     onAboutToShow: answerHold.hold()
+    closePolicy: answerHold.holding ? C.Popup.CloseOnEscape : C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
     modal: true
     dim: false
     focus: true

@@ -582,6 +582,24 @@ private Q_SLOTS:
         QVERIFY(provider.activities().isEmpty());
     }
 
+    // Files writes a replacing file beside the old one and gives it the name
+    // once its job has ended: that is no second arrival. Another file is.
+    void filesystemNameTakenAfterTheEnd() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,300,400);
+        QFile beside(dir.filePath(QStringLiteral("film (1).mp4"))); QVERIFY(beside.open(QIODevice::WriteOnly)); QCOMPARE(beside.write("abcd"),4); beside.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        provider.consume(provider.activities().first().toMap().value(QStringLiteral("id")).toString());
+        QVERIFY(provider.activities().isEmpty());
+        QVERIFY(QFile::rename(beside.fileName(),dir.filePath(QStringLiteral("film.mp4"))));
+        QTest::qWait(100); QVERIFY(provider.activities().isEmpty());
+        QTemporaryDir elsewhere(dir.filePath(QStringLiteral("in-XXXXXX"))); QVERIFY(elsewhere.isValid());
+        QFile other(QDir(elsewhere.path()).filePath(QStringLiteral("other"))); QVERIFY(other.open(QIODevice::WriteOnly)); other.write("x"); other.close();
+        QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("other"))));
+        QTRY_COMPARE(provider.activities().size(),1);
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("other"));
+    }
+
     // A plain "name.part" with nothing held at its name still shows the name.
     void filesystemPlainPartial() {
         QTemporaryDir dir; QVERIFY(dir.isValid());

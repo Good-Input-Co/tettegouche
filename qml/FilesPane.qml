@@ -1127,6 +1127,8 @@ Item {
         id: trashConfirm
         objectName: "trash-confirm"
         readonly property int items: pane.selectedPaths.length
+        // The last of them gone meanwhile, there is nothing left to ask.
+        onItemsChanged: if (!items && opened) close()
         readonly property string firstName: items ? pane.selectedPaths[0].split("/").pop() : ""
         // A long name keeps its start and end, so the question stays short.
         title: items === 1 ? words.i18n("Move “%1” to the Trash?", firstName.length > 40 ? firstName.slice(0, 20) + "…" + firstName.slice(-16) : firstName)
@@ -1152,6 +1154,7 @@ Item {
         id: deleteConfirm
         objectName: "delete-confirm"
         readonly property int items: pane.selectedPaths.length
+        onItemsChanged: if (!items && opened) close()
         title: words.i18np("Delete 1 item for good?", "Delete %1 items for good?", items)
         action: words.i18n("Delete for good")
         body: words.i18n("This can't be undone.")
