@@ -36,8 +36,8 @@ struct FileUndoCommand {
     struct Step {
         // Renamed stands for a whole file or folder that changed its address;
         // Carried for one file whose contents were written; Folder for a
-        // folder made on the way; Replaced for a file that went to Trash to
-        // make room for the one after it.
+        // folder made on the way; Replaced for a file that went to Trash when
+        // the one after it took its name.
         enum What { Carried, Renamed, Link, Folder, Replaced };
         What what = Carried;
         QUrl from, to;
@@ -54,6 +54,10 @@ struct FileUndoCommand {
     bool merged = false;
     // Undone once already, with something left that could not be then.
     bool tried = false;
+    // Files that arrived beside the one they replace and have yet to take its
+    // name; the command stands once they have and its job is over.
+    int waiting = 0;
+    bool over = false;
 };
 
 // Makes the person's Trash, as KIO does, in an account that has none yet. When
@@ -469,17 +473,28 @@ public:
         });
         connect(job, &KJob::finished, this, [this, command](KJob *finished) {
             m_followed.remove(finished);
-            if (command->kind == Command::Move || command->kind == Command::Trash)
-                for (const auto &step : std::as_const(command->steps))
-                    if (step.what == Command::Step::Renamed || step.what == Command::Step::Folder) Q_EMIT moved(step.from, step.to);
-            stampThenAdd(command);
+            command->over = true;
+            if (!command->waiting) stands(command);
         });
     }
     // A folder of this job goes into one already there.
     void merging(KJob *job) { if (const auto command = m_followed.value(job)) command->merged = true; }
-    // A file this job replaces has gone to Trash.
-    void replaced(KJob *job, const QUrl &from, const QUrl &inTrash) {
-        if (const auto command = m_followed.value(job)) command->steps.append({Command::Step::Replaced, from, inTrash, {}, QDateTime::currentDateTimeUtc()});
+    // A file of this job arrived beside the one it replaces. The answer goes
+    // to tookName() once it has that name, or has kept its own.
+    std::shared_ptr<Command> takesName(KJob *job) {
+        const auto command = m_followed.value(job);
+        if (command) ++command->waiting;
+        return command;
+    }
+    // The one it replaced went to Trash, or, with no address there, for good.
+    void tookName(const std::shared_ptr<Command> &command, const QUrl &beside, const QUrl &name, const QUrl &inTrash = {}) {
+        if (!command) return;
+        const auto at = std::find_if(command->steps.begin(), command->steps.end(), [&beside](const Command::Step &step) { return step.to == beside; });
+        if (at != command->steps.end() && beside != name) {
+            at->to = name;
+            if (inTrash.isValid()) command->steps.insert(at, {Command::Step::Replaced, name, inTrash, {}, QDateTime::currentDateTimeUtc()});
+        }
+        if (!--command->waiting && command->over) stands(command);
     }
     // Takes back the last thing done. The job is started by the caller's event loop.
     FileUndoJob *undo() {
@@ -521,6 +536,13 @@ Q_SIGNALS:
 
 private:
     using QObject::QObject;
+    // All of it is done, as far as it went.
+    void stands(const std::shared_ptr<Command> &command) {
+        if (command->kind == Command::Move || command->kind == Command::Trash)
+            for (const auto &step : std::as_const(command->steps))
+                if (step.what == Command::Step::Renamed || step.what == Command::Step::Folder) Q_EMIT moved(step.from, step.to);
+        stampThenAdd(command);
+    }
     // A file from the web says nothing of its time; it is read once it is
     // here, so Undo can tell whether it changed since.
     void stampThenAdd(const std::shared_ptr<Command> &command) {

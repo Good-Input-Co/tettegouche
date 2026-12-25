@@ -18,7 +18,12 @@ TETTE_SMALL_DRIVE="${work}/small" TETTE_PULLED_DRIVE="${work}/pulled" TETTE_PULL
 HOME="${work}/home" XDG_RUNTIME_DIR="${work}/runtime" QT_QPA_PLATFORM=offscreen LANG=en_US.UTF-8 \
 unshare --user --map-root-user --mount bash -euo pipefail -c '
     mount -t tmpfs -o size=4m tmpfs "$TETTE_SMALL_DRIVE"
-    mount -t tmpfs -o size=600m tmpfs "$TETTE_PULLED_BESIDE"
-    mount --bind "$TETTE_PULLED_BESIDE" "$TETTE_PULLED_DRIVE"
-    dbus-run-session --config-file="$2" -- "$1" smallDrives
+    for replacing in "" 1; do
+        # Each run ends with this one pulled out.
+        mkdir -p "$TETTE_PULLED_DRIVE"
+        mount -t tmpfs -o size=600m tmpfs "$TETTE_PULLED_BESIDE"
+        mount --bind "$TETTE_PULLED_BESIDE" "$TETTE_PULLED_DRIVE"
+        env ${replacing:+TETTE_PULL_REPLACING=1} dbus-run-session --config-file="$2" -- "$1" smallDrives
+        umount "$TETTE_PULLED_BESIDE"
+    done
 ' drives "${test_binary}" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/panel-test-bus.conf"

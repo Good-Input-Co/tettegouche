@@ -1975,3 +1975,7 @@ msgstr "„%1“ und das Original stimmen nicht mehr überein, daher bleibt die 
 #: src/FileUndo.h
 msgid "“%1” can't go to Trash, so it stays. %2"
 msgstr "„%1“ kann nicht in den Papierkorb und bleibt daher. %2"
+
+#: src/FileBrowser.h
+msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
+msgstr "„%1“ konnte nicht ersetzt werden, die neue Datei liegt daher als „%2“ daneben."
