@@ -555,6 +555,7 @@ public:
     // Recent, a place, Trash, a drive or a phone.
     Q_INVOKABLE void arrangePlace(const QString &key, const QString &beforeKey) {
         if(!m_book || key==beforeKey)return;
+        m_book->catchUp();
         auto order=m_order;
         if(!order.removeOne(key))return;
         const auto at=beforeKey.isEmpty() ? order.size() : order.indexOf(beforeKey);
@@ -577,9 +578,16 @@ public:
     // follows the last place, and a new drive the last drive.
     static QStringList arrangedKeys(const QStringList &saved, const QStringList &kept, const QStringList &others) {
         QStringList order;
-        qsizetype next=0, afterPlaces=-1, afterDrives=-1;
+        qsizetype next=0, afterPlaces=-1, afterDrives=-1, spot=0;
         const auto isDrive=[](const QString &key) { return key.startsWith(QLatin1String("drive:")) || key.startsWith(QLatin1String("mount:")); };
+        // A place pointed at another folder elsewhere stands where it stood.
+        QStringList known;
         for(const auto &key:saved) {
+            if(key==recentLocation() || isDrive(key)) { known.append(key); continue; }
+            const auto now=kept.value(spot++);
+            known.append(!kept.contains(key) && !now.isEmpty() && !saved.contains(now) ? now : key);
+        }
+        for(const auto &key:std::as_const(known)) {
             if(key==recentLocation() || isDrive(key)) {
                 if(order.contains(key))continue;
                 order.append(key);

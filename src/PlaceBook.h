@@ -31,6 +31,15 @@ public:
     }
     static QString trashLocation() { return QStringLiteral("trash:/"); }
 
+    // Reads the list again when something else, such as another Files window or
+    // Dolphin, has changed it and word of that has not come yet, so a change
+    // made here never writes over that one.
+    void catchUp() {
+        if (!m_manager || stampOfFile() == m_seen) return;
+        m_manager.reset();
+        manager();
+        Q_EMIT changed();
+    }
     // Every place in KDE's order, hidden ones too: id, label, path, icon,
     // hidden, and system for the ones KDE made rather than the person.
     QVariantList places() {
@@ -58,6 +67,7 @@ public:
     }
     // A local folder, at the end, named for itself; one already there is left.
     bool add(const QString &path) {
+        catchUp();
         const auto clean = QDir::cleanPath(path);
         if (!QDir::isAbsolutePath(clean) || !QFileInfo(clean).isDir() || contains(clean)) return false;
         auto root = manager(true)->root();
@@ -69,7 +79,7 @@ public:
     void rename(const QString &id, const QString &text) {
         const auto name = text.trimmed();
         if (name.isEmpty()) return;
-        auto bookmark = find(id);
+        auto bookmark = current(id);
         if (bookmark.isNull()) return;
         bookmark.setFullText(name);
         // KDE names its own places in each language; once renamed, the name
@@ -78,21 +88,24 @@ public:
         save();
     }
     void setHidden(const QString &id, bool hidden) {
-        auto bookmark = find(id);
+        auto bookmark = current(id);
         if (bookmark.isNull()) return;
         bookmark.setMetaDataItem(QStringLiteral("IsHidden"), hidden ? QStringLiteral("true") : QStringLiteral("false"));
         save();
     }
     // Only a place the person added goes; KDE's own are hidden instead.
     void remove(const QString &id) {
-        auto bookmark = find(id);
+        auto bookmark = current(id);
         if (bookmark.isNull() || bookmark.metaDataItem(QStringLiteral("isSystemItem")) == QLatin1String("true")) return;
         bookmark.parentGroup().deleteBookmark(bookmark);
         save();
     }
     // Moves a place before another, or to the end when there is none.
     void move(const QString &id, const QString &beforeId) {
-        if (shift(id, beforeId)) save();
+        const auto path = pathOf(find(id)), before = pathOf(find(beforeId));
+        catchUp();
+        if (!beforeId.isEmpty() && at(before).isNull()) return;
+        if (shift(at(path).address(), beforeId.isEmpty() ? QString() : at(before).address())) save();
     }
     // The whole side bar's order as the person arranged it, by each row's key,
     // or nothing while they have not.
@@ -116,6 +129,24 @@ Q_SIGNALS:
     void changed();
 
 private:
+    // When the list was last written, and how long it was then.
+    static std::pair<QDateTime, qint64> stampOfFile() {
+        const QFileInfo info(file());
+        return {info.lastModified(), info.size()};
+    }
+    // The place an id named, in the list as it is now: an id is a spot in the
+    // list, so after a change elsewhere the place is found by its folder.
+    KBookmark current(const QString &id) {
+        const auto path = pathOf(find(id));
+        catchUp();
+        const auto same = find(id);
+        return path.isEmpty() || pathOf(same) == path ? same : at(path);
+    }
+    KBookmark at(const QString &path) {
+        const auto root = manager()->root();
+        for (auto b = root.first(); !path.isEmpty() && !b.isNull(); b = root.next(b)) if (pathOf(b) == path) return b;
+        return {};
+    }
     static QString orderItem() { return QStringLiteral("TettegoucheOrder"); }
     bool shift(const QString &id, const QString &beforeId) {
         if (id == beforeId) return false;
@@ -184,8 +215,9 @@ private:
         if (!m_manager) {
             const bool fresh = !QFile::exists(file());
             QDir().mkpath(QFileInfo(file()).path());
+            m_seen = stampOfFile();
             m_manager = std::make_unique<KBookmarkManager>(file());
-            connect(m_manager.get(), &KBookmarkManager::changed, this, &PlaceBook::changed);
+            connect(m_manager.get(), &KBookmarkManager::changed, this, [this] { m_seen = stampOfFile(); Q_EMIT changed(); });
             // A first change writes KDE's standard places before it, as
             // Dolphin would have, so the file never holds less than they do.
             if (fresh && seed) {
@@ -223,8 +255,10 @@ private:
     }
     bool save() {
         const bool saved = m_manager->save(false);
+        m_seen = stampOfFile();
         Q_EMIT changed();
         return saved;
     }
     std::unique_ptr<KBookmarkManager> m_manager;
+    std::pair<QDateTime, qint64> m_seen;
 };

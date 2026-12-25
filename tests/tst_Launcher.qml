@@ -4273,6 +4273,23 @@ TestCase {
         drop=drag("Home",20); drop()
         compare(filesMock.placeCalls.length,3)
         compare(filesMock.navigated.length,0)
+        // The row it was let go before was unplugged meanwhile: it goes before
+        // the next one still there. Unplugged itself, it leaves and nothing breaks.
+        filesMock.places=[recent,home,phone,stick,trash]
+        tryVerify(() => row("Phone"))
+        drop=drag("Recent",54)
+        compare(pane.placeTarget,2)
+        filesMock.places=[recent,home,stick,trash]
+        drop()
+        compare(filesMock.placeCalls[3],"arrange recentlyused:/ > drive:1")
+        filesMock.places=[recent,home,phone,stick,trash]
+        tryVerify(() => row("Phone"))
+        drop=drag("Phone",-54)
+        filesMock.places=[recent,home,stick,trash]
+        drop()
+        tryVerify(() => !row("Phone"))
+        compare(pane.placeMoving,-1)
+        filesMock.placeCalls=filesMock.placeCalls.slice(0,3)
         // Among the folders a drive has no rule over it.
         filesMock.places=[stick,recent,home,trash]
         tryVerify(() => row("STICK") && !row("STICK").firstDrive)

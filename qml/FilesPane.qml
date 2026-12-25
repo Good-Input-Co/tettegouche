@@ -403,8 +403,12 @@ Item {
     function finishPlaceMove() {
         const from = placeMoving, to = placeTarget
         if (from < 0) return
-        if (to >= 0 && to !== from && to !== from + 1)
-            browser.arrangePlace(shownPlaces[from].key, to < shownPlaces.length ? shownPlaces[to].key : "")
+        if (to >= 0 && to !== from && to !== from + 1) {
+            // A row that went while this one was carried is no landmark: the
+            // next one still there is.
+            const next = shownPlaces.slice(to).find(place => livePlaces.some(row => row.key === place.key))
+            browser.arrangePlace(shownPlaces[from].key, next ? next.key : "")
+        }
         cancelPlaceMove()
     }
     function cancelPlaceMove() { placeMoving = -1; placeTarget = -1; placeHeld = false }
