@@ -10,6 +10,7 @@
 #include <KIO/StatJob>
 #include <KIO/UDSEntry>
 #include <KDirNotify>
+#include <KDirWatch>
 #include <KJob>
 #include <KLocalizedString>
 #include <QCoreApplication>
@@ -24,6 +25,23 @@
 #include <QUrl>
 #include <functional>
 #include <memory>
+
+// Stops a job for good. KIO stops watching the folders a move takes from while
+// it runs, and watches them again only when it ends by itself; one stopped
+// leaves every view of them blind, so they are watched again here, and looked
+// at for what the move had already done.
+inline void stopJob(KJob *job, KJob::KillVerbosity how) {
+    QSet<QString> folders;
+    if (const auto *copy = qobject_cast<KIO::CopyJob *>(job); copy && copy->operationMode() == KIO::CopyJob::Move)
+        for (const auto &url : copy->srcUrls())
+            if (url.isLocalFile()) {
+                const auto path = QDir::cleanPath(url.toLocalFile());
+                folders << path << QFileInfo(path).absolutePath();
+            }
+    if (!job->kill(how)) return;
+    for (const auto &folder : std::as_const(folders))
+        if (KDirWatch::self()->restartDirScan(folder)) KDirWatch::self()->setDirty(folder);
+}
 
 // What Files did to files, so the last of it can be taken back, for every
 // Files window of this process. KDE's own undo belongs to programs with
@@ -145,7 +163,7 @@ Q_SIGNALS:
 protected:
     bool doKill() override {
         m_stopped = true;
-        if (m_current) m_current->kill(KJob::Quietly);
+        if (m_current) stopJob(m_current, KJob::Quietly);
         tell();
         return true;
     }
@@ -307,7 +325,7 @@ private:
     }
     void trash(const QUrl &url, const std::function<void(const QString &)> &then) {
         moveToTrash(url, this, [this, then](const QString &why, const QUrl &) { if (!m_stopped) then(why); },
-                    [this](KIO::CopyJob *job) { m_current = job; if (m_stopped) job->kill(KJob::Quietly); });
+                    [this](KIO::CopyJob *job) { m_current = job; if (m_stopped) stopJob(job, KJob::Quietly); });
     }
     // Everything under a folder, by its address.
     void list(const QUrl &folder, const std::function<void(bool, const QHash<QUrl, KIO::UDSEntry> &)> &then) {
