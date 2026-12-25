@@ -106,6 +106,31 @@ private Q_SLOTS:
                     .value(QStringLiteral("folder")).toString().isEmpty());
     }
 
+    void knowsEachFormatsEndings()
+    {
+        const auto endings = [](const QList<PickRule> &rules) {
+            const QVariantMap options{{QStringLiteral("filters"), QVariant::fromValue(QList<PickFilter>{filter(QStringLiteral("One"), rules)})}};
+            const QVariantMap one = FileChooserPortal::readRequest(QStringLiteral("/h"), QStringLiteral("save"), QString(), options)
+                                        .value(QStringLiteral("filters")).toList().at(0).toMap();
+            return QStringList{one.value(QStringLiteral("endings")).toStringList().join(QLatin1Char(' ')), one.value(QStringLiteral("ending")).toString()};
+        };
+        using S = QStringList;
+        QCOMPARE(endings({{0, QStringLiteral("*.png")}}), (S{QStringLiteral("png"), QStringLiteral("png")}));
+        // As browsers write one, in either case, and with the usual ending
+        // of the kind rather than the first named.
+        QCOMPARE(endings({{0, QStringLiteral("*.[jJ][pP][eE]")}, {0, QStringLiteral("*.[jJ][pP][gG]")}}), (S{QStringLiteral("jpe jpg"), QStringLiteral("jpg")}));
+        QCOMPARE(endings({{0, QStringLiteral("*.[hH][tT][mM]")}, {0, QStringLiteral("*.[hH][tT][mM][lL]")}}), (S{QStringLiteral("htm html"), QStringLiteral("html")}));
+        QCOMPARE(endings({{0, QStringLiteral("*.tar.gz")}}), (S{QStringLiteral("tar.gz"), QStringLiteral("tar.gz")}));
+        QCOMPARE(endings({{1, QStringLiteral("image/png")}}), (S{QStringLiteral("png"), QStringLiteral("png")}));
+        QCOMPARE(endings({{0, QStringLiteral("*.shuffledrawing")}}), (S{QStringLiteral("shuffledrawing"), QStringLiteral("shuffledrawing")}));
+        // Several kinds at once give a new name none of their endings, and
+        // a type that takes any name has none.
+        QCOMPARE(endings({{0, QStringLiteral("*.png")}, {0, QStringLiteral("*.svg")}}), (S{QStringLiteral("png svg"), QString()}));
+        for (const auto &any : {QStringLiteral("*"), QStringLiteral("*.*"), QStringLiteral("README*"), QStringLiteral("*.[ab]")})
+            QCOMPARE(endings({{0, any}}), (S{QString(), QString()}));
+        QCOMPARE(endings({{1, QStringLiteral("image/*")}}), (S{QString(), QString()}));
+    }
+
     void answersWhenFilesAnswers()
     {
         QVariantMap asked;

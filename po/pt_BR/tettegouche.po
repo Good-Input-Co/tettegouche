@@ -1755,3 +1755,19 @@ msgstr "Maximizar"
 #: qml/WindowBar.qml
 msgid "Restore size"
 msgstr "Restaurar tamanho"
+
+#: qml/FilesPane.qml
+msgid "“%1” was removed"
+msgstr "“%1” foi removido"
+
+#: qml/FilesPane.qml
+msgid "Nothing was saved. This is Home now, and you can choose another folder."
+msgstr "Nada foi salvo. Agora você está na pasta pessoal e pode escolher outra."
+
+#: qml/FilesPane.qml
+msgid "This is Home now, and you can choose another folder."
+msgstr "Agora você está na pasta pessoal e pode escolher outra."
+
+#: qml/FilesPane.qml
+msgid "OK"
+msgstr "OK"
