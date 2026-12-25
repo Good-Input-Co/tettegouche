@@ -378,6 +378,8 @@ public:
         auto *list=KIO::listDir(trash,KIO::HideProgressInfo); list->setUiDelegate(nullptr);
         auto count=std::make_shared<int>(0);
         auto held=std::make_shared<QSet<QString>>();
+        // What goes to Trash while it is read may be missing from the answer.
+        const auto asked=QDateTime::currentDateTimeUtc();
         connect(list,&KIO::ListJob::entries,this,[count,held](KIO::Job *,const KIO::UDSEntryList &entries) {
             for(const auto &entry:entries) {
                 const auto name=entry.stringValue(KIO::UDSEntry::UDS_NAME);
@@ -385,13 +387,15 @@ public:
                 ++*count; held->insert(name);
             }
         });
-        connect(list,&KJob::result,this,[this,count,held](KJob *job){
+        connect(list,&KJob::result,this,[this,count,held,asked](KJob *job){
             m_trashItems=job->error() ? 0 : *count; Q_EMIT trashChanged();
             if(!job->error())
-                forgetTrashRecords([held](const QUrl &url){ return url.scheme()==QLatin1String("trash") && !held->contains(url.path().mid(1)); });
+                forgetTrashRecords([held](const QUrl &url){ return url.scheme()==QLatin1String("trash") && !held->contains(url.path().mid(1)); },asked);
+            // After the list, not beside it: two of KIO's workers making a new
+            // account's Trash at once get in each other's way.
+            auto *size=KIO::directorySize(QUrl(QStringLiteral("trash:/"))); size->setUiDelegate(nullptr);
+            connect(size,&KJob::result,this,[this,size]{ m_trashSize=size->error() ? QString() : QLocale().formattedDataSize(size->totalSize()); Q_EMIT trashChanged(); });
         });
-        auto *size=KIO::directorySize(trash); size->setUiDelegate(nullptr);
-        connect(size,&KJob::result,this,[this,size]{ m_trashSize=size->error() ? QString() : QLocale().formattedDataSize(size->totalSize()); Q_EMIT trashChanged(); });
     }
     // The one permanent delete Files offers, after the person confirms it.
     Q_INVOKABLE void emptyTrash() {
@@ -731,7 +735,8 @@ public:
         watchOperation(job,i18n("Undoing…"),true);
         connect(job,&KJob::finished,this,[this,job]{
             const auto left=job->left();
-            m_operationStatus=job->stopped() ? i18n("Stopped. Undo goes on from there.") : left.isEmpty() ? i18n("Undone") : left;
+            m_operationStatus=job->stopped() ? i18n("Stopped. Undo goes on from there.") : !left.isEmpty() ? left
+                : job->trashed() ? i18n("Undone. What was copied is in Trash.") : i18n("Undone");
             m_error=left.isEmpty() || job->stopped() ? QString() : left;
             QSettings().remove(QStringLiteral("Files/lastOperationError"));
             checkTrash();
@@ -1965,11 +1970,14 @@ private:
     // Records for "Restore last trashed item" whose item has left Trash,
     // restored or deleted here or elsewhere, are dropped, so the menu offers
     // only what can come back.
-    void forgetTrashRecords(const std::function<bool(const QUrl &)> &gone) {
-        FileUndo::shared()->forgetTrash(gone);
+    void forgetTrashRecords(const std::function<bool(const QUrl &)> &gone,const QDateTime &before={}) {
+        FileUndo::shared()->forgetTrash(gone,before);
+        const auto old=[&before](const QString &entry) {
+            return !before.isValid() || QJsonDocument::fromJson(entry.toUtf8()).object().value(QStringLiteral("at")).toInteger()<before.toSecsSinceEpoch();
+        };
         QSettings s; auto entries=s.value(QStringLiteral("Files/restoreTrash")).toStringList();
         const auto count=entries.size();
-        entries.removeIf([&gone](const QString &entry){ return gone(trashRecordUrl(entry)); });
+        entries.removeIf([&gone,&old](const QString &entry){ return old(entry) && gone(trashRecordUrl(entry)); });
         if(entries.size()==count)return;
         if(entries.isEmpty()) s.remove(QStringLiteral("Files/restoreTrash"));
         else s.setValue(QStringLiteral("Files/restoreTrash"),entries);
@@ -2006,22 +2014,17 @@ private:
     // The file about to be replaced goes to Trash, and only then does the copy
     // or move go on, so Undo can bring it back.
     void replaceThroughTrash(const Question &question) {
-        auto *trash=KIO::trash({question.destination},KIO::HideProgressInfo);
-        trash->setUiDelegate(nullptr); trash->setUiDelegateExtension(nullptr);
-        auto held=std::make_shared<QUrl>();
-        connect(trash,&KIO::CopyJob::copyingDone,this,[held](KIO::Job *,const QUrl &,const QUrl &to){ *held=to; });
-        connect(trash,&KIO::CopyJob::copyingLinkDone,this,[held](KIO::Job *,const QUrl &,const QString &,const QUrl &to){ *held=to; });
-        connect(trash,&KJob::result,this,[this,trash,held,question] {
+        moveToTrash(question.destination,this,[this,question](const QString &why,const QUrl &held) {
             if(!question.asker || !question.job) {
                 // Stopped meanwhile: nothing takes its place, so it goes back.
-                if(!trash->error() && held->isValid()) KIO::restoreFromTrash({*held},KIO::HideProgressInfo)->setUiDelegate(nullptr);
+                if(why.isEmpty() && held.isValid()) KIO::restoreFromTrash({held},KIO::HideProgressInfo)->setUiDelegate(nullptr);
                 return;
             }
-            if(trash->error() && !question.asker->replacesRestForGood) {
-                auto again=question; again.shown.insert(QStringLiteral("noTrash"),trash->errorString());
+            if(!why.isEmpty() && !question.asker->replacesRestForGood) {
+                auto again=question; again.shown.insert(QStringLiteral("noTrash"),why);
                 ask(again); return;
             }
-            if(held->isValid()) { FileUndo::shared()->replaced(question.job,question.destination,*held); checkTrash(); }
+            if(held.isValid()) { FileUndo::shared()->replaced(question.job,question.destination,held); checkTrash(); }
             question.asker->answerNameTaken(KIO::Result_Overwrite,{},question.job);
         });
     }

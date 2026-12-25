@@ -1963,3 +1963,15 @@ msgstr "Celui qui s'y trouve ne peut pas aller à la corbeille : le remplacer le
 #: qml/FilesPane.qml
 msgid "Replace for good"
 msgstr "Remplacer définitivement"
+
+#: src/FileBrowser.h
+msgid "Undone. What was copied is in Trash."
+msgstr "Annulé. Ce qui avait été copié est dans la corbeille."
+
+#: src/FileUndo.h
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "« %1 » et son original ne sont plus identiques, la copie reste donc."
+
+#: src/FileUndo.h
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "« %1 » ne peut pas aller à la corbeille, il reste donc. %2"

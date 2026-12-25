@@ -3,6 +3,7 @@
 #include <KIO/CopyJob>
 #include <KIO/FileCopyJob>
 #include <KIO/Job>
+#include <KIO/ListJob>
 #include <KIO/MkdirJob>
 #include <KIO/RestoreJob>
 #include <KIO/SimpleJob>
@@ -27,8 +28,8 @@
 // Files window of this process. KDE's own undo belongs to programs with
 // widgets: it answers with a message box, which aborts a process without them.
 // The steps back here are KIO's own jobs, one for each file, none of them
-// allowed to overwrite, and nothing is deleted that is not still exactly what
-// Files put there.
+// allowed to overwrite. A copy goes to Trash, never away for good, and only
+// while it is still just what Files put there and its original is too.
 struct FileUndoCommand {
     enum Kind { Copy, Move, Link, Rename, Trash, NewFolder, NewFile };
     struct Step {
@@ -54,6 +55,29 @@ struct FileUndoCommand {
     bool tried = false;
 };
 
+// Moves one item to Trash, then says how it went and where in Trash it is. When
+// two of KIO's workers make a new account's Trash at once, one of them goes on
+// refusing, so a refusal is asked about once more, which another may take.
+inline KIO::CopyJob *moveToTrash(const QUrl &url, QObject *context, const std::function<void(const QString &, const QUrl &)> &then,
+                                 const std::function<void(KIO::CopyJob *)> &started = {}, bool again = true)
+{
+    auto *job = KIO::trash({url}, KIO::HideProgressInfo);
+    job->setUiDelegate(nullptr);
+    job->setUiDelegateExtension(nullptr);
+    if (started) started(job);
+    auto held = std::make_shared<QUrl>();
+    QObject::connect(job, &KIO::CopyJob::copyingDone, context, [held](KIO::Job *, const QUrl &, const QUrl &to) { *held = to; });
+    QObject::connect(job, &KIO::CopyJob::copyingLinkDone, context, [held](KIO::Job *, const QUrl &, const QString &, const QUrl &to) { *held = to; });
+    QObject::connect(job, &KJob::result, context, [job, held, url, context, then, started, again] {
+        if (job->error() && again) {
+            QTimer::singleShot(200, context, [url, context, then, started] { moveToTrash(url, context, then, started, false); });
+            return;
+        }
+        then(job->error() ? job->errorString() : QString(), *held);
+    });
+    return job;
+}
+
 class FileUndoJob : public KJob
 {
     Q_OBJECT
@@ -68,6 +92,11 @@ public:
         for (auto step = others.crbegin(); step != others.crend(); ++step)
             m_turns.append({command.kind == Command::Trash || command.steps[*step].what == Step::Replaced ? Turn::Restore : back ? Turn::Return : Turn::Remove, *step});
         for (auto folder = folders.crbegin(); folder != folders.crend(); ++folder) m_turns.append({Turn::RemoveFolder, *folder});
+        // A copied folder goes to Trash as one, where all of it can.
+        if (command.kind == Command::Copy && !command.merged)
+            for (const auto folder : std::as_const(folders))
+                if (std::none_of(folders.cbegin(), folders.cend(), [&](qsizetype other) { return command.steps[other].to.isParentOf(command.steps[folder].to); }))
+                    m_turns.prepend({Turn::RemoveWhole, folder});
         setTotalAmount(KJob::Files, m_turns.size());
     }
     void start() override { QTimer::singleShot(0, this, &FileUndoJob::next); }
@@ -90,6 +119,8 @@ public:
         return command;
     }
     bool stopped() const { return m_stopped; }
+    // Copies went to Trash.
+    bool trashed() const { return m_trashed; }
 
 Q_SIGNALS:
     // A file or folder is at another address again.
@@ -108,7 +139,7 @@ private:
     using Command = FileUndoCommand;
     using Step = FileUndoCommand::Step;
     struct Turn {
-        enum What { MakeFolder, Return, Remove, Restore, RemoveFolder };
+        enum What { MakeFolder, Return, Remove, Restore, RemoveFolder, RemoveWhole };
         What what;
         qsizetype step;
     };
@@ -128,7 +159,7 @@ private:
         connect(job, &KJob::result, this, [this, job, then] { if (!m_stopped) then(job); });
     }
     void look(const QUrl &url, const std::function<void(int, const KIO::UDSEntry &)> &then) {
-        auto *stat = KIO::stat(url, KIO::StatJob::SourceSide, KIO::StatDefaultDetails, KIO::HideProgressInfo);
+        auto *stat = KIO::stat(url, KIO::StatJob::SourceSide, KIO::StatDefaultDetails | KIO::StatTimeNsOffset, KIO::HideProgressInfo);
         run(stat, [stat, then](KIO::Job *) { then(stat->error(), stat->statResult()); });
     }
     void next() {
@@ -142,6 +173,7 @@ private:
         case Turn::Remove: remove(step); break;
         case Turn::Restore: restore(step); break;
         case Turn::RemoveFolder: removeFolder(step); break;
+        case Turn::RemoveWhole: removeWhole(step); break;
         }
     }
     void ended() {
@@ -202,27 +234,109 @@ private:
         });
     }
     void changed(const Step &step) { keep(i18n("“%1” has changed since, so it stays.", nameOf(step.to))); }
-    static bool sameTime(const QDateTime &then, const KIO::UDSEntry &entry) {
+    static qint64 timeOf(const KIO::UDSEntry &entry) {
         const auto seconds = entry.numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME, -1);
-        if (!then.isValid() || seconds < 0) return false;
-        const auto now = seconds * 1000 + entry.numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME_NS_OFFSET, 0) / 1000000;
-        const auto was = then.toMSecsSinceEpoch();
-        // A USB stick's file system keeps only every other second.
-        return now == was || (now % 2000 == 0 && std::abs(now - was) <= 2000);
+        return seconds < 0 ? -1 : seconds * 1000 + entry.numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME_NS_OFFSET, 0) / 1000000;
+    }
+    // The time KIO told of a copy is in whole seconds.
+    static bool sameTime(const QDateTime &then, const KIO::UDSEntry &entry) {
+        const auto now = timeOf(entry);
+        return then.isValid() && now >= 0 && std::abs(now / 1000 - then.toSecsSinceEpoch()) <= (now % 2000 == 0 ? 2 : 0);
+    }
+    // A copy and its original still hold the same: the copy was given the
+    // original's time, so one written to since has another. A USB stick's file
+    // system keeps only every other second, others whole ones.
+    static bool alike(const Step &step, const KIO::UDSEntry &copy, const KIO::UDSEntry &original) {
+        if (step.what == Step::Link) return same(step, copy) && same(step, original);
+        if (copy.isLink() || original.isLink() || copy.isDir() || original.isDir()) return false;
+        const auto one = timeOf(copy), other = timeOf(original);
+        return copy.numberValue(KIO::UDSEntry::UDS_SIZE, -1) == original.numberValue(KIO::UDSEntry::UDS_SIZE, -2)
+            && (one == other || (one % 1000 == 0 && std::abs(one - other) < (one % 2000 == 0 ? 2000 : 1000)));
     }
     // Takes away what Files put there, only while it is still just that.
     void remove(const Step &step) {
         look(step.to, [this, step](int error, const KIO::UDSEntry &entry) {
             if (error == KIO::ERR_DOES_NOT_EXIST) { gone(step); return; }
             if (error) { missing(step); return; }
-            const auto link = entry.stringValue(KIO::UDSEntry::UDS_LINK_DEST);
-            const bool ours = step.what == Step::Link ? link == step.target
-                : link.isEmpty() && !entry.isDir()
-                    && (m_command.kind == Command::NewFile ? entry.numberValue(KIO::UDSEntry::UDS_SIZE, -1) == 0 : sameTime(step.modified, entry));
+            const bool ours = m_command.kind == Command::NewFile
+                ? !entry.isLink() && !entry.isDir() && entry.numberValue(KIO::UDSEntry::UDS_SIZE, -1) == 0 : same(step, entry);
+            if (m_command.kind == Command::Copy && step.from.isLocalFile()) { removeCopy(step, entry); return; }
             if (!ours) { changed(step); return; }
+            if (m_command.kind == Command::Copy) { toTrash(step); return; }
             run(KIO::file_delete(step.to, KIO::HideProgressInfo), [this, step](KIO::Job *job) {
                 if (job->error()) keep(job->errorString(), true);
                 else done();
+            });
+        });
+    }
+    static bool same(const Step &step, const KIO::UDSEntry &entry) {
+        const auto link = entry.stringValue(KIO::UDSEntry::UDS_LINK_DEST);
+        return step.what == Step::Link ? link == step.target : link.isEmpty() && !entry.isDir() && sameTime(step.modified, entry);
+    }
+    // The original may be gone since, or hold something else: then this is the
+    // only one left of what was copied. A page from the web is not asked for
+    // again; its copy only has to be as it came.
+    void removeCopy(const Step &step, const KIO::UDSEntry &copy) {
+        look(step.from, [this, step, copy](int error, const KIO::UDSEntry &original) {
+            if (error || !alike(step, copy, original)) keep(originalGone(step), error && error != KIO::ERR_DOES_NOT_EXIST);
+            else toTrash(step);
+        });
+    }
+    static QString originalGone(const Step &step) { return i18n("“%1” and its original are no longer the same, so the copy stays.", nameOf(step.to)); }
+    void toTrash(const Step &step) {
+        trash(step.to, [this, step](const QString &why) {
+            if (!why.isEmpty()) { keep(i18n("“%1” can't go to Trash, so it stays. %2", nameOf(step.to), why), true); return; }
+            m_trashed = true;
+            done();
+        });
+    }
+    void trash(const QUrl &url, const std::function<void(const QString &)> &then) {
+        moveToTrash(url, this, [this, then](const QString &why, const QUrl &) { if (!m_stopped) then(why); },
+                    [this](KIO::CopyJob *job) { m_current = job; if (m_stopped) job->kill(KJob::Quietly); });
+    }
+    // Everything under a folder, by its address.
+    void list(const QUrl &folder, const std::function<void(bool, const QHash<QUrl, KIO::UDSEntry> &)> &then) {
+        auto held = std::make_shared<QHash<QUrl, KIO::UDSEntry>>();
+        auto *job = KIO::listRecursive(folder, KIO::HideProgressInfo, KIO::ListJob::ListFlag::IncludeHidden);
+        job->addMetaData(QStringLiteral("details"), QString::number(int(KIO::StatDefaultDetails | KIO::StatTimeNsOffset)));
+        connect(job, &KIO::ListJob::entries, this, [held, folder](KIO::Job *, const KIO::UDSEntryList &entries) {
+            for (const auto &entry : entries) {
+                const auto name = entry.stringValue(KIO::UDSEntry::UDS_NAME);
+                if (name == QLatin1String(".") || name == QLatin1String("..")) continue;
+                held->insert(QUrl::fromLocalFile(QDir(folder.toLocalFile()).filePath(name)), entry);
+            }
+        });
+        run(job, [held, then](KIO::Job *job) { then(!job->error(), *held); });
+    }
+    // A folder copied whole goes to Trash in one piece when it holds just what
+    // was copied and every original is as it was. Otherwise each file in it is
+    // looked at by itself.
+    void removeWhole(const Step &top) {
+        if (!top.from.isLocalFile() || !top.to.isLocalFile()) { ended(); return; }
+        list(top.to, [this, top](bool listed, const QHash<QUrl, KIO::UDSEntry> &copies) {
+            if (!listed) { ended(); return; }
+            list(top.from, [this, top, copies](bool listed, const QHash<QUrl, KIO::UDSEntry> &originals) {
+                qsizetype held = 0;
+                bool whole = listed;
+                for (const auto &step : std::as_const(m_command.steps)) {
+                    if (!whole) break;
+                    if (!top.to.isParentOf(step.to)) continue;
+                    ++held;
+                    const auto copy = copies.constFind(step.to), original = originals.constFind(step.from);
+                    whole = copy != copies.cend() && original != originals.cend()
+                        && (step.what == Step::Folder ? copy->isDir() && !copy->isLink() : alike(step, *copy, *original));
+                }
+                if (!whole || held != copies.size()) { ended(); return; }
+                trash(top.to, [this, top](const QString &why) {
+                    if (!why.isEmpty()) { ended(); return; }
+                    m_trashed = true;
+                    const auto first = m_turns.first();
+                    m_turns.removeIf([this, &top, &first](const Turn &turn) {
+                        const auto &to = m_command.steps[turn.step].to;
+                        return !(turn.what == first.what && turn.step == first.step) && (to == top.to || top.to.isParentOf(to));
+                    });
+                    done();
+                });
             });
         });
     }
@@ -232,8 +346,14 @@ private:
         const auto folder = step.to.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
         look(folder, [this, step](int error, const KIO::UDSEntry &) { if (error) missing(step); else done(); });
     }
-    void restore(const Step &step) {
-        look(step.to, [this, step](int error, const KIO::UDSEntry &entry) {
+    void restore(const Step &step, bool again = true) {
+        look(step.to, [this, step, again](int error, const KIO::UDSEntry &entry) {
+            // Trash that does not answer is not Trash that lost the item.
+            if (error && error != KIO::ERR_DOES_NOT_EXIST && error != KIO::ERR_CANNOT_OPEN_FOR_READING) {
+                if (again) QTimer::singleShot(200, this, [this, step] { if (!m_stopped) restore(step, false); });
+                else keep(KIO::buildErrorString(error, nameOf(step.to)), true);
+                return;
+            }
             const auto origin = entry.stringValue(KIO::UDSEntry::UDS_EXTRA);
             const auto deleted = QDateTime::fromString(entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 1), Qt::ISODate);
             // Trash emptied elsewhere can hold another item under this name.
@@ -274,6 +394,7 @@ private:
     QSet<qsizetype> m_again;
     int m_done = 0;
     bool m_stopped = false;
+    bool m_trashed = false;
 };
 
 class FileUndo : public QObject
@@ -373,9 +494,11 @@ public:
         return job;
     }
     // Restored or deleted in Trash another way: nothing is left to take back.
-    void forgetTrash(const std::function<bool(const QUrl &)> &gone) {
+    void forgetTrash(const std::function<bool(const QUrl &)> &gone, const QDateTime &before = {}) {
         for (auto &command : m_commands)
-            command.steps.removeIf([&gone](const Command::Step &step) { return step.to.scheme() == QLatin1String("trash") && gone(step.to); });
+            command.steps.removeIf([&](const Command::Step &step) {
+                return step.to.scheme() == QLatin1String("trash") && (!before.isValid() || step.modified < before) && gone(step.to);
+            });
         if (m_commands.removeIf([](const Command &command) { return command.steps.isEmpty(); })) Q_EMIT changed();
     }
     void clear() { m_commands.clear(); Q_EMIT changed(); }
@@ -394,7 +517,7 @@ private:
         if (command->kind == Command::Copy)
             for (qsizetype i = 0; i < command->steps.size(); ++i) {
                 const auto &step = command->steps[i];
-                if (step.what != Command::Step::Carried || (step.modified.isValid() && step.modified.toSecsSinceEpoch() > 0)) continue;
+                if (step.what != Command::Step::Carried || step.from.isLocalFile() || (step.modified.isValid() && step.modified.toSecsSinceEpoch() > 0)) continue;
                 auto *stat = KIO::stat(step.to, KIO::StatJob::SourceSide, KIO::StatDefaultDetails, KIO::HideProgressInfo);
                 stat->setUiDelegate(nullptr);
                 ++*waiting;

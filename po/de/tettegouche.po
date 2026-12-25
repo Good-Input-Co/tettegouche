@@ -1963,3 +1963,15 @@ msgstr "Das vorhandene Element kann nicht in den Papierkorb, beim Ersetzen wird 
 #: qml/FilesPane.qml
 msgid "Replace for good"
 msgstr "Endgültig ersetzen"
+
+#: src/FileBrowser.h
+msgid "Undone. What was copied is in Trash."
+msgstr "Rückgängig gemacht. Die Kopie liegt im Papierkorb."
+
+#: src/FileUndo.h
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "„%1“ und das Original stimmen nicht mehr überein, daher bleibt die Kopie."
+
+#: src/FileUndo.h
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "„%1“ kann nicht in den Papierkorb und bleibt daher. %2"
