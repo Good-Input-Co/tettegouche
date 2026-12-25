@@ -7,6 +7,9 @@ history carries the implementation detail.
 
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
+- Choosing a terminal, a browser or another application that can open more
+  windows, open only on another workspace, opens a new window here. Before,
+  nothing came, and what was typed next went to the window out of sight.
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
   than growing into it. An application's long name or file type no longer

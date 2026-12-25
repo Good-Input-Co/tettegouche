@@ -389,6 +389,10 @@ private:
     void reveal(const QStringList &locations, bool properties, const QString &action = {});
     // Places Files does not browse open in Dolphin, KDE's file manager.
     void handOn(const QList<QUrl> &urls);
+    // An application the person chose that may be open already: 1 when its
+    // window came or a new one was opened here, else as bringForward.
+    int chooseOpen(const QString &applicationId);
+    bool openNewWindow(QString applicationId);
     // An application's open window brought forward: 1 when it came, -1 when
     // it is open but did not come, 0 when none is open.
     int bringForward(const QString &applicationId);

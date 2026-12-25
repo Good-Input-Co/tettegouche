@@ -43,16 +43,20 @@ namespace
 {
 const QString KWinName = QStringLiteral("org.kde.KWin");
 
-QString contextWith(const QString &appId, const QString &windowId)
+QString contextWith(const QString &appId, const QString &windowId, bool elsewhere = false)
 {
     const QJsonObject application{{QStringLiteral("windowId"), windowId}, {QStringLiteral("appId"), appId},
                                   {QStringLiteral("title"), appId}};
     return QString::fromUtf8(QJsonDocument(QJsonObject{
         {QStringLiteral("schema"), QStringLiteral("co.goodinput.kadunce.workspace-context")},
         {QStringLiteral("version"), 1},
-        {QStringLiteral("applications"), QJsonArray{application}}}).toJson(QJsonDocument::Compact));
+        {QStringLiteral("applications"), elsewhere ? QJsonArray() : QJsonArray{application}},
+        {QStringLiteral("elsewhere"), elsewhere ? QJsonArray{application} : QJsonArray()}}).toJson(QJsonDocument::Compact));
 }
 }
+
+// Made by the stand-in terminal's New window.
+QString newWindowMark() { return qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/new-window-opened"); }
 
 // Kadunce as the launcher sees it: each call it was asked, in order, and the
 // answers it is set to give.
@@ -213,6 +217,12 @@ private Q_SLOTS:
         QVERIFY(alpha.open(QIODevice::WriteOnly));
         alpha.write("[Desktop Entry]\nType=Application\nName=Alpha\nExec=true\n");
         alpha.close();
+        QFile terminal(applications + QStringLiteral("terminal.desktop"));
+        QVERIFY(terminal.open(QIODevice::WriteOnly));
+        terminal.write("[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nActions=quiet;new-window;\n\n"
+                       "[Desktop Action quiet]\nName=Quiet\nExec=true\n\n"
+                       "[Desktop Action new-window]\nName=New Window\nExec=touch " + newWindowMark().toUtf8() + "\n");
+        terminal.close();
         KSycoca::self()->ensureCacheValid();
 
         m_kadunce.output = QGuiApplication::primaryScreen()->name();
@@ -390,6 +400,48 @@ private Q_SLOTS:
             kadunce.activates = false;
             kadunce.context = contextWith(QStringLiteral("zulu"), QStringLiteral("w2"));
         });
+        QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 0);
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activates = true; kadunce.context.clear(); });
+        m_controller->close();
+    }
+
+    // Open on another workspace only, an application that offers New window
+    // opens one here, and its window there is left alone, whatever Kadunce
+    // would answer; one that keeps one window is asked for as before.
+    void opensANewWindowHere()
+    {
+        QFile::remove(newWindowMark());
+        const int terminal = m_catalog->applicationRow(QStringLiteral("terminal.desktop"));
+        const int alpha = m_catalog->applicationRow(QStringLiteral("alpha.desktop"));
+        QVERIFY(terminal >= 0);
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.context = contextWith(QStringLiteral("terminal"), QStringLiteral("w3"), true); });
+        m_kadunce.forget();
+        m_controller->open();
+        QTRY_VERIFY(m_controller->contextAvailable());
+        QCOMPARE(m_controller->activateCatalogIfOpen(terminal), 1);
+        QTRY_VERIFY(QFile::exists(newWindowMark()));
+        QVERIFY(!m_kadunce.calls().contains(QStringLiteral("activateApplicationWindow w3")));
+        m_controller->close();
+
+        // Open here, it comes forward and nothing new opens.
+        QFile::remove(newWindowMark());
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.context = contextWith(QStringLiteral("terminal"), QStringLiteral("w4")); });
+        m_controller->open();
+        QTRY_VERIFY(m_controller->contextAvailable());
+        QCOMPARE(m_controller->activateCatalogIfOpen(terminal), 1);
+        QVERIFY(m_kadunce.calls().contains(QStringLiteral("activateApplicationWindow w4")));
+        QTest::qWait(300);
+        QVERIFY(!QFile::exists(newWindowMark()));
+        m_controller->close();
+
+        // One window only: Kadunce brings it, and where it says the window
+        // did not come, the application is started.
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.context = contextWith(QStringLiteral("alpha"), QStringLiteral("w5"), true); });
+        m_controller->open();
+        QTRY_VERIFY(m_controller->contextAvailable());
+        QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 1);
+        QVERIFY(m_kadunce.calls().contains(QStringLiteral("activateApplicationWindow w5")));
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activates = false; });
         QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 0);
         m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activates = true; kadunce.context.clear(); });
         m_controller->close();

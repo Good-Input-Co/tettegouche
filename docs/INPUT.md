@@ -132,7 +132,7 @@ than repeat it.
 | Type | Narrows the applications to those whose names match. What is typed shows in the search field, which keeps its place from Search's first screen. |
 | Arrow keys, typed into or not | The first press shows, lifted, the application or folder Enter would open; then Left and Right move one, Up and Down a row, passing over any section's row and keeping it in view. |
 | Enter | Opens the chosen application, or opens or closes the chosen folder: the first one, unless the arrow keys moved it. |
-| Tap or click an application | Opens it, or brings it forward if it is already open. |
+| Tap or click an application | Opens it, or brings it forward if it is already open. Open on another workspace only, one that offers New window, such as a terminal or a browser, opens a new window here; any other comes as Settings says apps come. |
 | Turn the mouse wheel over the applications | Scrolls them 80 pixels a notch, as in Search. |
 | Tap or click − or + in the size pill, at the right of the row after the order | Makes the tiles one size smaller or larger, as in Files. |
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes, as in Files; smaller sizes fit more applications across, as many as the width holds. Ctrl+0 returns them to the usual size. The size is kept, apart from Files' own. |
