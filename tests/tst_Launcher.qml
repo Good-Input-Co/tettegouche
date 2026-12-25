@@ -4101,7 +4101,10 @@ TestCase {
         // Save behind it does nothing, and leaves it standing.
         mouseClick(accept,accept.width/2,accept.height/2)
         compare(controller.picks.length,0)
+        // Nor does a key pressed as it opens put it away unread.
+        keyClick(Qt.Key_Return)
         verify(gone.opened)
+        tryCompare(gone.answerHold,"holding",false)
         keyClick(Qt.Key_Return)
         tryCompare(gone,"opened",false)
         compare(controller.picks.length,0)
