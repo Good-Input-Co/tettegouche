@@ -4978,6 +4978,21 @@ TestCase {
             mouseClick(answer, answer.width / 2, answer.height / 2)
             compare(accepted, 0, name)
             verify(confirm.opened, name)
+            // Nor does clicking or tapping on beside it put it away, however long.
+            const beside = launcher.width / 2, above = 6
+            for (let i = 0; i < 6; ++i) {
+                if (i % 2) mouseClick(launcher, beside, above)
+                else { touch.press(0, launcher, beside, above).commit(); touch.release(0, launcher, beside, above).commit() }
+                wait(200)
+                verify(confirm.opened, name + " stays, press " + i)
+            }
+            tryCompare(confirm.answerHold, "holding", false)
+            // A press there after that does, as before.
+            mouseClick(launcher, beside, above)
+            tryCompare(confirm, "opened", false)
+            compare(accepted, 0, name)
+            confirm.open()
+            tryCompare(confirm, "opened", true)
             tryCompare(confirm.answerHold, "holding", false)
             mouseClick(answer, answer.width / 2, answer.height / 2)
             compare(accepted, 1, name)
