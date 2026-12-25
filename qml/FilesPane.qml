@@ -838,7 +838,21 @@ Item {
         objectName: "name-taken-sheet"
         readonly property var question: pane.browser && pane.browser.question ? pane.browser.question : ({})
         property bool answered: false
+        // The next question opens where the last one was answered, so no
+        // press of that answer may reach it.
+        readonly property AnswerHold answerHold: AnswerHold {
+            objectName: "name-taken-hold"
+            parent: nameTakenSheet.contentItem.parent
+        }
+        function ask() {
+            answered = false
+            sameForRest.checked = false
+            answerHold.hold()
+            if (!opened) open()
+            if (question.noTrash) keepBoth.forceActiveFocus()
+        }
         function reply(choice) {
+            if (answerHold.holding) return
             answered = true
             pane.browser.answer(choice, !!question.several && sameForRest.checked)
         }
@@ -891,12 +905,16 @@ Item {
                 Text { textFormat: Text.PlainText; text: words.i18n("Do the same for the rest"); color: tone.text; font.pixelSize: 14 }
             }
             RowLayout {
-                Layout.alignment: Qt.AlignRight
+                Layout.fillWidth: true
                 spacing: 8
+                // What can't be undone stands apart, at the other end from
+                // where Replace was; Keep both has that place.
+                PillAction { objectName: "name-taken-for-good"; text: words.i18n("Replace for good"); visible: !!nameTakenSheet.question.noTrash; onClicked: nameTakenSheet.reply("replace") }
+                Item { Layout.fillWidth: true }
                 PillAction { objectName: "name-taken-stop"; text: words.i18n("Stop"); visible: !nameTakenSheet.question.noTrash; onClicked: nameTakenSheet.reply("stop") }
                 PillAction { objectName: "name-taken-skip"; text: words.i18n("Skip"); visible: !!nameTakenSheet.question.canSkip; onClicked: nameTakenSheet.reply("skip") }
-                PillAction { objectName: "name-taken-keep"; text: words.i18n("Keep both"); visible: !!nameTakenSheet.question.canKeepBoth; onClicked: nameTakenSheet.reply("keep") }
-                PillAction { objectName: "name-taken-replace"; text: nameTakenSheet.question.isFolder ? words.i18n("Merge") : nameTakenSheet.question.noTrash ? words.i18n("Replace for good") : words.i18n("Replace"); visible: !!nameTakenSheet.question.canReplace; onClicked: nameTakenSheet.reply("replace") }
+                PillAction { id: keepBoth; objectName: "name-taken-keep"; text: words.i18n("Keep both"); visible: !!nameTakenSheet.question.canKeepBoth; onClicked: nameTakenSheet.reply("keep") }
+                PillAction { objectName: "name-taken-replace"; text: nameTakenSheet.question.isFolder ? words.i18n("Merge") : words.i18n("Replace"); visible: !!nameTakenSheet.question.canReplace && !nameTakenSheet.question.noTrash; onClicked: nameTakenSheet.reply("replace") }
             }
         }
     }
@@ -1963,7 +1981,7 @@ Item {
                         if(event.modifiers & Qt.ShiftModifier)pane.browser.selectRange(path,!!(event.modifiers & Qt.ControlModifier))
                         else if(event.modifiers & Qt.ControlModifier)pane.browser.focusedPath=path
                         else pane.browser.selectedPath=path
-                        positionViewAtIndex(index,GridView.Contain)
+                        showWhole(index)
                         event.accepted=true
                     }
                 }
@@ -1971,8 +1989,17 @@ Item {
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 cellWidth: width/Math.max(1,Math.floor(width/pane.tile.cell)); cellHeight: pane.tile.height
                 bottomMargin: openRow.visible ? openRow.height + 12 : 0
+                // Brings a file into view clear of the fades above and below.
+                function showWhole(index) {
+                    positionViewAtIndex(index, GridView.Contain)
+                    const top = originY + Math.floor(index / Math.max(1, Math.floor(width / cellWidth))) * cellHeight
+                    const end = Math.max(originY, originY + contentHeight + bottomMargin - height)
+                    if (contentY + height - bottomFade.height < top + cellHeight) contentY = Math.min(end, top + cellHeight + bottomFade.height - height)
+                    if (contentY + topFade.height > top) contentY = Math.max(originY, top - topFade.height)
+                }
                 // What has scrolled up fades under the path row.
                 Rectangle {
+                    id: topFade
                     objectName: "files-top-fade"
                     parent: files
                     anchors.left: parent.left
@@ -1989,6 +2016,7 @@ Item {
                 // What goes on below fades at its foot, as on the first
                 // screen; with something chosen, the Open row stands on it.
                 Rectangle {
+                    id: bottomFade
                     objectName: "files-fade"
                     parent: files
                     anchors.left: parent.left
@@ -2471,7 +2499,7 @@ Item {
                 const reveal=pane.browser.revealPath
                 const index=reveal.length ? pane.browser.entries.findIndex(e=>e.path===reveal) : -1
                 if(index>=0) {
-                    files.positionViewAtIndex(index,GridView.Contain); pane.browser.revealPath=""
+                    files.showWhole(index); pane.browser.revealPath=""
                     if(pane.browser.revealProperties) { pane.browser.revealProperties=false; pane.showProperties(reveal) }
                     const then=pane.browser.revealAction || ""
                     if(then.length) {
@@ -2486,9 +2514,7 @@ Item {
         function onOperationChanged() { pane.syncOperations() }
         function onQuestionChanged() {
             if (pane.browser.question && pane.browser.question.name) {
-                nameTakenSheet.answered = false
-                sameForRest.checked = false
-                if (!nameTakenSheet.opened) nameTakenSheet.open()
+                nameTakenSheet.ask()
             } else if (nameTakenSheet.opened) {
                 nameTakenSheet.answered = true
                 nameTakenSheet.close()

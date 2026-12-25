@@ -23,6 +23,11 @@ C.Dialog {
     property string action: ""
     // What going ahead does, said under the question.
     property string body: ""
+    readonly property AnswerHold answerHold: AnswerHold {
+        objectName: confirm.objectName + "-hold"
+        parent: question.parent
+    }
+    onAboutToShow: answerHold.hold()
     modal: true
     dim: false
     focus: true
@@ -67,7 +72,7 @@ C.Dialog {
         spacing: 8
         Item { Layout.fillWidth: true }
         ConfirmPill { objectName: "confirm-cancel"; text: words.i18n("Cancel"); focus: true; onClicked: confirm.reject() }
-        ConfirmPill { objectName: "confirm-action"; text: confirm.action; strong: true; onClicked: confirm.accept() }
+        ConfirmPill { objectName: "confirm-action"; text: confirm.action; strong: true; onClicked: if (!confirm.answerHold.holding) confirm.accept() }
         Item { implicitWidth: 14 }
     }
     background: Rectangle {

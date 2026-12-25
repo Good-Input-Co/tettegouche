@@ -203,7 +203,9 @@ in [INPUT.md](INPUT.md).
   one in its place. Should the name be lost at that moment, the old one comes
   back out of Trash, or Files says it is there and Undo brings it back. Where
   Trash refuses it, the question comes back with the
-  reason: Replace for good deletes it, and anything else keeps both. A folder
+  reason: Replace for good deletes it, and anything else keeps both. Every
+  question here takes no press for a moment after it opens, so the second click
+  of a pair never answers it, and Keep both stands where Replace was. A folder
   never replaces a file. In a copy or move of several, a file
   that cannot be read is skipped and the rest go on; the job ends saying what
   was left behind, to Files and to Ambient. Any other error, or an unreadable

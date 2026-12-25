@@ -558,6 +558,11 @@ private Q_SLOTS:
         browser.setFilter(QStringLiteral("plan"));
         QCOMPARE(paths(browser),sorted({root.filePath(QStringLiteral("plan.txt")),root.filePath(QStringLiteral("plans"))}));
         QVERIFY(browser.searchOffered());
+        // A folder chosen before, and now hidden by what is typed, is not opened.
+        browser.setSelectedPath(root.filePath(QStringLiteral("plans")));
+        browser.setFilter(QStringLiteral("nothing here")); QVERIFY(browser.entries().isEmpty());
+        browser.openSelected(); QCOMPARE(browser.path(),base); QVERIFY(browser.error().isEmpty());
+        browser.setSelectedPath({}); browser.setFilter(QStringLiteral("plan"));
         browser.searchInside(QStringLiteral("plan"));
         QCOMPARE(browser.placeKind(),QStringLiteral("search"));
         QCOMPARE(browser.searchText(),QStringLiteral("plan"));
@@ -2052,8 +2057,16 @@ private Q_SLOTS:
         putOld(pulled,{QStringLiteral("big")});
         const auto partWay=[&]{ browser.dropFiles({big},pulled,QStringLiteral("move")); replaceAll(); clock.start();
             while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1); QVERIFY(browser.working()); QVERIFY(old(pulled,QStringLiteral("big"))); };
-        partWay(); browser.cancelOperation(browser.operations().first().toMap().value(QStringLiteral("id")).toString()); settle(); QTest::qWait(300);
-        QVERIFY(whole()); QVERIFY(old(pulled,QStringLiteral("big"))); QCOMPARE(shown(pulled),QStringList{QStringLiteral("big")});
+        // Paused first or not, Stop leaves no part of the new one.
+        for(const bool paused:{false,true}) {
+            partWay(); const auto id=browser.operations().first().toMap().value(QStringLiteral("id")).toString();
+            // Downloads would know the file by the name it is written under.
+            QCOMPARE(browser.activitySnapshot().last().toMap().value(QStringLiteral("destinationUrl")).toString(),QUrl::fromLocalFile(QDir(pulled).filePath(QStringLiteral("big (1)"))).toString());
+            QCOMPARE(browser.activitySnapshot().last().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("big"));
+            if(paused) { browser.suspendOperation(id); QTest::qWait(500); QVERIFY(browser.operations().first().toMap().value(QStringLiteral("suspended")).toBool()); }
+            browser.cancelOperation(id); settle(); QTest::qWait(300);
+            QVERIFY(whole()); QVERIFY(old(pulled,QStringLiteral("big"))); QCOMPARE(shown(pulled),QStringList{QStringLiteral("big")});
+        }
         if(qEnvironmentVariableIsSet("TETTE_PULL_REPLACING")) {
             partWay(); QCOMPARE(QProcess::execute(QStringLiteral("umount"),{QStringLiteral("-l"),pulled}),0); QVERIFY(QDir().rmdir(pulled)); settle();
             qInfo().noquote()<<"pulled out while replacing:"<<browser.error();
@@ -2062,6 +2075,20 @@ private Q_SLOTS:
             QFile arrived(QDir(beside).filePath(QStringLiteral("big (1)")));
             QVERIFY(whole() || (arrived.open(QIODevice::ReadOnly) && arrived.readAll()==held.value(QStringLiteral("big"))));
             FileUndo::shared()->clear(); return;
+        }
+        // A copy or move to a free name, paused and stopped, leaves nothing; and
+        // a file already there, met while paused, is never taken for its own.
+        QVERIFY(QFile::remove(QDir(pulled).filePath(QStringLiteral("big"))));
+        const auto stopPaused=[&](int after) { const auto id=browser.operations().first().toMap().value(QStringLiteral("id")).toString();
+            QTest::qWait(after); browser.suspendOperation(id); QTest::qWait(500); browser.cancelOperation(id); settle(); };
+        for(const auto &action:{QStringLiteral("copy"),QStringLiteral("move")}) {
+            browser.dropFiles({big},pulled,action); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+            stopPaused(0); QVERIFY(whole()); QCOMPARE(shown(pulled),QStringList());
+        }
+        putOld(pulled,{QStringLiteral("big")});
+        for(const int after:{0,5,20,60}) {
+            browser.dropFiles({big},pulled,QStringLiteral("move")); stopPaused(after);
+            QVERIFY(whole()); QVERIFY(old(pulled,QStringLiteral("big"))); QCOMPARE(shown(pulled),QStringList{QStringLiteral("big")});
         }
         QVERIFY(QFile::remove(QDir(pulled).filePath(QStringLiteral("big")))); QVERIFY(QFile::remove(big)); held.remove(QStringLiteral("big"));
         FileUndo::shared()->clear();

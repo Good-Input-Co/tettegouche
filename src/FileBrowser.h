@@ -31,6 +31,7 @@
 #include <QCollator>
 #include <QDir>
 #include <QMimeDatabase>
+#include <QThread>
 #include <QThreadPool>
 #include <QElapsedTimer>
 #include <QTimer>
@@ -444,7 +445,8 @@ public:
                 row[QStringLiteral("totalBytes")] = op.job->totalAmount(KJob::Bytes);
                 row[QStringLiteral("processedBytes")] = op.job->processedAmount(KJob::Bytes);
             }
-            if (!op.destination.isEmpty()) row[QStringLiteral("destinationUrl")] = op.destination.toString();
+            // The file as it is being written, so Downloads is not said to receive another.
+            if (!op.writing.isEmpty()) row[QStringLiteral("destinationUrl")] = op.writing.toString();
             rows.append(row);
         }
         return rows;
@@ -479,7 +481,10 @@ public:
         return rows;
     }
     Q_INVOKABLE void cancelOperation(const QString &id) {
-        if (auto *job = operationJob(id); job && job->capabilities().testFlag(KJob::Killable)) job->kill(KJob::EmitResult);
+        if (auto *job = operationJob(id); job && job->capabilities().testFlag(KJob::Killable)) {
+            if (job->isSuspended()) noteLeftBehind(job);
+            job->kill(KJob::EmitResult);
+        }
     }
     Q_INVOKABLE void suspendOperation(const QString &id) {
         if (auto *job = operationJob(id); job && job->capabilities().testFlag(KJob::Suspendable) && !job->isSuspended()) job->suspend();
@@ -890,6 +895,8 @@ public:
         // Passing a URL as data avoids shell parsing of filenames.
         const auto url = QUrl::fromLocalFile(selectedPath());
         const auto item = listedItem(selectedPath());
+        // What the typed text hides is not opened unseen.
+        if (!item.isNull() && std::none_of(m_entries.cbegin(),m_entries.cend(),[this](const QVariant &e) { return e.toMap().value(QStringLiteral("path")).toString()==selectedPath(); })) return;
         if (item.isNull()) {
             m_error = i18n("This file is no longer available. Refresh the folder.");
             Q_EMIT changed(); return;
@@ -1905,7 +1912,8 @@ private:
     QString m_driveOpening;
     QSet<QString> m_ejectAfter;
     // Operations run side by side; each keeps its own job and identity.
-    struct Operation { QPointer<KJob> job; QString id; QString label; bool copying=false; bool percentKnown=false; QUrl destination; };
+    struct Operation { QPointer<KJob> job; QString id; QString label; bool copying=false; bool percentKnown=false; QUrl destination; QUrl from={}, writing={};
+        QDateTime started=QDateTime::currentDateTimeUtc(); bool leftBehind=false; };
     struct Failure { QString id, title, why; qint64 until=0; bool partial=false; };
     QList<Failure> m_failures;
     // A job whose files replace others. Each arrives beside the old one under
@@ -2035,6 +2043,7 @@ private:
         if(!replacing)replacing=std::make_shared<Replacing>();
         const auto beside=besideOf(question.destination);
         replacing->coming.insert(beside,{question.destination,question.shown});
+        if(auto *op=operation(question.job)) { op->destination=question.destination; op->from={}; op->writing=beside; Q_EMIT operationChanged(); }
         question.asker->answerNameTaken(KIO::Result_Rename,beside,question.job);
     }
     void arrived(KJob *job,const QUrl &to) {
@@ -2107,6 +2116,34 @@ private:
         for (auto &op : m_operations) if (op.job == job) return &op;
         return nullptr;
     }
+    // A copy KIO has paused goes on writing its file unseen, and one stopped
+    // while paused leaves that file, whole or not, under its new name. While
+    // KIO still has the copy itself under way, it has not begun to delete the
+    // file copied from, which a move does after.
+    void noteLeftBehind(KJob *job) {
+        auto *op=operation(job);
+        if(!op || op->from.isEmpty() || !op->from.isLocalFile() || !op->writing.isLocalFile())return;
+        const auto parts=job->findChildren<KIO::SimpleJob *>();
+        op->leftBehind=std::any_of(parts.cbegin(),parts.cend(),[](const KIO::SimpleJob *part) { return qstrcmp(part->metaObject()->className(),"KIO::DirectCopyJob")==0; });
+    }
+    // Deletes it, only where the file it was copied from is still there, and
+    // only when this job made it: made since the job began, or, on a drive that
+    // keeps no such time, under a name Files had found free.
+    void clearLeftBehind(const Operation &op,bool nameWasFree,const std::function<void()> &then) {
+        const auto alive=m_alive;
+        QThreadPool::globalInstance()->start([this,alive,from=op.from.toLocalFile(),to=op.writing.toLocalFile(),started=op.started,nameWasFree,then] {
+            // KIO's own worker may yet clear it away, or be about to make it.
+            for(const int pause:{300,700}) {
+                QThread::msleep(pause);
+                const QFileInfo source(from), left(to);
+                if(!left.isFile() || left.isSymLink() || !source.isFile() || left.size()>source.size())continue;
+                const auto made=left.birthTime();
+                // The time a drive notes runs a tick of the kernel's clock behind.
+                if(made.isValid() ? made>started.addMSecs(-20) : nameWasFree)QFile::remove(to);
+            }
+            QMetaObject::invokeMethod(QCoreApplication::instance(),[alive,then] { if(*alive)then(); },Qt::QueuedConnection);
+        });
+    }
     void watchOperation(KJob *job,const QString &label,bool copying=false) {
         m_operations.append(Operation{job, QUuid::createUuid().toString(QUuid::WithoutBraces), label, copying});
         connect(job, &KJob::percentChanged, this, [this,job] {
@@ -2117,9 +2154,9 @@ private:
         connect(job, &KJob::suspended, this, &FileBrowser::operationChanged);
         connect(job, &KJob::resumed, this, &FileBrowser::operationChanged);
         if (auto *copy = qobject_cast<KIO::CopyJob *>(job)) {
-            const auto destination = [this,job](KIO::Job *, const QUrl &, const QUrl &to) {
+            const auto destination = [this,job](KIO::Job *, const QUrl &from, const QUrl &to) {
                 const auto replacing = m_replacing.value(job);
-                if (auto *op = operation(job)) { op->destination = replacing && replacing->coming.contains(to) ? replacing->coming.value(to).first : to; Q_EMIT operationChanged(); }
+                if (auto *op = operation(job)) { op->destination = replacing && replacing->coming.contains(to) ? replacing->coming.value(to).first : to; op->from = from; op->writing = to; Q_EMIT operationChanged(); }
             };
             connect(copy, &KIO::CopyJob::copying, this, destination);
             connect(copy, &KIO::CopyJob::moving, this, destination);
@@ -2175,7 +2212,10 @@ private:
                 Q_EMIT operationChanged();
             };
             // Files that arrived are given the time to take their names.
-            if(replacing && replacing->waiting) replacing->end=end; else end();
+            const auto afterNames=[replacing,end] { if(replacing && replacing->waiting) replacing->end=end; else end(); };
+            const auto *op=operation(finished);
+            if(op && op->leftBehind) clearLeftBehind(*op,replacing && replacing->coming.contains(op->writing),afterNames);
+            else afterNames();
         });
     }
     void save() {

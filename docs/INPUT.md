@@ -219,7 +219,7 @@ than repeat it.
 | Ctrl+C, or tap or click Copy | Copies the selection. |
 | Ctrl+X, or Cut | Cuts the selection. |
 | Ctrl+V, or Paste here or Paste in the bar | Pastes a copy, or moves what was cut. |
-| Paste or drop onto a name already taken | Asks: Replace, Skip, Keep both or Stop; a folder offers Merge instead of Replace. With several arriving, "Do the same for the rest" answers once for all. Esc stops. Nothing is replaced without Replace, and the old file stays in its place until the new one has arrived whole; then it goes to Trash, where Undo finds it. One that cannot go to Trash is asked about once more: Replace for good deletes it, Keep both or Esc leaves the new one beside it. |
+| Paste or drop onto a name already taken | Asks: Replace, Skip, Keep both or Stop; a folder offers Merge instead of Replace. With several arriving, "Do the same for the rest" answers once for all. Esc stops. Nothing is replaced without Replace, and the old file stays in its place until the new one has arrived whole; then it goes to Trash, where Undo finds it. One that cannot go to Trash is asked about once more: Replace for good deletes it, Keep both or Esc leaves the new one beside it. A question just opened takes no answer until the clicking has stopped for a moment. |
 | Ctrl+A, or Select all | Selects everything in the folder. |
 | F2, or Rename | Shows a field to rename the one selected item, its name selected and its extension left. Enter or Rename renames it; Esc or Cancel leaves it. |
 | Delete, or Move to Trash | Asks first, naming the file or how many; Move to Trash moves them. Nothing is deleted permanently. In Trash, Delete asks instead whether to delete the chosen items for good. |
@@ -238,7 +238,7 @@ than repeat it.
 | While saving for an application | The name to save as sits at the bottom, chosen up to its ending, so typing replaces the name and keeps the type. Tap a folder to save there; a file chosen lends its name. Save, or Enter in the name, saves; a name already there asks Replace first. |
 | While choosing for an application: Cancel, ×, or Esc | Search closes and the application is told nothing was chosen. |
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes. Ctrl+0 returns them to the usual size. The size is kept. |
-| Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Other file actions stay available while it runs. |
+| Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Paused, KDE finishes the file it is on; cancelled then, that file is cleared away. Other file actions stay available while it runs. |
 | Drag the drawer's top edge down | The drawer follows. Let go and it closes if pulled far enough, or stays open. |
 | Esc | Cancels a drag; otherwise clears the selection; otherwise closes Files, and Search with it when Meta+E opened Files. |
 | Meta+E | Opens Search on Files, filling the screen; pressed there again, closes it. It is listed and changed as Meta+G is. Dolphin holds Meta+E from its own install, so it opens Dolphin until Meta+E is taken from Dolphin in System Settings. |

@@ -3139,6 +3139,7 @@ TestCase {
         function cutSelected() { cutCalls++ }
         function trashSelected() { trashCalls++ }
         function restoreTrash() {}
+        function runProgram(path) {}
         property bool selecting: false
         property bool canPaste: false
         property string operationStatus: ""
@@ -4884,7 +4885,8 @@ TestCase {
         compare(findChild(launcher, "name-taken-trash").text, "Replace moves the one there to Trash.")
         const keep = findChild(launcher, "name-taken-keep")
         // A sheet lays out its buttons before it is first drawn.
-        const laidOut = () => keep.x !== findChild(launcher, "name-taken-replace").x
+        const hold = findChild(launcher, "name-taken-hold")
+        const laidOut = () => !hold.holding && keep.x !== findChild(launcher, "name-taken-replace").x
         tryVerify(laidOut)
         mouseClick(keep, keep.width / 2, keep.height / 2)
         compare(filesMock.answers, ["keep"])
@@ -4906,7 +4908,8 @@ TestCase {
             canSkip: false, canKeepBoth: true, existing: "", arriving: "", noTrash: "Trash is full."}
         tryCompare(sheet, "opened", true)
         verify(findChild(launcher, "name-taken-trash").text.endsWith("deletes it for good. Trash is full."))
-        compare(findChild(launcher, "name-taken-replace").text, "Replace for good")
+        const forGood = findChild(launcher, "name-taken-for-good")
+        verify(forGood.visible && !replace.visible)
         filesMock.question = ({})
         tryCompare(sheet, "opened", false)
         // A folder is merged; Esc stops.
@@ -4918,6 +4921,101 @@ TestCase {
         keyClick(Qt.Key_Escape)
         tryCompare(sheet, "opened", false)
         compare(filesMock.answers, ["keep", "replace+all", "stop"])
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+    }
+    // A second click or tap where Replace was never answers the question that
+    // follows, however fast or often it comes, nor does one answer a question
+    // that a click just opened.
+    function test_filesFastSecondPress() {
+        launcher.fileBrowser = filesMock
+        filesMock.answers = []
+        filesMock.selectedPath = "/home/test/Notes.txt"
+        launcher.setDrawerOpen(true, "files")
+        tryCompare(launcher, "drawerProgress", 1)
+        const sheet = findChild(launcher, "name-taken-sheet"), hold = findChild(launcher, "name-taken-hold")
+        const replace = findChild(launcher, "name-taken-replace"), keep = findChild(launcher, "name-taken-keep"), forGood = findChild(launcher, "name-taken-for-good")
+        const first = {name: "a.txt", folder: "dst", isFolder: false, several: false, canReplace: true, canSkip: false, canKeepBoth: true, existing: "", arriving: ""}
+        const touch = touchEvent(launcher)
+        for (const finger of [false, true]) {
+            filesMock.answers = []
+            filesMock.question = first
+            tryCompare(sheet, "opened", true)
+            tryCompare(hold, "holding", false)
+            tryVerify(() => keep.x !== replace.x)
+            const spot = replace.mapToItem(launcher, replace.width / 2, replace.height / 2)
+            const press = () => {
+                if (!finger) { mouseClick(launcher, spot.x, spot.y); return }
+                touch.press(0, launcher, spot.x, spot.y).commit(); touch.release(0, launcher, spot.x, spot.y).commit()
+            }
+            press()
+            compare(filesMock.answers, ["replace"])
+            filesMock.question = Object.assign({noTrash: "It has no Trash."}, first)
+            for (let i = 0; i < 6; ++i) { press(); wait(200) }
+            compare(filesMock.answers, ["replace"])
+            tryVerify(() => sheet.opened && !hold.holding)
+            // A slow one lands on the answer that deletes nothing.
+            for (const x of [4, replace.width / 2, replace.width - 4]) {
+                const there = replace.parent.mapFromItem(launcher, spot.x - replace.width / 2 + x, spot.y)
+                verify(there.x > forGood.x + forGood.width, "Replace for good is not where Replace was")
+            }
+            verify(forGood.visible && keep.visible && keep.x > forGood.x + forGood.width)
+            mouseClick(forGood, forGood.width / 2, forGood.height / 2)
+            compare(filesMock.answers, ["replace", "replace"])
+            tryCompare(sheet, "opened", false)
+        }
+        // The questions before something is deleted or run hold the same way.
+        for (const name of ["delete-confirm", "trash-confirm", "run-confirm", "empty-trash-confirm"]) {
+            const confirm = findChild(launcher, name)
+            let accepted = 0
+            const count = () => ++accepted
+            confirm.accepted.connect(count)
+            confirm.open()
+            tryCompare(confirm, "opened", true)
+            const answer = findChild(confirm.footer, "confirm-action")
+            verify(confirm.answerHold.holding, name)
+            mouseClick(answer, answer.width / 2, answer.height / 2)
+            compare(accepted, 0, name)
+            verify(confirm.opened, name)
+            tryCompare(confirm.answerHold, "holding", false)
+            mouseClick(answer, answer.width / 2, answer.height / 2)
+            compare(accepted, 1, name)
+            confirm.accepted.disconnect(count)
+            tryCompare(confirm, "opened", false)
+        }
+        filesMock.selectedPath = ""
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+    }
+    // End and Home bring the whole of the last and first file into view, clear
+    // of the fades; and Return opens nothing the typed text has hidden.
+    function test_filesEndAndHidden() {
+        launcher.fileBrowser = filesMock
+        const entries = filesMock.entries
+        filesMock.selecting = false; filesMock.placeKind = "folder"
+        filesMock.entries = Array.from({length: 200}, (_, i) => ({name: "File " + i, path: "/home/test/File " + i, directory: false, hidden: false, icon: "text-plain", thumbnail: "", detail: "1 KiB"}))
+        launcher.setDrawerOpen(true, "files")
+        tryCompare(launcher, "drawerProgress", 1)
+        const grid = findChild(launcher, "files-grid"), fade = findChild(launcher, "files-fade")
+        const row = index => Math.floor(index / Math.max(1, Math.floor(grid.width / grid.cellWidth))) * grid.cellHeight + grid.originY
+        for (const start of [false, true]) {
+            filesMock.selectedPath = start ? "/home/test/File 0" : ""
+            grid.forceActiveFocus()
+            keyClick(Qt.Key_End)
+            wait(50)
+            compare(filesMock.selectedPath, "/home/test/File 199")
+            // As far as the wheel goes.
+            fuzzyCompare(grid.contentY, grid.originY + grid.contentHeight + grid.bottomMargin - grid.height, 1)
+            // One further down than is shown stops clear of the fade.
+            grid.contentY = grid.originY
+            const next = Math.floor(grid.height / grid.cellHeight) * Math.floor(grid.width / grid.cellWidth)
+            grid.showWhole(next)
+            verify(row(next) + grid.cellHeight <= grid.contentY + grid.height - fade.height + 1, "the row is clear of the fade")
+            keyClick(Qt.Key_Home)
+            wait(50)
+            compare(grid.contentY, grid.originY)
+        }
+        filesMock.selectedPath = ""; filesMock.entries = entries
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
     }
