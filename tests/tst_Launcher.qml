@@ -3713,6 +3713,45 @@ TestCase {
         filesMock.selectedPath=""
         controller.pick=({})
     }
+    function test_typedNamesReachEverySave() {
+        launcher.fileBrowser=filesMock
+        controller.picks=[]; controller.takenPaths=[]
+        const name=() => findChild(launcher,"files-pick-save-name")
+        const search=findChild(launcher,"search-query")
+        verify(search)
+        let asked=0
+        // As the application's request comes: known before the window shows.
+        const ask=(kind,filters) => {
+            controller.pick={handle:"/again/"+(++asked),kind:kind,heading:"Save",app:"KWrite",multiple:false,directory:false,
+                filters:filters || [],filter:filters ? 0 : -1,name:kind==="save"?"Garden.md":"",folder:"",accept:"",files:[]}
+            wait(0)
+            controller.opened()
+            controller.drawerRequested("files")
+        }
+        const done=() => { controller.pick=({}); wait(0) }
+        const type=text => { for (const c of text) keyClick(c) }
+        const saves=(what,filters) => {
+            ask("save",filters)
+            type("plan")
+            compare(name().text,"plan.md",what)
+            compare(search.text,"",what)
+            const before=controller.picks.length
+            keyClick(Qt.Key_Return)
+            compare(controller.picks.length,before+1,what)
+            compare(controller.picks[before][0],["/home/test/plan.md"],what)
+            done()
+        }
+        saves("the first"); saves("the second"); saves("the third")
+        // Search used in between, and a file chosen to open.
+        controller.opened(); type("w"); compare(search.text,"w")
+        saves("after a search")
+        ask("open"); verify(!name().activeFocus); type("ga"); compare(search.text,"ga"); done()
+        saves("after opening a file")
+        const types=[{name:"Markdown",patterns:["*.md"],mimeTypes:[]},{name:"All files",patterns:["*"],mimeTypes:[]}]
+        ask("save",types)
+        controller.pick=Object.assign({},controller.pick,{filter:1})
+        wait(0); type("plan"); compare(name().text,"plan.md"); compare(search.text,""); done()
+    }
     function test_filesPick() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""
