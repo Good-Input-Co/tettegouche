@@ -956,10 +956,17 @@ QRectF LauncherController::parentFrame(const QString &context, const QString &ap
     return own.isEmpty() ? focused : own;
 }
 
+QScreen *LauncherController::pickScreen() const
+{
+    return m_pick.isEmpty() || m_pickParent.isEmpty()
+        ? nullptr : QGuiApplication::screenAt(m_pickParent.center().toPoint());
+}
+
 QRectF LauncherController::pickParent() const
 {
-    if (m_pickParent.isEmpty() || !m_view) return {};
-    const QRectF here(m_view->geometry());
+    const QScreen *screen = m_view ? placedScreen() : nullptr;
+    if (m_pickParent.isEmpty() || !screen) return {};
+    const QRectF here(screen->geometry());
     if (!here.contains(m_pickParent.center())) return {};
     return m_pickParent.translated(-here.topLeft());
 }
@@ -1831,6 +1838,8 @@ void LauncherController::placeOn(QScreen *screen)
     // The whole display, where it sits: a window left at the origin is taken
     // by Qt for whichever display is there.
     m_view->setGeometry(screen->geometry());
+    // Where the asking window stands is told from this display's corner.
+    if (!m_pick.isEmpty()) Q_EMIT pickChanged();
 }
 
 QScreen *LauncherController::placedScreen() const
@@ -1904,6 +1913,10 @@ void LauncherController::takeGuest(const QByteArray &answer)
     }
     if (!accepted || card.isEmpty()) {
         if (accepted) Kadunce::tell(QStringLiteral("endLauncherGuest"));
+        // The file chooser belongs to the window that asked, on whichever
+        // display that is, even with the pointer on another.
+        else if (QScreen *asking = pickScreen())
+            placeOn(asking);
         // Declined, Kadunce may name the display the person is working
         // on; the launcher floats there.
         else if (error.error == QJsonParseError::NoError)

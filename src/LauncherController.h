@@ -418,6 +418,8 @@ private:
     // keeps the display it chose and measures by it.
     void placeOn(QScreen *screen);
     QScreen *placedScreen() const;
+    // The display with the window that asks for a file; none when unknown.
+    QScreen *pickScreen() const;
     // Asks Kadunce, without waiting on it, whether it takes Search into
     // Spread. Search shows once it answers, or on its own once GuestWait has
     // passed; an answer that comes after that is given back.

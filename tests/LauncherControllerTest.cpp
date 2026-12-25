@@ -11,6 +11,7 @@
 // KWin answers them. Nothing of the person's is read or written.
 
 #include "ApplicationCatalog.h"
+#include "FileBrowser.h"
 #include "LauncherController.h"
 #include "OmniResults.h"
 #include "OpenWindows.h"
@@ -30,6 +31,7 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QQuickView>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QSignalSpy>
 #include <QStandardItemModel>
@@ -447,6 +449,58 @@ private Q_SLOTS:
         m_controller->close();
     }
 
+    // With the pointer on one display and the asking window on the other, the
+    // chooser opens on the window's, and stands where the window is there.
+    void picksOnTheAskingDisplay()
+    {
+        QCOMPARE(QGuiApplication::screens().size(), 2);
+        // An answer to an earlier open is let in first; it would stand for this one's.
+        QTest::qWait(200);
+        QScreen *first = QGuiApplication::screens().at(0);
+        QScreen *second = QGuiApplication::screens().at(1);
+        m_files = std::make_unique<FileBrowser>();
+        m_controller->setFileBrowser(m_files.get());
+        const auto putBack = qScopeGuard([&] {
+            m_controller->cancelPick();
+            m_controller->close();
+            m_kadunce.set([&](StandInKadunce &kadunce) {
+                kadunce.accepts = true;
+                kadunce.output = first->name();
+                kadunce.context.clear();
+            });
+        });
+        const auto ask = [&](QScreen *window, QScreen *pointer) {
+            const QPoint corner = window->geometry().topLeft();
+            m_kadunce.set([&](StandInKadunce &kadunce) {
+                kadunce.accepts = false;
+                kadunce.output = pointer->name();
+                kadunce.context = QStringLiteral(R"({"applications":[{"appId":"alpha","focused":true,"minimized":false,
+                    "lastActivated":1,"corners":{"frame":"%1,%2 400x300"}}]})").arg(corner.x() + 40).arg(corner.y() + 30);
+            });
+            m_controller->pickFiles({{QStringLiteral("handle"), QStringLiteral("/one")},
+                                     {QStringLiteral("kind"), QStringLiteral("open")},
+                                     {QStringLiteral("appId"), QStringLiteral("alpha")}});
+        };
+        for (const auto &[window, pointer] : {std::pair(second, first), std::pair(first, second), std::pair(second, second)}) {
+            ask(window, pointer);
+            QTRY_VERIFY(m_view->isVisible());
+            QVERIFY(!m_controller->guestMode());
+            QCOMPARE(m_view->screen(), window);
+            QCOMPARE(m_controller->pickParent(), QRectF(40, 30, 400, 300));
+            m_controller->cancelPick();
+            QVERIFY(!m_view->isVisible());
+        }
+        // Search itself still opens where the person is working.
+        m_controller->open();
+        QTRY_VERIFY(m_view->isVisible());
+        QCOMPARE(m_view->screen(), second);
+        m_controller->close();
+        m_kadunce.set([&](StandInKadunce &kadunce) { kadunce.output = first->name(); });
+        m_controller->open();
+        QTRY_VERIFY(m_view->isVisible());
+        QCOMPARE(m_view->screen(), first);
+    }
+
     // With no Kadunce, the launcher floats, and what is open comes from
     // Plasma's window list, which brings the window forward.
     void withoutKadunceReadsPlasma()
@@ -551,6 +605,7 @@ private:
     std::unique_ptr<QQuickView> m_view;
     std::unique_ptr<ApplicationCatalog> m_catalog;
     std::unique_ptr<OpenWindows> m_openWindows;
+    std::unique_ptr<FileBrowser> m_files;
     std::unique_ptr<LauncherController> m_controller;
 };
 
@@ -563,6 +618,13 @@ int main(int argc, char **argv)
     qputenv("XDG_DATA_HOME", (home.path() + QStringLiteral("/data")).toUtf8());
     qputenv("XDG_DATA_DIRS", (home.path() + QStringLiteral("/system")).toUtf8());
     qputenv("XDG_CACHE_HOME", (home.path() + QStringLiteral("/cache")).toUtf8());
+    // Two displays side by side, as a tablet with a monitor.
+    QFile displays(home.path() + QStringLiteral("/displays.json"));
+    if (!displays.open(QIODevice::WriteOnly)) return 1;
+    displays.write(R"({"screens":[{"name":"one","x":0,"y":0,"width":1280,"height":800,"logicalDpi":96,"logicalBaseDpi":96,"dpr":1},
+                                  {"name":"two","x":1280,"y":0,"width":1600,"height":1000,"logicalDpi":96,"logicalBaseDpi":96,"dpr":1}]})");
+    displays.close();
+    qputenv("QT_QPA_PLATFORM", (QStringLiteral("offscreen:configfile=") + displays.fileName()).toUtf8());
     QGuiApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("tettegouche-test"));
     app.setApplicationName(QStringLiteral("launcher-controller-test"));
