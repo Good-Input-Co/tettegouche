@@ -1709,11 +1709,12 @@ Item {
                 }
                 // With files chosen, the folder shown keeps its whole name: where
                 // the row has no room for it, Rename, Cut, Move to Trash and Copy
-                // give way in that order, and More actions has them all.
-                readonly property bool acting: !!pane.browser && !pane.picking && !pane.inTrash && !!pane.selectedPaths && pane.selectedPaths.length > 0
+                // give way in that order, in Trash Delete for good and Restore, and
+                // More actions has them all.
+                readonly property bool acting: !!pane.browser && !pane.picking && !!pane.selectedPaths && pane.selectedPaths.length > 0
                 readonly property int givenWay: {
                     if (!acting) return 0
-                    const pills = [selectionRename, selectionCut, selectionTrash, selectionCopy]
+                    const pills = pane.inTrash ? [selectionDelete, selectionRestore] : [selectionRename, selectionCut, selectionTrash, selectionCopy]
                     const shown = pills.map(pill => pill !== selectionRename || pane.selectedPaths.length === 1)
                     let need = 42 + 42 + 1 + 4 * 4 + pathEnd.Layout.minimumWidth + spacing + 42 + filesActionRow.spacing
                         + pane.crumbsWidth(pane.crumbsFrom(pane.allCrumbs.length - 1))
@@ -1807,12 +1808,12 @@ Item {
                     PillAction { objectName: "search-inside"; text: words.i18n("Search inside folders"); visible: pane.browser && pane.browser.searchOffered && !(pane.selectedPaths && pane.selectedPaths.length>0); onClicked: pane.browser.searchInside(pane.browser.filter) }
                     // While files are chosen, what can be done with them.
                     PillAction { id: doneSelecting; objectName: "done-selecting"; text: words.i18nc("stop choosing several files", "Done"); Accessible.name: words.i18n("Done selecting"); visible: pane.browser && pane.browser.selecting; onClicked: pane.clearSelection() }
-                    PillAction { objectName: "selection-restore"; text: words.i18n("Restore"); visible: !pane.picking && pane.inTrash && pane.selectedPaths.length>0; onClicked: pane.browser.restoreSelected() }
-                    PillAction { objectName: "selection-delete"; text: words.i18n("Delete for good"); visible: !pane.picking && pane.inTrash && pane.selectedPaths.length>0; onClicked: deleteConfirm.open() }
-                    PillAction { id: selectionCopy; objectName: "selection-copy"; text: words.i18n("Copy"); visible: filesRow.acting && filesRow.givenWay<4; onClicked: pane.browser.copySelected() }
-                    PillAction { id: selectionCut; objectName: "selection-cut"; text: words.i18n("Cut"); visible: filesRow.acting && filesRow.givenWay<2; onClicked: pane.browser.cutSelected() }
-                    PillAction { id: selectionRename; objectName: "selection-rename"; text: words.i18n("Rename"); visible: filesRow.acting && filesRow.givenWay<1 && pane.selectedPaths.length===1; onClicked: pane.renameForm() }
-                    PillAction { id: selectionTrash; objectName: "selection-trash"; text: words.i18n("Move to Trash"); visible: filesRow.acting && filesRow.givenWay<3; onClicked: trashConfirm.open() }
+                    PillAction { id: selectionRestore; objectName: "selection-restore"; text: words.i18n("Restore"); visible: filesRow.acting && pane.inTrash && filesRow.givenWay<2; onClicked: pane.browser.restoreSelected() }
+                    PillAction { id: selectionDelete; objectName: "selection-delete"; text: words.i18n("Delete for good"); visible: filesRow.acting && pane.inTrash && filesRow.givenWay<1; onClicked: deleteConfirm.open() }
+                    PillAction { id: selectionCopy; objectName: "selection-copy"; text: words.i18n("Copy"); visible: filesRow.acting && !pane.inTrash && filesRow.givenWay<4; onClicked: pane.browser.copySelected() }
+                    PillAction { id: selectionCut; objectName: "selection-cut"; text: words.i18n("Cut"); visible: filesRow.acting && !pane.inTrash && filesRow.givenWay<2; onClicked: pane.browser.cutSelected() }
+                    PillAction { id: selectionRename; objectName: "selection-rename"; text: words.i18n("Rename"); visible: filesRow.acting && !pane.inTrash && filesRow.givenWay<1 && pane.selectedPaths.length===1; onClicked: pane.renameForm() }
+                    PillAction { id: selectionTrash; objectName: "selection-trash"; text: words.i18n("Move to Trash"); visible: filesRow.acting && !pane.inTrash && filesRow.givenWay<3; onClicked: trashConfirm.open() }
                     Item {
                         id: statusItem
                         objectName: "file-operation-status"

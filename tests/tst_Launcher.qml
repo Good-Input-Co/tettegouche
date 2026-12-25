@@ -3735,6 +3735,39 @@ TestCase {
         filesMock.selectedPath=""
         controller.pick=({})
     }
+    // The last button of Files' own top row is never cut off, whatever is
+    // chosen, beside the widest places and with long words on its buttons.
+    function test_filesActionsFit() {
+        launcher.fileBrowser=filesMock
+        controller.pick=({})
+        const placesWidth=filesMock.placesWidth, crumbs=filesMock.crumbs
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        const pane=findChild(launcher,"files-pane")
+        const pills=["stop-search","done-selecting","selection-restore","selection-delete","selection-copy","selection-cut","selection-rename","selection-trash"].map(name => findChild(launcher,name))
+        const words=pills.map(pill => pill.text)
+        filesMock.crumbs=[{label:"Home",path:"/home/test"},{label:"Photography Selects",path:"/home/test/Photography Selects"}]
+        for (const places of [0,240]) for (const long of [false,true]) for (const kind of ["one","several","trash","trash-several","searching"]) {
+            filesMock.placesWidth=places
+            pills.forEach((pill,i) => pill.text=long ? "Endgültig von hier löschen" : words[i])
+            filesMock.placeKind=kind.startsWith("trash") ? "trash" : "folder"
+            filesMock.selecting=kind.endsWith("several")
+            filesMock.searching=kind==="searching"
+            filesMock.selectedPath="/home/test/Notes.txt"
+            wait(30)
+            const row=findChild(launcher,"files-row")
+            const what=[places,long,kind,Math.round(pane.width)].join(" ")+": "
+            compare(what+pastEdge(row,row),what)
+            const more=findChild(launcher,"more-actions")
+            verify(more.visible && more.width>=42,what+"More actions shows")
+            verify(findChild(launcher,"files-crumbs").width>=40,what+"the path shows")
+        }
+        pills.forEach((pill,i) => pill.text=words[i])
+        filesMock.placesWidth=placesWidth; filesMock.crumbs=crumbs
+        filesMock.selecting=false; filesMock.searching=false; filesMock.placeKind="folder"; filesMock.selectedPath=""
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
     function test_filesPick() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""
