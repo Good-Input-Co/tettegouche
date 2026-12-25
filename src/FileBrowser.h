@@ -3,6 +3,7 @@
 #include "FileDevices.h"
 #include "PlaceBook.h"
 #include "FileQuestions.h"
+#include "FileUndo.h"
 
 #include <KApplicationTrader>
 #include <KCoreDirLister>
@@ -11,6 +12,8 @@
 #include <KIO/EmptyTrashJob>
 #include <KIO/ListJob>
 #include <KFileItem>
+#include <KConfig>
+#include <KConfigGroup>
 #include <KFormat>
 #include <KLocalizedString>
 #include <KUrlMimeData>
@@ -21,6 +24,7 @@
 #include <KIO/MkdirJob>
 #include <KIO/RestoreJob>
 #include <KIO/StatJob>
+#include <KIO/StoredTransferJob>
 #include <QGuiApplication>
 #include <QClipboard>
 #include <QMimeData>
@@ -105,6 +109,10 @@ class FileBrowser : public QObject
     Q_PROPERTY(QString operationStatus READ operationStatus NOTIFY operationChanged)
     Q_PROPERTY(bool canPaste READ canPaste NOTIFY clipboardChanged)
     Q_PROPERTY(bool canRestoreTrash READ canRestoreTrash NOTIFY operationChanged)
+    // The last thing Files did that can be taken back, in words, for every
+    // Files window of this process alike.
+    Q_PROPERTY(bool canUndo READ canUndo NOTIFY undoChanged)
+    Q_PROPERTY(QString undoText READ undoText NOTIFY undoChanged)
     Q_PROPERTY(QVariantList operations READ operations NOTIFY operationChanged)
     Q_PROPERTY(int tileSize READ tileSize WRITE setTileSize NOTIFY tileSizeChanged)
     Q_PROPERTY(QString revealPath READ revealPath WRITE setRevealPath NOTIFY revealPathChanged)
@@ -116,6 +124,7 @@ class FileBrowser : public QObject
     Q_PROPERTY(QVariantMap question READ question NOTIFY questionChanged)
     Q_PROPERTY(bool canCompress READ canCompress NOTIFY selectionChanged)
     Q_PROPERTY(bool canExtract READ canExtract NOTIFY selectionChanged)
+    Q_PROPERTY(bool canDuplicate READ canDuplicate NOTIFY selectionChanged)
     Q_PROPERTY(bool canHide READ canHide NOTIFY selectionChanged)
     Q_PROPERTY(bool canUnhide READ canUnhide NOTIFY selectionChanged)
     Q_PROPERTY(int trashItems READ trashItems NOTIFY trashChanged)
@@ -148,6 +157,10 @@ public:
         m_placesWidth = std::clamp(settings.value(QStringLiteral("Files/placesWidth"), 0).toInt(), 0, 240);
         m_placesFolded = settings.value(QStringLiteral("Files/placesFolded"), false).toBool();
         connect(this, &FileBrowser::trashChanged, this, &FileBrowser::rebuildPlaces);
+        connect(FileUndo::shared(), &FileUndo::changed, this, &FileBrowser::undoChanged);
+        connect(FileUndo::shared(), &FileUndo::moved, this, [this](const QUrl &from, const QUrl &to) {
+            if (m_book && from.isLocalFile() && to.isLocalFile() && isPlace(from.toLocalFile())) m_book->follow(from.toLocalFile(), to.toLocalFile());
+        });
     }
     ~FileBrowser() override { *m_alive=false; if(m_look) m_look->kill(); save(); }
     void setThumbnailSource(ThumbnailSource source) { m_thumbnailSource=std::move(source); rebuild(); }
@@ -272,6 +285,7 @@ public:
             const auto parent=question.destination.adjusted(QUrl::RemoveFilename|QUrl::StripTrailingSlash);
             renamed=QUrl::fromLocalFile(QDir(parent.toLocalFile()).filePath(KFileUtils::suggestName(parent,question.destination.fileName())));
         }
+        if(choice==QLatin1String("replace") && question.shown.value(QStringLiteral("isFolder")).toBool())FileUndo::shared()->merging(question.job);
         question.asker->answerNameTaken(result,renamed,question.job);
     }
     // Open With: the applications for a file's kind, the default first.
@@ -378,6 +392,7 @@ public:
         connect(job,&KJob::result,this,[this](KJob *finished) {
             if(finished->error())return;
             QSettings().remove(QStringLiteral("Files/restoreTrash"));
+            FileUndo::shared()->forgetTrash([](const QUrl &){ return true; });
             m_trashItems=0; m_trashSize.clear(); Q_EMIT trashChanged();
         });
         watchOperation(job,i18n("Emptying Trash…"));
@@ -616,39 +631,105 @@ public:
         }
         return order;
     }
-    // Files carried onto a place are copied there, as onto a folder; onto
-    // Trash, they go to Trash.
-    Q_INVOKABLE void copyToPlace(const QStringList &paths, const QString &place) {
+    // What letting files go over a folder or a place does. Ctrl copies, Shift
+    // moves and both link, as everywhere in KDE. With neither, Files asks,
+    // unless KDE is set to move within a drive: then it moves there, and
+    // copies to another drive. Answers with that and whether it is another.
+    Q_INVOKABLE QVariantMap dropChoice(const QStringList &paths, const QString &destination) const {
+        return dropChoice(paths,destination,QGuiApplication::keyboardModifiers());
+    }
+    QVariantMap dropChoice(const QStringList &paths, const QString &destination, Qt::KeyboardModifiers keys) const {
+        if (destination==PlaceBook::trashLocation()) return {{QStringLiteral("action"),QStringLiteral("trash")}};
+        // The mount table alone, so a drive that has stopped answering is
+        // never asked while files are carried over it.
+        const auto mounts=readMounts();
+        const auto there=driveOf(mounts,destination);
+        const bool other=there.isEmpty() || std::any_of(paths.cbegin(),paths.cend(),[&](const QString &p) { return driveOf(mounts,p)!=there; });
+        QString action=QStringLiteral("ask");
+        if (keys.testFlag(Qt::ControlModifier)) action=keys.testFlag(Qt::ShiftModifier) ? QStringLiteral("link") : QStringLiteral("copy");
+        else if (keys.testFlag(Qt::ShiftModifier)) action=QStringLiteral("move");
+        else if (movesWithinDrive()) action=other ? QStringLiteral("copy") : QStringLiteral("move");
+        return {{QStringLiteral("action"),action},{QStringLiteral("otherDrive"),other}};
+    }
+    // The drive a path is on, by the mount table: the mount nearest above it.
+    static QByteArray driveOf(const QByteArray &mounts, const QString &p) {
+        QByteArray drive; qsizetype nearest=-1;
+        const auto clean=QDir::cleanPath(p);
+        for (const auto &line : mounts.split('\n')) {
+            const auto fields=line.split(' ');
+            const auto dash=fields.indexOf("-");
+            if (fields.size()<6 || dash<0 || dash+2>=fields.size()) continue;
+            QByteArray mount=fields[4];
+            mount.replace("\\040"," "); mount.replace("\\011","\t"); mount.replace("\\012","\n"); mount.replace("\\134","\\");
+            const auto at=QString::fromUtf8(mount);
+            // A later mount on the same folder covers the one before it.
+            if (!within(clean,at) || at.size()<nearest) continue;
+            nearest=at.size();
+            // Btrfs shows one drive's subvolumes under numbers of their own.
+            drive=fields[dash+2].startsWith('/') ? fields[dash+2] : fields[2];
+        }
+        return drive;
+    }
+    // Files carried onto a folder listed here, or a place or mounted drive
+    // beside it: moved, copied or linked there as chosen; onto Trash they go to
+    // Trash. Nothing goes into itself, and nothing is replaced unasked.
+    Q_INVOKABLE void dropFiles(const QStringList &paths, const QString &destination, const QString &action) {
         if (m_busy || m_opening || !m_lister || paths.isEmpty() || kindOf(path())==Kind::Trash) return;
-        // Only a place shown beside Files, a mounted drive among them.
-        const bool shown=std::any_of(m_places.cbegin(),m_places.cend(),[&place](const QVariant &row) {
-            return row.toMap().value(QStringLiteral("path")).toString()==place;
+        const auto target=listedItem(destination);
+        const bool place=std::any_of(m_places.cbegin(),m_places.cend(),[&destination](const QVariant &row) {
+            return row.toMap().value(QStringLiteral("path")).toString()==destination;
         });
-        if (!shown) return;
-        if (place==PlaceBook::trashLocation()) {
+        if (!place && (target.isNull() || !target.isDir())) return;
+        if (destination==PlaceBook::trashLocation()) {
             QList<QUrl> urls;
             for (const auto &p:paths) { if (listedItem(p).isNull()) return; urls.append(QUrl::fromLocalFile(p)); }
-            auto *job=KIO::trash(urls,KIO::HideProgressInfo);
-            job->setUiDelegate(nullptr); job->setUiDelegateExtension(nullptr);
-            connect(job,&KJob::result,this,[this]{ checkTrash(); });
-            watchOperation(job,i18n("Moving to Trash…"),true);
+            sendToTrash(urls);
             return;
         }
-        const auto canonicalTarget=QFileInfo(place).canonicalFilePath();
+        const auto canonicalTarget=QFileInfo(destination).canonicalFilePath();
         if (canonicalTarget.isEmpty() || !QFileInfo(canonicalTarget).isDir()) return;
         QList<QUrl> sources;
         for (const auto &p:paths) {
             const auto item=listedItem(p);
             if (item.isNull()) return;
-            const auto canonicalSource=QFileInfo(p).canonicalFilePath();
-            if (canonicalSource.isEmpty() || canonicalTarget==canonicalSource || QFileInfo(canonicalSource).path()==canonicalTarget ||
-                (item.isDir() && canonicalTarget.startsWith(canonicalSource+QLatin1Char('/')))) return;
+            // A link is carried as itself, so where it points does not matter.
+            const auto canonicalSource=item.isLink() ? QString(QFileInfo(QFileInfo(p).path()).canonicalFilePath()+QLatin1Char('/')+QFileInfo(p).fileName())
+                                                     : QFileInfo(p).canonicalFilePath();
+            if (canonicalSource.isEmpty()) return;
+            if (canonicalTarget==canonicalSource || (item.isDir() && !item.isLink() && within(canonicalTarget,canonicalSource))) {
+                m_error=i18n("“%1” can't go inside itself.",item.text()); m_operationStatus=m_error;
+                Q_EMIT changed(); Q_EMIT operationChanged(); return;
+            }
+            // Already there: nothing to move, link or, among the places, copy.
+            if (QFileInfo(canonicalSource).path()==canonicalTarget && (place || action!=QLatin1String("copy"))) continue;
             const auto url=QUrl::fromLocalFile(p);
             if (!sources.contains(url)) sources.append(url);
         }
-        auto *job=KIO::copy(sources,QUrl::fromLocalFile(canonicalTarget),KIO::HideProgressInfo);
+        if (sources.isEmpty()) return;
+        const auto url=QUrl::fromLocalFile(place ? canonicalTarget : destination);
+        const bool moving=action==QLatin1String("move"), linking=action==QLatin1String("link");
+        auto *job=moving ? KIO::move(sources,url,KIO::HideProgressInfo) : linking ? KIO::link(sources,url,KIO::HideProgressInfo)
+                                                                                 : KIO::copy(sources,url,KIO::HideProgressInfo);
         askAboutNames(job); job->setUiDelegateExtension(nullptr);
-        watchOperation(job,i18n("Copying…"),true);
+        FileUndo::shared()->follow(moving ? FileUndoCommand::Move : linking ? FileUndoCommand::Link : FileUndoCommand::Copy,job);
+        watchOperation(job,moving ? i18n("Moving…") : linking ? i18n("Linking…") : i18n("Copying…"),true);
+    }
+    bool canUndo() const { return FileUndo::shared()->available(); }
+    QString undoText() const { return FileUndo::shared()->text(); }
+    // Takes back the last thing Files did, in any of its windows.
+    Q_INVOKABLE void undo() {
+        auto *job=FileUndo::shared()->undo();
+        if(!job)return;
+        connect(job,&FileUndoJob::leftTrash,this,[this](const QUrl &url){ forgetTrashRecords([&url](const QUrl &gone){ return gone==url; }); });
+        watchOperation(job,i18n("Undoing…"),true);
+        connect(job,&KJob::finished,this,[this,job]{
+            const auto left=job->left();
+            m_operationStatus=job->stopped() ? i18n("Stopped. Undo goes on from there.") : left.isEmpty() ? i18n("Undone") : left;
+            m_error=left.isEmpty() || job->stopped() ? QString() : left;
+            QSettings().remove(QStringLiteral("Files/lastOperationError"));
+            checkTrash();
+            Q_EMIT changed(); Q_EMIT operationChanged();
+        });
     }
     // In Trash: what is chosen goes back where it came from, or is deleted
     // for good once the person confirms it.
@@ -960,6 +1041,11 @@ public:
         auto *job=KIO::rename(source,destination,KIO::HideProgressInfo);
         job->setUiDelegate(nullptr); job->setUiDelegateExtension(nullptr);
         const auto originalPath=path();
+        connect(job,&KJob::result,FileUndo::shared(),[source,destination](KJob *j){
+            if(j->error())return;
+            FileUndo::shared()->add({FileUndoCommand::Rename,{{FileUndoCommand::Step::Renamed,source,destination,{},{}}},source.fileName(),1,{}});
+            Q_EMIT FileUndo::shared()->moved(source,destination);
+        });
         connect(job,&KJob::result,this,[this,destination,originalPath](KJob *j){ if(!j->error() && path()==originalPath)setSelectedPath(destination.toLocalFile()); });
         watchOperation(job,i18n("Renaming…"));
     }
@@ -968,6 +1054,9 @@ public:
         if(m_busy || m_opening || !m_lister || selectedPaths().isEmpty())return;
         QList<QUrl> urls;
         for(const auto &p:selectedPaths()) { const auto u=QUrl::fromLocalFile(p); if(listedItem(p).isNull())return; urls.append(u); }
+        sendToTrash(urls);
+    }
+    void sendToTrash(const QList<QUrl> &urls) {
         auto *job=KIO::trash(urls,KIO::HideProgressInfo);
         job->setUiDelegate(nullptr); job->setUiDelegateExtension(nullptr);
         // Each record names the item in Trash with where it came from and
@@ -984,6 +1073,8 @@ public:
             entries.append(record);
             s.setValue(QStringLiteral("Files/restoreTrash"),entries);
         });
+        connect(job,&KJob::result,this,[this]{ checkTrash(); });
+        FileUndo::shared()->follow(FileUndoCommand::Trash,job);
         watchOperation(job,i18n("Moving to Trash…"),true);
     }
     Q_INVOKABLE void restoreTrash() {
@@ -1030,27 +1121,6 @@ public:
         });
         watchOperation(stat,i18n("Restoring from Trash…"));
     }
-    Q_INVOKABLE void copyDropped(const QStringList &paths, const QString &destination) {
-        if (m_busy || m_opening || !m_lister || paths.isEmpty()) return;
-        const auto target=listedItem(destination);
-        if (target.isNull() || !target.isDir()) return;
-        const auto canonicalTarget=QFileInfo(destination).canonicalFilePath();
-        if (canonicalTarget.isEmpty()) return;
-        QList<QUrl> sources;
-        for (const auto &p:paths) {
-            const auto url=QUrl::fromLocalFile(p);
-            const auto item=listedItem(p);
-            if (item.isNull()) return;
-            const auto canonicalSource=QFileInfo(p).canonicalFilePath();
-            if (canonicalSource.isEmpty() || canonicalTarget==canonicalSource ||
-                (item.isDir() && canonicalTarget.startsWith(canonicalSource+QLatin1Char('/')))) return;
-            if (!sources.contains(url)) sources.append(url);
-        }
-        // Internal drop is an explicit copy, independent of the clipboard.
-        auto *job=KIO::copy(sources,QUrl::fromLocalFile(destination),KIO::HideProgressInfo);
-        askAboutNames(job); job->setUiDelegateExtension(nullptr);
-        watchOperation(job,i18n("Copying…"),true);
-    }
     // What another application receives when listed files are carried out of
     // Files: their addresses. Null if any is no longer listed.
     QMimeData *carriedFiles(const QStringList &paths) const {
@@ -1086,6 +1156,7 @@ public:
         if (sources.isEmpty()) return;
         auto *job=KIO::copy(sources,QUrl::fromLocalFile(destination),KIO::HideProgressInfo);
         askAboutNames(job); job->setUiDelegateExtension(nullptr);
+        FileUndo::shared()->follow(FileUndoCommand::Copy,job);
         watchOperation(job,i18n("Copying…"),true);
     }
     Q_INVOKABLE void pasteInto(const QString &destination) {
@@ -1107,27 +1178,39 @@ public:
             const auto *mime=QGuiApplication::clipboard()->mimeData();
             if(!j->error() && mime && mime->urls()==sources && mime->data(QStringLiteral("application/x-kde-cutselection"))==QByteArray("1"))QGuiApplication::clipboard()->clear();
         });
+        FileUndo::shared()->follow(moving ? FileUndoCommand::Move : FileUndoCommand::Copy,job);
         watchOperation(job,moving ? i18n("Moving…") : i18n("Copying…"),true);
     }
-    Q_INVOKABLE void newFolder(const QString &name) {
-        if (m_busy || m_opening || !inFolder()) return;
-        if (name.isEmpty() || name==QStringLiteral(".") || name==QStringLiteral("..") || name.contains(QLatin1Char('/')) || name.contains(QChar::Null)) {
-            m_operationStatus=i18n("Enter a folder name without a slash."); Q_EMIT operationChanged(); return;
-        }
-        const QString destination=QDir(path()).filePath(name);
-        const auto generation=m_listingGeneration;
-        auto *job=KIO::mkdir(QUrl::fromLocalFile(destination));
-        job->setUiDelegate(nullptr); job->setUiDelegateExtension(nullptr);
-        connect(job,&KJob::result,this,[this,destination,generation](KJob *finished) {
-            // Do not steal a tab/navigation change made while mkdir was pending.
-            if (!finished->error() && generation==m_listingGeneration) {
-                setFilter(QString());
-                refresh();
-                setSelectedPath(destination);
-                Q_EMIT folderCreated();
-            }
-        });
-        watchOperation(job,i18n("Creating folder…"));
+    Q_INVOKABLE void newFolder(const QString &name) { make(name,true); }
+    // An empty text file, by the name given, which may lack its ending.
+    Q_INVOKABLE void newTextFile(const QString &name) {
+        make(name.isEmpty() || name.contains(QLatin1Char('.')) ? name : QString(name+QStringLiteral(".txt")),false);
+    }
+    // A second copy of each chosen file beside it, under KDE's next free name.
+    bool canDuplicate() const { return canWrite() && !m_busy && !selectedPaths().isEmpty(); }
+    Q_INVOKABLE void duplicateSelected() {
+        if (!canDuplicate() || m_opening || !m_lister) return;
+        QList<QUrl> urls;
+        for (const auto &p:selectedPaths()) { if (listedItem(p).isNull()) return; urls.append(QUrl::fromLocalFile(p)); }
+        auto *job=KIO::copy(urls,QUrl::fromLocalFile(path()),KIO::HideProgressInfo);
+        job->setAutoRename(true);
+        askAboutNames(job); job->setUiDelegateExtension(nullptr);
+        FileUndo::shared()->follow(FileUndoCommand::Copy,job);
+        watchOperation(job,i18n("Copying…"),true);
+    }
+    // Where the chosen files are, or the folder shown, as text to paste: one
+    // line each.
+    Q_INVOKABLE void copyLocation() {
+        const auto chosen=selectedPaths().isEmpty() && inFolder() ? QStringList{path()} : selectedPaths();
+        if (chosen.isEmpty()) return;
+        QGuiApplication::clipboard()->setText(chosen.join(QLatin1Char('\n')));
+        m_operationStatus=i18np("Copied its location","Copied %1 locations",chosen.size()); Q_EMIT operationChanged();
+    }
+    // The person's own terminal, in the folder chosen or shown.
+    Q_INVOKABLE void openTerminal(const QString &folder) {
+        if (m_opening || (folder!=path() && !folderHere(folder)) || !QDir::isAbsolutePath(folder)) return;
+        m_error.clear(); m_opening=true; Q_EMIT changed();
+        Q_EMIT terminalRequested(folder);
     }
     void setScroll(double v) { m_tabs[m_current].scroll=std::max(0.0,v); }
     void setFilter(const QString &v) { if(m_filter==v)return; m_filter=v; rebuild(); }
@@ -1292,6 +1375,8 @@ Q_SIGNALS:
     void questionChanged();
     void trashChanged();
     void openRequested(const QUrl &url);
+    void terminalRequested(const QString &folder);
+    void undoChanged();
     void openWithRequested(const QUrl &url, const QString &applicationId);
     // A file no application claims: Files offers Open With instead.
     void applicationChoiceNeeded(const QString &path);
@@ -1632,6 +1717,38 @@ private:
     }
     // Rewrites the folder's .hidden, keeping every line another application
     // wrote, and removes it once it lists nothing.
+    void make(const QString &name, bool folder) {
+        if (m_busy || m_opening || !inFolder()) return;
+        if (name.isEmpty() || name==QStringLiteral(".") || name==QStringLiteral("..") || name.contains(QLatin1Char('/')) || name.contains(QChar::Null)) {
+            m_operationStatus=folder ? i18n("Enter a folder name without a slash.") : i18n("Enter a file name without a slash."); Q_EMIT operationChanged(); return;
+        }
+        const QString destination=QDir(path()).filePath(name);
+        const auto url=QUrl::fromLocalFile(destination);
+        const auto generation=m_listingGeneration;
+        KIO::Job *job=folder ? static_cast<KIO::Job *>(KIO::mkdir(url)) : static_cast<KIO::Job *>(KIO::storedPut(QByteArray(),url,-1,KIO::HideProgressInfo));
+        job->setUiDelegate(nullptr); job->setUiDelegateExtension(nullptr);
+        connect(job,&KJob::result,FileUndo::shared(),[url,folder](KJob *finished) {
+            if (finished->error()) return;
+            FileUndo::shared()->add({folder ? FileUndoCommand::NewFolder : FileUndoCommand::NewFile,
+                {{folder ? FileUndoCommand::Step::Folder : FileUndoCommand::Step::Carried,{},url,{},{}}},url.fileName(),1,{}});
+        });
+        connect(job,&KJob::result,this,[this,destination,generation](KJob *finished) {
+            // Do not steal a tab/navigation change made while it was pending.
+            if (!finished->error() && generation==m_listingGeneration) {
+                setFilter(QString());
+                refresh();
+                setSelectedPath(destination);
+                Q_EMIT folderCreated();
+            }
+        });
+        watchOperation(job,folder ? i18n("Creating folder…") : i18n("Creating file…"));
+    }
+    // How Plasma's settings have dragging behave: asking each time, or moving
+    // within one drive.
+    static bool movesWithinDrive() {
+        return KConfig(QStringLiteral("kdeglobals"),KConfig::CascadeConfig).group(QStringLiteral("KDE"))
+            .readEntry("DndBehavior",QString())==QLatin1String("MoveIfSameDevice");
+    }
     void setListedHidden(bool hide) {
         const auto list=QDir(path()).filePath(QStringLiteral(".hidden"));
         QStringList lines;
@@ -1831,6 +1948,7 @@ private:
     // restored or deleted here or elsewhere, are dropped, so the menu offers
     // only what can come back.
     void forgetTrashRecords(const std::function<bool(const QUrl &)> &gone) {
+        FileUndo::shared()->forgetTrash(gone);
         QSettings s; auto entries=s.value(QStringLiteral("Files/restoreTrash")).toStringList();
         const auto count=entries.size();
         entries.removeIf([&gone](const QString &entry){ return gone(trashRecordUrl(entry)); });
@@ -1913,7 +2031,7 @@ private:
             const QStringList skipped=asker && !finished->error() ? asker->skipped() : QStringList();
             m_operationStatus=!finished->error()
                 ? (skipped.isEmpty() ? i18n("Done")
-                    : i18np("Done, except one item that could not be read: %2","Done, except %1 items that could not be read: %2",
+                    : i18np("Done, except one item: %2","Done, except %1 items: %2",
                         skipped.size(),skipped.first()))
                 : why.isEmpty() ? i18n("Stopped.") : i18n("Stopped: %1", why);
             if (finished->error() && copying) m_operationStatus += i18n(" Some items may already have transferred.");

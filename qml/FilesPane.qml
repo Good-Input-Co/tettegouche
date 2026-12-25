@@ -331,11 +331,20 @@ Item {
         }
         dragPosition=position
         const spot=placeAt(position)
-        if(spot) { dropFolder=""; aimAtPlace(spot); return }
+        if(spot) { dropFolder=""; aimAtPlace(spot); weighDrop(); return }
         dropPlace=""; dropPlaceLabel=""
         const folder=folderAt(position)
         dropFolder=dragPaths.indexOf(folder)<0 ? folder : ""
+        weighDrop()
     }
+    // What letting go here would do: move, copy, link, or ask.
+    property string dropAction: ""
+    function weighDrop() {
+        const target=dropPlace.length ? dropPlace : dropFolder
+        dropAction=target.length && target!=="add" ? browser.dropChoice(dragPaths,target).action : ""
+    }
+    // Ctrl or Shift pressed while the files hold still changes it too.
+    Timer { interval: 100; repeat: true; running: pane.draggingFiles; onTriggered: pane.weighDrop() }
     // The places' row under a point, or null away from the places.
     function placeAt(position) {
         const local=placesList.mapFromItem(pane,position.x,position.y)
@@ -427,8 +436,8 @@ Item {
             pane.aimPlaceMove(pane.placePointer)
         }
     }
-    // Files carried onto a folder place or a mounted drive are copied there;
-    // onto Trash they go to Trash. Folders carried onto the places' empty
+    // Files carried onto a folder place or a mounted drive go there; onto
+    // Trash they go to Trash. Folders carried onto the places' empty
     // room are added as places.
     function aimAtPlace(spot) {
         const place=spot.place
@@ -446,7 +455,7 @@ Item {
         }
         dropPlace="add"
     }
-    function cancelFileDrag() { draggingFiles=false; dropFolder=""; dropPlace=""; dropPlaceLabel=""; dragPaths=[] }
+    function cancelFileDrag() { draggingFiles=false; dropAction=""; dropFolder=""; dropPlace=""; dropPlaceLabel=""; dragPaths=[] }
     function trackIncoming(position) {
         dragPosition=position
         dropFolder=folderAt(position)
@@ -455,11 +464,33 @@ Item {
     function endIncoming() { incoming=false; incomingTarget=""; if(!draggingFiles)dropFolder="" }
     function finishFileDrag() {
         if(!draggingFiles)return
-        const paths=dragPaths.slice(), destination=dropFolder, place=dropPlace
+        const paths=dragPaths.slice(), place=dropPlace, destination=place.length ? place : dropFolder, at=dragPosition
+        const label=place.length ? dropPlaceLabel : destination.split("/").pop()
         cancelFileDrag()
-        if(place==="add") { for(const p of paths)browser.addPlace(p) }
-        else if(place.length)browser.copyToPlace(paths,place)
-        else if(destination.length)browser.copyDropped(paths,destination)
+        if(place==="add") { for(const p of paths)browser.addPlace(p); return }
+        if(!destination.length)return
+        const choice=browser.dropChoice(paths,destination)
+        if(choice.action!=="ask") { browser.dropFiles(paths,destination,choice.action); return }
+        dropSheet.paths=paths; dropSheet.destination=destination; dropSheet.label=label; dropSheet.otherDrive=choice.otherDrive
+        dropSheet.openNear(at.x,at.y)
+    }
+    // Where files were let go: the likely choice first, which is Copy on its
+    // way to another drive. Closed without one, nothing happens.
+    SheetMenu {
+        id: dropSheet
+        objectName: "drop-sheet"
+        bounds: pane
+        bottomMargin: pane.keysReach
+        keysReach: pane.keysReach
+        property var paths: []
+        property string destination: ""
+        property string label: ""
+        property bool otherDrive: false
+        function carry(action) { pane.browser.dropFiles(paths,destination,action) }
+        SheetMenuItem { objectName: "drop-copy-first"; text: words.i18n("Copy here"); detail: dropSheet.label; visible: dropSheet.otherDrive; onTriggered: dropSheet.carry("copy") }
+        SheetMenuItem { objectName: "drop-move"; text: words.i18n("Move here"); detail: dropSheet.otherDrive ? "" : dropSheet.label; onTriggered: dropSheet.carry("move") }
+        SheetMenuItem { objectName: "drop-copy"; text: words.i18n("Copy here"); visible: !dropSheet.otherDrive; onTriggered: dropSheet.carry("copy") }
+        SheetMenuItem { objectName: "drop-link"; text: words.i18n("Link here"); onTriggered: dropSheet.carry("link") }
     }
     onVisibleChanged: if(!visible) { cancelFileDrag(); endIncoming(); cancelPlaceMove() }
     DropArea {
@@ -492,10 +523,12 @@ Item {
         if (!browser.focusedPath.length) browser.focusedPath = browser.entries[0].path
         files.forceActiveFocus()
     }
-    function newFolderForm() { renamePath=""; renamePlaceId=""; folderName.text=""; creatingFolder=true; folderName.forceActiveFocus() }
+    property bool creatingFile: false
+    function newFileForm() { newFolderForm(); creatingFile=true; folderName.text=words.i18n("Text file")+".txt"; folderName.select(0,folderName.text.length-4) }
+    function newFolderForm() { creatingFile=false; renamePath=""; renamePlaceId=""; folderName.text=""; creatingFolder=true; folderName.forceActiveFocus() }
     function renameForm() {
         if(selectedPaths.length!==1 || inTrash)return
-        renamePlaceId=""
+        renamePlaceId=""; creatingFile=false
         renamePath=selectedPaths[0]
         const name=renamePath.split("/").pop()
         const entry=browser.entries.find(e=>e.path===renamePath)
@@ -513,6 +546,7 @@ Item {
     function submitName() {
         if(renamePlaceId.length) { browser.renamePlace(renamePlaceId,folderName.text); creatingFolder=false; renamePlaceId=""; return }
         if(renamePath.length) { if(selectedPaths.length===1 && selectedPaths[0]===renamePath)browser.renameSelected(folderName.text) }
+        else if(creatingFile)browser.newTextFile(folderName.text)
         else browser.newFolder(folderName.text)
         creatingFolder=false; renamePath=""
     }
@@ -538,6 +572,7 @@ Item {
         onAboutToShow: if (pane.browser && !targetPath.length) pane.browser.checkTrash()
         property string targetPath: ""
         property bool targetDirectory: false
+        SheetMenuItem { objectName: "context-undo"; text: pane.browser ? pane.browser.undoText : ""; visible: !!pane.browser && pane.browser.canUndo && !actions.targetPath.length; onTriggered: pane.browser.undo() }
         SheetMenuItem { text: words.i18n("Open"); visible: actions.targetPath.length>0; enabled: pane.selectedPaths.length===1; onTriggered: pane.browser.openSelected() }
         SheetMenuItem { objectName: "context-restore"; text: words.i18n("Restore"); visible: actions.targetPath.length>0 && pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: pane.browser.restoreSelected() }
         SheetMenuItem { objectName: "context-delete"; text: words.i18n("Delete for good…"); destructive: true; visible: actions.targetPath.length>0 && pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: deleteConfirm.open() }
@@ -550,12 +585,13 @@ Item {
         }
         SheetMenuItem { text: words.i18n("Copy"); visible: actions.targetPath.length>0 && !pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: pane.browser.copySelected() }
         SheetMenuItem { text: words.i18n("Cut"); visible: actions.targetPath.length>0 && !pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: pane.browser.cutSelected() }
+        SheetMenuItem { objectName: "context-duplicate"; text: words.i18n("Duplicate"); visible: actions.targetPath.length>0 && !pane.inTrash && !!pane.browser && pane.browser.canDuplicate; onTriggered: pane.browser.duplicateSelected() }
         SheetMenuItem { text: words.i18n("Rename"); visible: actions.targetPath.length>0 && !pane.inTrash; enabled: pane.selectedPaths.length===1; onTriggered: pane.renameForm() }
         SheetMenuItem { objectName: "context-open-with"; text: words.i18n("Open with…"); visible: actions.targetPath.length>0 && !actions.targetDirectory && !pane.inTrash; enabled: pane.selectedPaths.length===1; onTriggered: pane.showOpenWith(pane.selectedPaths[0]) }
         SheetMenuItem { text: words.i18n("Move to Trash"); visible: actions.targetPath.length>0 && !pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: trashConfirm.open() }
         SheetMenuItem { objectName: "context-compress"; text: words.i18n("Compress"); visible: actions.targetPath.length>0 && !pane.inTrash; enabled: pane.browser && pane.browser.canCompress; onTriggered: pane.browser.compressSelected() }
         SheetMenuItem { objectName: "context-extract"; text: words.i18n("Extract here"); visible: actions.targetPath.length>0 && !pane.inTrash && pane.browser && pane.browser.canExtract; onTriggered: pane.browser.extractSelected() }
-        SheetMenuItem { text: words.i18n("Restore last trashed item"); visible: !pane.inTrash; enabled: pane.browser && pane.browser.canRestoreTrash; onTriggered: pane.browser.restoreTrash() }
+        SheetMenuItem { text: words.i18n("Restore last trashed item"); visible: !pane.inTrash && !actions.targetPath.length; enabled: pane.browser && pane.browser.canRestoreTrash; onTriggered: pane.browser.restoreTrash() }
         SheetMenuItem { objectName: "context-empty-trash"; text: words.i18n("Empty Trash…"); visible: !actions.targetPath.length; enabled: pane.browser && pane.browser.trashItems>0; onTriggered: emptyTrashConfirm.open() }
         SheetMenuItem {
             objectName: "context-paste"
@@ -569,6 +605,14 @@ Item {
         SheetMenuItem { objectName: "context-add-tab"; text: words.i18n("New tab"); visible: !actions.targetPath.length; onTriggered: pane.browser.addTab() }
         SheetMenuItem { objectName: "context-refresh"; text: words.i18n("Refresh"); visible: !actions.targetPath.length; onTriggered: pane.browser.refresh() }
         SheetMenuItem { text: words.i18n("New folder"); visible: !actions.targetPath.length && pane.browser && pane.browser.canWrite; onTriggered: pane.newFolderForm() }
+        SheetMenuItem { objectName: "context-new-file"; text: words.i18n("New text file"); visible: !pane.picking && !actions.targetPath.length && !!pane.browser && pane.browser.canWrite; onTriggered: pane.newFileForm() }
+        SheetMenuItem { objectName: "context-copy-location"; text: words.i18n("Copy location"); visible: !pane.inTrash && (actions.targetPath.length>0 || (!!pane.browser && pane.browser.inFolder)); onTriggered: pane.browser.copyLocation() }
+        SheetMenuItem {
+            objectName: "context-terminal"
+            text: words.i18n("Open terminal here")
+            visible: !pane.picking && !!pane.browser && (actions.targetPath.length>0 ? actions.targetDirectory && !pane.inTrash && pane.selectedPaths.length===1 : pane.browser.inFolder)
+            onTriggered: pane.browser.openTerminal(actions.targetPath.length>0 ? actions.targetPath : pane.browser.path)
+        }
         SheetMenuItem {
             objectName: "context-hide"
             text: pane.browser && pane.browser.canUnhide ? words.i18n("Unhide") : words.i18n("Hide")
@@ -586,6 +630,13 @@ Item {
         bounds: pane
         bottomMargin: pane.keysReach
         keysReach: pane.keysReach
+        SheetMenuItem {
+            objectName: "files-undo"
+            glyph: "undo-2"
+            text: pane.browser ? pane.browser.undoText : ""
+            visible: !!pane.browser && pane.browser.canUndo
+            onTriggered: pane.browser.undo()
+        }
         SheetMenuItem {
             objectName: "new-folder"
             glyph: "folder"
@@ -1796,7 +1847,7 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true; visible: pane.creatingFolder
-                C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : words.i18n("Folder name"); Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
+                C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : pane.creatingFile ? words.i18n("File name") : words.i18n("Folder name"); Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
                     onAccepted: pane.submitName()
                 }
                 PillAction { objectName: "submit-folder"; text: pane.renamePath.length || pane.renamePlaceId.length ? words.i18n("Rename") : words.i18n("Create"); onClicked: pane.submitName() }
@@ -1886,6 +1937,7 @@ Item {
                         if (event.key===Qt.Key_C) { pane.browser.copySelected(); event.accepted=true }
                         else if(event.key===Qt.Key_X) { pane.browser.cutSelected(); event.accepted=true }
                         else if (event.key===Qt.Key_V) { pane.browser.paste(); event.accepted=true }
+                        else if (event.key===Qt.Key_Z) { pane.browser.undo(); event.accepted=true }
                         else if (event.key===Qt.Key_A) { pane.browser.selectAll(); event.accepted=true }
                         if(event.accepted) return
                     }
@@ -2454,13 +2506,20 @@ Item {
         readonly property string target: pane.incoming ? pane.incomingTarget : pane.dropFolder
         Text {
             id: dragLabel
+            objectName: "files-drag-text"
             anchors.centerIn: parent; color: tone.text
             readonly property string place: pane.incoming ? "" : pane.dropPlace
             textFormat: Text.PlainText
+            readonly property string onto: place.length ? pane.dropPlaceLabel : parent.target.split("/").pop()
+            readonly property string action: pane.incoming ? "copy" : pane.dropAction
             text: place === "add" ? words.i18n("Add to places")
                 : place === "trash:/" ? words.i18np("Move 1 to Trash", "Move %1 to Trash", parent.count)
-                : place.length ? words.i18np("Copy 1 to “%2”", "Copy %1 to “%2”", parent.count, pane.dropPlaceLabel)
-                : parent.target.length ? words.i18np("Copy 1 to “%2”", "Copy %1 to “%2”", parent.count, parent.target.split("/").pop()) : words.i18np("Copy 1 · choose a folder", "Copy %1 · choose a folder", parent.count)
+                : !onto.length ? pane.incoming ? words.i18np("Copy 1 · choose a folder", "Copy %1 · choose a folder", parent.count)
+                    : words.i18np("1 item · choose a folder", "%1 items · choose a folder", parent.count)
+                : action === "copy" ? words.i18np("Copy 1 to “%2”", "Copy %1 to “%2”", parent.count, onto)
+                : action === "move" ? words.i18np("Move 1 to “%2”", "Move %1 to “%2”", parent.count, onto)
+                : action === "link" ? words.i18np("Link 1 in “%2”", "Link %1 in “%2”", parent.count, onto)
+                : words.i18np("Move or copy 1 to “%2”", "Move or copy %1 to “%2”", parent.count, onto)
         }
     }
     Shortcut { sequence: "Ctrl+T"; enabled: pane.visible; onActivated: pane.browser.addTab() }

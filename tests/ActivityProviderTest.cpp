@@ -1310,7 +1310,7 @@ private Q_SLOTS:
         QSignalSpy ends(&provider,&TetteTransferProvider::finished);
         QTest::qWait(50);
         files.navigate(dir.path()); QTRY_VERIFY(!files.busy());
-        files.copyDropped({source.fileName()},locked);
+        files.dropFiles({source.fileName()},locked,QStringLiteral("copy"));
         QTRY_VERIFY_WITH_TIMEOUT(!files.working(),5000);
         QVERIFY(files.failedJustNow());
         QTRY_COMPARE(ends.size(),1);
@@ -1514,7 +1514,7 @@ private Q_SLOTS:
         TetteTransferProvider provider(QDBusConnection::sessionBus());
         QTest::qWait(50);
         files.navigate(dir.path()); QTRY_VERIFY(!files.busy());
-        files.copyDropped({source.fileName()},dir.filePath(QStringLiteral("target")));
+        files.dropFiles({source.fileName()},dir.filePath(QStringLiteral("target")),QStringLiteral("copy"));
         QVERIFY(files.working()); QVERIFY(!files.activitySnapshot().isEmpty());
         const auto operationId=files.operations().first().toMap().value(QStringLiteral("id")).toString();
         QVERIFY(files.operations().first().toMap().value(QStringLiteral("canSuspend")).toBool());
@@ -1526,7 +1526,7 @@ private Q_SLOTS:
         QVERIFY(liveRow.value(QStringLiteral("capabilities")).toMap().value(QStringLiteral("resume")).toBool());
         // A second copy runs beside the first, each its own row; the bridge
         // pauses it, and Ambient cancels it alone.
-        files.copyDropped({source.fileName()},dir.filePath(QStringLiteral("second")));
+        files.dropFiles({source.fileName()},dir.filePath(QStringLiteral("second")),QStringLiteral("copy"));
         QCOMPARE(files.operations().size(),2);
         const auto secondId=files.operations().last().toMap().value(QStringLiteral("id")).toString();
         bridge.suspend(secondId);
