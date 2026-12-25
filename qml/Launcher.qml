@@ -2063,6 +2063,7 @@ Item {
                     browser: root.fileBrowser
                     compact: root.keysUp
                     card: !root.launcherController.drawerExpanded
+                    narrow: sheet.targetWidth < 560
                     keysReach: root.keysReach
                     carryArea: sheet
                     pick: root.picking ? root.pick : null

@@ -74,6 +74,8 @@ class FileBrowser : public QObject
     // How wide the places stand when open, as the person dragged them; 0 fits
     // the longest name.
     Q_PROPERTY(int placesWidth READ placesWidth WRITE setPlacesWidth NOTIFY placesWidthChanged)
+    // Whether the person folded the places to their icons.
+    Q_PROPERTY(bool placesFolded READ placesFolded WRITE setPlacesFolded NOTIFY placesFoldedChanged)
     Q_PROPERTY(QVariantList crumbs READ crumbs NOTIFY changed)
     Q_PROPERTY(int currentTab READ currentTab NOTIFY changed)
     Q_PROPERTY(QString path READ path NOTIFY changed)
@@ -144,6 +146,7 @@ public:
         m_current = std::clamp(settings.value(QStringLiteral("Files/current"), 0).toInt(), 0, int(m_tabs.size())-1);
         m_tileSize = std::clamp(settings.value(QStringLiteral("Files/tileSize"), 1).toInt(), 0, 3);
         m_placesWidth = std::clamp(settings.value(QStringLiteral("Files/placesWidth"), 0).toInt(), 0, 240);
+        m_placesFolded = settings.value(QStringLiteral("Files/placesFolded"), false).toBool();
         connect(this, &FileBrowser::trashChanged, this, &FileBrowser::rebuildPlaces);
     }
     ~FileBrowser() override { *m_alive=false; if(m_look) m_look->kill(); save(); }
@@ -157,7 +160,8 @@ public:
     void adopt(const FileBrowser &other) {
         m_tabs=other.m_tabs; m_current=other.m_current; m_sort=other.m_sort;
         m_hidden=other.m_hidden; m_filter=other.m_filter; m_tileSize=other.m_tileSize; m_placesWidth=other.m_placesWidth;
-        Q_EMIT tileSizeChanged();
+        m_placesFolded=other.m_placesFolded;
+        Q_EMIT tileSizeChanged(); Q_EMIT placesFoldedChanged();
         refresh();
     }
     // The drives beside the places; set by the launcher, which owns them.
@@ -527,6 +531,13 @@ public:
         if(m_remembered)QSettings().setValue(QStringLiteral("Files/placesWidth"),width);
         Q_EMIT placesWidthChanged();
     }
+    bool placesFolded() const { return m_placesFolded; }
+    void setPlacesFolded(bool folded) {
+        if(folded==m_placesFolded)return;
+        m_placesFolded=folded;
+        if(m_remembered)QSettings().setValue(QStringLiteral("Files/placesFolded"),folded);
+        Q_EMIT placesFoldedChanged();
+    }
     // The places KDE keeps, changed here as in Dolphin.
     Q_INVOKABLE bool isPlace(const QString &p) {
         for(const auto &place:m_everyPlace) if(place.toMap().value(QStringLiteral("path")).toString()==p)return true;
@@ -540,6 +551,63 @@ public:
     Q_INVOKABLE void setPlaceHidden(const QString &id, bool hidden) { if(m_book)m_book->setHidden(id,hidden); }
     Q_INVOKABLE void removePlace(const QString &id) { if(m_book)m_book->remove(id); }
     Q_INVOKABLE void movePlace(const QString &id, const QString &beforeId) { if(m_book)m_book->move(id,beforeId); }
+    // Any row beside Files, by its key, goes before another or to the end:
+    // Recent, a place, Trash, a drive or a phone.
+    Q_INVOKABLE void arrangePlace(const QString &key, const QString &beforeKey) {
+        if(!m_book || key==beforeKey)return;
+        auto order=m_order;
+        if(!order.removeOne(key))return;
+        const auto at=beforeKey.isEmpty() ? order.size() : order.indexOf(beforeKey);
+        if(at<0)return;
+        order.insert(at,key);
+        if(order==m_order)return;
+        const auto idOf=[this](const QString &path) {
+            for(const auto &place:m_everyPlace) if(place.toMap().value(QStringLiteral("path")).toString()==path)return place.toMap().value(QStringLiteral("id")).toString();
+            return QString();
+        };
+        const auto id=idOf(key);
+        QString beforeId;
+        for(auto next=at+1; !id.isEmpty() && beforeId.isEmpty() && next<order.size(); ++next)beforeId=idOf(order[next]);
+        m_book->arrange(order,id,beforeId);
+    }
+    // The side bar's rows in order, by key: `kept` are KDE's places in KDE's
+    // order, `others` Recent and what is plugged in. A place moved in Dolphin
+    // moves here among the places, and Recent and the drives stay where the
+    // person put them; a drive not plugged in keeps its spot. A new place
+    // follows the last place, and a new drive the last drive.
+    static QStringList arrangedKeys(const QStringList &saved, const QStringList &kept, const QStringList &others) {
+        QStringList order;
+        qsizetype next=0, afterPlaces=-1, afterDrives=-1;
+        const auto isDrive=[](const QString &key) { return key.startsWith(QLatin1String("drive:")) || key.startsWith(QLatin1String("mount:")); };
+        for(const auto &key:saved) {
+            if(key==recentLocation() || isDrive(key)) {
+                if(order.contains(key))continue;
+                order.append(key);
+                if(isDrive(key))afterDrives=order.size();
+            } else if(kept.contains(key) && next<kept.size()) {
+                order.append(kept[next++]);
+                afterPlaces=order.size();
+            }
+        }
+        if(!order.contains(recentLocation()) && others.contains(recentLocation())) {
+            order.prepend(recentLocation());
+            if(afterPlaces>=0)++afterPlaces;
+            if(afterDrives>=0)++afterDrives;
+        }
+        while(next<kept.size()) {
+            const auto at=afterPlaces<0 ? order.size() : afterPlaces;
+            order.insert(at,kept[next++]);
+            if(afterDrives>at)++afterDrives;
+            afterPlaces=at+1;
+        }
+        for(const auto &key:others) {
+            if(order.contains(key))continue;
+            const auto at=afterDrives<0 ? order.size() : afterDrives;
+            order.insert(at,key);
+            afterDrives=at+1;
+        }
+        return order;
+    }
     // Files carried onto a place are copied there, as onto a folder; onto
     // Trash, they go to Trash.
     Q_INVOKABLE void copyToPlace(const QStringList &paths, const QString &place) {
@@ -1205,6 +1273,7 @@ Q_SIGNALS:
     void changed();
     void placesChanged();
     void placesWidthChanged();
+    void placesFoldedChanged();
     void selectionChanged();
     void operationChanged();
     void clipboardChanged();
@@ -1278,7 +1347,8 @@ private:
         if(m_devices) for(const auto &drive:m_devices->drives()) if(drive.mounted)paths.append(drive.path);
         return paths;
     }
-    // Places, the listed drives after them, and any other mounted media.
+    // Recent, the places, the listed drives after them, and any other mounted
+    // media, unless the person arranged them another way.
     void rebuildPlaces() {
         auto places=localPlaces(m_mounts);
         if(!m_book) {
@@ -1317,7 +1387,7 @@ private:
                 const bool opening=drive.opening || drive.id==m_driveOpening;
                 const auto note=waiting ? i18n("Ejects when done") : drive.ejecting ? i18n("Ejecting…") : opening ? i18n("Opening…") : QString();
                 rows.append(QVariantMap{{QStringLiteral("label"),drive.label},{QStringLiteral("path"),drive.path},{QStringLiteral("icon"),drive.icon},
-                    {QStringLiteral("section"),QStringLiteral("drives")},{QStringLiteral("drive"),drive.id},{QStringLiteral("mounted"),drive.mounted},
+                    {QStringLiteral("section"),QStringLiteral("drives")},{QStringLiteral("drive"),drive.id},{QStringLiteral("key"),QString(QStringLiteral("drive:")+drive.key)},{QStringLiteral("mounted"),drive.mounted},
                     {QStringLiteral("canEject"),drive.removable && !drive.phone && drive.mounted},
                     {QStringLiteral("busy"),!note.isEmpty()},
                     {QStringLiteral("note"),!note.isEmpty() || !drive.mounted || drive.phone ? note : m_free.value(drive.path)}});
@@ -1331,6 +1401,7 @@ private:
             while(at<places.size() && places[at].toMap().value(QStringLiteral("section"))==QLatin1String("places"))++at;
             for(const auto &row:rows)places.insert(at++,row);
         }
+        places=arranged(places);
         if(places!=m_places || everyChanged) {
             const auto roots=driveRoots();
             m_places=places;
@@ -1338,6 +1409,25 @@ private:
             // A path on a drive starts at it, once the drive is known.
             if(driveRoots()!=roots)Q_EMIT changed();
         }
+    }
+    // The rows in the person's order, each with the key it is known by.
+    QVariantList arranged(const QVariantList &rows) {
+        QStringList kept, others;
+        for(const auto &place:m_everyPlace)kept.append(place.toMap().value(QStringLiteral("path")).toString());
+        QHash<QString,QVariantList> byKey;
+        for(const auto &row:rows) {
+            auto map=row.toMap();
+            const auto at=map.value(QStringLiteral("path")).toString();
+            const bool place=map.value(QStringLiteral("section"))==QLatin1String("places");
+            if(!map.contains(QStringLiteral("key")))map.insert(QStringLiteral("key"),place ? at : QString(QStringLiteral("mount:")+at));
+            const auto key=map.value(QStringLiteral("key")).toString();
+            if((!place || at==recentLocation()) && !others.contains(key))others.append(key);
+            byKey[key].append(map);
+        }
+        m_order=arrangedKeys(m_book->order(),kept,others);
+        QVariantList result;
+        for(const auto &key:std::as_const(m_order))result.append(byKey.take(key));
+        return result;
     }
     // How much room a mounted drive has left, read away from the screen: the
     // answer shows on its row when it comes, and is read again at most every
@@ -1663,6 +1753,8 @@ private:
     QVariantList m_entries, m_places, m_everyPlace;
     std::unique_ptr<PlaceBook> m_book;
     int m_placesWidth=0;
+    bool m_placesFolded=false;
+    QStringList m_order;
     QHash<QString,QUrl> m_trashUrls;
     QHash<QString,QString> m_free;
     QHash<QString,qint64> m_measuredAt;

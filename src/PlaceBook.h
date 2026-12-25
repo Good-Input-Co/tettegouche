@@ -7,6 +7,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QVariantList>
@@ -15,8 +17,10 @@
 // The places beside Files, kept where KDE keeps them, so a place added,
 // renamed, hidden or moved here shows the same in Dolphin and in every Open
 // dialog, and the other way round. Only local folders and Trash are places
-// here: drives come from the hardware, Recent is always first, and network
-// and search places belong to Dolphin.
+// here: drives come from the hardware, and network and search places belong to
+// Dolphin. Recent and the drives stand among the places where the person put
+// them; KDE's list has no room for that order, so it is kept beside the places,
+// in the same file, where every Files window sees it change.
 class PlaceBook : public QObject
 {
     Q_OBJECT
@@ -88,20 +92,23 @@ public:
     }
     // Moves a place before another, or to the end when there is none.
     void move(const QString &id, const QString &beforeId) {
-        if (id == beforeId) return;
-        auto bookmark = find(id);
-        if (bookmark.isNull()) return;
-        auto root = manager()->root();
-        KBookmark after;
-        if (beforeId.isEmpty()) {
-            for (auto b = root.first(); !b.isNull(); b = root.next(b)) after = b;
-        } else {
-            const auto before = find(beforeId);
-            if (before.isNull()) return;
-            after = root.previous(before);
-        }
-        if (after == bookmark) return;
-        root.moveBookmark(bookmark, after);
+        if (shift(id, beforeId)) save();
+    }
+    // The whole side bar's order as the person arranged it, by each row's key,
+    // or nothing while they have not.
+    QStringList order() {
+        if (!QFile::exists(file()) && !m_manager) return {};
+        const auto kept = QJsonDocument::fromJson(manager()->root().metaDataItem(orderItem()).toUtf8()).array();
+        QStringList keys;
+        for (const auto &key : kept) keys.append(key.toString());
+        return keys;
+    }
+    // Keeps that order and, when the row moved is a place KDE keeps, moves it
+    // in KDE's list too.
+    void arrange(const QStringList &order, const QString &id, const QString &beforeId) {
+        if (!id.isEmpty()) shift(id, beforeId);
+        auto root = manager(true)->root();
+        root.setMetaDataItem(orderItem(), QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(order)).toJson(QJsonDocument::Compact)));
         save();
     }
 
@@ -109,6 +116,22 @@ Q_SIGNALS:
     void changed();
 
 private:
+    static QString orderItem() { return QStringLiteral("TettegoucheOrder"); }
+    bool shift(const QString &id, const QString &beforeId) {
+        if (id == beforeId) return false;
+        auto bookmark = find(id);
+        if (bookmark.isNull()) return false;
+        auto root = manager()->root();
+        KBookmark after;
+        if (beforeId.isEmpty()) {
+            for (auto b = root.first(); !b.isNull(); b = root.next(b)) after = b;
+        } else {
+            const auto before = find(beforeId);
+            if (before.isNull()) return false;
+            after = root.previous(before);
+        }
+        return after != bookmark && root.moveBookmark(bookmark, after);
+    }
     // KDE's standard places, as Dolphin makes them on a new account; the
     // ones Files did not show before start hidden.
     static QVariantList standards() {
