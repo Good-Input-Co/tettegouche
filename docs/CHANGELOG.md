@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Saving a file from an application takes the name typed every time. From the
+  second time on, it went into the search field, and Save kept the old name.
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
   than growing into it. Over a window it would nearly cover, it stands in the

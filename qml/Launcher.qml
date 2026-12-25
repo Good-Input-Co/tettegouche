@@ -1458,6 +1458,8 @@ Item {
                 if (!root.drawerOpen || !root.filesMode) root.setDrawerOpen(true, "files")
                 root.launcherController.setDrawerExpanded(false)
                 root.openedStraight = "files"
+                // Opening gave Search the keys; saving, the name has them.
+                if (filesLoader.item) filesLoader.item.typeName()
                 return
             }
             if (root.drawerOpen && root.filesMode === files) root.launcherController.close()
@@ -2068,7 +2070,8 @@ Item {
             Loader {
                 id: filesLoader
                 active: false
-                asynchronous: true
+                // An application's Open or Save takes keys from its first frame.
+                asynchronous: !root.picking
                 sourceComponent: FilesPane {
                     objectName: "files-pane"
                     browser: root.fileBrowser
