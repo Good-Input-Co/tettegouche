@@ -1961,6 +1961,10 @@ msgid "“%1” can't go to Trash, so it stays. %2"
 msgstr "« %1 » ne peut pas aller à la corbeille, il reste donc. %2"
 
 #: src/FileBrowser.h
+msgid "“%1” is still there, and may not be whole."
+msgstr "« %1 » est toujours là et n'est peut-être pas complet."
+
+#: src/FileBrowser.h
 msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
 msgstr "« %1 » n'a pas pu être remplacé, le nouveau est donc à côté sous le nom « %2 »."
 

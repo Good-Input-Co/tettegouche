@@ -238,7 +238,7 @@ than repeat it.
 | While saving for an application | The name to save as sits at the bottom, chosen up to its ending, so typing replaces the name and keeps the type. Tap a folder to save there; a file chosen lends its name. Save, or Enter in the name, saves; a name already there asks Replace first. |
 | While choosing for an application: Cancel, ×, or Esc | Search closes and the application is told nothing was chosen. |
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes. Ctrl+0 returns them to the usual size. The size is kept. |
-| Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Paused, KDE finishes the file it is on; cancelled then, that file is cleared away. Other file actions stay available while it runs. |
+| Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Paused, KDE finishes the file it is on; cancelled then, that file is cleared away, unless it was changed meanwhile; then it stays, and Files says so. Other file actions stay available while it runs. |
 | Drag the drawer's top edge down | The drawer follows. Let go and it closes if pulled far enough, or stays open. |
 | Esc | Cancels a drag; otherwise clears the selection; otherwise closes Files, and Search with it when Meta+E opened Files. |
 | Meta+E | Opens Search on Files, filling the screen; pressed there again, closes it. It is listed and changed as Meta+G is. Dolphin holds Meta+E from its own install, so it opens Dolphin until Meta+E is taken from Dolphin in System Settings. |
