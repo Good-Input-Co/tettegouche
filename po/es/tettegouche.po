@@ -1931,3 +1931,19 @@ msgid "Move or copy 1 to “%2”"
 msgid_plural "Move or copy %1 to “%2”"
 msgstr[0] "Mover o copiar 1 a “%2”"
 msgstr[1] "Mover o copiar %1 a “%2”"
+
+#: src/FileUndo.h
+msgid "“%1” is in use again, so the one it replaced stays in Trash."
+msgstr "“%1” vuelve a estar en uso, así que el reemplazado se queda en la papelera."
+
+#: qml/FilesPane.qml
+msgid "Replace moves the one there to Trash."
+msgstr "Reemplazar mueve el que hay a la papelera."
+
+#: qml/FilesPane.qml
+msgid "The one there can't go to Trash, so replacing it deletes it for good. %1"
+msgstr "El que hay no puede ir a la papelera, así que al reemplazarlo se elimina para siempre. %1"
+
+#: qml/FilesPane.qml
+msgid "Replace for good"
+msgstr "Reemplazar para siempre"

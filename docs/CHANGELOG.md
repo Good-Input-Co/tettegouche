@@ -30,6 +30,8 @@ history carries the implementation detail.
   without asking is followed.
 - Files can undo a move, copy, rename, new folder, new file or a move to Trash,
   with Ctrl+Z or Undo in its menus. It never replaces or deletes anything newer.
+- A file you replace in Files goes to Trash, and Undo brings it back. Files says
+  so first when one can't go to Trash.
 - Files' menu adds Duplicate, Copy location, New text file and Open terminal
   here. A menu too long for a small window scrolls.
 - A folder kept in Files' side bar stays there when Files moves or renames it.

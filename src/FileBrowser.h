@@ -270,7 +270,8 @@ public:
     // time, the others waiting behind it.
     QVariantMap question() const { return m_questions.isEmpty() ? QVariantMap{} : m_questions.first().shown; }
     // "replace", "skip" or "keep", for this item or the rest too; anything else
-    // stops the copy or move. Nothing is replaced without "replace".
+    // stops the copy or move. Nothing is replaced without "replace", and a file
+    // replaced goes to Trash first; one that cannot is asked about once more.
     Q_INVOKABLE void answer(const QString &choice,bool forAll) {
         if(m_questions.isEmpty())return;
         const auto question=m_questions.takeFirst();
@@ -278,7 +279,13 @@ public:
         if(!question.asker || !question.job)return;
         auto result=KIO::Result_Cancel;
         QUrl renamed;
-        if(choice==QLatin1String("replace")) result=forAll ? KIO::Result_OverwriteAll : KIO::Result_Overwrite;
+        if(choice==QLatin1String("replace") && !question.shown.value(QStringLiteral("isFolder")).toBool()) {
+            if(forAll)question.asker->replacesRest=true;
+            if(!question.shown.contains(QStringLiteral("noTrash"))) { replaceThroughTrash(question); return; }
+            if(forAll)question.asker->replacesRestForGood=true;
+            result=KIO::Result_Overwrite;
+        }
+        else if(choice==QLatin1String("replace")) result=forAll ? KIO::Result_OverwriteAll : KIO::Result_Overwrite;
         else if(choice==QLatin1String("skip")) result=forAll ? KIO::Result_AutoSkip : KIO::Result_Skip;
         else if(choice==QLatin1String("keep")) {
             result=forAll ? KIO::Result_AutoRename : KIO::Result_Rename;
@@ -1981,7 +1988,34 @@ private:
             {QStringLiteral("canKeepBoth"),!taken.options.testFlag(KIO::RenameDialog_NoRename)},
             {QStringLiteral("existing"),folder ? QString() : describe(taken.destinationSize,taken.destinationModified)},
             {QStringLiteral("arriving"),folder ? QString() : describe(taken.sourceSize,taken.sourceModified)}};
-        m_questions.append({asker,taken.job,taken.destination,shown});
+        const Question question{asker,taken.job,taken.destination,shown};
+        if(asker->replacesRest && !folder && shown.value(QStringLiteral("canReplace")).toBool()) { replaceThroughTrash(question); return; }
+        ask(question);
+    }
+    // The file about to be replaced goes to Trash, and only then does the copy
+    // or move go on, so Undo can bring it back.
+    void replaceThroughTrash(const Question &question) {
+        auto *trash=KIO::trash({question.destination},KIO::HideProgressInfo);
+        trash->setUiDelegate(nullptr); trash->setUiDelegateExtension(nullptr);
+        auto held=std::make_shared<QUrl>();
+        connect(trash,&KIO::CopyJob::copyingDone,this,[held](KIO::Job *,const QUrl &,const QUrl &to){ *held=to; });
+        connect(trash,&KIO::CopyJob::copyingLinkDone,this,[held](KIO::Job *,const QUrl &,const QString &,const QUrl &to){ *held=to; });
+        connect(trash,&KJob::result,this,[this,trash,held,question] {
+            if(!question.asker || !question.job) {
+                // Stopped meanwhile: nothing takes its place, so it goes back.
+                if(!trash->error() && held->isValid()) KIO::restoreFromTrash({*held},KIO::HideProgressInfo)->setUiDelegate(nullptr);
+                return;
+            }
+            if(trash->error() && !question.asker->replacesRestForGood) {
+                auto again=question; again.shown.insert(QStringLiteral("noTrash"),trash->errorString());
+                ask(again); return;
+            }
+            if(held->isValid()) { FileUndo::shared()->replaced(question.job,question.destination,*held); checkTrash(); }
+            question.asker->answerNameTaken(KIO::Result_Overwrite,{},question.job);
+        });
+    }
+    void ask(const Question &question) {
+        m_questions.append(question);
         if(m_questions.size()==1)Q_EMIT questionChanged();
     }
     QList<Operation> m_operations;

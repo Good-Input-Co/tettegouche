@@ -4881,6 +4881,7 @@ TestCase {
         compare(findChild(launcher, "name-taken-existing").text, "5 bytes, modified Today")
         verify(findChild(launcher, "name-taken-skip").visible)
         compare(findChild(launcher, "name-taken-replace").text, "Replace")
+        compare(findChild(launcher, "name-taken-trash").text, "Replace moves the one there to Trash.")
         const keep = findChild(launcher, "name-taken-keep")
         // A sheet lays out its buttons before it is first drawn.
         const laidOut = () => keep.x !== findChild(launcher, "name-taken-replace").x
@@ -4899,6 +4900,14 @@ TestCase {
         const replace = findChild(launcher, "name-taken-replace")
         mouseClick(replace, replace.width / 2, replace.height / 2)
         compare(filesMock.answers, ["keep", "replace+all"])
+        tryCompare(sheet, "opened", false)
+        // One that can't go to Trash says so, and its button does.
+        filesMock.question = {name: "b.txt", folder: "dst", isFolder: false, several: false, canReplace: true,
+            canSkip: false, canKeepBoth: true, existing: "", arriving: "", noTrash: "Trash is full."}
+        tryCompare(sheet, "opened", true)
+        verify(findChild(launcher, "name-taken-trash").text.endsWith("deletes it for good. Trash is full."))
+        compare(findChild(launcher, "name-taken-replace").text, "Replace for good")
+        filesMock.question = ({})
         tryCompare(sheet, "opened", false)
         // A folder is merged; Esc stops.
         filesMock.question = {name: "Photos", folder: "dst", isFolder: true, several: false, canReplace: true,
