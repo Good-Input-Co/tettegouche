@@ -148,7 +148,13 @@ Item {
         if (p.kind !== "save" || p.handle === startedFor) return
         startedFor = p.handle
         startName(withEnding(p.name || "", p.filters && p.filter >= 0 ? p.filters[p.filter] : null))
-        Qt.callLater(saveName.forceActiveFocus)
+    }
+    // Saving, what is typed goes into the name; losing the keys lets go of
+    // what was chosen in it, so it is chosen again.
+    function typeName() {
+        if (!pane.saving) return
+        saveName.forceActiveFocus()
+        pane.startName(saveName.text)
     }
     property string startedFor: ""
     // A file chosen while saving lends its name.
