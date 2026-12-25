@@ -2131,6 +2131,18 @@ private Q_SLOTS:
             browser.dropFiles({big},pulled,action); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
             stopPaused(0); QVERIFY(whole()); QCOMPARE(shown(pulled),QStringList());
         }
+        // The folder a stopped move came from goes on showing what changes in it,
+        // whether it was paused first or not.
+        int news=0;
+        const auto toldOf=[&](const char *how){ const auto name=QStringLiteral("news%1").arg(++news); { QFile f(root.filePath(name)); QVERIFY(f.open(QIODevice::WriteOnly)); }
+            QTRY_VERIFY2(listed(name),how); QVERIFY(QFile::remove(root.filePath(name))); QTRY_VERIFY2(!listed(name),how); };
+        toldOf("before");
+        for(const bool paused:{false,true}) {
+            browser.dropFiles({big},pulled,QStringLiteral("move")); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+            QVERIFY(browser.working()); const auto id=browser.operations().first().toMap().value(QStringLiteral("id")).toString();
+            if(paused) { browser.suspendOperation(id); QTest::qWait(100); }
+            browser.cancelOperation(id); settle(); QVERIFY(whole()); toldOf(paused ? "paused" : "stopped");
+        }
         // Paused, KDE finishes it; opened then, changed and saved, longer or
         // shorter, in place or as a new file, it is the person's, and stays.
         for(const int size:{250000000,300000000,300000010,12}) for(const bool anew:{false,true}) {

@@ -488,7 +488,7 @@ public:
     Q_INVOKABLE void cancelOperation(const QString &id) {
         if (auto *job = operationJob(id); job && job->capabilities().testFlag(KJob::Killable)) {
             if (job->isSuspended()) noteLeftBehind(job);
-            job->kill(KJob::EmitResult);
+            stopJob(job,KJob::EmitResult);
         }
     }
     Q_INVOKABLE void suspendOperation(const QString &id) {

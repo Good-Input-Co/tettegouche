@@ -232,6 +232,9 @@ in [INPUT.md](INPUT.md).
   forgets the restore records; or Delete for good on items chosen in the Trash
   place. Restore there puts the chosen items back where they came from through
   KIO's own restore.
+- KIO stops watching the folders a move takes from and watches them again only
+  when it ends by itself; a move stopped has Files watch them again, and look
+  once for what had already gone.
 - A paused copy is still written by KIO, unseen, to the end of the file it is
   on. Stopped then, Files deletes that file once, and only when it is proven to
   be that copy: the very file there at Stop, made while the job ran, with the
