@@ -9,7 +9,8 @@ history carries the implementation detail.
   second time on, it went into the search field, and Save kept the old name.
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
-  than growing into it. An application's long name or file type no longer
+  than growing into it. Over a window it would nearly cover, it stands in the
+  middle of the screen instead. An application's long name or file type no longer
   pushes Cancel and Open out of view.
 - Choosing a file, names that begin alike can be told apart: a long one goes on
   over a second line and keeps its ending. Saving says when a folder can't be
@@ -19,6 +20,16 @@ history carries the implementation detail.
   next, where folders took a tick instead of opening. Opening a folder on a
   drive that has stopped answering, there or because an application asks for it,
   no longer holds Search still.
+- Saving a file for an application, its formats can be chosen beside Cancel and
+  Save, where they were left out and the first was always used. The name takes
+  the format's ending, unless you type one of your own.
+- Choosing thousands of files at once no longer holds Search still.
+- A drive pulled out while you save to it is said before anything else can be
+  saved, where Save could write to Home unnoticed. The name you typed stays.
+- A click beside the window for choosing a file no longer cancels it while
+  saving or with several files chosen.
+- The arrow keys and Enter choose from the menus in Search, starting from the
+  choice that is on.
 - The places in Files fade at the foot of their list while more lie below.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.

@@ -814,16 +814,18 @@ public:
         int first=visible.indexOf(t.anchor);
         if (first<0) { first=last; t.anchor=p; }
         if (!additive) t.selection.clear();
+        const QSet<QString> chosen(t.selection.cbegin(),t.selection.cend());
         for (int i=std::min(first,last); i<=std::max(first,last); ++i)
-            if (!t.selection.contains(visible[i])) t.selection.append(visible[i]);
+            if (!chosen.contains(visible[i])) t.selection.append(visible[i]);
         t.selected=t.selection.size()==1 ? t.selection.first() : QString(); Q_EMIT selectionChanged();
     }
     bool working() const { return !m_operations.isEmpty(); }
     Q_INVOKABLE void selectPaths(const QStringList &paths) {
         QStringList valid;
+        const QSet<QString> wanted(paths.cbegin(),paths.cend());
         for (const auto &entry : m_entries) {
             const auto p=entry.toMap().value(QStringLiteral("path")).toString();
-            if (paths.contains(p)) valid.append(p);
+            if (wanted.contains(p)) valid.append(p);
         }
         auto &tab=m_tabs[m_current];
         if (tab.selection==valid) return;
@@ -1227,6 +1229,9 @@ Q_SIGNALS:
     void pickingChanged();
     // A file opened while choosing for an application.
     void pickRequested(const QStringList &paths);
+    // The drive shown while choosing for an application went, and Home came
+    // up in its place.
+    void pickFolderLost(const QString &name);
 private:
     FileDevices::Drive findDrive(const QString &id) const {
         if(m_devices) for(const auto &drive:m_devices->drives()) if(drive.id==id)return drive;
@@ -1267,6 +1272,8 @@ private:
         m_mounts=mounts;
         for(const auto &gone:before) {
             if(now.contains(gone) || !within(path(),gone))continue;
+            // Choosing for an application, this is asked about instead.
+            if(m_picking)break;
             m_operationStatus=i18n("“%1” is no longer mounted, so Files went to Home.", QDir(gone).dirName());
             Q_EMIT operationChanged();
         }
@@ -1398,7 +1405,11 @@ private:
             const auto location=m_tabs[i].history[m_tabs[i].index];
             const auto kind=kindOf(location);
             if(kind==Kind::Recent || !within(kind==Kind::Search ? searchFolderOf(location) : location,root))continue;
-            if(i==m_current) { go(home,true); continue; }
+            if(i==m_current) {
+                go(home,true);
+                if(m_picking)Q_EMIT pickFolderLost(QDir(root).dirName());
+                continue;
+            }
             auto &t=m_tabs[i]; t.history=t.history.mid(0,t.index+1); t.history.append(home); ++t.index;
             t.scroll=0; t.selected.clear(); t.selection.clear(); t.focused.clear(); saved=true;
         }

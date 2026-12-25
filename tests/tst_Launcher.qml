@@ -3100,6 +3100,7 @@ TestCase {
         function searchInside(text) { searchedFor = searchedFor.concat([text]) }
         signal filterCleared()
         signal pickRequested(var paths)
+        signal pickFolderLost(string name)
         property string selectedPath: ""
         property string focusedPath: ""
         property string pastedInto: ""
@@ -3680,7 +3681,8 @@ TestCase {
         const types=[{name:"Alle unterstützten Dokumente und Bilder",patterns:["*"],mimeTypes:[]},{name:"Text",patterns:["*.txt"],mimeTypes:[]}]
         const placesWidth=filesMock.placesWidth
         let asked=0
-        for (const places of [0,240]) for (const words of ["",long]) for (const kind of ["open","save","folder"]) {
+        for (const places of [0,240]) for (const words of ["",long]) for (const kind of ["open","save","formats","folder"]) {
+            const saves=kind==="save" || kind==="formats", offers=kind==="open" || kind==="formats"
             filesMock.placesWidth=places
             controller.pick=({}); filesMock.selectedPath=""
             launcher.setDrawerOpen(true,"files")
@@ -3690,21 +3692,24 @@ TestCase {
             const accept=findChild(launcher,"files-pick-accept")
             filesMock.selectedPath="/home/test/Notes.txt"
             verify(findChild(launcher,"selection-trash").visible)
+            pane.renameForm()
+            findChild(launcher,"empty-trash-confirm").open()
             wait(50)
             launcher.setDrawerOpen(false)
             tryCompare(launcher,"drawerProgress",0)
             cancel.label=words || "Cancel"
-            controller.pick={handle:"/fits/"+(++asked),kind:kind==="save"?"save":"open",heading:words || "Open",app:"KWrite",multiple:false,
-                directory:kind==="folder",filters:kind==="open"?types:[],filter:kind==="open"?0:-1,name:kind==="save"?"Plan.txt":"",folder:"",accept:words,files:[]}
+            controller.pick={handle:"/fits/"+(++asked),kind:saves?"save":"open",heading:words || "Open",app:"KWrite",multiple:false,
+                directory:kind==="folder",filters:offers?types:[],filter:offers?0:-1,name:saves?"Plan.txt":"",folder:"",accept:words,files:[]}
             launcher.setDrawerOpen(true,"files")
             tryCompare(launcher,"drawerProgress",1)
             wait(250)
+            verify(!pane.creatingFolder && !findChild(launcher,"empty-trash-confirm").opened,"what Files was asking stays with Files")
             const what=kind+", places "+places+(words.length?", long words: ":": ")
             compare(what+pastEdge(pane,pane),what)
             verify(accept.visible && accept.width>=48,what+"the button that answers shows")
             const crumbs=findChild(launcher,"files-crumbs")
             verify(crumbs.width>=40,what+"the path shows, "+crumbs.width)
-            if (kind==="save") verify(findChild(launcher,"files-pick-field").width>=60,what+"the name has room")
+            if (saves) verify(findChild(launcher,"files-pick-field").width>=60,what+"the name has room")
             launcher.setDrawerOpen(false)
             tryCompare(launcher,"drawerProgress",0)
         }
@@ -3803,14 +3808,21 @@ TestCase {
             }
         }
         filesMock.entries=held
-        controller.pickParent=Qt.rect(600,100,400,500)
+        controller.pickParent=Qt.rect(400,0,800,730)
         tryCompare(s,"x",controller.availableArea.width-20-s.width)
-        controller.pickParent=Qt.rect(100,100,600,500)
-        tryCompare(s,"x",Math.max(20,100+(600-s.width)/2))
+        controller.pickParent=Qt.rect(20,0,800,730)
+        tryCompare(s,"x",Math.max(20,20+(800-s.width)/2))
         // A window low or high in the room moves it and never sizes it.
         for (const top of [0,60,200,400]) {
-            controller.pickParent=Qt.rect(100,top,600,500)
+            controller.pickParent=Qt.rect(100,top,800,730)
             wait(20)
+            compare(s.targetHeight,tall)
+        }
+        // One it would nearly cover, across or down, leaves it on the screen's
+        // own middle, at the same size.
+        for (const small of [Qt.rect(0,0,600,730),Qt.rect(0,0,740,730),Qt.rect(0,0,900,678),Qt.rect(500,300,400,300)]) {
+            controller.pickParent=small
+            tryCompare(s,"x",before)
             compare(s.targetHeight,tall)
         }
         controller.pickParent=Qt.rect(0,0,0,0)
@@ -4018,6 +4030,207 @@ TestCase {
         compare(filesMock.selectedPath,"/home/test/Notes.txt")
         verify(findChild(launcher,"files-pick-accept").enabled)
         filesMock.selectedPath=""
+        controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // A click beside the chooser leaves it while a name or several chosen
+    // files would be lost; else it puts it away, as beside Search itself.
+    function test_filesPickClickBeside() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        controller.pick={handle:"/beside/1",kind:"save",heading:"Save a file",app:"",multiple:false,directory:false,
+            filters:[],filter:-1,name:"Plan.txt",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const name=findChild(launcher,"files-pick-save-name")
+        name.text="My plan.txt"
+        const closes=controller.closes
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes)
+        compare(name.text,"My plan.txt")
+        controller.pick={handle:"/beside/2",kind:"open",heading:"Open files",app:"",multiple:true,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        filesMock.selectedPaths=["/files/a.txt","/files/b.txt"]
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes)
+        filesMock.selectedPaths=["/files/a.txt"]
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes+1)
+        filesMock.selectedPaths=[]
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes+2)
+        filesMock.selectedPaths=Qt.binding(() => filesMock.selectedPath.length ? [filesMock.selectedPath] : [])
+        controller.pick=({})
+        mouseClick(launcher,4,launcher.height/2)
+        compare(controller.closes,closes+3)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // A drive pulled out while saving to it is said before Save can write into
+    // Home, and the name typed is still there.
+    function test_filesPickDriveGone() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        controller.picks=[]; controller.takenPaths=[]
+        controller.pick={handle:"/gone/1",kind:"save",heading:"Save a file",app:"",multiple:false,directory:false,
+            filters:[],filter:-1,name:"Plan.txt",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const name=findChild(launcher,"files-pick-save-name")
+        const accept=findChild(launcher,"files-pick-accept")
+        name.text="My plan.txt"
+        filesMock.pickFolderLost("STICK")
+        const gone=findChild(launcher,"files-pick-drive-gone")
+        tryCompare(gone,"opened",true)
+        verify(gone.title.indexOf("STICK")>=0)
+        // Save behind it does nothing, and leaves it standing.
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(controller.picks.length,0)
+        verify(gone.opened)
+        keyClick(Qt.Key_Return)
+        tryCompare(gone,"opened",false)
+        compare(controller.picks.length,0)
+        compare(name.text,"My plan.txt")
+        // Without an application asking, nothing is said here.
+        controller.pick=({})
+        filesMock.pickFolderLost("STICK")
+        verify(!gone.opened)
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // Choosing every file of a very large folder reads the folder through a
+    // few times at most, never once for each file chosen.
+    function test_filesPickThousands() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        const held=filesMock.entries
+        const many=[{name:"Inside",path:"/home/test/Inside",directory:true,icon:"folder",detail:"Folder"}]
+        const count=1000
+        let reads=0
+        for (let i=0;i<count;++i) many.push({name:"p"+i,get path() { ++reads; return "/home/test/p"+i },directory:false,icon:"text-plain",detail:""})
+        controller.pick={handle:"/many/1",kind:"open",heading:"Open files",app:"",multiple:true,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        filesMock.entries=many
+        const pane=findChild(launcher,"files-pane")
+        const chosen=many.map(e => e.path)
+        wait(50)
+        reads=0
+        filesMock.selectedPaths=chosen
+        // The folder among them is no file to open.
+        compare(pane.pickedFiles.length,count)
+        verify(reads>=count && reads<20*count, reads+" reads")
+        filesMock.selectedPaths=Qt.binding(() => filesMock.selectedPath.length ? [filesMock.selectedPath] : [])
+        filesMock.entries=held
+        controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // Saving in one of several formats: the format is chosen from the pill, and
+    // the name's ending goes with it unless the person gave it their own.
+    function test_filesPickFormats() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false; filesMock.placeKind="folder"
+        controller.takenPaths=[]
+        const png={name:"PNG image",patterns:["*.png"],mimeTypes:[],endings:["png"],ending:"png"}
+        const jpeg={name:"JPEG image",patterns:["*.jpg","*.jpeg"],mimeTypes:[],endings:["jpg","jpeg"],ending:"jpg"}
+        const any={name:"All files",patterns:["*"],mimeTypes:[],endings:[],ending:""}
+        const ask=(name,filters,filter)=>({handle:"/format/"+name+filters.length,kind:"save",heading:"Save a picture",app:"",multiple:false,
+            directory:false,filters:filters,filter:filter,name:name,folder:"",accept:"",files:[]})
+        const on=index=>{ controller.pick=Object.assign({},controller.pick,{filter:index}) }
+        controller.picks=[]; controller.pickFilters=[]
+        controller.pick=ask("drawing",[png,jpeg,any],0)
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const type=findChild(launcher,"files-pick-type")
+        const name=findChild(launcher,"files-pick-save-name")
+        const accept=findChild(launcher,"files-pick-accept")
+        const pane=findChild(launcher,"files-pane")
+        tryCompare(type,"visible",true)
+        compare(type.label,"PNG image")
+        compare(name.text,"drawing.png")
+        compare(name.selectedText,"drawing")
+        // The name has the line above, clear of the format and the buttons.
+        const field=findChild(launcher,"files-pick-field")
+        tryVerify(()=>field.mapToItem(launcher,0,field.height).y<=type.mapToItem(launcher,0,0).y)
+        verify(field.width>300)
+        verify(type.width+accept.width<=field.width)
+        // From the pill.
+        mouseClick(type,type.width/2,type.height/2)
+        const types=findChild(launcher,"files-pick-types")
+        tryCompare(types,"opened",true)
+        let line=null
+        for (const l of types.contentItem.children) if (l.text==="JPEG image") line=l
+        mouseClick(line,line.width/2,line.height/2)
+        compare(controller.pickFilters,[1])
+        compare(name.text,"drawing.jpg")
+        tryCompare(types,"opened",false)
+        on(1)
+        // Another of the same format's endings is as good.
+        name.text="Lake.jpeg"; pane.choosePickType(1); compare(name.text,"Lake.jpeg")
+        // An ending of the person's own stays; all files change nothing.
+        name.text="Lake.bak"; pane.choosePickType(0); compare(name.text,"Lake.bak")
+        name.text="Lake.jpg"; pane.choosePickType(2); compare(name.text,"Lake.jpg")
+        // A dot in a name is no ending, and a hidden file keeps its name.
+        compare(pane.withEnding("Plan v1.2",png),"Plan v1.2.png")
+        compare(pane.withEnding("Mr. Loon",png),"Mr. Loon.png")
+        compare(pane.withEnding("Lake.",png),"Lake.png")
+        compare(pane.withEnding("Lake.PNG",png),"Lake.PNG")
+        compare(pane.withEnding("Lake.mp3",png),"Lake.mp3")
+        compare(pane.withEnding(".hidden",png),".hidden")
+        compare(pane.withEnding("Lake",any),"Lake")
+        // Typed without one, it is given on saving; the format goes back too.
+        name.text="Shore"; name.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(controller.picks[0][0],["/home/test/Shore.jpg"])
+        compare(controller.picks[0][1],1)
+        // A name taken is found with its ending on.
+        controller.takenPaths=["/home/test/Shore.jpg"]
+        name.text="Shore"; name.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        const replace=findChild(launcher,"files-pick-replace")
+        tryCompare(replace,"opened",true)
+        replace.reject(); tryCompare(replace,"opened",false)
+        controller.takenPaths=[]
+        // Another format's ending, typed, chooses that format.
+        controller.pickFilters=[]
+        name.forceActiveFocus(); name.selectAll()
+        for (const c of "a.png") keyClick(c)
+        compare(controller.pickFilters,[0])
+        compare(name.text,"a.png")
+        // The keys choose from the pill as well: it opens, Up and Down move
+        // from the format that is on, and Enter takes the one they stand on.
+        on(0)
+        name.text="Lake.png"; controller.pickFilters=[]
+        type.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        tryCompare(types,"opened",true)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        tryCompare(types,"opened",false)
+        compare(controller.pickFilters,[1])
+        compare(name.text,"Lake.jpg")
+        on(1)
+        // And a finger.
+        touchEvent(type).press(0,type).commit()
+        touchEvent(type).release(0,type).commit()
+        tryCompare(types,"opened",true)
+        for (const l of types.contentItem.children) if (l.text==="PNG image") line=l
+        touchEvent(line).press(0,line).commit()
+        touchEvent(line).release(0,line).commit()
+        tryCompare(types,"opened",false)
+        compare(controller.pickFilters,[1,0])
+        compare(name.text,"Lake.png")
+        on(0)
+        // One format is nothing to choose, and its ending is still given.
+        controller.pick=ask("photo",[png],0)
+        verify(!type.visible)
+        compare(name.text,"photo.png")
         controller.pick=({})
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
