@@ -178,7 +178,13 @@ Item {
     // whatever the size.
     property bool placesOpen: !card || picking
     onCardChanged: placesOpen = !card || picking
-    onPickingChanged: if (picking) placesOpen = true
+    onPickingChanged: {
+        if (!picking) return
+        placesOpen = true
+        // A name half typed or a question left open in Files stays with Files.
+        creatingFolder = false; renamePath = ""; renamePlaceId = ""
+        for (const asked of [emptyTrashConfirm, trashConfirm, deleteConfirm, runConfirm]) asked.close()
+    }
     readonly property bool placesFolded: !placesOpen
     // The places show their icons alone while folded, or while their edge is
     // held narrower than they open.
@@ -2272,7 +2278,7 @@ Item {
                     Layout.column: 0
                     // Beside wide places it gives way first, so the buttons
                     // stay in the row and the file picked keeps its name.
-                    most: pickRow.nameAbove ? Math.max(48, Math.min(240, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 24))
+                    most: pickRow.nameAbove ? Math.max(48, Math.min(240, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 32))
                         : pickRow.formats ? 112 : Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
                     visible: pane.saving ? pickRow.formats : !pane.choosingFolder && pickRow.filters.length > 0
                     label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")

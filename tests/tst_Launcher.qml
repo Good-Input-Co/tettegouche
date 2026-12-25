@@ -3681,7 +3681,8 @@ TestCase {
         const types=[{name:"Alle unterstützten Dokumente und Bilder",patterns:["*"],mimeTypes:[]},{name:"Text",patterns:["*.txt"],mimeTypes:[]}]
         const placesWidth=filesMock.placesWidth
         let asked=0
-        for (const places of [0,240]) for (const words of ["",long]) for (const kind of ["open","save","folder"]) {
+        for (const places of [0,240]) for (const words of ["",long]) for (const kind of ["open","save","formats","folder"]) {
+            const saves=kind==="save" || kind==="formats", offers=kind==="open" || kind==="formats"
             filesMock.placesWidth=places
             controller.pick=({}); filesMock.selectedPath=""
             launcher.setDrawerOpen(true,"files")
@@ -3691,21 +3692,24 @@ TestCase {
             const accept=findChild(launcher,"files-pick-accept")
             filesMock.selectedPath="/home/test/Notes.txt"
             verify(findChild(launcher,"selection-trash").visible)
+            pane.renameForm()
+            findChild(launcher,"empty-trash-confirm").open()
             wait(50)
             launcher.setDrawerOpen(false)
             tryCompare(launcher,"drawerProgress",0)
             cancel.label=words || "Cancel"
-            controller.pick={handle:"/fits/"+(++asked),kind:kind==="save"?"save":"open",heading:words || "Open",app:"KWrite",multiple:false,
-                directory:kind==="folder",filters:kind==="open"?types:[],filter:kind==="open"?0:-1,name:kind==="save"?"Plan.txt":"",folder:"",accept:words,files:[]}
+            controller.pick={handle:"/fits/"+(++asked),kind:saves?"save":"open",heading:words || "Open",app:"KWrite",multiple:false,
+                directory:kind==="folder",filters:offers?types:[],filter:offers?0:-1,name:saves?"Plan.txt":"",folder:"",accept:words,files:[]}
             launcher.setDrawerOpen(true,"files")
             tryCompare(launcher,"drawerProgress",1)
             wait(250)
+            verify(!pane.creatingFolder && !findChild(launcher,"empty-trash-confirm").opened,"what Files was asking stays with Files")
             const what=kind+", places "+places+(words.length?", long words: ":": ")
             compare(what+pastEdge(pane,pane),what)
             verify(accept.visible && accept.width>=48,what+"the button that answers shows")
             const crumbs=findChild(launcher,"files-crumbs")
             verify(crumbs.width>=40,what+"the path shows, "+crumbs.width)
-            if (kind==="save") verify(findChild(launcher,"files-pick-field").width>=60,what+"the name has room")
+            if (saves) verify(findChild(launcher,"files-pick-field").width>=60,what+"the name has room")
             launcher.setDrawerOpen(false)
             tryCompare(launcher,"drawerProgress",0)
         }
