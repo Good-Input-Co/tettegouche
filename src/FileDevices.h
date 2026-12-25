@@ -10,6 +10,7 @@
 #include <Solid/Predicate>
 #include <Solid/StorageAccess>
 #include <Solid/StorageDrive>
+#include <Solid/StorageVolume>
 #include <QCollator>
 #include <QDBusArgument>
 #include <QDBusConnection>
@@ -51,6 +52,9 @@ public:
         // A phone, by cable or through KDE Connect. It has no eject: unplugging
         // it, or taking it out of reach, is how it leaves.
         bool phone = false;
+        // What it is known by from one plugging in to the next, where the
+        // system's own id changes with the port.
+        QString key;
         bool busy() const { return opening || ejecting; }
         bool operator==(const Drive &) const = default;
     };
@@ -120,6 +124,12 @@ private:
             return Solid::Predicate::fromString(rule);
         }();
         return predicate;
+    }
+    // A drive's file system carries its own number; one without goes by name.
+    static QString lastingKey(const Solid::Device &device) {
+        const auto *volume = device.as<Solid::StorageVolume>();
+        const auto number = volume ? volume->uuid() : QString();
+        return number.isEmpty() ? QStringLiteral("name:") + DriveRules::name(device) : number;
     }
     static bool isCabledPhone(const Solid::Device &device) {
         const auto *player = device.as<Solid::PortableMediaPlayer>();
@@ -357,7 +367,7 @@ private:
                 if (hidden.removable) continue;
                 const auto path = m_phonePaths.value(device.udi());
                 drives.append(Drive{device.udi(), device.description(), QStringLiteral("smartphone"), path, !path.isEmpty(), true,
-                    m_opening.contains(device.udi()), false, true});
+                    m_opening.contains(device.udi()), false, true, QStringLiteral("phone:") + device.description()});
                 continue;
             }
             auto *access = device.as<Solid::StorageAccess>();
@@ -367,12 +377,12 @@ private:
             watch(device);
             const bool mounted = access->isAccessible();
             drives.append(Drive{device.udi(), DriveRules::name(device), device.icon(), mounted ? access->filePath() : QString(), mounted, removable,
-                m_opening.contains(device.udi()), m_removing.contains(device.udi())});
+                m_opening.contains(device.udi()), m_removing.contains(device.udi()), false, lastingKey(device)});
         }
         for (const auto &phone : std::as_const(m_connected)) {
             const auto id = connectedPrefix() + phone.id;
             drives.append(Drive{id, phone.name, QStringLiteral("smartphone"), phone.mounted ? opensAt(phone) : QString(), phone.mounted, true,
-                m_opening.contains(id), false, true});
+                m_opening.contains(id), false, true, id});
         }
         // Built-in drives first, as KDE lists them, then each group by name.
         QCollator collator; collator.setNumericMode(true); collator.setCaseSensitivity(Qt::CaseInsensitive);

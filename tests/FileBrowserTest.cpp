@@ -1537,6 +1537,101 @@ private Q_SLOTS:
             browser.setPlacesWidth(90); QCOMPARE(browser.placesWidth(),120);
             browser.setPlacesWidth(300); QCOMPARE(browser.placesWidth(),240);
             browser.setPlacesWidth(0); QCOMPARE(browser.placesWidth(),0);
+            // Open until the person folds them, and folded the next time too.
+            QVERIFY(!browser.placesFolded());
+            browser.setPlacesFolded(true);
+            QVERIFY(FileBrowser().placesFolded());
+            browser.setPlacesFolded(false);
+        }
+        {
+            // The whole side bar in the person's order: Recent among the
+            // places, kept by KDE's file and seen by another window.
+            FileBrowser browser, other;
+            browser.open(); other.open();
+            const auto keys=[](const FileBrowser &files) {
+                QStringList result;
+                for(const auto &place:files.places())result.append(place.toMap().value(QStringLiteral("key")).toString());
+                return result;
+            };
+            auto expected=keys(browser);
+            QCOMPARE(expected.first(),QStringLiteral("recentlyused:/"));
+            browser.arrangePlace(QStringLiteral("recentlyused:/"),PlaceBook::trashLocation());
+            expected.removeFirst();
+            expected.insert(expected.indexOf(PlaceBook::trashLocation()),QStringLiteral("recentlyused:/"));
+            QCOMPARE(keys(browser),expected);
+            QTRY_COMPARE(keys(other),expected);
+            // A place moves in KDE's own list with it.
+            browser.arrangePlace(work,expected.first());
+            expected.removeOne(work); expected.prepend(work);
+            QCOMPARE(keys(browser),expected);
+            const auto kept=PlaceBook().places();
+            const auto at=[&kept](const QString &path) {
+                for(int i=0;i<kept.size();++i) if(kept[i].toMap().value(QStringLiteral("path")).toString()==path)return i;
+                return -1;
+            };
+            QVERIFY(at(work)>=0 && at(work)<at(expected[1]));
+            // To the end, and an unknown row or spot changes nothing.
+            browser.arrangePlace(work,QString());
+            QCOMPARE(keys(browser).last(),work);
+            expected=keys(browser);
+            browser.arrangePlace(QStringLiteral("drive:none"),work);
+            browser.arrangePlace(work,QStringLiteral("drive:none"));
+            QCOMPARE(keys(browser),expected);
+            // Two windows changed at once, neither having heard of the other's:
+            // both changes stay.
+            QTRY_COMPARE(keys(other),expected);
+            browser.arrangePlace(work,expected.first());
+            other.arrangePlace(QStringLiteral("recentlyused:/"),QString());
+            expected.removeOne(work); expected.prepend(work);
+            expected.removeOne(QStringLiteral("recentlyused:/")); expected.append(QStringLiteral("recentlyused:/"));
+            QTRY_COMPARE(keys(other),expected);
+            QTRY_COMPARE(keys(browser),expected);
+            QTest::qWait(500);
+            QCOMPARE(keys(browser),expected);
+            { FileBrowser later; later.open(); QCOMPARE(keys(later),expected); }
+            // Renamed in one window as the other moves it: found by its folder.
+            const auto idIn=[](const FileBrowser &files,const QString &path) {
+                for(const auto &place:files.everyPlace())if(place.toMap().value(QStringLiteral("path")).toString()==path)return place.toMap().value(QStringLiteral("id")).toString();
+                return QString();
+            };
+            const auto stale=idIn(other,work);
+            browser.arrangePlace(work,QString());
+            other.renamePlace(stale,QStringLiteral("Jobs"));
+            expected.removeOne(work); expected.append(work);
+            QTRY_COMPARE(keys(browser),expected);
+            QTRY_COMPARE(byPath(browser.places(),work).value(QStringLiteral("label")).toString(),QStringLiteral("Jobs"));
+            QCOMPARE(byPath(browser.places(),QDir::homePath()).value(QStringLiteral("label")).toString(),QString());
+            // A folder in the list deleted from disk keeps its row and spot.
+            QVERIFY(QDir(work).removeRecursively());
+            browser.refresh();
+            QTest::qWait(200);
+            QCOMPARE(keys(browser),expected);
+            QVERIFY(QDir().mkpath(work));
+        }
+        {
+            const QString recent=QStringLiteral("recentlyused:/"), a=QStringLiteral("/a"), b=QStringLiteral("/b"), c=QStringLiteral("/c"),
+                stick=QStringLiteral("drive:stick"), disk=QStringLiteral("drive:disk"), mount=QStringLiteral("mount:/mnt/x");
+            const auto order=&FileBrowser::arrangedKeys;
+            // Never arranged: Recent, KDE's places, then the drives.
+            QCOMPARE(order({},{a,b},{recent,disk,stick}),(QStringList{recent,a,b,disk,stick}));
+            // A drive not plugged in keeps its spot for when it is.
+            QCOMPARE(order({stick,a,recent,b},{a,b},{recent}),(QStringList{stick,a,recent,b}));
+            // Moved in Dolphin, the places change among themselves alone.
+            QCOMPARE(order({a,stick,b,recent},{b,a},{recent,stick}),(QStringList{b,stick,a,recent}));
+            // A new place follows the last place, a new drive the last drive.
+            QCOMPARE(order({a,stick,b,recent},{a,b,c},{recent,stick,mount}),(QStringList{a,stick,mount,b,c,recent}));
+            // A place removed leaves the rest where they were.
+            QCOMPARE(order({a,stick,b,recent},{b},{recent,stick}),(QStringList{stick,b,recent}));
+            // One pointed at another folder keeps its spot, first or last.
+            QCOMPARE(order({a,stick,b,recent},{c,b},{recent,stick}),(QStringList{c,stick,b,recent}));
+            QCOMPARE(order({a,stick,b,recent},{a,c},{recent,stick}),(QStringList{a,stick,c,recent}));
+            // One removed and another added is not that.
+            QCOMPARE(order({a,stick,b,recent},{b,c},{recent,stick}),(QStringList{stick,b,c,recent}));
+            // Two drives of one name are told apart by their own numbers;
+            // two with no number at all share a spot and stay together.
+            const QString other=QStringLiteral("drive:other");
+            QCOMPARE(order({other,a,stick,recent},{a},{recent,stick,other}),(QStringList{other,a,stick,recent}));
+            QCOMPARE(order({stick,a,recent},{a},{recent,stick,stick}),(QStringList{stick,a,recent}));
         }
     }
     // A large folder arrives in batches, in no order. Files shows it once,
