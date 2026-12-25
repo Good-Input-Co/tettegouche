@@ -211,7 +211,9 @@ in [INPUT.md](INPUT.md).
   Nothing is replaced without Replace. The new file arrives beside the old one
   under KDE's next free name; once it is whole, the old one is moved to Trash
   and the new one takes its name, so a copy that fails or stops leaves the old
-  one in its place. Where Trash refuses it, the question comes back with the
+  one in its place. Should the name be lost at that moment, the old one comes
+  back out of Trash, or Files says it is there and Undo brings it back. Where
+  Trash refuses it, the question comes back with the
   reason: Replace for good deletes it, and anything else keeps both. A folder
   never replaces a file. In a copy or move of several, a file
   that cannot be read is skipped and the rest go on; the job ends saying what

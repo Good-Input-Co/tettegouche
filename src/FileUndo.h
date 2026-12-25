@@ -486,13 +486,14 @@ public:
         if (command) ++command->waiting;
         return command;
     }
-    // The one it replaced went to Trash, or, with no address there, for good.
-    void tookName(const std::shared_ptr<Command> &command, const QUrl &beside, const QUrl &name, const QUrl &inTrash = {}) {
+    // Where it is now, and where in Trash the one it replaced is, if it is
+    // there; that one comes back under the name it had.
+    void tookName(const std::shared_ptr<Command> &command, const QUrl &beside, const QUrl &now, const QUrl &old, const QUrl &inTrash) {
         if (!command) return;
         const auto at = std::find_if(command->steps.begin(), command->steps.end(), [&beside](const Command::Step &step) { return step.to == beside; });
-        if (at != command->steps.end() && beside != name) {
-            at->to = name;
-            if (inTrash.isValid()) command->steps.insert(at, {Command::Step::Replaced, name, inTrash, {}, QDateTime::currentDateTimeUtc()});
+        if (at != command->steps.end()) {
+            at->to = now;
+            if (inTrash.isValid()) command->steps.insert(at, {Command::Step::Replaced, old, inTrash, {}, QDateTime::currentDateTimeUtc()});
         }
         if (!--command->waiting && command->over) stands(command);
     }

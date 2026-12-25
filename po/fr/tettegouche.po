@@ -1979,3 +1979,7 @@ msgstr "« %1 » ne peut pas aller à la corbeille, il reste donc. %2"
 #: src/FileBrowser.h
 msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
 msgstr "« %1 » n'a pas pu être remplacé, le nouveau est donc à côté sous le nom « %2 »."
+
+#: src/FileBrowser.h
+msgid "The old “%1” is in Trash, and the new one is here as “%2”."
+msgstr "L'ancien « %1 » est dans la corbeille, le nouveau est ici sous le nom « %2 »."
