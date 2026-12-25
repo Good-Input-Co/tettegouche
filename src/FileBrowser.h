@@ -375,6 +375,7 @@ public:
     QString trashSize() const { return m_trashSize; }
     Q_INVOKABLE void checkTrash() {
         const QUrl trash(QStringLiteral("trash:/"));
+        makeTrash();
         auto *list=KIO::listDir(trash,KIO::HideProgressInfo); list->setUiDelegate(nullptr);
         auto count=std::make_shared<int>(0);
         auto held=std::make_shared<QSet<QString>>();
@@ -391,11 +392,9 @@ public:
             m_trashItems=job->error() ? 0 : *count; Q_EMIT trashChanged();
             if(!job->error())
                 forgetTrashRecords([held](const QUrl &url){ return url.scheme()==QLatin1String("trash") && !held->contains(url.path().mid(1)); },asked);
-            // After the list, not beside it: two of KIO's workers making a new
-            // account's Trash at once get in each other's way.
-            auto *size=KIO::directorySize(QUrl(QStringLiteral("trash:/"))); size->setUiDelegate(nullptr);
-            connect(size,&KJob::result,this,[this,size]{ m_trashSize=size->error() ? QString() : QLocale().formattedDataSize(size->totalSize()); Q_EMIT trashChanged(); });
         });
+        auto *size=KIO::directorySize(trash); size->setUiDelegate(nullptr);
+        connect(size,&KJob::result,this,[this,size]{ m_trashSize=size->error() ? QString() : QLocale().formattedDataSize(size->totalSize()); Q_EMIT trashChanged(); });
     }
     // The one permanent delete Files offers, after the person confirms it.
     Q_INVOKABLE void emptyTrash() {
