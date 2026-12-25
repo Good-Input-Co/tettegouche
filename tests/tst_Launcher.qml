@@ -3123,7 +3123,8 @@ TestCase {
         function openTerminal(folder) { terminalIn=folder }
         property string createdFile: ""
         function newTextFile(name) { createdFile=name }
-        function paste() { pastedInto=path }
+        property int pastes: 0
+        function paste() { pastedInto=path; pastes++ }
         function selectAll() {}
         property var boxedPaths: []
         function selectPaths(paths) { boxedPaths=paths }
@@ -3592,6 +3593,12 @@ TestCase {
         compare(filesMock.cancels,1)
         filesMock.operations=[]
         filesMock.operationChanged()
+        tryVerify(()=>findChild(launcher,"operation-pause-op-1")===null)
+        // The keys are still the files': Ctrl+V pastes at once.
+        verify(grid.activeFocus)
+        const pastes=filesMock.pastes
+        keyClick(Qt.Key_V,Qt.ControlModifier)
+        compare(filesMock.pastes,pastes+1)
         tryVerify(()=>findChild(launcher,"operation-pause-op-1")===null)
         // Rename selects the name and leaves its extension.
         filesMock.selectedPath="/home/test/Notes.txt"

@@ -1860,6 +1860,8 @@ Item {
                         objectName: "operation-pause-"+operationRow.modelData
                         Layout.preferredWidth: 42
                         visible: operationRow.operation !== null && operationRow.operation.canSuspend
+                        // A press leaves the keys with the files; Tab still reaches it.
+                        focusPolicy: Qt.TabFocus
                         text: operationRow.operation && operationRow.operation.suspended ? words.i18n("Resume") : words.i18n("Pause")
                         glyph: operationRow.operation && operationRow.operation.suspended ? "play" : "pause"
                         onClicked: operationRow.operation.suspended ? pane.browser.resumeOperation(operationRow.modelData)
@@ -1871,7 +1873,8 @@ Item {
                         visible: operationRow.operation !== null && operationRow.operation.canCancel
                         text: words.i18n("Cancel")
                         glyph: "shuffle-close"
-                        onClicked: pane.browser.cancelOperation(operationRow.modelData)
+                        // Its row goes with it, so the keys return to the files.
+                        onClicked: { pane.browser.cancelOperation(operationRow.modelData); files.forceActiveFocus() }
                     }
                 }
             }
