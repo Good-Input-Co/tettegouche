@@ -1436,7 +1436,7 @@ Item {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; spacing: 12
             RowLayout {
                 objectName: "files-tabs"
-                Layout.fillWidth: true
+                Layout.fillWidth: true; Layout.minimumWidth: 0
                 // Only once a second tab is open; with one, the folder has
                 // the row.
                 visible: !pane.compact && !!pane.browser && pane.browser.tabs.length > 1
@@ -1468,7 +1468,9 @@ Item {
             RowLayout {
                 id: filesRow
                 objectName: "files-row"
-                Layout.fillWidth: true
+                // No row holds the column wider than its room: past it, only
+                // that row is cut, never the buttons under it.
+                Layout.fillWidth: true; Layout.minimumWidth: 0
                 spacing: 8
                 // What the row needs beside the crumbs and the status line:
                 // Back, Forward, the rule, the path's empty end, the gaps, and
@@ -1552,6 +1554,10 @@ Item {
                     id: filesActionRow
                     objectName: "files-actions"
                     spacing: 8
+                    // Always here and no width: a layout is not told when the
+                    // last thing in it is hidden while Search is closed, and
+                    // would keep that thing's room, so one always shows.
+                    Item { Layout.preferredWidth: 0; Layout.preferredHeight: 42 }
                     // With text typed and nothing chosen, the folder and
                     // everything inside it can be searched for that text.
                     PillAction { objectName: "stop-search"; text: words.i18n("Stop searching"); visible: !!pane.browser && pane.browser.searching; onClicked: pane.browser.stopSearch() }
@@ -1626,7 +1632,7 @@ Item {
                     readonly property var operation: pane.operationFor(modelData)
                     readonly property bool known: operation !== null && operation.progress !== undefined
                     objectName: "file-operation-"+modelData
-                    Layout.fillWidth: true
+                    Layout.fillWidth: true; Layout.minimumWidth: 0
                     visible: operation !== null
                     spacing: 10
                     Text {
@@ -1676,7 +1682,7 @@ Item {
                 }
             }
             RowLayout {
-                Layout.fillWidth: true; visible: pane.creatingFolder
+                Layout.fillWidth: true; Layout.minimumWidth: 0; visible: pane.creatingFolder
                 C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : words.i18n("Folder name"); Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
                     onAccepted: pane.submitName()
                 }
@@ -2188,7 +2194,7 @@ Item {
             RowLayout {
                 id: pickRow
                 objectName: "files-pick-row"
-                Layout.fillWidth: true
+                Layout.fillWidth: true; Layout.minimumWidth: 0
                 Layout.preferredHeight: 40
                 Layout.topMargin: 4
                 visible: pane.picking
@@ -2256,13 +2262,14 @@ Item {
                 PickButton {
                     id: pickCancel
                     objectName: "files-pick-cancel"
+                    most: Math.min(168, filesSide.width * 0.4)
                     label: words.i18n("Cancel")
                     onActivated: pane.pickCancelled()
                 }
                 PickButton {
                     id: pickAccept
                     objectName: "files-pick-accept"
-                    most: typePill.visible ? Math.min(168, filesSide.width * 0.35) : 168
+                    most: Math.min(168, filesSide.width * 0.35)
                     label: pane.picking && pane.pick.accept ? pane.pick.accept
                         : pane.saving || (pane.picking && pane.pick.kind === "saveFiles") ? words.i18n("Save")
                         : pane.choosingFolder ? words.i18n("Choose") : words.i18n("Open")

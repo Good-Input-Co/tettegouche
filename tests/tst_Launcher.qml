@@ -3657,6 +3657,62 @@ TestCase {
     // An application's Open and Save answered by Files: the top line in
     // place of the modes, the types, the name to save as, Cancel, and Open
     // or Save, which ask before replacing.
+    // The first thing shown in item, or in what it holds, that passes the
+    // right edge of within, by name.
+    function pastEdge(item,within) {
+        for (const child of item.children) {
+            if (!child.visible || child.width<=0 || child.height<=0) continue
+            const right=child.mapToItem(within,child.width,0).x
+            if (right>within.width+0.5) return (child.objectName || child)+" ends at "+right+" of "+within.width
+            if (child.clip) continue
+            const inner=pastEdge(child,within)
+            if (inner.length) return inner
+        }
+        return ""
+    }
+    // Nothing in the chooser is wider than its window: after a file was left
+    // chosen in Files, whose actions the chooser hides while Search is closed,
+    // with long words on its buttons, and beside the widest places.
+    function test_filesPickFits() {
+        launcher.fileBrowser=filesMock
+        filesMock.selecting=false; filesMock.placeKind="folder"
+        const long="Ausgewählte Dokumente jetzt in diesem Ordner speichern"
+        const types=[{name:"Alle unterstützten Dokumente und Bilder",patterns:["*"],mimeTypes:[]},{name:"Text",patterns:["*.txt"],mimeTypes:[]}]
+        const placesWidth=filesMock.placesWidth
+        let asked=0
+        for (const places of [0,240]) for (const words of ["",long]) for (const kind of ["open","save","folder"]) {
+            filesMock.placesWidth=places
+            controller.pick=({}); filesMock.selectedPath=""
+            launcher.setDrawerOpen(true,"files")
+            tryCompare(launcher,"drawerProgress",1)
+            const pane=findChild(launcher,"files-pane")
+            const cancel=findChild(launcher,"files-pick-cancel")
+            const accept=findChild(launcher,"files-pick-accept")
+            filesMock.selectedPath="/home/test/Notes.txt"
+            verify(findChild(launcher,"selection-trash").visible)
+            wait(50)
+            launcher.setDrawerOpen(false)
+            tryCompare(launcher,"drawerProgress",0)
+            cancel.label=words || "Cancel"
+            controller.pick={handle:"/fits/"+(++asked),kind:kind==="save"?"save":"open",heading:words || "Open",app:"KWrite",multiple:false,
+                directory:kind==="folder",filters:kind==="open"?types:[],filter:kind==="open"?0:-1,name:kind==="save"?"Plan.txt":"",folder:"",accept:words,files:[]}
+            launcher.setDrawerOpen(true,"files")
+            tryCompare(launcher,"drawerProgress",1)
+            wait(250)
+            const what=kind+", places "+places+(words.length?", long words: ":": ")
+            compare(what+pastEdge(pane,pane),what)
+            verify(accept.visible && accept.width>=48,what+"the button that answers shows")
+            const crumbs=findChild(launcher,"files-crumbs")
+            verify(crumbs.width>=40,what+"the path shows, "+crumbs.width)
+            if (kind==="save") verify(findChild(launcher,"files-pick-field").width>=60,what+"the name has room")
+            launcher.setDrawerOpen(false)
+            tryCompare(launcher,"drawerProgress",0)
+        }
+        findChild(launcher,"files-pick-cancel").label="Cancel"
+        filesMock.placesWidth=placesWidth
+        filesMock.selectedPath=""
+        controller.pick=({})
+    }
     function test_filesPick() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""
