@@ -17,6 +17,7 @@
 #include <QScopeGuard>
 #include <QFile>
 #include <QQuickView>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QSignalSpy>
@@ -262,7 +263,7 @@ private Q_SLOTS:
         { QFile f(big); QVERIFY(f.open(QIODevice::WriteOnly)); QVERIFY(f.resize(64*1024*1024)); }
         { QFile f(note); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("note"); }
         FileBrowser browser; browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy());
-        browser.copyDropped({big},root.filePath(QStringLiteral("target")));
+        browser.dropFiles({big},root.filePath(QStringLiteral("target")),QStringLiteral("copy"));
         QCOMPARE(browser.operations().size(),1);
         const auto copy=browser.operations().first().toMap();
         QVERIFY(copy.value(QStringLiteral("copying")).toBool());
@@ -304,9 +305,9 @@ private Q_SLOTS:
         { QFile f(source); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("original"); }
         FileBrowser browser; browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy());
         QGuiApplication::clipboard()->setText(QStringLiteral("keep clipboard"));
-        browser.copyDropped({target},target); QVERIFY(!browser.working());
-        browser.copyDropped({root.filePath(QStringLiteral("missing"))},target); QVERIFY(!browser.working());
-        browser.copyDropped({source,source},target); QTRY_VERIFY(!browser.working());
+        browser.dropFiles({target},target,QStringLiteral("copy")); QVERIFY(!browser.working());
+        browser.dropFiles({root.filePath(QStringLiteral("missing"))},target,QStringLiteral("copy")); QVERIFY(!browser.working());
+        browser.dropFiles({source,source},target,QStringLiteral("copy")); QTRY_VERIFY(!browser.working());
         QFile copied(QDir(target).filePath(QStringLiteral("source.txt"))); QVERIFY(copied.open(QIODevice::ReadOnly));
         QCOMPARE(copied.readAll(),QByteArray("original")); copied.close();
         QVERIFY(QFile::exists(source));
@@ -314,7 +315,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!browser.busy());
         { QFile f(source); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("changed"); }
         // The name is taken: Files asks, and stopping leaves the original.
-        browser.copyDropped({source},target);
+        browser.dropFiles({source},target,QStringLiteral("copy"));
         QTRY_VERIFY(!browser.question().isEmpty());
         browser.answer(QStringLiteral("stop"),false);
         QTRY_VERIFY(!browser.working());
@@ -1305,7 +1306,7 @@ private Q_SLOTS:
         QVERIFY(QFile::exists(QDir(dest).filePath(QStringLiteral("a.txt"))));
         QVERIFY(QFile::exists(QDir(dest).filePath(QStringLiteral("c.txt"))));
         QVERIFY(!QFile::exists(QDir(dest).filePath(QStringLiteral("b.txt"))));
-        QVERIFY2(browser.operationStatus().startsWith(QStringLiteral("Done, except one item that could not be read: ")),
+        QVERIFY2(browser.operationStatus().startsWith(QStringLiteral("Done, except one item: ")),
                  qPrintable(browser.operationStatus()));
         QVERIFY(browser.error().contains(QStringLiteral("b.txt")));
         bool told=false;
@@ -1345,7 +1346,7 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!browser.working(),5000);
         QVERIFY(QFile::exists(QDir(dest).filePath(QStringLiteral("a.txt"))));
         QVERIFY(!QFile::exists(QDir(dest).filePath(QStringLiteral("z.txt"))));
-        QVERIFY2(browser.operationStatus().startsWith(QStringLiteral("Done, except one item that could not be read: ")),
+        QVERIFY2(browser.operationStatus().startsWith(QStringLiteral("Done, except one item: ")),
                  qPrintable(browser.operationStatus()));
     }
 
@@ -1590,6 +1591,36 @@ private Q_SLOTS:
             browser.arrangePlace(QStringLiteral("drive:none"),work);
             browser.arrangePlace(work,QStringLiteral("drive:none"));
             QCOMPARE(keys(browser),expected);
+            // Two windows changed at once, neither having heard of the other's:
+            // both changes stay.
+            QTRY_COMPARE(keys(other),expected);
+            browser.arrangePlace(work,expected.first());
+            other.arrangePlace(QStringLiteral("recentlyused:/"),QString());
+            expected.removeOne(work); expected.prepend(work);
+            expected.removeOne(QStringLiteral("recentlyused:/")); expected.append(QStringLiteral("recentlyused:/"));
+            QTRY_COMPARE(keys(other),expected);
+            QTRY_COMPARE(keys(browser),expected);
+            QTest::qWait(500);
+            QCOMPARE(keys(browser),expected);
+            { FileBrowser later; later.open(); QCOMPARE(keys(later),expected); }
+            // Renamed in one window as the other moves it: found by its folder.
+            const auto idIn=[](const FileBrowser &files,const QString &path) {
+                for(const auto &place:files.everyPlace())if(place.toMap().value(QStringLiteral("path")).toString()==path)return place.toMap().value(QStringLiteral("id")).toString();
+                return QString();
+            };
+            const auto stale=idIn(other,work);
+            browser.arrangePlace(work,QString());
+            other.renamePlace(stale,QStringLiteral("Jobs"));
+            expected.removeOne(work); expected.append(work);
+            QTRY_COMPARE(keys(browser),expected);
+            QTRY_COMPARE(byPath(browser.places(),work).value(QStringLiteral("label")).toString(),QStringLiteral("Jobs"));
+            QCOMPARE(byPath(browser.places(),QDir::homePath()).value(QStringLiteral("label")).toString(),QString());
+            // A folder in the list deleted from disk keeps its row and spot.
+            QVERIFY(QDir(work).removeRecursively());
+            browser.refresh();
+            QTest::qWait(200);
+            QCOMPARE(keys(browser),expected);
+            QVERIFY(QDir().mkpath(work));
         }
         {
             const QString recent=QStringLiteral("recentlyused:/"), a=QStringLiteral("/a"), b=QStringLiteral("/b"), c=QStringLiteral("/c"),
@@ -1605,7 +1636,278 @@ private Q_SLOTS:
             QCOMPARE(order({a,stick,b,recent},{a,b,c},{recent,stick,mount}),(QStringList{a,stick,mount,b,c,recent}));
             // A place removed leaves the rest where they were.
             QCOMPARE(order({a,stick,b,recent},{b},{recent,stick}),(QStringList{stick,b,recent}));
+            // One pointed at another folder keeps its spot, first or last.
+            QCOMPARE(order({a,stick,b,recent},{c,b},{recent,stick}),(QStringList{c,stick,b,recent}));
+            QCOMPARE(order({a,stick,b,recent},{a,c},{recent,stick}),(QStringList{a,stick,c,recent}));
+            // One removed and another added is not that.
+            QCOMPARE(order({a,stick,b,recent},{b,c},{recent,stick}),(QStringList{stick,b,c,recent}));
+            // Two drives of one name are told apart by their own numbers;
+            // two with no number at all share a spot and stay together.
+            const QString other=QStringLiteral("drive:other");
+            QCOMPARE(order({other,a,stick,recent},{a},{recent,stick,other}),(QStringList{other,a,stick,recent}));
+            QCOMPARE(order({stick,a,recent},{a},{recent,stick,stick}),(QStringList{stick,a,recent}));
         }
+    }
+    // What letting go over a folder does: the keys as everywhere in KDE, else
+    // KDE's own setting, and the drive by the mount table alone.
+    void dropChoices() {
+        const QByteArray mounts=
+            "26 1 0:25 /@ / rw shared:1 - btrfs /dev/nvme0n1p2 rw\n"
+            "27 26 0:26 /@home /home rw shared:2 - btrfs /dev/nvme0n1p2 rw\n"
+            "28 26 0:30 / /tmp rw shared:3 - tmpfs tmpfs rw\n"
+            "29 26 0:31 / /run rw - tmpfs tmpfs rw\n"
+            "30 29 8:1 / /run/media/me/My\\040Stick rw - exfat /dev/sda1 rw\n";
+        const auto drive=[&mounts](const char *p){ return FileBrowser::driveOf(mounts,QString::fromLatin1(p)); };
+        QCOMPARE(drive("/home/test/Documents"),QByteArray("/dev/nvme0n1p2"));
+        QCOMPARE(drive("/opt/x"),drive("/home/test")); // two subvolumes, one drive
+        QCOMPARE(drive("/run/media/me/My Stick/Trip"),QByteArray("/dev/sda1"));
+        QVERIFY(drive("/tmp/a")!=drive("/run/a")); // two of memory's own
+        QCOMPARE(drive("/run/media/me/My Stickers"),drive("/run/x"));
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        FileBrowser browser;
+        const QStringList here{dir.filePath(QStringLiteral("a"))};
+        const auto there=dir.filePath(QStringLiteral("b"));
+        const auto action=[&](const QString &to,Qt::KeyboardModifiers keys){ return browser.dropChoice(here,to,keys).value(QStringLiteral("action")).toString(); };
+        const auto set=[](const char *value) {
+            KConfig config(QStringLiteral("kdeglobals")); config.group(QStringLiteral("KDE")).writeEntry("DndBehavior",value); config.sync();
+        };
+        for(const char *setting:{"AlwaysAsk","MoveIfSameDevice"}) {
+            set(setting);
+            const bool asks=QByteArray(setting)=="AlwaysAsk";
+            QCOMPARE(action(there,Qt::NoModifier),asks ? QStringLiteral("ask") : QStringLiteral("move"));
+            QCOMPARE(action(QStringLiteral("/proc"),Qt::NoModifier),asks ? QStringLiteral("ask") : QStringLiteral("copy"));
+            QCOMPARE(action(there,Qt::ControlModifier),QStringLiteral("copy"));
+            QCOMPARE(action(there,Qt::ShiftModifier),QStringLiteral("move"));
+            QCOMPARE(action(there,Qt::ControlModifier|Qt::ShiftModifier),QStringLiteral("link"));
+            QCOMPARE(action(PlaceBook::trashLocation(),Qt::ControlModifier),QStringLiteral("trash"));
+        }
+        QVERIFY(browser.dropChoice(here,QStringLiteral("/proc"),{}).value(QStringLiteral("otherDrive")).toBool());
+        QVERIFY(!browser.dropChoice(here,there,{}).value(QStringLiteral("otherDrive")).toBool());
+        set("AlwaysAsk");
+    }
+    // Moved, copied, linked, renamed and made, each is taken back; and nothing
+    // newer than what Files did is overwritten or deleted on the way.
+    void movesAndUndo() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
+        FileUndo::shared()->clear();
+        const QDir root(dir.path());
+        const auto at=[&root](const char *p){ return root.filePath(QString::fromUtf8(p)); };
+        const auto put=[&](const char *p,const QByteArray &text){ QDir().mkpath(QFileInfo(at(p)).path()); QFile f(at(p)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(text); };
+        const auto read=[&](const char *p){ QFile f(at(p)); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(none)"); };
+        const auto move=QStringLiteral("move"), copy=QStringLiteral("copy"), link=QStringLiteral("link");
+        put("a.txt","a"); put("b.txt","b"); put("Trip/day1/map.txt","map"); put("Trip/list.txt","list"); put("dst/keep.txt","keep");
+        QVERIFY(QFile::link(QStringLiteral("list.txt"),at("Trip/short")));
+        FileBrowser browser; browser.navigate(dir.path()); QTRY_VERIFY(!browser.busy() && browser.entries().size()>=4);
+        // Done, and the listing shows what the folder holds.
+        const auto settle=[&]{
+            QTRY_VERIFY(!browser.working()); QTRY_VERIFY(!browser.busy());
+            QTRY_COMPARE([&]{ QStringList names; for(const auto &e:browser.entries())names.append(e.toMap().value(QStringLiteral("name")).toString()); names.sort(); return names; }(),
+                [&]{ auto names=root.entryList(QDir::AllEntries|QDir::NoDotAndDotDot); names.sort(); return names; }());
+        };
+        const auto undo=[&]{ QVERIFY(browser.canUndo()); browser.undo(); QVERIFY(!browser.canUndo()); settle(); };
+        QVERIFY(!browser.canUndo());
+
+        // Two files and a folder, moved and moved back.
+        browser.dropFiles({at("a.txt"),at("b.txt"),at("Trip")},at("dst"),move); settle();
+        QVERIFY(!QFile::exists(at("a.txt")) && !QFile::exists(at("Trip")));
+        QCOMPARE(read("dst/Trip/day1/map.txt"),QByteArray("map"));
+        QCOMPARE(browser.undoText(),QStringLiteral("Undo moving 3 items"));
+        undo();
+        QCOMPARE(browser.operationStatus(),QStringLiteral("Undone"));
+        QCOMPARE(read("a.txt"),QByteArray("a")); QCOMPARE(read("Trip/day1/map.txt"),QByteArray("map"));
+        QCOMPARE(QDir(at("dst")).entryList(QDir::AllEntries|QDir::NoDotAndDotDot),QStringList{QStringLiteral("keep.txt")});
+        QVERIFY(!browser.canUndo());
+
+        // Into itself, or where it already is: nothing happens, and it says why.
+        browser.dropFiles({at("Trip")},at("Trip"),move); QVERIFY(!browser.working());
+        QCOMPARE(browser.error(),QStringLiteral("“Trip” can't go inside itself."));
+        QVERIFY(QFile::exists(at("Trip/list.txt")));
+
+        // Moved, and another file by that name made since: both stay, and once
+        // the way is free it goes back.
+        browser.dropFiles({at("a.txt")},at("dst"),move); settle();
+        put("a.txt","newer"); settle();
+        undo();
+        QCOMPARE(read("a.txt"),QByteArray("newer")); QCOMPARE(read("dst/a.txt"),QByteArray("a"));
+        QVERIFY2(browser.error().contains(QStringLiteral("another “a.txt”")),qPrintable(browser.error()));
+        QVERIFY(browser.canUndo());
+        QVERIFY(QFile::remove(at("a.txt"))); settle();
+        undo();
+        QCOMPARE(read("a.txt"),QByteArray("a")); QVERIFY(!QFile::exists(at("dst/a.txt"))); QVERIFY(!browser.canUndo());
+        // Blocked twice, it no longer stands before what was done earlier.
+        browser.dropFiles({at("b.txt")},at("dst"),move); settle();
+        browser.dropFiles({at("a.txt")},at("dst"),move); settle();
+        put("a.txt","newer"); settle();
+        undo(); undo();
+        QCOMPARE(browser.undoText(),QStringLiteral("Undo moving “b.txt”"));
+        QCOMPARE(read("a.txt"),QByteArray("newer")); QCOMPARE(read("dst/a.txt"),QByteArray("a"));
+        undo(); QCOMPARE(read("b.txt"),QByteArray("b"));
+        QVERIFY(QFile::remove(at("a.txt")) && QFile::rename(at("dst/a.txt"),at("a.txt"))); settle();
+
+        // Moved, then changed: the change goes back with it.
+        browser.dropFiles({at("a.txt")},at("dst"),move); settle();
+        put("dst/a.txt","a, changed");
+        undo(); QCOMPARE(read("a.txt"),QByteArray("a, changed")); put("a.txt","a");
+
+        // Copied and taken back; a copy changed since stays, the others go, and
+        // a folder with something new in it stays with that.
+        QTest::qWait(20);
+        browser.refresh(); settle();
+        browser.dropFiles({at("a.txt"),at("Trip")},at("dst"),copy); settle();
+        QCOMPARE(read("dst/Trip/list.txt"),QByteArray("list")); QVERIFY(QFileInfo(at("dst/Trip/short")).isSymLink());
+        undo();
+        QCOMPARE(browser.operationStatus(),QStringLiteral("Undone"));
+        QVERIFY(!QFile::exists(at("dst/Trip")) && !QFile::exists(at("dst/a.txt"))); QCOMPARE(read("Trip/list.txt"),QByteArray("list"));
+        browser.dropFiles({at("a.txt"),at("Trip")},at("dst"),copy); settle();
+        QTest::qWait(30);
+        put("dst/Trip/list.txt","edited"); put("dst/Trip/day1/new.txt","new");
+        QVERIFY(QFile::remove(at("dst/Trip/short"))); put("dst/Trip/short","a real file now");
+        undo();
+        QVERIFY(!QFile::exists(at("dst/a.txt")) && !QFile::exists(at("dst/Trip/day1/map.txt")));
+        QCOMPARE(read("dst/Trip/list.txt"),QByteArray("edited")); QCOMPARE(read("dst/Trip/day1/new.txt"),QByteArray("new"));
+        QCOMPARE(read("dst/Trip/short"),QByteArray("a real file now"));
+        QVERIFY2(browser.error().startsWith(QStringLiteral("Undone, except 2 items:")),qPrintable(browser.error()));
+        QVERIFY(!browser.canUndo());
+        QVERIFY(QDir(at("dst/Trip")).removeRecursively());
+
+        // A folder merged into one already there: undone, that one stays, empty
+        // as it was. A name taken in it is asked about first.
+        QVERIFY(QDir().mkpath(at("dst/Trip/day1")));
+        QTest::qWait(1100);
+        browser.dropFiles({at("Trip")},at("dst"),copy);
+        QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(QStringLiteral("replace"),true); settle();
+        QCOMPARE(read("dst/Trip/day1/map.txt"),QByteArray("map"));
+        undo();
+        QVERIFY(QFileInfo(at("dst/Trip/day1")).isDir()); QVERIFY(!QFile::exists(at("dst/Trip/day1/map.txt")));
+        QVERIFY(QDir(at("dst/Trip")).removeRecursively());
+
+        // A name already taken, moved over: Stop leaves both, Keep both undoes.
+        put("dst/a.txt","theirs");
+        browser.dropFiles({at("a.txt")},at("dst"),move);
+        QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(QStringLiteral("stop"),false); settle();
+        QCOMPARE(read("a.txt"),QByteArray("a")); QCOMPARE(read("dst/a.txt"),QByteArray("theirs")); QVERIFY(!browser.canUndo());
+        browser.dropFiles({at("a.txt")},at("dst"),move);
+        QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(QStringLiteral("keep"),false); settle();
+        QCOMPARE(read("dst/a.txt"),QByteArray("theirs")); QVERIFY(!QFile::exists(at("a.txt")));
+        undo(); QCOMPARE(read("a.txt"),QByteArray("a")); QCOMPARE(read("dst/a.txt"),QByteArray("theirs"));
+        QVERIFY(QFile::remove(at("dst/a.txt")));
+
+        // A link, a rename, a new folder and a new file.
+        browser.dropFiles({at("a.txt")},at("dst"),link); settle();
+        QVERIFY(QFileInfo(at("dst/a.txt")).isSymLink());
+        undo(); QVERIFY(!QFileInfo(at("dst/a.txt")).isSymLink()); QCOMPARE(read("a.txt"),QByteArray("a"));
+        browser.setSelectedPath(at("a.txt")); browser.renameSelected(QStringLiteral("c.txt")); settle();
+        QCOMPARE(browser.undoText(),QStringLiteral("Undo renaming “a.txt”"));
+        undo(); QCOMPARE(read("a.txt"),QByteArray("a")); QVERIFY(!QFile::exists(at("c.txt")));
+        browser.newFolder(QStringLiteral("Fresh")); settle();
+        put("Fresh/in.txt","in"); undo(); QCOMPARE(read("Fresh/in.txt"),QByteArray("in"));
+        QCOMPARE(browser.error(),QStringLiteral("Nothing was undone: “Fresh” holds something newer, so it stays."));
+        browser.newFolder(QStringLiteral("Empty")); settle(); undo(); QVERIFY(!QFile::exists(at("Empty")));
+        browser.newTextFile(QStringLiteral("Notes")); settle(); QCOMPARE(read("Notes.txt"),QByteArray());
+        QCOMPARE(browser.selectedPath(),at("Notes.txt"));
+        put("Notes.txt","words"); undo(); QCOMPARE(read("Notes.txt"),QByteArray("words"));
+        browser.newTextFile(QStringLiteral("Notes.txt")); settle(); QCOMPARE(read("Notes.txt"),QByteArray("words")); // never over one there
+        browser.newTextFile(QStringLiteral("Blank.md")); settle(); undo(); QVERIFY(!QFile::exists(at("Blank.md")));
+
+        // Duplicate: a second one beside each, under a free name.
+        browser.selectPaths({at("a.txt"),at("Trip")}); QVERIFY(browser.canDuplicate()); browser.duplicateSelected(); settle();
+        QCOMPARE(read("a (1).txt"),QByteArray("a")); QCOMPARE(read("Trip (1)/list.txt"),QByteArray("list")); QCOMPARE(read("a.txt"),QByteArray("a"));
+        undo(); QVERIFY(!QFile::exists(at("a (1).txt")) && !QFile::exists(at("Trip (1)"))); QCOMPARE(read("Trip/list.txt"),QByteArray("list"));
+
+        // Copy location, and the terminal in the folder shown or one in it.
+        browser.selectPaths({at("a.txt"),at("b.txt")}); browser.copyLocation();
+        QCOMPARE(QGuiApplication::clipboard()->text(),QString(at("a.txt")+QLatin1Char('\n')+at("b.txt")));
+        browser.setSelectedPath(QString()); browser.copyLocation(); QCOMPARE(QGuiApplication::clipboard()->text(),dir.path());
+        QSignalSpy terminals(&browser,&FileBrowser::terminalRequested);
+        browser.openTerminal(at("a.txt")); QCOMPARE(terminals.size(),0);
+        browser.openTerminal(at("Trip")); QCOMPARE(terminals.size(),1); QCOMPARE(terminals[0][0].toString(),at("Trip"));
+        browser.finishOpen(QString());
+
+        // A folder kept beside Files goes on being one when it is moved, and
+        // comes back with it.
+        browser.open(); browser.addPlace(at("Trip")); QTRY_VERIFY(browser.isPlace(at("Trip")));
+        browser.dropFiles({at("Trip")},at("dst"),move); settle();
+        QTRY_VERIFY(browser.isPlace(at("dst/Trip"))); QVERIFY(!browser.isPlace(at("Trip")));
+        undo(); QTRY_VERIFY(browser.isPlace(at("Trip")));
+        FileUndo::shared()->clear();
+    }
+    // On drives mounted for it by tests/verify-files-drives.sh: one too full,
+    // and one pulled out halfway. Each file is whole on one side or the other
+    // throughout, and Undo brings back what went.
+    void smallDrives() {
+        const auto small=qEnvironmentVariable("TETTE_SMALL_DRIVE"), pulled=qEnvironmentVariable("TETTE_PULLED_DRIVE"), beside=qEnvironmentVariable("TETTE_PULLED_BESIDE");
+        if(small.isEmpty())QSKIP("Run by tests/verify-files-drives.sh");
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        FileUndo::shared()->clear();
+        const QDir root(dir.path());
+        QHash<QString,QByteArray> held;
+        const auto fill=[&](const QString &name,int size,char letter){ const QByteArray text(size,letter); QFile f(root.filePath(name)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(text); held.insert(name,text); };
+        const auto same=[&](const QString &where,const QString &name){ QFile f(QDir(where).filePath(name)); return f.open(QIODevice::ReadOnly) && f.readAll()==held.value(name); };
+        const auto whole=[&]{ const auto names=held.keys(); return std::all_of(names.cbegin(),names.cend(),[&](const auto &n){ return same(dir.path(),n); }); };
+        const auto kept=[&](const QString &there){ const auto names=held.keys(); return std::all_of(names.cbegin(),names.cend(),[&](const auto &n){ return same(dir.path(),n) || same(there,n); }); };
+        FileBrowser browser; browser.navigate(dir.path()); browser.open(); QTRY_VERIFY(!browser.busy());
+        const auto settle=[&]{ QTRY_VERIFY_WITH_TIMEOUT(!browser.working(),30000); QTRY_VERIFY(!browser.busy()); QTest::qWait(200); };
+        QVERIFY(root.mkpath(QStringLiteral("Trip/day1")));
+        fill(QStringLiteral("Trip/one"),1500000,'1'); fill(QStringLiteral("Trip/day1/two"),1500000,'2');
+        fill(QStringLiteral("Trip/day1/three"),1500000,'3'); fill(QStringLiteral("Trip/four"),1500000,'4');
+        const QStringList trip{root.filePath(QStringLiteral("Trip"))};
+        for(const auto &drive:{small,pulled}) { browser.addPlace(drive); QTRY_VERIFY(browser.isPlace(drive)); }
+        const auto listed=[&](const QString &name){ const auto rows=browser.entries(); return std::any_of(rows.cbegin(),rows.cend(),[&](const auto &e){ return e.toMap().value(QStringLiteral("name")).toString()==name; }); };
+        QTRY_VERIFY(listed(QStringLiteral("Trip")));
+        QVERIFY(browser.dropChoice(trip,small,{}).value(QStringLiteral("otherDrive")).toBool());
+
+        // Too full: it stops, says so, and every file is whole somewhere.
+        for(const auto &action:{QStringLiteral("move"),QStringLiteral("copy")}) {
+            browser.dropFiles(trip,small,action); settle();
+            qInfo().noquote()<<action<<"to a full drive:"<<browser.error();
+            QVERIFY(!browser.error().isEmpty()); QVERIFY(kept(small));
+            if(action==QLatin1String("copy"))QVERIFY(whole());
+            while(browser.canUndo()) { browser.undo(); settle(); qInfo().noquote()<<"undo:"<<browser.operationStatus()<<browser.error(); }
+            QVERIFY(whole());
+            QCOMPARE(QDir(small).entryList(QDir::AllEntries|QDir::NoDotAndDotDot),QStringList());
+        }
+        // One that fits goes and comes back.
+        fill(QStringLiteral("little"),1000,'s'); QTRY_VERIFY(listed(QStringLiteral("little")));
+        browser.dropFiles({root.filePath(QStringLiteral("little"))},small,QStringLiteral("move")); settle();
+        QVERIFY(!root.exists(QStringLiteral("little"))); QVERIFY(same(small,QStringLiteral("little")));
+        browser.undo(); settle(); QVERIFY(whole()); QVERIFY(!QFile::exists(QDir(small).filePath(QStringLiteral("little"))));
+
+        const QStringList names{QStringLiteral("Trip/one"),QStringLiteral("Trip/day1/two"),QStringLiteral("Trip/day1/three"),QStringLiteral("Trip/four")};
+        for(const auto &n:names)fill(n,90000000,n.at(5).toLatin1());
+        const auto written=[&]{ qint64 bytes=0; QDirIterator it(beside,QDir::Files|QDir::Hidden,QDirIterator::Subdirectories); while(it.hasNext()) { it.next(); bytes+=it.fileInfo().size(); } return bytes; };
+        QElapsedTimer clock; clock.start();
+        // Filled by something else while a file is written to it.
+        browser.dropFiles(trip,pulled,QStringLiteral("move"));
+        while(written()<100000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+        QVERIFY(browser.working());
+        QFile other(QDir(beside).filePath(QStringLiteral("other"))); QVERIFY(other.open(QIODevice::WriteOnly|QIODevice::Unbuffered));
+        const QByteArray block(1<<20,'x'); while(other.write(block)==block.size()) {}
+        settle();
+        qInfo().noquote()<<"filled meanwhile:"<<browser.error();
+        QVERIFY(!browser.error().isEmpty()); QVERIFY(kept(pulled)); QVERIFY(!whole());
+        while(browser.canUndo()) { browser.undo(); settle(); qInfo().noquote()<<"undo:"<<browser.operationStatus()<<browser.error(); }
+        QVERIFY(whole());
+        other.close(); QVERIFY(other.remove());
+        QCOMPARE(QDir(pulled).entryList(QDir::AllEntries|QDir::NoDotAndDotDot),QStringList());
+        QTRY_VERIFY(listed(QStringLiteral("Trip")));
+
+        // Pulled out while a file is written to it. The folder it was shown
+        // under goes with it; what reached it is read where it is still held.
+        clock.start();
+        browser.dropFiles(trip,pulled,QStringLiteral("move"));
+        while(written()<100000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+        QVERIFY(browser.working());
+        QCOMPARE(QProcess::execute(QStringLiteral("umount"),{QStringLiteral("-l"),pulled}),0);
+        QVERIFY(QDir().rmdir(pulled));
+        settle();
+        qInfo().noquote()<<"pulled out:"<<browser.error()<<browser.operationStatus();
+        QVERIFY(!browser.error().isEmpty());
+        QVERIFY(kept(beside));
+        // Undone without the drive: nothing here is touched.
+        while(browser.canUndo()) { browser.undo(); settle(); qInfo().noquote()<<"undo:"<<browser.operationStatus()<<browser.error(); QVERIFY(kept(beside)); }
+        FileUndo::shared()->clear();
     }
     // A large folder arrives in batches, in no order. Files shows it once,
     // whole and sorted, so nothing shown moves.

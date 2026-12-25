@@ -25,6 +25,7 @@
 
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
+#include <KTerminalLauncherJob>
 #include <KIO/OpenUrlJob>
 #include <KLocalizedString>
 #include <KRunner/RunnerManager>
@@ -539,6 +540,17 @@ int main(int argc, char **argv)
             auto *job = new KIO::OpenUrlJob(url);
             job->setRunExecutables(false);
             job->setShowOpenOrExecuteDialog(false);
+            QObject::connect(job, &KJob::result, files, [files, &controller](KJob *completed) {
+                const QString error = completed->error() ? completed->errorString() : QString();
+                files->finishOpen(error);
+                if (!completed->error()) controller.finishLaunch();
+            });
+            job->start();
+        });
+        // The person's own terminal, as KDE has it set, in a folder of Files.
+        QObject::connect(files, &FileBrowser::terminalRequested, &controller, [files, &controller](const QString &folder) {
+            auto *job = new KTerminalLauncherJob(QString());
+            job->setWorkingDirectory(folder);
             QObject::connect(job, &KJob::result, files, [files, &controller](KJob *completed) {
                 const QString error = completed->error() ? completed->errorString() : QString();
                 files->finishOpen(error);

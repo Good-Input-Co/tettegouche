@@ -915,11 +915,11 @@ TestCase {
         verify(uninstall.visible)
         // Its own actions come first, each by its own index.
         const lines = []
-        for (const line of sheet.contentItem.children) if (line.isSheetMenuItem && line.visible) lines.push(line.text)
+        for (const line of sheet.lineItems) if (line.isSheetMenuItem && line.visible) lines.push(line.text)
         compare(lines, ["New Window", "New Private Window", "Hide", "About this app", "Edit Application…", "Uninstall…"])
         verify(!findChild(launcher, "application-sheet-pin").visible)
         let privateWindow = null
-        for (const line of sheet.contentItem.children) if (line.text === "New Private Window") privateWindow = line
+        for (const line of sheet.lineItems) if (line.text === "New Private Window") privateWindow = line
         const closes = controller.closes
         mouseClick(privateWindow, privateWindow.width / 2, privateWindow.height / 2)
         compare(catalog.ran, [1, 2])
@@ -1275,7 +1275,7 @@ TestCase {
         mouseClick(putIn, putIn.width / 2, putIn.height / 2)
         tryCompare(picker, "opened", true)
         let games = null
-        for (const line of picker.contentItem.children) if (line.text === "Games") games = line
+        for (const line of picker.lineItems) if (line.text === "Games") games = line
         verify(games && games.visible)
         mouseClick(games, games.width / 2, games.height / 2)
         compare(catalog.putIn, [1, "f1"])
@@ -3106,7 +3106,24 @@ TestCase {
         property string pastedInto: ""
         function pasteInto(path) { pastedInto=path }
         property var droppedPaths: []
-        function copyDropped(paths,destination) { droppedPaths=paths; pastedInto=destination }
+        // What letting go over a folder does; "ask" puts the choice up.
+        property var dropAnswer: ({action:"copy",otherDrive:false})
+        property string droppedAs: ""
+        function dropChoice(paths,destination) { return destination==="trash:/" ? {action:"trash",otherDrive:false} : dropAnswer }
+        function dropFiles(paths,destination,action) { droppedPaths=paths; pastedInto=destination; droppedAs=action }
+        property bool canUndo: false
+        property string undoText: ""
+        property int undos: 0
+        function undo() { undos++ }
+        property bool canDuplicate: true
+        property int duplicates: 0
+        function duplicateSelected() { duplicates++ }
+        property int locationsCopied: 0
+        function copyLocation() { locationsCopied++ }
+        property string terminalIn: ""
+        function openTerminal(folder) { terminalIn=folder }
+        property string createdFile: ""
+        function newTextFile(name) { createdFile=name }
         function paste() { pastedInto=path }
         function selectAll() {}
         property var boxedPaths: []
@@ -3163,8 +3180,6 @@ TestCase {
         function removePlace(id) { placeCalls = placeCalls.concat(["remove " + id]) }
         function arrangePlace(key, before) { placeCalls = placeCalls.concat(["arrange " + key + " > " + before]) }
         function movePlace(id, before) { placeCalls = placeCalls.concat(["move " + id + " " + before]) }
-        property var copiedToPlace: []
-        function copyToPlace(paths, place) { copiedToPlace = [paths, place] }
         property int restores: 0
         property int deletes: 0
         function restoreSelected() { restores++ }
@@ -3770,7 +3785,7 @@ TestCase {
         const types=findChild(launcher,"files-pick-types")
         tryCompare(types,"opened",true)
         let allFiles=null
-        for (const line of types.contentItem.children) if (line.text==="All files") allFiles=line
+        for (const line of types.lineItems) if (line.text==="All files") allFiles=line
         verify(allFiles)
         mouseClick(allFiles,allFiles.width/2,allFiles.height/2)
         compare(controller.pickFilters,[1])
@@ -4068,7 +4083,7 @@ TestCase {
         const types=findChild(launcher,"files-pick-types")
         tryCompare(types,"opened",true)
         let line=null
-        for (const l of types.contentItem.children) if (l.text==="JPEG image") line=l
+        for (const l of types.lineItems) if (l.text==="JPEG image") line=l
         mouseClick(line,line.width/2,line.height/2)
         compare(controller.pickFilters,[1])
         compare(name.text,"drawing.jpg")
@@ -4123,7 +4138,7 @@ TestCase {
         touchEvent(type).press(0,type).commit()
         touchEvent(type).release(0,type).commit()
         tryCompare(types,"opened",true)
-        for (const l of types.contentItem.children) if (l.text==="PNG image") line=l
+        for (const l of types.lineItems) if (l.text==="PNG image") line=l
         touchEvent(line).press(0,line).commit()
         touchEvent(line).release(0,line).commit()
         tryCompare(types,"opened",false)
@@ -4430,6 +4445,110 @@ TestCase {
     // Every row beside Files moves, Recent, a drive and a phone as well as a
     // folder: by mouse at once, by finger after a hold. A hold let go where it
     // began opens the place's sheet instead, and a swipe only scrolls.
+    // Letting files go over a folder does what the drag's label says, or asks
+    // where they were let go; Undo, and the lines a file and a folder have.
+    function test_filesDropAndUndo() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false
+        filesMock.placeKind="folder"
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const pane=findChild(launcher,"files-pane"), label=findChild(launcher,"files-drag-text")
+        const sheet=findChild(launcher,"drop-sheet"), menu=findChild(launcher,"file-context-menu")
+        const file=() => findChild(launcher,"file-entry-Notes.txt"), folder=() => findChild(launcher,"file-entry-Projects")
+        const grid=findChild(launcher,"files-grid")
+        const carry=() => {
+            wait(100)
+            filesMock.droppedPaths=[]; filesMock.pastedInto=""; filesMock.droppedAs=""
+            mousePress(file(),file().width/2,40)
+            mouseMove(file(),file().width/2-30,40,30)
+            mouseMove(folder(),folder().width/2,40,30)
+            verify(pane.draggingFiles)
+        }
+        filesMock.dropAnswer={action:"move",otherDrive:false}
+        carry()
+        compare(label.text,"Move 1 to “Projects”")
+        // Ctrl pressed while the files hold still.
+        filesMock.dropAnswer={action:"copy",otherDrive:false}
+        tryCompare(label,"text","Copy 1 to “Projects”")
+        filesMock.dropAnswer={action:"move",otherDrive:false}
+        mouseRelease(folder(),folder().width/2,40)
+        tryCompare(filesMock,"droppedAs","move"); compare(filesMock.pastedInto,"/home/test/Projects")
+        verify(!sheet.visible)
+
+        filesMock.dropAnswer={action:"ask",otherDrive:false}
+        carry()
+        compare(label.text,"Move or copy 1 to “Projects”")
+        mouseRelease(folder(),folder().width/2,40)
+        tryCompare(sheet,"opened",true)
+        compare(filesMock.droppedAs,"")
+        verify(!findChild(launcher,"drop-copy-first").visible)
+        // Put away, nothing happens.
+        keyClick(Qt.Key_Escape)
+        tryCompare(sheet,"visible",false)
+        compare(filesMock.droppedAs,"")
+        for(const pick of [["drop-move","move"],["drop-copy","copy"],["drop-link","link"]]) {
+            carry(); mouseRelease(folder(),folder().width/2,40)
+            tryCompare(sheet,"opened",true)
+            mouseClick(findChild(launcher,pick[0]))
+            tryCompare(sheet,"visible",false)
+            compare(filesMock.droppedAs,pick[1]); compare(filesMock.pastedInto,"/home/test/Projects")
+            compare(filesMock.droppedPaths,["/home/test/Notes.txt"])
+        }
+        // To another drive, the first line is Copy.
+        filesMock.dropAnswer={action:"ask",otherDrive:true}
+        carry(); mouseRelease(folder(),folder().width/2,40)
+        tryCompare(sheet,"opened",true)
+        verify(!findChild(launcher,"drop-copy").visible)
+        verify(findChild(launcher,"drop-copy-first").y<findChild(launcher,"drop-move").y)
+        mouseClick(findChild(launcher,"drop-copy-first"))
+        compare(filesMock.droppedAs,"copy")
+        filesMock.dropAnswer={action:"copy",otherDrive:false}
+
+        // Undo stands in the menus only while there is something to undo.
+        const at=item => mouseClick(item,item.width/2,40,Qt.RightButton)
+        const line=name => findChild(launcher,name)
+        const empty=() => { wait(50); mouseClick(grid,grid.width-6,grid.height-60,Qt.RightButton); tryCompare(menu,"opened",true) }
+        empty(); verify(!line("context-undo").visible); keyClick(Qt.Key_Escape); tryCompare(menu,"visible",false)
+        filesMock.canUndo=true; filesMock.undoText="Undo moving “Notes.txt”"
+        empty(); compare(line("context-undo").text,"Undo moving “Notes.txt”")
+        verify(menu.y>=0 && menu.y+menu.height<=pane.height)
+        mouseClick(line("context-undo")); compare(filesMock.undos,1); tryCompare(menu,"visible",false)
+        grid.forceActiveFocus(); keyClick(Qt.Key_Z,Qt.ControlModifier); compare(filesMock.undos,2)
+        empty(); mouseClick(line("context-terminal")); compare(filesMock.terminalIn,filesMock.path); tryCompare(menu,"visible",false)
+        empty(); mouseClick(line("context-copy-location")); compare(filesMock.locationsCopied,1); tryCompare(menu,"visible",false)
+        empty(); mouseClick(line("context-new-file")); tryCompare(menu,"visible",false)
+        const name=line("folder-name")
+        tryCompare(name,"activeFocus",true)
+        compare(name.text,"Text file.txt"); compare(name.selectedText,"Text file")
+        keyClick(Qt.Key_L); keyClick(Qt.Key_Return)
+        compare(filesMock.createdFile,"l.txt")
+
+        wait(100); at(file()); tryCompare(menu,"opened",true)
+        verify(!line("context-undo").visible && !line("context-terminal").visible && !line("context-new-file").visible)
+        verify(menu.y>=0 && menu.y+menu.height<=pane.height)
+        mouseClick(line("context-duplicate")); compare(filesMock.duplicates,1); tryCompare(menu,"visible",false)
+        at(folder()); tryCompare(menu,"opened",true)
+        verify(menu.y>=0 && menu.y+menu.height<=pane.height)
+        mouseClick(line("context-terminal")); compare(filesMock.terminalIn,"/home/test/Projects")
+        tryCompare(menu,"visible",false)
+        // Above the on-screen keys a long menu scrolls to its last line.
+        launcher.keysRect=Qt.rect(0,launcher.height-300,launcher.width,300)
+        tryCompare(launcher,"keysReach",310)
+        at(file()); tryCompare(menu,"opened",true)
+        verify(menu.y>=0 && pane.mapToItem(launcher,0,menu.y+menu.height).y<=launcher.height-310)
+        const last=line("context-properties")
+        verify(last.mapToItem(menu.contentItem,0,0).y>menu.contentItem.height)
+        for(let i=0;i<menu.lineItems.length;++i)if(menu.lineItems[i]===last)menu.current=i
+        verify(last.mapToItem(menu.contentItem,0,last.height).y<=menu.contentItem.height+1)
+        keyClick(Qt.Key_Escape); tryCompare(menu,"visible",false)
+        launcher.keysRect=Qt.rect(0,0,0,0); tryCompare(launcher,"keysReach",0)
+        filesMock.canUndo=false; filesMock.undoText=""
+        clearLauncherAfterFiles()
+    }
+    function clearLauncherAfterFiles() { filesMock.selectedPath=""; launcher.setDrawerOpen(false,"files"); tryCompare(launcher,"drawerProgress",0) }
+
     function test_filesPlacesArrange() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""
@@ -4482,6 +4601,23 @@ TestCase {
         drop=drag("Home",20); drop()
         compare(filesMock.placeCalls.length,3)
         compare(filesMock.navigated.length,0)
+        // The row it was let go before was unplugged meanwhile: it goes before
+        // the next one still there. Unplugged itself, it leaves and nothing breaks.
+        filesMock.places=[recent,home,phone,stick,trash]
+        tryVerify(() => row("Phone"))
+        drop=drag("Recent",54)
+        compare(pane.placeTarget,2)
+        filesMock.places=[recent,home,stick,trash]
+        drop()
+        compare(filesMock.placeCalls[3],"arrange recentlyused:/ > drive:1")
+        filesMock.places=[recent,home,phone,stick,trash]
+        tryVerify(() => row("Phone"))
+        drop=drag("Phone",-54)
+        filesMock.places=[recent,home,stick,trash]
+        drop()
+        tryVerify(() => !row("Phone"))
+        compare(pane.placeMoving,-1)
+        filesMock.placeCalls=filesMock.placeCalls.slice(0,3)
         // Among the folders a drive has no rule over it.
         filesMock.places=[stick,recent,home,trash]
         tryVerify(() => row("STICK") && !row("STICK").firstDrive)

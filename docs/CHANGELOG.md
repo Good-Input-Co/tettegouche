@@ -35,6 +35,15 @@ history carries the implementation detail.
 - Everything in Files' side bar can be put in any order: drag Recent, a folder,
   Trash, a drive or a phone, or touch and hold it first. A drive keeps its spot
   while it is unplugged.
+- Dragging files onto a folder, a place or a drive in Files can move them: a
+  small menu asks whether to move, copy or link, with copy first for another
+  drive. Shift moves and Ctrl copies unasked, and KDE's own setting to move
+  without asking is followed.
+- Files can undo a move, copy, rename, new folder, new file or a move to Trash,
+  with Ctrl+Z or Undo in its menus. It never replaces or deletes anything newer.
+- Files' menu adds Duplicate, Copy location, New text file and Open terminal
+  here. A menu too long for a small window scrolls.
+- A folder kept in Files' side bar stays there when Files moves or renames it.
 - Files' scroll handle stands in the margin at the window's edge, no longer over
   the files, and the folder's name beside the arrows is no longer cut when a
   file is chosen.
