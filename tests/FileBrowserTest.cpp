@@ -1477,10 +1477,11 @@ private Q_SLOTS:
     // The places are KDE's own: what Files adds, renames, hides or moves is
     // written where Dolphin and the Open dialogs read it, and read back.
     void placesKeptWithKde() {
-        const auto savedData=qgetenv("XDG_DATA_HOME");
-        QTemporaryDir data; QVERIFY(data.isValid());
-        qputenv("XDG_DATA_HOME",data.path().toUtf8());
-        const auto restore=qScopeGuard([&savedData]{ if(savedData.isNull())qunsetenv("XDG_DATA_HOME"); else qputenv("XDG_DATA_HOME",savedData); });
+        // The run's one data folder, without what another test kept there. A
+        // folder of its own would stay with the Trash worker KIO reuses later.
+        const auto forget=[]{ QFile::remove(PlaceBook::file()); };
+        forget();
+        const auto restore=qScopeGuard(forget);
         QTemporaryDir dir; QVERIFY(dir.isValid());
         QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("Work")));
         const QString work=dir.path()+QStringLiteral("/Work");

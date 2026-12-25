@@ -18,6 +18,7 @@
 #include <QFileInfo>
 #include <QPointer>
 #include <QSet>
+#include <QStandardPaths>
 #include <QTimeZone>
 #include <QTimer>
 #include <QUrl>
@@ -55,12 +56,22 @@ struct FileUndoCommand {
     bool tried = false;
 };
 
-// Moves one item to Trash, then says how it went and where in Trash it is. When
-// two of KIO's workers make a new account's Trash at once, one of them goes on
-// refusing, so a refusal is asked about once more, which another may take.
+// Makes the person's Trash, as KIO does, in an account that has none yet. When
+// two of KIO's workers make it at once, one fails and goes on refusing.
+inline void makeTrash()
+{
+    const QString trash = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash");
+    QDir().mkpath(QFileInfo(trash).path());
+    for (const auto &part : {QString(), QStringLiteral("/info"), QStringLiteral("/files")})
+        QDir().mkdir(trash + part, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+}
+
+// Moves one item to Trash, then says how it went and where in Trash it is. A
+// refusal is asked about once more, since Trash can refuse for a moment.
 inline KIO::CopyJob *moveToTrash(const QUrl &url, QObject *context, const std::function<void(const QString &, const QUrl &)> &then,
                                  const std::function<void(KIO::CopyJob *)> &started = {}, bool again = true)
 {
+    makeTrash();
     auto *job = KIO::trash({url}, KIO::HideProgressInfo);
     job->setUiDelegate(nullptr);
     job->setUiDelegateExtension(nullptr);
