@@ -1959,3 +1959,7 @@ msgstr "“%1” e o original não são mais iguais, então a cópia fica."
 #: src/FileUndo.h
 msgid "“%1” can't go to Trash, so it stays. %2"
 msgstr "“%1” não pode ir para a lixeira, então fica. %2"
+
+#: src/FileBrowser.h
+msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
+msgstr "Não foi possível substituir “%1”, então o novo está ao lado como “%2”."

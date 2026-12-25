@@ -893,7 +893,7 @@ Item {
             RowLayout {
                 Layout.alignment: Qt.AlignRight
                 spacing: 8
-                PillAction { objectName: "name-taken-stop"; text: words.i18n("Stop"); onClicked: nameTakenSheet.reply("stop") }
+                PillAction { objectName: "name-taken-stop"; text: words.i18n("Stop"); visible: !nameTakenSheet.question.noTrash; onClicked: nameTakenSheet.reply("stop") }
                 PillAction { objectName: "name-taken-skip"; text: words.i18n("Skip"); visible: !!nameTakenSheet.question.canSkip; onClicked: nameTakenSheet.reply("skip") }
                 PillAction { objectName: "name-taken-keep"; text: words.i18n("Keep both"); visible: !!nameTakenSheet.question.canKeepBoth; onClicked: nameTakenSheet.reply("keep") }
                 PillAction { objectName: "name-taken-replace"; text: nameTakenSheet.question.isFolder ? words.i18n("Merge") : nameTakenSheet.question.noTrash ? words.i18n("Replace for good") : words.i18n("Replace"); visible: !!nameTakenSheet.question.canReplace; onClicked: nameTakenSheet.reply("replace") }

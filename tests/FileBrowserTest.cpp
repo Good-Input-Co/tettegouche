@@ -1893,6 +1893,14 @@ private Q_SLOTS:
         QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("edited")); QCOMPARE(inTrash(),before+1);
         QVERIFY(QFile::remove(root.filePath(QStringLiteral("dst/a.txt"))));
         browser.undo(); ready(); untouched();
+        // One of three cannot be read: its old one never leaves its place.
+        QVERIFY(QFile::setPermissions(paths[1],{}));
+        browser.dropFiles(paths,dst,copy); QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(replace,true); ready();
+        QVERIFY(QFile::setPermissions(paths[1],QFile::ReadOwner|QFile::WriteOwner));
+        QVERIFY2(browser.operationStatus().startsWith(QStringLiteral("Done, except")),qPrintable(browser.operationStatus()));
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("new a.txt")); QCOMPARE(read(QStringLiteral("dst/b.txt")),QByteArray("old b.txt")); QCOMPARE(read(QStringLiteral("dst/c.txt")),QByteArray("new c.txt"));
+        QCOMPARE(inTrash(),before+2); QCOMPARE(QDir(dst).entryList(QDir::Files),names);
+        browser.undo(); ready(); before+=2; untouched();
         // Trash that cannot be written: asked again, and Stop leaves both.
         const auto place=QFileInfo(trash.path()).path();
         QVERIFY(QDir().rename(place,place+QStringLiteral(".away"))); { QFile f(place); QVERIFY(f.open(QIODevice::WriteOnly)); }
@@ -1901,11 +1909,13 @@ private Q_SLOTS:
         QTRY_VERIFY(browser.question().contains(QStringLiteral("noTrash")));
         QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("old a.txt"));
         browser.answer(QStringLiteral("stop"),false); ready();
-        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("old a.txt"));
+        QCOMPARE(read(QStringLiteral("dst/a.txt")),QByteArray("old a.txt")); QCOMPARE(read(QStringLiteral("dst/a (1).txt")),QByteArray("new a.txt"));
+        QVERIFY(QFile::remove(root.filePath(QStringLiteral("dst/a (1).txt"))));
         // Said once for the rest, it is not asked for each.
         browser.dropFiles(paths,dst,copy); QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(replace,true);
         QTRY_VERIFY(browser.question().contains(QStringLiteral("noTrash"))); browser.answer(replace,true); ready();
         for(const auto &n:names)QCOMPARE(read(QStringLiteral("dst/")+n),"new "+n.toLatin1());
+        QCOMPARE(QDir(dst).entryList(QDir::Files),names);
         FileUndo::shared()->clear();
     }
     // On drives mounted for it by tests/verify-files-drives.sh: one too full,
@@ -1949,6 +1959,38 @@ private Q_SLOTS:
         QVERIFY(!root.exists(QStringLiteral("little"))); QVERIFY(same(small,QStringLiteral("little")));
         browser.undo(); settle(); QVERIFY(whole()); QVERIFY(!QFile::exists(QDir(small).filePath(QStringLiteral("little"))));
 
+        // Replacing: until a new file is whole, the old one keeps its place.
+        const auto old=[&](const QString &there,const QString &name){ QFile f(QDir(there).filePath(name)); return f.open(QIODevice::ReadOnly) && f.readAll()==QByteArray("old "+name.toUtf8()); };
+        const auto putOld=[&](const QString &there,const QStringList &names){ for(const auto &n:names) { QFile f(QDir(there).filePath(n)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("old "+n.toUtf8()); } };
+        const auto replaceAll=[&]{ QTRY_VERIFY(!browser.question().isEmpty()); browser.answer(QStringLiteral("replace"),true); };
+        // These drives have no Trash, which is asked about once a file arrived.
+        const auto settleForGood=[&]{ QTRY_VERIFY(!browser.working() || !browser.question().isEmpty());
+            if(browser.working()) { QVERIFY(browser.question().contains(QStringLiteral("noTrash"))); browser.answer(QStringLiteral("replace"),true); } settle(); };
+        const auto shown=[](const QString &there){ return QDir(there).entryList(QDir::AllEntries|QDir::NoDotAndDotDot); };
+        fill(QStringLiteral("great"),2500000,'g'); fill(QStringLiteral("small"),1000,'m');
+        const QStringList three{QStringLiteral("great"),QStringLiteral("little"),QStringLiteral("small")};
+        QStringList threePaths; for(const auto &n:three) { threePaths.append(root.filePath(n)); QTRY_VERIFY(listed(n)); }
+        // Filled by something else while the question stands: too full for one
+        // of three, then for the only one.
+        const auto filler=QDir(small).filePath(QStringLiteral("filler"));
+        const auto crowd=[&]{ QTRY_VERIFY(!browser.question().isEmpty()); QFile f(filler); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(QByteArray(2500000,'x')); };
+        for(const auto &action:{QStringLiteral("copy"),QStringLiteral("move")}) {
+            putOld(small,three);
+            browser.dropFiles(threePaths,small,action); crowd(); replaceAll(); settleForGood(); QVERIFY(QFile::remove(filler));
+            qInfo().noquote()<<action<<"replacing on a full drive:"<<browser.error();
+            QVERIFY(!browser.error().isEmpty()); QVERIFY(kept(small)); QVERIFY(old(small,three[0]));
+            for(const auto &n:three)QVERIFY2(n==three[0] || same(small,n),qPrintable(n));
+            QCOMPARE(shown(small),three);
+            while(browser.canUndo()) { browser.undo(); settle(); }
+            QVERIFY(whole()); QVERIFY(old(small,three[0]));
+            FileUndo::shared()->clear();
+        }
+        putOld(small,three);
+        browser.dropFiles({threePaths[0]},small,QStringLiteral("copy")); crowd(); replaceAll(); settle(); QVERIFY(QFile::remove(filler));
+        QVERIFY(!browser.error().isEmpty()); QVERIFY(old(small,three[0])); QCOMPARE(shown(small),three);
+        for(const auto &n:three)QVERIFY(QFile::remove(QDir(small).filePath(n)));
+        FileUndo::shared()->clear();
+
         const QStringList names{QStringLiteral("Trip/one"),QStringLiteral("Trip/day1/two"),QStringLiteral("Trip/day1/three"),QStringLiteral("Trip/four")};
         for(const auto &n:names)fill(n,90000000,n.at(5).toLatin1());
         const auto written=[&]{ qint64 bytes=0; QDirIterator it(beside,QDir::Files|QDir::Hidden,QDirIterator::Subdirectories); while(it.hasNext()) { it.next(); bytes+=it.fileInfo().size(); } return bytes; };
@@ -1982,6 +2024,25 @@ private Q_SLOTS:
         QVERIFY(whole());
         QCOMPARE(QDir(pulled).entryList(QDir::AllEntries|QDir::NoDotAndDotDot),QStringList());
         QTRY_VERIFY(listed(QStringLiteral("Trip")));
+
+        // Stopped, then pulled out, while a new file is written beside the old.
+        const auto big=root.filePath(QStringLiteral("big")); fill(QStringLiteral("big"),300000000,'b'); QTRY_VERIFY(listed(QStringLiteral("big")));
+        putOld(pulled,{QStringLiteral("big")});
+        const auto partWay=[&]{ browser.dropFiles({big},pulled,QStringLiteral("move")); replaceAll(); clock.start();
+            while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1); QVERIFY(browser.working()); QVERIFY(old(pulled,QStringLiteral("big"))); };
+        partWay(); browser.cancelOperation(browser.operations().first().toMap().value(QStringLiteral("id")).toString()); settle(); QTest::qWait(300);
+        QVERIFY(whole()); QVERIFY(old(pulled,QStringLiteral("big"))); QCOMPARE(shown(pulled),QStringList{QStringLiteral("big")});
+        if(qEnvironmentVariableIsSet("TETTE_PULL_REPLACING")) {
+            partWay(); QCOMPARE(QProcess::execute(QStringLiteral("umount"),{QStringLiteral("-l"),pulled}),0); QVERIFY(QDir().rmdir(pulled)); settle();
+            qInfo().noquote()<<"pulled out while replacing:"<<browser.error();
+            // The new one is whole on one side or the other, and the old one where it was.
+            QVERIFY(!browser.error().isEmpty()); QVERIFY(old(beside,QStringLiteral("big")));
+            QFile arrived(QDir(beside).filePath(QStringLiteral("big (1)")));
+            QVERIFY(whole() || (arrived.open(QIODevice::ReadOnly) && arrived.readAll()==held.value(QStringLiteral("big"))));
+            FileUndo::shared()->clear(); return;
+        }
+        QVERIFY(QFile::remove(QDir(pulled).filePath(QStringLiteral("big")))); QVERIFY(QFile::remove(big)); held.remove(QStringLiteral("big"));
+        FileUndo::shared()->clear();
 
         // Pulled out while a file is written to it. The folder it was shown
         // under goes with it; what reached it is read where it is still held.

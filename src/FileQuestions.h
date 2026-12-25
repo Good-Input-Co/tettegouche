@@ -52,10 +52,8 @@ public:
     // What KIO could not carry and Files skipped, in KIO's words.
     QStringList skipped() const { return m_skipped; }
 
-    // Replace for every file still to be asked about; for good where one
-    // cannot go to Trash, once that has been said.
+    // Replace for every file still to be asked about.
     bool replacesRest = false;
-    bool replacesRestForGood = false;
 
     // Answers KIO after the question, never inside it.
     void answerNameTaken(KIO::RenameDialog_Result result, const QUrl &newUrl, KJob *job)

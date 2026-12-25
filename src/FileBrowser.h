@@ -58,6 +58,8 @@
 #include <cmath>
 #include <functional>
 #include <memory>
+#include <optional>
+#include <utility>
 
 // Local browsing and explicit asynchronous copy/create. Each listing has its own lifetime so late replies
 // from a previous tab cannot replace the current folder. No shell operations.
@@ -270,27 +272,26 @@ public:
     // time, the others waiting behind it.
     QVariantMap question() const { return m_questions.isEmpty() ? QVariantMap{} : m_questions.first().shown; }
     // "replace", "skip" or "keep", for this item or the rest too; anything else
-    // stops the copy or move. Nothing is replaced without "replace", and a file
-    // replaced goes to Trash first; one that cannot is asked about once more.
+    // stops the copy or move. Nothing is replaced without "replace", nor before
+    // the new file is whole; then the old one goes to Trash, or, where it
+    // cannot, is asked about once more.
     Q_INVOKABLE void answer(const QString &choice,bool forAll) {
         if(m_questions.isEmpty())return;
         const auto question=m_questions.takeFirst();
         Q_EMIT questionChanged();
+        if(question.arrived) { answerArrived(question,choice==QLatin1String("replace"),forAll); return; }
         if(!question.asker || !question.job)return;
         auto result=KIO::Result_Cancel;
         QUrl renamed;
         if(choice==QLatin1String("replace") && !question.shown.value(QStringLiteral("isFolder")).toBool()) {
             if(forAll)question.asker->replacesRest=true;
-            if(!question.shown.contains(QStringLiteral("noTrash"))) { replaceThroughTrash(question); return; }
-            if(forAll)question.asker->replacesRestForGood=true;
-            result=KIO::Result_Overwrite;
+            replace(question); return;
         }
         else if(choice==QLatin1String("replace")) result=forAll ? KIO::Result_OverwriteAll : KIO::Result_Overwrite;
         else if(choice==QLatin1String("skip")) result=forAll ? KIO::Result_AutoSkip : KIO::Result_Skip;
         else if(choice==QLatin1String("keep")) {
             result=forAll ? KIO::Result_AutoRename : KIO::Result_Rename;
-            const auto parent=question.destination.adjusted(QUrl::RemoveFilename|QUrl::StripTrailingSlash);
-            renamed=QUrl::fromLocalFile(QDir(parent.toLocalFile()).filePath(KFileUtils::suggestName(parent,question.destination.fileName())));
+            renamed=besideOf(question.destination);
         }
         if(choice==QLatin1String("replace") && question.shown.value(QStringLiteral("isFolder")).toBool())FileUndo::shared()->merging(question.job);
         question.asker->answerNameTaken(result,renamed,question.job);
@@ -1603,8 +1604,9 @@ private:
     bool touches(const QString &root) const {
         const auto inside=[&root](const QUrl &url){ return url.isLocalFile() && within(url.toLocalFile(),root); };
         for(const auto &op:m_operations) {
-            if(!op.job)continue;
+            // Its job over, a file may still be taking another's name there.
             if(inside(op.destination))return true;
+            if(!op.job)continue;
             if(auto *copy=qobject_cast<KIO::CopyJob *>(op.job.data())) {
                 if(inside(copy->destUrl()))return true;
                 for(const auto &url:copy->srcUrls()) if(inside(url))return true;
@@ -1906,7 +1908,25 @@ private:
     struct Operation { QPointer<KJob> job; QString id; QString label; bool copying=false; bool percentKnown=false; QUrl destination; };
     struct Failure { QString id, title, why; qint64 until=0; bool partial=false; };
     QList<Failure> m_failures;
-    struct Question { QPointer<FileQuestions> asker; QPointer<KJob> job; QUrl destination; QVariantMap shown; };
+    // A job whose files replace others. Each arrives beside the old one under
+    // KDE's next free name, and only once it is whole does the old one go to
+    // Trash and the new one take its name. Whatever stops that leaves the old
+    // file in its place.
+    struct Replacing {
+        // The name each file arrives under, and what is known of the one it replaces.
+        QHash<QUrl,std::pair<QUrl,QVariantMap>> coming;
+        // How many have arrived and are yet to take the name.
+        int waiting=0;
+        // The answer for every old file that cannot go to Trash, once given.
+        std::optional<bool> forGood;
+        // What could not take its name, in Files' words.
+        QStringList stayed;
+        // Ends the operation, once its job is over.
+        std::function<void()> end;
+    };
+    struct Arrived { std::shared_ptr<Replacing> of; std::shared_ptr<FileUndoCommand> command; QUrl beside; };
+    struct Question { QPointer<FileQuestions> asker; QPointer<KJob> job; QUrl destination; QVariantMap shown; std::optional<Arrived> arrived={}; };
+    QHash<KJob *,std::shared_ptr<Replacing>> m_replacing;
     QList<Question> m_questions;
     int m_trashItems=0;
     QString m_trashSize;
@@ -1977,6 +1997,12 @@ private:
         auto *asker=new FileQuestions(ui,[this](FileQuestions *asker,const FileQuestions::NameTaken &taken){ nameTaken(asker,taken); });
         asker->watch(job);
         job->setUiDelegate(ui);
+        if(auto *copy=qobject_cast<KIO::CopyJob *>(job)) {
+            connect(copy,&KIO::CopyJob::copyingDone,this,[this](KIO::Job *job,const QUrl &,const QUrl &to,const QDateTime &,bool folder,bool renamed) {
+                if(!folder || renamed)arrived(job,to);
+            });
+            connect(copy,&KIO::CopyJob::copyingLinkDone,this,[this](KIO::Job *job,const QUrl &,const QString &,const QUrl &to) { arrived(job,to); });
+        }
     }
     void nameTaken(FileQuestions *asker,const FileQuestions::NameTaken &taken) {
         const KFormat format;
@@ -1990,31 +2016,75 @@ private:
             {QStringLiteral("folder"),parent==QDir::homePath() ? i18n("Home") : parent==QStringLiteral("/") ? parent : QFileInfo(parent).fileName()},
             {QStringLiteral("isFolder"),folder},
             {QStringLiteral("several"),taken.options.testFlag(KIO::RenameDialog_MultipleItems)},
-            {QStringLiteral("canReplace"),taken.options.testFlag(KIO::RenameDialog_Overwrite) && !taken.options.testFlag(KIO::RenameDialog_OverwriteItself)},
+            {QStringLiteral("canReplace"),taken.options.testFlag(KIO::RenameDialog_Overwrite) && !(taken.options.testFlag(KIO::RenameDialog_SourceIsDirectory) && !folder) && !taken.options.testFlag(KIO::RenameDialog_OverwriteItself)},
             {QStringLiteral("canSkip"),taken.options.testFlag(KIO::RenameDialog_Skip)},
             {QStringLiteral("canKeepBoth"),!taken.options.testFlag(KIO::RenameDialog_NoRename)},
             {QStringLiteral("existing"),folder ? QString() : describe(taken.destinationSize,taken.destinationModified)},
             {QStringLiteral("arriving"),folder ? QString() : describe(taken.sourceSize,taken.sourceModified)}};
         const Question question{asker,taken.job,taken.destination,shown};
-        if(asker->replacesRest && !folder && shown.value(QStringLiteral("canReplace")).toBool()) { replaceThroughTrash(question); return; }
+        if(asker->replacesRest && !folder && shown.value(QStringLiteral("canReplace")).toBool()) { replace(question); return; }
         ask(question);
     }
-    // The file about to be replaced goes to Trash, and only then does the copy
-    // or move go on, so Undo can bring it back.
-    void replaceThroughTrash(const Question &question) {
-        moveToTrash(question.destination,this,[this,question](const QString &why,const QUrl &held) {
-            if(!question.asker || !question.job) {
-                // Stopped meanwhile: nothing takes its place, so it goes back.
-                if(why.isEmpty() && held.isValid()) KIO::restoreFromTrash({held},KIO::HideProgressInfo)->setUiDelegate(nullptr);
-                return;
-            }
-            if(!why.isEmpty() && !question.asker->replacesRestForGood) {
-                auto again=question; again.shown.insert(QStringLiteral("noTrash"),why);
-                ask(again); return;
-            }
-            if(held.isValid()) { FileUndo::shared()->replaced(question.job,question.destination,held); checkTrash(); }
-            question.asker->answerNameTaken(KIO::Result_Overwrite,{},question.job);
+    // KDE's next free name beside a file.
+    static QUrl besideOf(const QUrl &file) {
+        const auto parent=file.adjusted(QUrl::RemoveFilename|QUrl::StripTrailingSlash);
+        return QUrl::fromLocalFile(QDir(parent.toLocalFile()).filePath(KFileUtils::suggestName(parent,file.fileName())));
+    }
+    void replace(const Question &question) {
+        auto &replacing=m_replacing[question.job];
+        if(!replacing)replacing=std::make_shared<Replacing>();
+        const auto beside=besideOf(question.destination);
+        replacing->coming.insert(beside,{question.destination,question.shown});
+        question.asker->answerNameTaken(KIO::Result_Rename,beside,question.job);
+    }
+    void arrived(KJob *job,const QUrl &to) {
+        const auto replacing=m_replacing.value(job);
+        if(!replacing || !replacing->coming.contains(to))return;
+        const auto [name,shown]=replacing->coming.take(to);
+        ++replacing->waiting;
+        const Question question{nullptr,nullptr,name,shown,Arrived{replacing,FileUndo::shared()->takesName(job),to}};
+        moveToTrash(name,this,[this,question](const QString &why,const QUrl &held) {
+            if(why.isEmpty()) { takeName(question,held); return; }
+            const auto &answered=question.arrived->of->forGood;
+            if(answered) { answerArrived(question,*answered,false); return; }
+            auto again=question; again.shown.insert(QStringLiteral("noTrash"),why);
+            again.shown.insert(QStringLiteral("canSkip"),false);
+            ask(again);
         });
+    }
+    // The old one cannot go to Trash: the new one takes its place for good, or
+    // both stay.
+    void answerArrived(const Question &question,bool replace,bool forAll) {
+        if(forAll) {
+            question.arrived->of->forGood=replace;
+            const auto same=[&question](const Question &q) { return q.arrived && q.arrived->of==question.arrived->of; };
+            QList<Question> others;
+            std::copy_if(m_questions.cbegin(),m_questions.cend(),std::back_inserter(others),same);
+            if(!others.isEmpty()) { m_questions.removeIf(same); Q_EMIT questionChanged(); }
+            for(const auto &other:std::as_const(others))answerArrived(other,replace,false);
+        }
+        if(replace)takeName(question,{},true);
+        else settled(question,question.arrived->beside);
+    }
+    // The new file takes the old one's name; where it cannot after all, the old
+    // one comes back out of Trash.
+    void takeName(const Question &question,const QUrl &held,bool overwrite=false) {
+        auto *job=KIO::rename(question.arrived->beside,question.destination,KIO::HideProgressInfo|(overwrite ? KIO::Overwrite : KIO::DefaultFlags));
+        job->setUiDelegate(nullptr);
+        connect(job,&KJob::result,this,[this,question,held](KJob *job) {
+            if(!job->error()) { settled(question,question.destination,held); return; }
+            question.arrived->of->stayed.append(i18n("“%1” could not be replaced, so the new one is beside it as “%2”.",question.destination.fileName(),question.arrived->beside.fileName()));
+            if(!held.isValid()) { settled(question,question.arrived->beside); return; }
+            auto *back=KIO::restoreFromTrash({held},KIO::HideProgressInfo); back->setUiDelegate(nullptr);
+            connect(back,&KJob::result,this,[this,question] { settled(question,question.arrived->beside); });
+        });
+    }
+    void settled(const Question &question,const QUrl &now,const QUrl &held={}) {
+        const auto &arrived=*question.arrived;
+        FileUndo::shared()->tookName(arrived.command,arrived.beside,now,held);
+        if(held.isValid())checkTrash();
+        if(--arrived.of->waiting)return;
+        if(const auto end=std::exchange(arrived.of->end,{}))end();
     }
     void ask(const Question &question) {
         m_questions.append(question);
@@ -2040,7 +2110,8 @@ private:
         connect(job, &KJob::resumed, this, &FileBrowser::operationChanged);
         if (auto *copy = qobject_cast<KIO::CopyJob *>(job)) {
             const auto destination = [this,job](KIO::Job *, const QUrl &, const QUrl &to) {
-                if (auto *op = operation(job)) { op->destination = to; Q_EMIT operationChanged(); }
+                const auto replacing = m_replacing.value(job);
+                if (auto *op = operation(job)) { op->destination = replacing && replacing->coming.contains(to) ? replacing->coming.value(to).first : to; Q_EMIT operationChanged(); }
             };
             connect(copy, &KIO::CopyJob::copying, this, destination);
             connect(copy, &KIO::CopyJob::moving, this, destination);
@@ -2053,10 +2124,10 @@ private:
                 endedId = op->id;
                 endedTitle = op->destination.isEmpty() ? op->label : op->destination.fileName();
             }
-            m_operations.removeIf([finished](const Operation &op) { return op.job == finished || !op.job; });
-            const bool wasAsking=!m_questions.isEmpty() && m_questions.first().job==finished;
-            m_questions.removeIf([finished](const Question &q) { return q.job == finished || !q.job; });
+            const bool wasAsking=!m_questions.isEmpty() && !m_questions.first().arrived && m_questions.first().job==finished;
+            m_questions.removeIf([finished](const Question &q) { return !q.arrived && (q.job == finished || !q.job); });
             if(wasAsking) Q_EMIT questionChanged();
+            const auto replacing=m_replacing.take(finished);
             // A job stopped at a question says why: the error KIO asked about,
             // or nothing more when the person chose to stop.
             QString why=finished->errorString();
@@ -2065,30 +2136,38 @@ private:
             // Files it could not read were skipped and the rest carried: the
             // copy ends saying what was left behind, as a failure does.
             const QStringList skipped=asker && !finished->error() ? asker->skipped() : QStringList();
-            m_operationStatus=!finished->error()
-                ? (skipped.isEmpty() ? i18n("Done")
-                    : i18np("Done, except one item: %2","Done, except %1 items: %2",
-                        skipped.size(),skipped.first()))
-                : why.isEmpty() ? i18n("Stopped.") : i18n("Stopped: %1", why);
-            if (finished->error() && copying) m_operationStatus += i18n(" Some items may already have transferred.");
-            m_error=finished->error() || !skipped.isEmpty() ? m_operationStatus : QString();
-            // A copy or move that failed, not one the person stopped, or that
-            // left files behind, is told to Ambient for a few seconds; Ambient
-            // keeps it its minute.
-            const auto now=QDateTime::currentMSecsSinceEpoch();
-            m_failures.removeIf([now](const Failure &f) { return f.until<now; });
-            if (copying && !endedId.isEmpty()
-                    && ((finished->error() && finished->error()!=KIO::ERR_USER_CANCELED) || !skipped.isEmpty()))
-                m_failures.append({endedId, endedTitle, m_operationStatus, now+10000, !finished->error()});
-            Q_EMIT changed(); // Keep full failure details visible, not elided status only.
-            QSettings s;
-            if (finished->error()) s.setValue(QStringLiteral("Files/lastOperationError"),m_operationStatus);
-            else s.remove(QStringLiteral("Files/lastOperationError"));
-            // Keep navigation independent: KDirWatch updates whichever folder is
-            // shown. Recent and a search are asked again for what changed.
-            if (!inFolder() && m_lister) { m_askRecentAgain=kindOf(path())==Kind::Recent; m_lister->updateDirectory(m_lister->url()); }
-            if (!m_ejectAfter.isEmpty()) ejectWhenFree();
-            Q_EMIT operationChanged();
+            const int error=finished->error();
+            const auto end=[this,copying,endedId,endedTitle,error,why,skipped,replacing] {
+                m_operations.removeIf([&endedId](const Operation &op) { return op.id == endedId; });
+                m_operationStatus=!error
+                    ? (skipped.isEmpty() ? i18n("Done")
+                        : i18np("Done, except one item: %2","Done, except %1 items: %2",
+                            skipped.size(),skipped.first()))
+                    : why.isEmpty() ? i18n("Stopped.") : i18n("Stopped: %1", why);
+                if (error && copying) m_operationStatus += i18n(" Some items may already have transferred.");
+                const QStringList stayed=replacing ? replacing->stayed : QStringList();
+                if(!stayed.isEmpty()) m_operationStatus=error || !skipped.isEmpty() ? QString(m_operationStatus+QLatin1Char(' ')+stayed.first()) : stayed.first();
+                m_error=error || !skipped.isEmpty() || !stayed.isEmpty() ? m_operationStatus : QString();
+                // A copy or move that failed, not one the person stopped, or that
+                // left files behind, is told to Ambient for a few seconds; Ambient
+                // keeps it its minute.
+                const auto now=QDateTime::currentMSecsSinceEpoch();
+                m_failures.removeIf([now](const Failure &f) { return f.until<now; });
+                if (copying && !endedId.isEmpty()
+                        && ((error && error!=KIO::ERR_USER_CANCELED) || !skipped.isEmpty() || !stayed.isEmpty()))
+                    m_failures.append({endedId, endedTitle, m_operationStatus, now+10000, !error});
+                Q_EMIT changed(); // Keep full failure details visible, not elided status only.
+                QSettings s;
+                if (error) s.setValue(QStringLiteral("Files/lastOperationError"),m_operationStatus);
+                else s.remove(QStringLiteral("Files/lastOperationError"));
+                // Keep navigation independent: KDirWatch updates whichever folder is
+                // shown. Recent and a search are asked again for what changed.
+                if (!inFolder() && m_lister) { m_askRecentAgain=kindOf(path())==Kind::Recent; m_lister->updateDirectory(m_lister->url()); }
+                if (!m_ejectAfter.isEmpty()) ejectWhenFree();
+                Q_EMIT operationChanged();
+            };
+            // Files that arrived are given the time to take their names.
+            if(replacing && replacing->waiting) replacing->end=end; else end();
         });
     }
     void save() {

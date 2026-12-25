@@ -197,9 +197,12 @@ in [INPUT.md](INPUT.md).
 - No job receives an overwrite flag. A name already taken asks you, one
   question at a time: Replace, Skip, Keep both under KDE's suggested name, or
   Stop, with a choice for the rest; a folder merges instead of being replaced.
-  Nothing is replaced without Replace, and a replaced file is moved to Trash
-  before the job goes on. Where Trash refuses it, the question comes back with
-  the reason, and only Replace for good deletes it. In a copy or move of several, a file
+  Nothing is replaced without Replace. The new file arrives beside the old one
+  under KDE's next free name; once it is whole, the old one is moved to Trash
+  and the new one takes its name, so a copy that fails or stops leaves the old
+  one in its place. Where Trash refuses it, the question comes back with the
+  reason: Replace for good deletes it, and anything else keeps both. A folder
+  never replaces a file. In a copy or move of several, a file
   that cannot be read is skipped and the rest go on; the job ends saying what
   was left behind, to Files and to Ambient. Any other error, or an unreadable
   file alone, stops the job with its message; items already done stay, and
