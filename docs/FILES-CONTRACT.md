@@ -240,6 +240,12 @@ in [INPUT.md](INPUT.md).
   forgets the restore records; or Delete for good on items chosen in the Trash
   place. Restore there puts the chosen items back where they came from through
   KIO's own restore.
+- A paused copy is still written by KIO, unseen, to the end of the file it is
+  on. Stopped then, Files deletes that file once, and only when it is proven to
+  be that copy: the very file there at Stop, made while the job ran, with the
+  size and time of its original or, cut short, nothing its original does not
+  hold. Edited, made anew, slow to prove or on a drive that keeps too little to
+  tell, it stays, and Files names it.
 - Compress and Extract are Ark's own batch jobs, which Plasma tracks, so Ambient
   shows them. Files starts them and owns none of their progress. It waits for
   Ark to end, and Ark goes on if Files closes first. What is new in the folder

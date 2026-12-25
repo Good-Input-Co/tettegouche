@@ -38,6 +38,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QVariantList>
@@ -61,6 +62,10 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 // Local browsing and explicit asynchronous copy/create. Each listing has its own lifetime so late replies
 // from a previous tab cannot replace the current folder. No shell operations.
@@ -2137,23 +2142,60 @@ private:
         const auto parts=job->findChildren<KIO::SimpleJob *>();
         op->leftBehind=std::any_of(parts.cbegin(),parts.cend(),[](const KIO::SimpleJob *part) { return qstrcmp(part->metaObject()->className(),"KIO::DirectCopyJob")==0; });
     }
-    // Deletes it, only where the file it was copied from is still there, and
-    // only when this job made it: made since the job began, or, on a drive that
-    // keeps no such time, under a name Files had found free.
-    void clearLeftBehind(const Operation &op,bool nameWasFree,const std::function<void()> &then) {
+    // Deletes it, only once it is proven to be KIO's own copy and nothing more:
+    // the very file that stood there at Stop, made while the job ran (or, on a
+    // drive that keeps no such time, under a name Files had found free), with
+    // nothing in it that the file it was copied from does not hold. Anything
+    // else stays, and its name is handed on to be told.
+    void clearLeftBehind(const Operation &op,bool nameWasFree,const std::function<void(const QString &)> &then) {
         const auto alive=m_alive;
-        QThreadPool::globalInstance()->start([this,alive,from=op.from.toLocalFile(),to=op.writing.toLocalFile(),started=op.started,nameWasFree,then] {
-            // KIO's own worker may yet clear it away, or be about to make it.
-            for(const int pause:{300,700}) {
-                QThread::msleep(pause);
-                const QFileInfo source(from), left(to);
-                if(!left.isFile() || left.isSymLink() || !source.isFile() || left.size()>source.size())continue;
-                const auto made=left.birthTime();
-                // The time a drive notes runs a tick of the kernel's clock behind.
-                if(made.isValid() ? made>started.addMSecs(-20) : nameWasFree)QFile::remove(to);
-            }
-            QMetaObject::invokeMethod(QCoreApplication::instance(),[alive,then] { if(*alive)then(); },Qt::QueuedConnection);
+        QThreadPool::globalInstance()->start([alive,from=op.from.toLocalFile(),to=op.writing.toLocalFile(),started=op.started,stopped=QDateTime::currentDateTimeUtc(),nameWasFree,then] {
+            const QString stays=clearCopy(from,to,started,stopped,nameWasFree) ? QString() : QFileInfo(to).fileName();
+            QMetaObject::invokeMethod(QCoreApplication::instance(),[alive,then,stays] { if(*alive)then(stays); },Qt::QueuedConnection);
         });
+    }
+    // Whether nothing of the copy is left to tell of.
+    static bool clearCopy(const QString &from,const QString &to,const QDateTime &started,const QDateTime &stopped,bool nameWasFree) {
+        // Held open, so a new file of the same name can never pass for it.
+        const auto name=QFile::encodeName(to);
+        const int held=::open(name.constData(),O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);
+        if(held<0)return errno==ENOENT;
+        const auto close=qScopeGuard([held] { ::close(held); });
+        struct stat is={}, there={}, source={};
+        if(::fstat(held,&is)!=0 || !S_ISREG(is.st_mode))return true;
+        const auto made=QFileInfo(to).birthTime();
+        // The time a drive notes runs a tick of the kernel's clock behind.
+        if(made.isValid() && (made<=started.addMSecs(-20) || made>stopped))return true;
+        if(!made.isValid() && !nameWasFree)return false;
+        const auto alike=[](const struct stat &a,const struct stat &b) { return a.st_size==b.st_size
+            && a.st_mtim.tv_sec==b.st_mtim.tv_sec && a.st_mtim.tv_nsec==b.st_mtim.tv_nsec; };
+        // KIO's worker may still be writing it, or clearing it away.
+        for(int quiet=0,looks=0;quiet<3;++looks) {
+            if(looks==50)return false;
+            const auto was=is;
+            QThread::msleep(100);
+            if(::fstat(held,&is)!=0)return false;
+            quiet=alike(was,is) ? quiet+1 : 0;
+        }
+        QFile original(from);
+        if(!original.open(QIODevice::ReadOnly) || ::fstat(original.handle(),&source)!=0 || !S_ISREG(source.st_mode) || is.st_size>source.st_size)return false;
+        // A finished copy is given the time of its original. One without it is
+        // read through beside the original, as far as it goes.
+        if(!alike(is,source)) {
+            QFile copy; if(!copy.open(held,QIODevice::ReadOnly))return false;
+            QElapsedTimer clock; clock.start();
+            for(qint64 left=is.st_size;left>0;) {
+                const auto a=copy.read(std::min<qint64>(left,1<<20)), b=original.read(a.size());
+                if(a.isEmpty() || a!=b || clock.elapsed()>10000)return false;
+                left-=a.size();
+            }
+        }
+        const auto read=is;
+        if(::fstat(held,&is)!=0 || !alike(read,is))return false;
+        if(::lstat(name.constData(),&there)!=0)return errno==ENOENT;
+        // Another file has the name now, so the copy itself is gone.
+        if(there.st_dev!=is.st_dev || there.st_ino!=is.st_ino)return true;
+        return QFile::exists(from) && QFile::remove(to);
     }
     void watchOperation(KJob *job,const QString &label,bool copying=false) {
         m_operations.append(Operation{job, QUuid::createUuid().toString(QUuid::WithoutBraces), label, copying});
@@ -2193,7 +2235,8 @@ private:
             // copy ends saying what was left behind, as a failure does.
             const QStringList skipped=asker && !finished->error() ? asker->skipped() : QStringList();
             const int error=finished->error();
-            const auto end=[this,copying,endedId,endedTitle,error,why,skipped,replacing] {
+            const auto left=std::make_shared<QString>();
+            const auto end=[this,copying,endedId,endedTitle,error,why,skipped,replacing,left] {
                 m_operations.removeIf([&endedId](const Operation &op) { return op.id == endedId; });
                 m_operationStatus=!error
                     ? (skipped.isEmpty() ? i18n("Done")
@@ -2201,7 +2244,8 @@ private:
                             skipped.size(),skipped.first()))
                     : why.isEmpty() ? i18n("Stopped.") : i18n("Stopped: %1", why);
                 if (error && copying) m_operationStatus += i18n(" Some items may already have transferred.");
-                const QStringList stayed=replacing ? replacing->stayed : QStringList();
+                QStringList stayed=replacing ? replacing->stayed : QStringList();
+                if(!left->isEmpty()) stayed.prepend(i18n("“%1” is still there, and may not be whole.",*left));
                 if(!stayed.isEmpty()) m_operationStatus=error || !skipped.isEmpty() ? QString(m_operationStatus+QLatin1Char(' ')+stayed.first()) : stayed.first();
                 m_error=error || !skipped.isEmpty() || !stayed.isEmpty() ? m_operationStatus : QString();
                 // A copy or move that failed, not one the person stopped, or that
@@ -2225,7 +2269,7 @@ private:
             // Files that arrived are given the time to take their names.
             const auto afterNames=[replacing,end] { if(replacing && replacing->waiting) replacing->end=end; else end(); };
             const auto *op=operation(finished);
-            if(op && op->leftBehind) clearLeftBehind(*op,replacing && replacing->coming.contains(op->writing),afterNames);
+            if(op && op->leftBehind) clearLeftBehind(*op,replacing && replacing->coming.contains(op->writing),[left,afterNames](const QString &stays) { *left=stays; afterNames(); });
             else afterNames();
         });
     }

@@ -2098,6 +2098,49 @@ private Q_SLOTS:
             browser.dropFiles({big},pulled,action); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
             stopPaused(0); QVERIFY(whole()); QCOMPARE(shown(pulled),QStringList());
         }
+        // Paused, KDE finishes it; opened then, changed and saved, longer or
+        // shorter, in place or as a new file, it is the person's, and stays.
+        for(const int size:{250000000,300000000,300000010,12}) for(const bool anew:{false,true}) {
+            const auto it=QDir(pulled).filePath(QStringLiteral("big"));
+            browser.dropFiles({big},pulled,QStringLiteral("copy")); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+            const auto id=browser.operations().first().toMap().value(QStringLiteral("id")).toString();
+            browser.suspendOperation(id); QTRY_COMPARE_WITH_TIMEOUT(QFileInfo(it).size(),qint64(300000000),10000); QTest::qWait(200);
+            QByteArray edited(size,'b'); edited.replace(5,4,"mine");
+            if(anew)QVERIFY(QFile::remove(it));
+            { QFile f(it); QVERIFY(f.open(QIODevice::WriteOnly)); QCOMPARE(f.write(edited),qint64(size)); }
+            QTest::qWait(50); browser.cancelOperation(id); settle(); QTest::qWait(1100);
+            qInfo()<<"edited while paused, size"<<size<<(anew ? "as a new file" : "in place")<<shown(pulled)<<browser.error();
+            QFile f(it); QVERIFY(f.open(QIODevice::ReadOnly)); QVERIFY(f.readAll()==edited); QVERIFY(whole());
+            QVERIFY2(browser.error().contains(QStringLiteral("big")),qPrintable(browser.error()));
+            QVERIFY(QFile::remove(it)); FileUndo::shared()->clear();
+        }
+        // Stopped at once after the pause, while KDE still writes it unseen.
+        for(const int after:{0,0,10,50}) {
+            browser.dropFiles({big},pulled,QStringLiteral("copy")); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+            const auto id=browser.operations().first().toMap().value(QStringLiteral("id")).toString();
+            browser.suspendOperation(id); QTest::qWait(after); browser.cancelOperation(id); clock.start(); settle();
+            qInfo()<<"stopped"<<after<<"ms after the pause, cleared in"<<clock.elapsed()<<"ms"<<shown(pulled)<<browser.error();
+            QVERIFY(whole()); QCOMPARE(shown(pulled),QStringList()); FileUndo::shared()->clear();
+        }
+        // The same file copied again at once is a new file, and stays: by Files,
+        // asked what to do where the stopped one is still there, or by another
+        // application, before, between and after the times Files looks.
+        const auto again=QDir(pulled).filePath(QStringLiteral("big"));
+        for(const auto &action:{QStringLiteral("copy"),QStringLiteral("move")}) for(const bool elsewhere:{true,false}) for(const int after:{0,320,600}) {
+            if(elsewhere && action==QLatin1String("move"))continue;
+            browser.dropFiles({big},pulled,QStringLiteral("copy")); clock.start(); while(written()<50000000 && browser.working() && clock.elapsed()<20000)QTest::qWait(1);
+            const auto id=browser.operations().first().toMap().value(QStringLiteral("id")).toString();
+            browser.suspendOperation(id); QTest::qWait(500); browser.cancelOperation(id); QTest::qWait(after);
+            const bool there=QFileInfo::exists(again);
+            if(elsewhere) { if(there)QVERIFY(QFile::remove(again)); QVERIFY(QFile::copy(big,again)); }
+            else { browser.dropFiles({big},pulled,action); clock.start();
+                while(browser.working() && clock.elapsed()<20000) { if(!browser.question().isEmpty())browser.answer(QStringLiteral("replace"),true); QTest::qWait(1); } }
+            settle(); QTest::qWait(1100);
+            qInfo()<<"copied again after"<<after<<"ms,"<<(elsewhere ? "elsewhere" : "in Files")<<"with the stopped one there:"<<there<<shown(pulled)<<browser.error();
+            QCOMPARE(shown(pulled),QStringList{QStringLiteral("big")}); QVERIFY(same(pulled,QStringLiteral("big")));
+            if(action==QLatin1String("move")) { QVERIFY(!QFileInfo::exists(big)); fill(QStringLiteral("big"),300000000,'b'); QTRY_VERIFY(listed(QStringLiteral("big"))); }
+            QVERIFY(whole()); QVERIFY(QFile::remove(again)); FileUndo::shared()->clear();
+        }
         putOld(pulled,{QStringLiteral("big")});
         for(const int after:{0,5,20,60}) {
             browser.dropFiles({big},pulled,QStringLiteral("move")); stopPaused(after);
