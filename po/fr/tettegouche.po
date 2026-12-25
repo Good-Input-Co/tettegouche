@@ -58,7 +58,7 @@ msgstr "Ouvrir les applications par défaut"
 #: src/LauncherController.cpp:174
 #, kde-format
 msgid "Open Night Light settings"
-msgstr "Ouvrir les réglages de l'éclairage nocturne"
+msgstr "Ouvrir les réglages de la lumière nocturne"
 
 #: src/LauncherController.cpp:175 src/LauncherController.cpp:177
 #, kde-format
@@ -395,6 +395,10 @@ msgstr "Création du dossier…"
 msgid "Enter an absolute local folder path."
 msgstr "Saisissez un chemin de dossier local absolu."
 
+#: src/FileBrowser.h:1270
+msgid "“%1” is no longer mounted, so Files went to Home."
+msgstr "« %1 » n'est plus monté, Fichiers est donc revenu au dossier personnel."
+
 #: src/FileBrowser.h:1102
 #, kde-format
 msgid "1 item"
@@ -479,6 +483,10 @@ msgstr "Arrêté : %1"
 msgid " Some items may already have transferred."
 msgstr " Certains éléments ont peut-être déjà été transférés."
 
+#: src/FileBrowser.h:1877
+msgid "1 byte"
+msgstr "1 octet"
+
 #: src/PlaceBook.h:144
 #, kde-format
 msgid "Desktop"
@@ -524,6 +532,20 @@ msgstr "Fichiers a besoin de sshfs pour ouvrir « %1 » par Wi-Fi."
 msgid "Allow KDE Connect on “%1” to reach its files, then open it again."
 msgstr "Autorisez KDE Connect sur « %1 » à accéder à ses fichiers, puis rouvrez-le."
 
+#: src/DriveRules.h:78
+msgid "macOS disk"
+msgstr "Disque macOS"
+
+#: src/OmniResults.h:185
+msgctxt "@info words Search finds Layouts by, comma separated"
+msgid "layout, layouts, desk, save layout"
+msgstr "disposition, dispositions, bureau, enregistrer la disposition"
+
+#: src/OmniResults.h:201
+msgctxt "@info words Search finds Quick actions by, comma separated"
+msgid "quick actions"
+msgstr "actions rapides, action rapide"
+
 #: src/OmniResults.h:537 qml/NotesPane.qml:648
 #, kde-format
 msgid "Empty note"
@@ -545,11 +567,63 @@ msgctxt "@info a line of a note, then where it is"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: src/OmniResults.h:777
+msgctxt "@action:button opens a saved layout"
+msgid "Open"
+msgstr "Ouvrir"
+
+#: src/OmniResults.h:824 src/OmniResults.h:981
+msgctxt "@title the saved layouts"
+msgid "Layouts"
+msgstr "Dispositions"
+
+#: src/OmniResults.h:825
+msgctxt "@info under Layouts"
+msgid "Save what's open, reopen it in one tap"
+msgstr "Enregistrer ce qui est ouvert, le rouvrir d'un toucher"
+
+#: src/OmniResults.h:830 src/OmniResults.h:965
+msgctxt "@title what Search does from typed words"
+msgid "Quick actions"
+msgstr "Actions rapides"
+
+#: src/OmniResults.h:831 src/OmniResults.h:966
+msgctxt "@info under Quick actions"
+msgid "What to type to get things done"
+msgstr "Quoi taper pour agir vite"
+
+#: src/OmniResults.h:838
+msgctxt "@title the settings app"
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/OmniResults.h:839
+msgctxt "@info under Settings"
+msgid "Every setting, in one place"
+msgstr "Tous les réglages au même endroit"
+
 #: src/OmniResults.h:648
 #, kde-format
 msgctxt "@info what Core watches, then how it stands"
 msgid "%1 · %2"
 msgstr "%1 · %2"
+
+#: src/OmniResults.h:982
+msgctxt "@info under Layouts with none saved"
+msgid "Save what's open as a layout"
+msgstr "Enregistrer ce qui est ouvert comme disposition"
+
+#: src/OmniResults.h:983
+msgctxt "@info under Layouts"
+msgid "%1 saved"
+msgid_plural "%1 saved"
+msgstr[0] "%1 enregistrée"
+msgstr[1] "%1 enregistrées"
+
+#: src/OmniResults.h:999
+msgctxt "@action a saved layout's name"
+msgid "Open your %1 layout"
+msgstr "Ouvrir votre disposition « %1 »"
 
 #: src/RelatedInfo.cpp:53 src/RelatedInfo.cpp:161
 #, kde-format
@@ -630,7 +704,7 @@ msgstr "Profil d'énergie du système"
 #: src/RelatedInfo.cpp:206
 #, kde-format
 msgid "Night Light"
-msgstr "Éclairage nocturne"
+msgstr "Lumière nocturne"
 
 #: src/RelatedInfo.cpp:207
 #, kde-format
@@ -681,6 +755,38 @@ msgstr "Monté"
 #, kde-format
 msgid "Not mounted"
 msgstr "Non monté"
+
+#: src/FileChooserPortal.cpp:255
+msgid "Choose where to save"
+msgstr "Choisir où enregistrer"
+
+#: src/FileChooserPortal.cpp:256
+msgid "Save a picture"
+msgstr "Enregistrer une image"
+
+#: src/FileChooserPortal.cpp:256
+msgid "Save a file"
+msgstr "Enregistrer un fichier"
+
+#: src/FileChooserPortal.cpp:257
+msgid "Choose a folder"
+msgstr "Choisir un dossier"
+
+#: src/FileChooserPortal.cpp:258
+msgid "Open pictures"
+msgstr "Ouvrir des images"
+
+#: src/FileChooserPortal.cpp:258
+msgid "Open files"
+msgstr "Ouvrir des fichiers"
+
+#: src/FileChooserPortal.cpp:259
+msgid "Open a picture"
+msgstr "Ouvrir une image"
+
+#: src/FileChooserPortal.cpp:259
+msgid "Open a file"
+msgstr "Ouvrir un fichier"
 
 #: qml/AppsGrid.qml:51
 msgid "%1, folder"
@@ -782,9 +888,53 @@ msgstr "Depuis cet ordinateur · Codex répond dans sa propre fenêtre"
 msgid "On this computer · an answer can take up to a minute"
 msgstr "Sur cet ordinateur · une réponse peut prendre jusqu'à une minute"
 
+#: qml/AskAnswer.qml:214
+msgid "On this computer · Read: %1"
+msgstr "Sur cet ordinateur · Lu : %1"
+
+#: qml/AskAnswer.qml:215
+msgid "Answered on this computer · nothing changes until you tap Do it"
+msgstr "Répondu sur cet ordinateur · rien ne change tant que vous ne touchez pas « Exécuter »"
+
+#: qml/AskAnswer.qml:216
+msgid "Answered on this computer · the note opens in Notes"
+msgstr "Répondu sur cet ordinateur · la note s'ouvre dans Notes"
+
 #: qml/AskAnswer.qml:198
 msgid "Answered on this computer · nothing changes until you open a Helper"
 msgstr "Répondu sur cet ordinateur · rien ne change tant que vous n'ouvrez pas un Assistant"
+
+#: qml/AskAnswer.qml:250
+msgid "“%1”"
+msgstr "« %1 »"
+
+#: qml/AskAnswer.qml:261
+msgid "It didn't work: %1"
+msgstr "Ça n'a pas marché : %1"
+
+#: qml/AskAnswer.qml:262
+msgid "It didn't work. Nothing was changed."
+msgstr "Ça n'a pas marché. Rien n'a été changé."
+
+#: qml/AskAnswer.qml:284
+msgid "Do it: %1"
+msgstr "Exécuter : %1"
+
+#: qml/AskAnswer.qml:294
+msgid "Doing it…"
+msgstr "Exécution…"
+
+#: qml/AskAnswer.qml:294
+msgid "Do it"
+msgstr "Exécuter"
+
+#: qml/AskAnswer.qml:308
+msgid "Didn't work"
+msgstr "Pas marché"
+
+#: qml/AskAnswer.qml:349
+msgid "Open “%1”"
+msgstr "Ouvrir « %1 »"
 
 #: qml/FilesPane.qml:92 qml/FilesPane.qml:1711
 msgid "Searching…"
@@ -877,6 +1027,10 @@ msgstr "Masquer"
 #: qml/FilesPane.qml:375
 msgid "Properties"
 msgstr "Propriétés"
+
+#: qml/FilesPane.qml:538 qml/Launcher.qml:2181
+msgid "Order"
+msgstr "Ordre"
 
 #: qml/FilesPane.qml:385 qml/FilesPane.qml:1241
 msgid "Name A–Z"
@@ -1061,6 +1215,10 @@ msgstr "Replier"
 msgid "Fold the places"
 msgstr "Replier les emplacements"
 
+#: qml/FilesPane.qml:1223
+msgid "Fold the places to a row of icons"
+msgstr "Replier les emplacements en une rangée d'icônes"
+
 #: qml/FilesPane.qml:915
 msgid "Add a place"
 msgstr "Ajouter un emplacement"
@@ -1117,6 +1275,10 @@ msgstr "Coller"
 #: qml/FilesPane.qml:1225 qml/Launcher.qml:1428
 msgid "Sort: %1"
 msgstr "Tri : %1"
+
+#: qml/FilesPane.qml:582 qml/Launcher.qml:2225
+msgid "Show hidden"
+msgstr "Afficher les cachés"
 
 #: qml/FilesPane.qml:1241
 msgid "Newest"
@@ -1189,6 +1351,20 @@ msgid_plural "%1 selected"
 msgstr[0] "1 sélectionné"
 msgstr[1] "%1 sélectionnés"
 
+#: qml/FilesPane.qml:2205
+msgid "All files"
+msgstr "Tous les fichiers"
+
+#: qml/FilesPane.qml:2218
+msgid "1 chosen"
+msgid_plural "%1 chosen"
+msgstr[0] "1 choisi"
+msgstr[1] "%1 choisis"
+
+#: qml/FilesPane.qml:2251
+msgid "Name"
+msgstr "Nom"
+
 #: qml/FilesPane.qml:1741
 msgid "Select a file to open"
 msgstr "Sélectionnez un fichier à ouvrir"
@@ -1215,9 +1391,39 @@ msgid_plural "Copy %1 · choose a folder"
 msgstr[0] "Copier 1 élément · choisir un dossier"
 msgstr[1] "Copier %1 éléments · choisir un dossier"
 
+#: qml/FilesWindow.qml:46
+msgid "%1 · Files"
+msgstr "%1 · Fichiers"
+
+#: qml/FilesWindow.qml:108 qml/Launcher.qml:1953
+msgid "Files actions"
+msgstr "Actions de Fichiers"
+
 #: qml/FilesWindow.qml:85 qml/Launcher.qml:1286
 msgid "Show hidden files"
 msgstr "Afficher les fichiers cachés"
+
+#: qml/FilesPane.qml:677
+msgid "This folder can't be saved in"
+msgstr "Impossible d'enregistrer dans ce dossier"
+
+#: qml/FilesPane.qml:678
+msgid ""
+"You don't have permission to add files here. Choose another folder, or go to "
+"Home."
+msgstr "Vous n'avez pas l'autorisation d'ajouter des fichiers ici. Choisissez un autre dossier, ou allez au dossier personnel."
+
+#: qml/FilesPane.qml:679
+msgid "Go to Home"
+msgstr "Aller au dossier personnel"
+
+#: qml/FilesPane.qml:688
+msgid "Replace “%1”?"
+msgstr "Remplacer « %1 » ?"
+
+#: qml/FilesPane.qml:689
+msgid "A file with this name is already in this folder. Saving replaces it."
+msgstr "Un fichier de ce nom est déjà dans ce dossier. L'enregistrement le remplacera."
 
 #: qml/FilesWindow.qml:182 qml/FilesWindow.qml:187 qml/SearchField.qml:233
 msgid "Find a file"
@@ -1230,6 +1436,16 @@ msgstr "Effacer la recherche"
 #: qml/HelpersRow.qml:52 qml/ModeRow.qml:262
 msgid "Helpers"
 msgstr "Assistants"
+
+#: qml/HelpersRow.qml:244
+msgctxt "@action:button shows fewer Helpers"
+msgid "Less"
+msgstr "Moins"
+
+#: qml/HelpersRow.qml:245
+msgctxt "@action:button shows the other Helpers"
+msgid "More"
+msgstr "Plus"
 
 #: qml/Launcher.qml:165
 msgid "just now"
@@ -1256,9 +1472,39 @@ msgctxt "a recent file's folder and when it was used"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: qml/Launcher.qml:348
+msgctxt "a time the next day"
+msgid "tomorrow %1"
+msgstr "demain %1"
+
+#: qml/Launcher.qml:349 qml/Launcher.qml:355
+msgctxt "a date, then a time"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: qml/Launcher.qml:352
+msgid "Today %1"
+msgstr "Aujourd'hui %1"
+
+#: qml/Launcher.qml:353
+msgid "This evening %1"
+msgstr "Ce soir %1"
+
+#: qml/Launcher.qml:354
+msgid "Tomorrow %1"
+msgstr "Demain %1"
+
 #: qml/Launcher.qml:843
 msgid "Web search"
 msgstr "Recherche sur le Web"
+
+#: qml/Launcher.qml:1954
+msgid "Apps actions"
+msgstr "Actions d'Applis"
+
+#: qml/Launcher.qml:1985
+msgid "Actions"
+msgstr "Actions"
 
 #: qml/Launcher.qml:1287
 msgid "Show hidden applications"
@@ -1326,6 +1572,11 @@ msgstr "Aucune application trouvée"
 msgid "Opening"
 msgstr "Ouverture"
 
+#: qml/ModeRow.qml:275
+msgctxt "the application a file is chosen for"
+msgid "for %1"
+msgstr "pour %1"
+
 #: qml/ModeRow.qml:158
 msgid "Search"
 msgstr "Rechercher"
@@ -1342,6 +1593,10 @@ msgstr "Notes"
 msgid "Ask"
 msgstr "Demander"
 
+#: src/LauncherController.cpp:1318 qml/ModeRow.qml:383 qml/PeoplePane.qml:190
+msgid "People"
+msgstr "Personnes"
+
 #: qml/ModeRow.qml:284
 msgid "Open in Notes"
 msgstr "Ouvrir dans Notes"
@@ -1349,6 +1604,18 @@ msgstr "Ouvrir dans Notes"
 #: qml/ModeRow.qml:284
 msgid "Open Files in its own window"
 msgstr "Ouvrir Fichiers dans sa propre fenêtre"
+
+#: qml/ModeRow.qml:410
+msgid "Open Ask in its own window"
+msgstr "Ouvrir Demander dans sa propre fenêtre"
+
+#: qml/ModeRow.qml:411
+msgid "Open People in its own window"
+msgstr "Ouvrir Personnes dans sa propre fenêtre"
+
+#: qml/ModeRow.qml:412
+msgid "Open Apps in its own window"
+msgstr "Ouvrir Applis dans sa propre fenêtre"
 
 #: qml/NotesPane.qml:322 qml/NotesPane.qml:387 qml/NotesPane.qml:558 qml/NotesPane.qml:1303
 msgid "Today"
@@ -1500,6 +1767,250 @@ msgstr "Ranger"
 msgid "Remove"
 msgstr "Supprimer"
 
+#: qml/PeoplePane.qml:77
+msgid "No one here yet"
+msgstr "Personne ici pour l'instant"
+
+#: qml/PeoplePane.qml:78
+msgid "No one by that name"
+msgstr "Personne de ce nom"
+
+#: qml/PeoplePane.qml:79
+msgid "%1 person"
+msgid_plural "%1 people"
+msgstr[0] "%1 personne"
+msgstr[1] "%1 personnes"
+
+#: qml/PeoplePane.qml:92
+msgid ""
+"People come from your phone's contacts. Pair the phone in KDE Connect and "
+"turn on Contacts there."
+msgstr "Les personnes viennent des contacts de votre téléphone. Associez le téléphone dans KDE Connect et activez-y les Contacts."
+
+#: qml/PeoplePane.qml:217
+msgid "%1 card, joined by you"
+msgid_plural "%1 cards, joined by you"
+msgstr[0] "%1 fiche, réunie par vous"
+msgstr[1] "%1 fiches, réunies par vous"
+
+#: qml/PeoplePane.qml:218
+msgid "%1 card with the same number or address"
+msgid_plural "%1 cards with the same number or address"
+msgstr[0] "%1 fiche avec le même numéro ou la même adresse"
+msgstr[1] "%1 fiches avec le même numéro ou la même adresse"
+
+#: qml/PeoplePane.qml:263
+msgid "Mobile"
+msgstr "Mobile"
+
+#: qml/PeoplePane.qml:264 qml/PeoplePane.qml:294
+msgid "Email"
+msgstr "E-mail"
+
+#: qml/PeoplePane.qml:265
+msgid "Phone"
+msgstr "Téléphone"
+
+#: qml/PeoplePane.qml:266
+msgid "Home or work"
+msgstr "Domicile ou travail"
+
+#: qml/PeoplePane.qml:281
+msgid "Text"
+msgstr "Message"
+
+#: qml/PeoplePane.qml:287
+msgid "Call"
+msgstr "Appeler"
+
+#: qml/PeoplePane.qml:301
+msgid "Copied"
+msgstr "Copié"
+
+#: qml/PeoplePane.qml:339
+msgid "Is “%1” the same person?"
+msgstr "« %1 » est-il la même personne ?"
+
+#: qml/PeoplePane.qml:347
+msgid "The same name, with %1"
+msgstr "Le même nom, avec %1"
+
+#: qml/PeoplePane.qml:361
+msgid "Not the same"
+msgstr "Pas la même"
+
+#: qml/PeoplePane.qml:367
+msgid "Join"
+msgstr "Réunir"
+
+#: qml/PeoplePane.qml:382
+msgid "Separate these cards"
+msgstr "Séparer ces fiches"
+
+#: qml/PeopleWindow.qml:85 qml/SearchField.qml:256
+msgid "Find a person"
+msgstr "Chercher une personne"
+
+#: qml/QuickActionRow.qml:36
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: qml/QuickActionRow.qml:37
+msgid "Keep awake"
+msgstr "Rester éveillé"
+
+#: qml/QuickActionRow.qml:37
+msgid "Do not disturb"
+msgstr "Ne pas déranger"
+
+#: qml/QuickActionRow.qml:41
+msgid "Remind me: %1"
+msgstr "Me rappeler : %1"
+
+#: qml/QuickActionRow.qml:42
+msgid "New note: %1"
+msgstr "Nouvelle note : %1"
+
+#: qml/QuickActionRow.qml:44
+msgctxt "%1 is a switch's name"
+msgid "%1 is already on"
+msgstr "%1 : déjà activé"
+
+#: qml/QuickActionRow.qml:45
+msgctxt "%1 is a switch's name"
+msgid "%1 is already off"
+msgstr "%1 : déjà désactivé"
+
+#: qml/QuickActionRow.qml:46
+msgctxt "%1 is a switch's name"
+msgid "%1 is on"
+msgstr "%1 : activé"
+
+#: qml/QuickActionRow.qml:47
+msgctxt "%1 is a switch's name"
+msgid "%1 is off"
+msgstr "%1 : désactivé"
+
+#: qml/QuickActionRow.qml:48
+msgctxt "%1 is a switch's name"
+msgid "Turn off %1"
+msgstr "Désactiver %1"
+
+#: qml/QuickActionRow.qml:50
+msgctxt "%1 is a switch's name, %2 a time"
+msgid "Turn on %1 until %2"
+msgstr "Activer %1 jusqu'à %2"
+
+#: qml/QuickActionRow.qml:52
+msgctxt "%1 is a switch's name"
+msgid "Turn on %1"
+msgstr "Activer %1"
+
+#: qml/QuickActionRow.qml:56
+msgid "Its settings page could not be opened this time"
+msgstr "Sa page de réglages n'a pas pu s'ouvrir cette fois"
+
+#: qml/QuickActionRow.qml:57
+msgid "That could not be changed this time"
+msgstr "Impossible de changer cela cette fois"
+
+#: qml/QuickActionRow.qml:58
+msgid "Notes could not take it this time"
+msgstr "Notes n'a pas pu l'enregistrer cette fois"
+
+#: qml/QuickActionRow.qml:60
+msgid "Opens its settings page"
+msgstr "Ouvre sa page de réglages"
+
+#: qml/QuickActionRow.qml:61
+msgid "Nothing to change"
+msgstr "Rien à changer"
+
+#: qml/QuickActionRow.qml:62
+msgid "Happens right here, nothing opens"
+msgstr "Se fait ici même, rien ne s'ouvre"
+
+#: qml/QuickActionRow.qml:63
+msgid "Changed right here"
+msgstr "Changé ici même"
+
+#: qml/QuickActionRow.qml:64
+msgctxt "%1 is a time"
+msgid "Until %1"
+msgstr "Jusqu'à %1"
+
+#: qml/QuickActionRow.qml:65
+msgid "Until you sign out"
+msgstr "Jusqu'à la déconnexion"
+
+#: qml/QuickActionRow.qml:66
+msgid "Until you turn it off"
+msgstr "Jusqu'à ce que vous le désactiviez"
+
+#: qml/QuickActionRow.qml:68
+msgid "Notes · %1 · opens the note for you to look over"
+msgstr "Notes · %1 · ouvre la note pour que vous la relisiez"
+
+#: qml/QuickActionRow.qml:69
+msgid "Notes · opens the note for you to look over"
+msgstr "Notes · ouvre la note pour que vous la relisiez"
+
+#: qml/QuickActionRow.qml:88
+msgid "Quick action"
+msgstr "Action rapide"
+
+#: qml/QuickActionRow.qml:180
+msgid "Change the time"
+msgstr "Changer l'heure"
+
+#: qml/QuickActionRow.qml:197
+msgctxt "the Tab key"
+msgid "Tab"
+msgstr "Tab"
+
+#: qml/QuickActionRow.qml:205
+msgctxt "after the Tab key: what it does"
+msgid "change"
+msgstr "changer"
+
+#: qml/QuickActionRow.qml:232
+msgctxt "the keys Ctrl and Z"
+msgid "Ctrl+Z"
+msgstr "Ctrl+Z"
+
+#: qml/QuickActionRow.qml:276
+msgctxt "a pill: take back what was just changed"
+msgid "Undo"
+msgstr "Annuler"
+
+#: qml/QuickActionRow.qml:277
+msgctxt "a pill: open the note"
+msgid "Open"
+msgstr "Ouvrir"
+
+#: qml/QuickActionRow.qml:278
+msgctxt "a pill: open a switch's page"
+msgid "Open"
+msgstr "Ouvrir"
+
+#: qml/QuickActionRow.qml:279
+msgctxt "a pill: turn a switch on"
+msgid "Turn on"
+msgstr "Activer"
+
+#: qml/QuickActionRow.qml:280
+msgctxt "a pill: turn a switch off"
+msgid "Turn off"
+msgstr "Désactiver"
+
+#: qml/QuickActionRow.qml:343
+msgid "Left and Right choose · Enter opens the note · Esc goes back"
+msgstr "Gauche et Droite pour choisir · Entrée ouvre la note · Échap pour revenir"
+
+#: qml/QuickActionRow.qml:358
+msgid "Results"
+msgstr "Résultats"
+
 #: qml/RecentRow.qml:239
 msgctxt "opens everything of a recent section's kind"
 msgid "See all %1"
@@ -1513,6 +2024,10 @@ msgstr "Tout voir"
 msgid "Recent apps"
 msgstr "Applis récentes"
 
+#: qml/RecentRow.qml:555
+msgid "Apps you used lately show up here when they aren't open or in the dock."
+msgstr "Les applis utilisées récemment apparaissent ici si elles ne sont ni ouvertes ni dans le dock."
+
 #: qml/RecentRow.qml:418
 msgid "The apps you open show up here."
 msgstr "Les applis que vous ouvrez apparaissent ici."
@@ -1524,6 +2039,30 @@ msgstr "Fichiers récents"
 #: qml/RecentRow.qml:453
 msgid "The files you open show up here."
 msgstr "Les fichiers que vous ouvrez apparaissent ici."
+
+#: qml/RecentRow.qml:617
+msgctxt "the web browser's favorite sites"
+msgid "Favorites"
+msgstr "Favoris"
+
+#: qml/RecentRow.qml:620
+msgctxt "opens the web browser's page of every saved site"
+msgid "All saved sites"
+msgstr "Tous les sites enregistrés"
+
+#: qml/SavedShelves.qml:199
+msgid "Shelves"
+msgstr "Étagères"
+
+#: qml/SavedShelves.qml:213
+msgctxt "leaves an opened shelf of saved sites"
+msgid "Back"
+msgstr "Retour"
+
+#: qml/SavedShelves.qml:240
+msgctxt "opens every site of a shelf together in the browser"
+msgid "Open all as a group"
+msgstr "Tout ouvrir en groupe"
 
 #: qml/SearchField.qml:233
 msgid "Find an app"
@@ -1538,9 +2077,29 @@ msgstr "Poser une question, ou trouver un Assistant"
 msgid "Look over the computer, free up space…"
 msgstr "Examiner l'ordinateur, libérer de l'espace…"
 
+#: qml/AskWindow.qml:171
+msgid "No Helper by that name"
+msgstr "Aucun Assistant de ce nom"
+
 #: qml/SearchField.qml:236
 msgid "Just type"
 msgstr "Tapez, simplement"
+
+#: qml/SearchResults.qml:101
+msgid "Search everyday files only"
+msgstr "Chercher seulement les fichiers courants"
+
+#: qml/SearchResults.qml:101
+msgid "Search all files"
+msgstr "Chercher dans tous les fichiers"
+
+#: qml/SearchResults.qml:122
+msgid "Folders to skip…"
+msgstr "Dossiers à ignorer…"
+
+#: qml/SearchResults.qml:143
+msgid "Folders to skip"
+msgstr "Dossiers à ignorer"
 
 #: qml/SearchResults.qml:44
 msgid "All files ⇄"
@@ -1566,6 +2125,10 @@ msgstr "Un chemin de dossier complet par ligne. Tous les fichiers les inclut à 
 msgid "Save"
 msgstr "Enregistrer"
 
+#: qml/FilesPane.qml:2268
+msgid "Choose"
+msgstr "Choisir"
+
 #: qml/SearchResults.qml:216
 msgid "For a bigger fix, with your ChatGPT plan"
 msgstr "Pour une correction plus importante, avec votre forfait ChatGPT"
@@ -1581,6 +2144,11 @@ msgstr "OUVRIR"
 #: qml/SearchResults.qml:338
 msgid "Result"
 msgstr "Résultat"
+
+#: qml/SearchResults.qml:513
+msgctxt "a pill, then the result it acts on"
+msgid "%1: %2"
+msgstr "%1 : %2"
 
 #: qml/SearchResults.qml:361 qml/SearchResults.qml:373
 msgctxt "a setting, then its state"
