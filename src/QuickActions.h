@@ -1,5 +1,6 @@
 #pragma once
 
+#include <KLocalizedString>
 #include <QDateTime>
 #include <QLocale>
 #include <QRegularExpression>
@@ -348,7 +349,7 @@ inline QVariantMap describeWhen(const QDateTime &when, const QDateTime &now, con
         {QStringLiteral("day"), days == 0 ? (when.time().hour() >= 18 ? QStringLiteral("evening") : QStringLiteral("today"))
                                   : days == 1 ? QStringLiteral("tomorrow") : QString()},
         {QStringLiteral("time"), locale.toString(when.time(), QLocale::ShortFormat)},
-        {QStringLiteral("date"), locale.toString(when.date(), QStringLiteral("ddd d MMM"))},
+        {QStringLiteral("date"), locale.toString(when.date(), i18nc("@label the format of a day, as Qt spells it", "ddd d MMM"))},
     };
 }
 
