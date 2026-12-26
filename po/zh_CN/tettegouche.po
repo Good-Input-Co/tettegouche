@@ -873,6 +873,12 @@ msgctxt "an app's description · where it was installed from"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
+#: src/QuickActions.h:352
+#, kde-format
+msgctxt "@label the format of a day, as Qt spells it"
+msgid "ddd d MMM"
+msgstr "M月d日 ddd"
+
 #: src/AppSource.h:22
 #, kde-format
 msgctxt "where an app was installed from"
