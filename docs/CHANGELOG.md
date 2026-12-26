@@ -21,6 +21,8 @@ history carries the implementation detail.
   read clearly on every colour scheme.
 - Saving a file, an ending typed along with the name counts once: "note.txt"
   is no longer saved as "note.txt.txt".
+- Split Rock's Helpers have an entry of their own in the desktop's launcher.
+  Apps doesn't list it beside the Helpers pill, which opens the same.
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
 - Choosing a file with two displays opens over the application that asked, not

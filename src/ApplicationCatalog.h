@@ -217,6 +217,9 @@ public:
     Q_INVOKABLE void refreshUse();
     [[nodiscard]] bool showHidden() const;
     void setShowHidden(bool showHidden);
+    // An application Search has a door of its own to, as the Helpers' pill: it
+    // isn't listed among the others, but is still found by its name.
+    void setElsewhere(const QString &applicationId);
     [[nodiscard]] int hiddenCount() const;
     [[nodiscard]] bool softwareReady() const;
     [[nodiscard]] int folderCount() const;
@@ -323,6 +326,7 @@ private:
     QHash<QString, ApplicationUse> m_use;
     QSet<QString> m_hidden;
     bool m_showHidden = false;
+    QString m_elsewhere;
     std::unique_ptr<AppStream::Pool> m_software;
     bool m_softwareReady = false;
     std::function<bool()> m_canRemove;
