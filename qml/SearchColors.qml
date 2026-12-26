@@ -40,9 +40,6 @@ QtObject {
     // Words on a pill filled with the text colour.
     readonly property color textOnInk: dark ? suite("#141414") : ground
 
-    // Small capitals and hints over the note's own controls.
-    readonly property color hintText: dark ? suite("#8A8A90") : wash(0.62)
-
     // Report colours: something went wrong, went well, or waits.
     readonly property color errorText: dark ? "#FF6B6B" : "#C21F1F"
     readonly property color troubleText: dark ? "#FF6B6B" : "#C21F1F"

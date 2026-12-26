@@ -5,11 +5,29 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Choosing another icon theme changes the icons in Search, Apps and Files at
+  once. They kept the old theme's until Search next started.
+- Choosing a file for an application, Delete no longer offers to move it to the
+  Trash and F2 no longer renames it. Choosing a folder where there are only
+  files says "No folders here", not that there are no files, and "All files"
+  as some applications write it takes in names with no dot, such as "Makefile".
+- A question about a name already taken, asked while Files was still opening,
+  is shown once it has; before, the copy waited on it unseen.
+- The faint words in an empty field, such as "Write it down…" on a new note,
+  read clearly on every colour scheme.
+- Saving a file, an ending typed along with the name counts once: "note.txt"
+  is no longer saved as "note.txt.txt".
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
+- Choosing a file with two displays opens over the application that asked, not
+  on the display the pointer happens to be on, and no longer off to one side.
+- Choosing a terminal, a browser or another application that can open more
+  windows, open only on another workspace, opens a new window here. Before,
+  nothing came, and what was typed next went to the window out of sight.
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
-  than growing into it. An application's long name or file type no longer
+  than growing into it. Over a window it would nearly cover, it stands in the
+  middle of the screen instead. An application's long name or file type no longer
   pushes Cancel and Open out of view.
 - Choosing a file, names that begin alike can be told apart: a long one goes on
   over a second line and keeps its ending. Saving says when a folder can't be
@@ -19,7 +37,26 @@ history carries the implementation detail.
   next, where folders took a tick instead of opening. Opening a folder on a
   drive that has stopped answering, there or because an application asks for it,
   no longer holds Search still.
+- Saving a file for an application, its formats can be chosen beside Cancel and
+  Save, where they were left out and the first was always used. The name takes
+  the format's ending, unless you type one of your own.
+- Choosing thousands of files at once no longer holds Search still.
+- A drive pulled out while you save to it is said before anything else can be
+  saved, where Save could write to Home unnoticed. The name you typed stays.
+- A click beside the window for choosing a file no longer cancels it while
+  saving or with several files chosen.
+- The arrow keys and Enter choose from the menus in Search, starting from the
+  choice that is on.
 - The places in Files fade at the foot of their list while more lie below.
+- Files opens with its side bar folded out, names showing, at every size. Fold
+  it and it stays folded the next time. Its Fold button is plain until the
+  pointer is on it.
+- Everything in Files' side bar can be put in any order: drag Recent, a folder,
+  Trash, a drive or a phone, or touch and hold it first. A drive keeps its spot
+  while it is unplugged.
+- Files' scroll handle stands in the margin at the window's edge, no longer over
+  the files, and the folder's name beside the arrows is no longer cut when a
+  file is chosen.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.
 - Meta+N starts a quick note from anywhere, as the + on the panel does, and
@@ -41,6 +78,9 @@ history carries the implementation detail.
   window of its own instead of a full-screen Search, and brings its window
   forward where it is open already. With cards, a new one stands beside the card
   in front if both fit. A tap on the dot still opens Search.
+- Search opens at once when a recent file is on a network drive that has
+  stopped answering. Such a file joins Recent files once its drive answers.
+  Typing doesn't wait for one either, nor does the menu of a file found there.
 - Show desktop, Layouts and the quick note can stand in the screen's corner,
   behind a small chevron, where the desktop is laid out for it: push the
   pointer into the corner, tap the chevron, or press it, slide and let go on

@@ -12,6 +12,7 @@
 #include <QDBusMetaType>
 #include <QDir>
 #include <QFileInfo>
+#include <QMimeDatabase>
 #include <QUrl>
 
 #include <utility>
@@ -152,12 +153,61 @@ bool picturesOnly(const PickFilter &filter)
     return true;
 }
 
+// A name pattern's plain ending: "png" for "*.png", and for "*.[pP][nN][gG]",
+// as browsers write one that takes either case. Empty for any other pattern.
+QString endingOf(const QString &pattern)
+{
+    if (!pattern.startsWith(QLatin1String("*."))) return {};
+    QString ending;
+    for (qsizetype i = 2; i < pattern.size(); ++i) {
+        QChar letter = pattern.at(i);
+        if (letter == QLatin1Char('[')) {
+            if (i + 3 >= pattern.size() || pattern.at(i + 3) != QLatin1Char(']')
+                || pattern.at(i + 1).toLower() != pattern.at(i + 2).toLower()) return {};
+            letter = pattern.at(i + 1);
+            i += 3;
+        }
+        if (!letter.isLetterOrNumber() && !QStringLiteral(".-_+").contains(letter)) return {};
+        ending.append(letter.toLower());
+    }
+    return ending;
+}
+
+// The endings a file type's names have, and the one a new name is given:
+// the usual one of the kind of file it is, and none where the type holds
+// several kinds, as "All pictures" does.
+std::pair<QStringList, QString> endingsOf(const PickFilter &filter)
+{
+    const QMimeDatabase types;
+    QStringList endings;
+    for (const PickRule &rule : filter.rules) {
+        const QString ending = rule.kind == 1 ? types.mimeTypeForName(rule.pattern).preferredSuffix() : endingOf(rule.pattern);
+        // A rule with no ending of its own takes names of any kind.
+        if (ending.isEmpty()) return {};
+        if (!endings.contains(ending)) endings.append(ending);
+    }
+    QString kind, usual;
+    for (const QString &ending : std::as_const(endings)) {
+        const QMimeType type = types.mimeTypeForFile(QStringLiteral("a.") + ending, QMimeDatabase::MatchExtension);
+        const QString name = type.isDefault() ? ending : type.name();
+        if (kind.isEmpty()) {
+            kind = name;
+            usual = endings.contains(type.preferredSuffix()) ? type.preferredSuffix() : ending;
+        } else if (kind != name) {
+            return {endings, {}};
+        }
+    }
+    return {endings, usual};
+}
+
 QVariantMap filterMap(const PickFilter &filter)
 {
     QStringList patterns, mimeTypes;
     for (const PickRule &rule : filter.rules) (rule.kind == 1 ? mimeTypes : patterns).append(rule.pattern);
+    const auto [endings, ending] = endingsOf(filter);
     return {{QStringLiteral("name"), filter.name}, {QStringLiteral("patterns"), patterns},
-            {QStringLiteral("mimeTypes"), mimeTypes}};
+            {QStringLiteral("mimeTypes"), mimeTypes}, {QStringLiteral("endings"), endings},
+            {QStringLiteral("ending"), ending}};
 }
 
 void registerTypes()

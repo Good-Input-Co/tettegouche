@@ -235,8 +235,10 @@ Rectangle {
         id: pane
         objectName: "files-window-pane"
         browser: window.fileBrowser
-        // A narrow window folds the places as a card does.
+        // A smaller window has the tiles of a card, and a narrow one starts
+        // with the places folded.
         card: window.width < 900
+        narrow: window.width < 560
         // Fold is its glyph, named under a resting pointer.
         foldWorded: false
         carryArea: window

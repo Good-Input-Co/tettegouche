@@ -53,7 +53,15 @@ Item {
     signal pickFilterChosen(int filter)
     function entryFor(path) { return pane.browser ? pane.browser.entries.find(e => e.path === path) : undefined }
     // The files chosen, never a folder, or the folder to choose.
-    readonly property var pickedFiles: (pane.selectedPaths || []).filter(p => { const e = pane.entryFor(p); return !!e && !e.directory })
+    // The folder is read through once, not once for each file chosen: with
+    // thousands chosen that held Search still.
+    readonly property var pickedFiles: {
+        const chosen = pane.picking && !pane.choosingFolder && pane.selectedPaths ? pane.selectedPaths : []
+        if (!chosen.length || !pane.browser) return []
+        const files = new Set()
+        for (const e of pane.browser.entries) if (!e.directory) files.add(e.path)
+        return chosen.filter(p => files.has(p))
+    }
     readonly property string pickedFolder: {
         if (!pane.choosingFolder || !pane.browser) return ""
         const e = pane.entryFor(pane.selectedPath)
@@ -63,15 +71,52 @@ Item {
         : pane.saving ? saveName.text.trim().length > 0 && !!pane.browser && pane.browser.inFolder && !pane.browser.busy
         : pane.choosingFolder ? pane.pickedFolder.length > 0
         : pane.pickedFiles.length > 0 && (!pane.oneFile || pane.pickedFiles.length === 1)
+    // Saving, the format chosen: its endings and the one a new name is given.
+    readonly property var pickFilters: picking && pick.filters ? pick.filters : []
+    readonly property var pickFormat: picking && pick.filter >= 0 && pick.filter < pickFilters.length ? pickFilters[pick.filter] : null
+    // The longest of a format's endings a name has, or nothing.
+    function endingIn(name, format) {
+        const lower = name.toLowerCase()
+        let found = ""
+        for (const e of format && format.endings ? format.endings : [])
+            if (e.length > found.length && lower.length > e.length + 1 && lower.endsWith("." + e)) found = e
+        return found
+    }
+    // A name without an ending takes its format's. One the person gave an
+    // ending keeps it, and so does a hidden file's name.
+    function withEnding(name, format) {
+        if (!format || !format.ending || !name.length || name.startsWith(".") || pane.endingIn(name, format).length
+            || /\.(?=[0-9]*[A-Za-z])[A-Za-z0-9]{1,5}$/.test(name)) return name
+        return name.replace(/\.+$/, "") + "." + format.ending
+    }
+    // Another format changes the ending the last one gave.
+    function choosePickType(index) {
+        const last = pane.pickFormat, next = pane.pickFilters[index]
+        pane.pickFilterChosen(index)
+        if (!pane.saving || !next || !next.ending) return
+        const old = pane.endingIn(saveName.text, last)
+        const name = old.length && !pane.endingIn(saveName.text, next).length
+            ? saveName.text.slice(0, -old.length) + next.ending : pane.withEnding(saveName.text, next)
+        if (name !== saveName.text) pane.startName(name)
+    }
+    // An ending typed that is another format's chooses that format.
+    function followTypedEnding() {
+        if (!pane.pickFormat || !(pane.pickFormat.endings || []).length || pane.endingIn(saveName.text, pane.pickFormat).length) return
+        const typed = pane.pickFilters.findIndex(f => pane.endingIn(saveName.text, f).length > 0)
+        if (typed >= 0) pane.pickFilterChosen(typed)
+    }
     function acceptPick() {
         if (!pane.canAcceptPick) return
         const filter = pane.pick.filter === undefined ? -1 : pane.pick.filter
         if (pane.saving) {
-            const name = saveName.text.trim()
-            if (name.indexOf("/") >= 0) return
-            const path = pane.browser.folder.replace(/\/$/, "") + "/" + name
+            const typed = saveName.text.trim()
+            if (typed.indexOf("/") >= 0) return
+            const folder = pane.browser.folder.replace(/\/$/, "") + "/"
             // A folder's name opens it, and the file keeps its own.
-            if (pane.browser.folderHere(path)) { pane.browser.navigate(path); pane.startName(pane.pick.name); return }
+            if (pane.browser.folderHere(folder + typed)) { pane.browser.navigate(folder + typed); pane.startName(pane.withEnding(pane.pick.name || "", pane.pickFormat)); return }
+            const name = pane.withEnding(typed, pane.pickFormat)
+            if (name !== typed) saveName.text = name
+            const path = folder + name
             // Said here, where another folder can still be chosen.
             if (!pane.browser.canWrite) { readOnlyNotice.open(); return }
             // A name already there is replaced only once the person says so.
@@ -94,7 +139,17 @@ Item {
     function startName(name) {
         saveName.text = name || ""
         const dot = saveName.text.lastIndexOf(".")
+        pane.keptEnding = dot > 0 ? saveName.text.slice(dot) : ""
         saveName.select(0, dot > 0 ? dot : saveName.text.length)
+    }
+    // Typed in front of the ending that was kept, the same ending counts once.
+    property string keptEnding: ""
+    function oneEnding() {
+        const ending = pane.keptEnding, at = saveName.text.length - ending.length
+        if (ending === "" || saveName.cursorPosition !== at || saveName.text.slice(at) !== ending
+            || saveName.text.slice(at - ending.length, at).toLowerCase() !== ending.toLowerCase()) return
+        saveName.remove(at, saveName.text.length)
+        pane.keptEnding = ""
     }
     onPickChanged: {
         const p = pane.pick
@@ -102,7 +157,7 @@ Item {
         if (!p || !p.handle) { startedFor = ""; return }
         if (p.kind !== "save" || p.handle === startedFor) return
         startedFor = p.handle
-        startName(p.name)
+        startName(withEnding(p.name || "", p.filters && p.filter >= 0 ? p.filters[p.filter] : null))
     }
     // Saving, what is typed goes into the name; losing the keys lets go of
     // what was chosen in it, so it is chosen again.
@@ -128,18 +183,32 @@ Item {
     // the room above them: the actions join the path's row, and the tabs and
     // the Open row step aside.
     property bool compact: false
-    // At a card's size, as in Spread, the places fold to a rail of their
-    // icons and the tiles come one size smaller, so the folder has the room.
+    // At a card's size, as in Spread, the tiles come one size smaller, so the
+    // folder has the room.
     property bool card: false
-    // The places' own button folds them to the rail or opens them as wide as
-    // their longest name, up to 240, so no name is cut short. A card starts
-    // folded and a full size open; once opened they stay open until their
-    // button or their edge folds them.
-    // Choosing a file for an application, the places open with their names,
-    // whatever the size.
-    property bool placesOpen: !card || picking
-    onCardChanged: placesOpen = !card || picking
-    onPickingChanged: if (picking) placesOpen = true
+    // Too narrow for the places' names beside the files.
+    property bool narrow: false
+    // The places are open with their names, as wide as the longest one, up to
+    // 240. Their button or their edge folds them to a rail of icons, and they
+    // stay as the person left them, the next time too. Too narrow a pane
+    // starts folded, and choosing a file for an application starts open;
+    // neither changes what is remembered.
+    property bool placesOpen: picking || !(narrow || (!!browser && browser.placesFolded === true))
+    readonly property bool placesFoldedByPerson: !!browser && browser.placesFolded === true
+    function settlePlaces() { placesOpen = picking || !(narrow || placesFoldedByPerson) }
+    onNarrowChanged: settlePlaces()
+    onPickingChanged: {
+        settlePlaces()
+        if (!picking) return
+        // A name half typed or a question left open in Files stays with Files.
+        creatingFolder = false; renamePath = ""; renamePlaceId = ""
+        for (const asked of [emptyTrashConfirm, trashConfirm, deleteConfirm, runConfirm]) asked.close()
+    }
+    onPlacesFoldedByPersonChanged: settlePlaces()
+    function foldPlaces(fold) {
+        placesOpen = !fold
+        if (browser && !picking && !narrow) browser.placesFolded = fold
+    }
     readonly property bool placesFolded: !placesOpen
     // The places show their icons alone while folded, or while their edge is
     // held narrower than they open.
@@ -285,7 +354,18 @@ Item {
         return null;
     }
     onBrowserChanged: syncOperations()
-    Component.onCompleted: syncOperations()
+    // A question asked while Files was still loading is asked once it is here.
+    Component.onCompleted: { syncOperations(); askQuestion() }
+    function askQuestion() {
+        if (pane.browser && pane.browser.question && pane.browser.question.name) {
+            nameTakenSheet.answered = false
+            sameForRest.checked = false
+            if (!nameTakenSheet.opened) nameTakenSheet.open()
+        } else if (nameTakenSheet.opened) {
+            nameTakenSheet.answered = true
+            nameTakenSheet.close()
+        }
+    }
     // A tap that lands just after a file or folder opened belongs to the tap
     // that opened it: a double tap opens a file once, and after a folder it
     // leaves whatever now sits under the finger alone.
@@ -341,33 +421,89 @@ Item {
         const index=placesList.indexAt(local.x+placesList.contentX,local.y+placesList.contentY)
         return {index: index, place: index>=0 ? placesList.model[index] : null}
     }
-    // A place the person keeps moves by its row: the rows KDE keeps are the
-    // ones with an id, and a carried one goes before the row it is over.
+    // The rows beside Files, held still while one is carried, so a drive that
+    // comes or goes never takes the row out of the hand. A new list keeps the
+    // place the old one was scrolled to.
+    readonly property var livePlaces: browser ? browser.places : []
+    property var shownPlaces: []
+    function showPlaces() {
+        if (placeMoving >= 0) return
+        const at = placesList.contentY
+        shownPlaces = livePlaces
+        placesList.forceLayout()
+        placesList.contentY = Math.max(placesList.originY, Math.min(at, placesList.originY + placesList.contentHeight - placesList.height))
+    }
+    onLivePlacesChanged: showPlaces()
+    onPlaceMovingChanged: showPlaces()
+    // The drives stand under a rule while they are together at the end; put
+    // among the places, they are rows like any other.
+    readonly property int placeRule: {
+        const drive = place => place.section === "drives"
+        const first = shownPlaces.findIndex(drive)
+        return first > 0 && shownPlaces.slice(first).every(drive) ? first : -1
+    }
+    // Any row moves by carrying it: with a mouse at once, by finger after a
+    // hold. The others make way, and it goes before the row at placeTarget.
+    readonly property int placeRowHeight: 54
     property int placeMoving: -1
     property int placeTarget: -1
-    function keptRows() {
-        const places = placesList.model, rows = []
-        for (let i = 0; i < places.length; ++i) if (places[i].id) rows.push(i)
-        return rows
+    property bool placeHeld: false
+    property real placeGrab: 0
+    property real placeCarriedTop: 0
+    property point placePointer
+    function placeTop(index) { return index * placeRowHeight + (placeRule >= 0 && index >= placeRule ? 13 : 0) }
+    function startPlaceMove(index, position) {
+        placeGrab = placesList.contentItem.mapFromItem(pane, position.x, position.y).y - placeTop(index)
+        placeCarriedTop = placeTop(index)
+        placeTarget = index
+        placeMoving = index
+        aimPlaceMove(position)
     }
     function aimPlaceMove(position) {
-        const rows = keptRows()
-        if (!rows.length) return
-        const local = placesList.contentItem.mapFromItem(pane, position.x, position.y)
-        const index = placesList.indexAt(local.x, local.y)
-        let target = rows[rows.length - 1] + 1
-        if (index >= 0) {
-            const item = placesList.itemAtIndex(index)
-            target = item && local.y > item.y + item.height / 2 ? index + 1 : index
-        } else if (local.y < 0) target = rows[0]
-        placeTarget = Math.max(rows[0], Math.min(rows[rows.length - 1] + 1, target))
+        if (placeMoving < 0) return
+        placePointer = position
+        const count = shownPlaces.length, from = placeMoving, middle = placeRowHeight / 2
+        const top = Math.max(0, Math.min(placeTop(count - 1), placesList.contentItem.mapFromItem(pane, position.x, position.y).y - placeGrab))
+        placeCarriedTop = top
+        let target = from
+        for (let i = from + 1; i < count && top + placeRowHeight > placeTop(i) + middle; ++i) target = i + 1
+        for (let i = from - 1; i >= 0 && top < placeTop(i) + middle; --i) target = i
+        placeTarget = target
+    }
+    // How far a row stands from its own spot while one is carried.
+    function placeShift(index) {
+        if (placeMoving < 0) return 0
+        if (index === placeMoving) return placeCarriedTop - placeTop(index)
+        if (index > placeMoving && index < placeTarget) return -placeRowHeight
+        if (index < placeMoving && index >= placeTarget) return placeRowHeight
+        return 0
     }
     function finishPlaceMove() {
-        const from = placeMoving, to = placeTarget, rows = keptRows()
-        placeMoving = -1; placeTarget = -1
-        if (from < 0 || to < 0 || to === from || to === from + 1 || !rows.length) return
-        const places = placesList.model
-        pane.browser.movePlace(places[from].id, to <= rows[rows.length - 1] ? places[to].id : "")
+        const from = placeMoving, to = placeTarget
+        if (from < 0) return
+        if (to >= 0 && to !== from && to !== from + 1) {
+            // A row that went while this one was carried is no landmark: the
+            // next one still there is.
+            const next = shownPlaces.slice(to).find(place => livePlaces.some(row => row.key === place.key))
+            browser.arrangePlace(shownPlaces[from].key, next ? next.key : "")
+        }
+        cancelPlaceMove()
+    }
+    function cancelPlaceMove() { placeMoving = -1; placeTarget = -1; placeHeld = false }
+    // Near the list's top or bottom, a carried row scrolls it.
+    Timer {
+        interval: 16
+        repeat: true
+        running: pane.placeMoving >= 0
+        onTriggered: {
+            const y = placesList.mapFromItem(pane, pane.placePointer.x, pane.placePointer.y).y, band = 40
+            const speed = y < band ? -Math.min(1, (band - y) / band) * 8
+                : y > placesList.height - band ? Math.min(1, (y - placesList.height + band) / band) * 8 : 0
+            if (!speed) return
+            const end = Math.max(placesList.originY, placesList.originY + placesList.contentHeight - placesList.height)
+            placesList.contentY = Math.max(placesList.originY, Math.min(end, placesList.contentY + speed))
+            pane.aimPlaceMove(pane.placePointer)
+        }
     }
     // Files carried onto a folder place or a mounted drive are copied there;
     // onto Trash they go to Trash. Folders carried onto the places' empty
@@ -403,7 +539,7 @@ Item {
         else if(place.length)browser.copyToPlace(paths,place)
         else if(destination.length)browser.copyDropped(paths,destination)
     }
-    onVisibleChanged: if(!visible) { cancelFileDrag(); endIncoming() }
+    onVisibleChanged: if(!visible) { cancelFileDrag(); endIncoming(); cancelPlaceMove() }
     DropArea {
         objectName: "files-drop"
         anchors.fill: parent
@@ -673,7 +809,7 @@ Item {
                 text: modelData.name
                 checkable: true
                 checked: !!pane.pick && pane.pick.filter === index
-                onTriggered: pane.pickFilterChosen(index)
+                onTriggered: pane.choosePickType(index)
             }
         }
     }
@@ -684,6 +820,19 @@ Item {
         body: words.i18n("You don't have permission to add files here. Choose another folder, or go to Home.")
         action: words.i18n("Go to Home")
         onAccepted: pane.browser.navigate(pane.browser.homePath)
+    }
+    // The drive being chosen from went, and Home is shown in its place. It is
+    // said before anything more is chosen, so Save never writes there unseen.
+    SheetConfirm {
+        id: driveGone
+        objectName: "files-pick-drive-gone"
+        property string name: ""
+        notice: true
+        title: words.i18n("“%1” was removed", name)
+        body: pane.saving || (pane.picking && pane.pick.kind === "saveFiles")
+            ? words.i18n("Nothing was saved. This is Home now, and you can choose another folder.")
+            : words.i18n("This is Home now, and you can choose another folder.")
+        action: words.i18n("OK")
     }
     // Saving over a file already there is said plainly first.
     SheetConfirm {
@@ -813,6 +962,7 @@ Item {
                 Layout.fillWidth: true
                 visible: openWithSheet.showingAll
                 placeholderText: words.i18n("Filter applications")
+                placeholderTextColor: tone.placeholderText
             }
             ListView {
                 id: openWithList
@@ -1174,10 +1324,24 @@ Item {
             Layout.preferredWidth: pane.placesDragWidth >= 0 ? pane.placesDragWidth : pane.placesFolded ? 54 : pane.placesOpenWidth
             Layout.fillHeight: true
             clip: true
-            interactive: pane.placeMoving < 0
+            interactive: pane.placeMoving < 0 && !pane.placeHeld
+            // Every row stays made, so one carried past the edge keeps its hold.
+            cacheBuffer: 4000
+            // One place takes Tab: the one the keys were last on, or the one
+            // that is open. The rows move the keys themselves.
+            keyNavigationEnabled: false
+            property int keysOn: -1
+            readonly property int keyStop: keysOn >= 0 && keysOn < count ? keysOn
+                : Math.max(0, (model || []).findIndex(place => place.path.length > 0 && place.path === pane.browser.path))
+            function takeKeys(index) {
+                if (index < 0 || index >= count) return
+                positionViewAtIndex(index, ListView.Contain)
+                const row = itemAtIndex(index)
+                if (row) row.takeKeys()
+            }
             // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
             Kirigami.WheelHandler { target: placesList; verticalStepSize: Qt.styleHints.wheelScrollLines * 80 / 3 }
-            model: pane.browser ? pane.browser.places : []
+            model: pane.shownPlaces
             // Places that go on below fade at the foot, as the files do.
             Rectangle {
                 objectName: "files-places-fade"
@@ -1205,17 +1369,18 @@ Item {
             header: Item {
                 width: ListView.view.width
                 height: 48
-                // Open, a pill that says Fold beside its glyph, like the names
-                // under it; folded, a circle among the place icons, named under
-                // a resting pointer.
+                // Open, it says Fold beside its glyph, in line with the names
+                // and icons under it; folded, a circle among the place icons,
+                // named under a resting pointer. It takes a ground only under
+                // the pointer or pressed, as a place does.
                 // Fold keeps its word while there is room for it and the +
                 // beside it; narrower, it is a circle too.
-                readonly property real labelled: 12 + 18 + 8 + foldLabel.implicitWidth + 16
-                readonly property bool worded: pane.foldWorded && !pane.iconsOnly && width >= 7 + labelled + 4 + 40 + 7
+                readonly property real labelled: 43 + foldLabel.implicitWidth + 16
+                readonly property bool worded: pane.foldWorded && !pane.iconsOnly && width >= 3 + labelled + 4 + 40 + 7
                 C.Button {
                     id: fold
                     objectName: "files-places-fold"
-                    x: 7
+                    x: pane.iconsOnly ? 7 : 3
                     anchors.verticalCenter: parent.verticalCenter
                     height: 40
                     width: parent.worded ? parent.labelled : 40
@@ -1228,12 +1393,12 @@ Item {
                     C.ToolTip.visible: hovered
                     C.ToolTip.text: pane.placesFolded ? text : words.i18n("Fold the places to a row of icons")
                     C.ToolTip.delay: 600
-                    onClicked: pane.placesOpen = !pane.placesOpen
+                    onClicked: pane.foldPlaces(pane.placesOpen)
+                    Keys.onDownPressed: placesList.takeKeys(placesList.keyStop)
                     background: Rectangle {
                         radius: 20
                         color: fold.down ? tone.wash(0.16)
-                            : fold.hovered || fold.visualFocus ? tone.wash(0.12)
-                            : pane.placesFolded ? "transparent" : tone.wash(0.08)
+                            : fold.hovered || fold.visualFocus ? tone.wash(0.12) : tone.wash(0)
                         Behavior on color {
                             enabled: Kirigami.Units.shortDuration > 0
                             ColorAnimation { duration: Kirigami.Units.shortDuration }
@@ -1243,7 +1408,7 @@ Item {
                         SuiteIcon {
                             glyph: pane.placesFolded ? "panel-left-open" : "panel-left-close"
                             width: 18; height: 18
-                            x: fold.width === 40 ? 11 : 12
+                            x: 11
                             anchors.verticalCenter: parent.verticalCenter
                             opacity: 0.66
                         }
@@ -1251,7 +1416,7 @@ Item {
                             id: foldLabel
                             objectName: "files-places-fold-label"
                             visible: fold.parent.worded
-                            x: 12 + 18 + 8
+                            x: 43
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: words.i18n("Fold")
@@ -1271,37 +1436,61 @@ Item {
                     width: 40; implicitHeight: 40
                     glyph: "shuffle-add"
                     text: words.i18n("Add a place")
+                    Keys.onDownPressed: placesList.takeKeys(placesList.keyStop)
                     onClicked: {
                         const at = addPlace.mapToItem(pane, 0, addPlace.height + 4)
                         addPlaceSheet.openAt(at.x, at.y)
                     }
                 }
             }
-            // The places, then the drives under a rule. A drive opens on a tap,
+            // Every row, in the person's order. A drive opens on a tap,
             // mounted first if it is not; one that is plugged in has an eject
             // button, and says on its row what it is doing.
             delegate: Item {
                 id: place
                 required property var modelData
                 required property int index
-                readonly property bool firstDrive: modelData.section === "drives"
-                    && (index === 0 || ListView.view.model[index - 1].section !== "drives")
+                readonly property bool firstDrive: index === pane.placeRule
+                readonly property bool carried: pane.placeMoving === index
                 readonly property bool busy: modelData.busy === true
                 readonly property bool ejectable: modelData.canEject === true && !busy && !pane.iconsOnly
+                function takeKeys() { placeKey.forceActiveFocus(Qt.TabFocusReason) }
                 objectName: "files-place-" + modelData.label
-                width: ListView.view.width; height: 54 + (firstDrive ? 13 : 0)
-                Rectangle { visible: place.firstDrive; x: 12; y: 6; width: parent.width - 24; height: 1; color: tone.line }
+                width: ListView.view.width; height: pane.placeRowHeight + (firstDrive ? 13 : 0)
+                z: carried ? 2 : 0
+                Rectangle { visible: place.firstDrive && pane.placeMoving < 0; x: 12; y: 6; width: parent.width - 24; height: 1; color: tone.line }
                 Item {
                     id: placeRow
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    height: 54
-                    opacity: pane.placeMoving === place.index ? 0.5 : 1
-                    PointHandler { id: placeFinger; acceptedDevices: PointerDevice.TouchScreen }
-                    scale: placeFinger.active ? 1.04 : 1
+                    height: pane.placeRowHeight
+                    transform: Translate {
+                        y: pane.placeShift(place.index)
+                        Behavior on y {
+                            enabled: pane.placeMoving >= 0 && !place.carried && Kirigami.Units.shortDuration > 0
+                            NumberAnimation { duration: pane.ms(120); easing.type: Easing.OutCubic }
+                        }
+                    }
+                    PointHandler {
+                        id: placeFinger
+                        acceptedDevices: PointerDevice.TouchScreen
+                        // A hold let go where it began opens the place's sheet.
+                        onActiveChanged: {
+                            if (active) return
+                            if (placeTap.held && !placeTap.moved && pane.placeMoving < 0)
+                                pane.showPlaceSheet(place.modelData, null, placeTap.at)
+                            placeTap.held = false
+                            pane.placeHeld = false
+                        }
+                    }
+                    scale: placeFinger.active || place.carried ? 1.04 : 1
                     Behavior on scale { NumberAnimation { duration: pane.ms(placeFinger.active ? 160 : 120); easing.type: Easing.OutCubic } }
+                    // Carried, or held by a finger and ready to be, it stands
+                    // on a solid ground of its own over the rows it passes.
                     Rectangle {
+                        objectName: "files-place-ground-" + place.modelData.label
                         anchors.fill: parent; anchors.margins: 3; radius: pane.paperRadius
-                        color: place.modelData.path.length > 0 && pane.browser.path === place.modelData.path ? tone.placeChosen : "transparent"
+                        color: place.carried || placeTap.held ? tone.controlHover
+                            : place.modelData.path.length > 0 && pane.browser.path === place.modelData.path ? tone.placeChosen : "transparent"
                     }
                     // Files carried over it: a grey tint and the ink's edge, as a folder has.
                     Rectangle {
@@ -1309,15 +1498,6 @@ Item {
                         anchors.fill: parent; anchors.margins: 3; radius: pane.paperRadius
                         color: "#30444444"; border.color: tone.text; border.width: 2
                         visible: pane.draggingFiles && pane.dropPlace.length > 0 && pane.dropPlace === place.modelData.path
-                    }
-                    // Where a moved place would go.
-                    Rectangle {
-                        visible: pane.placeMoving >= 0 && pane.placeTarget === place.index
-                        x: 12; width: parent.width - 24; height: 2; radius: 1; color: tone.text
-                    }
-                    Rectangle {
-                        visible: pane.placeMoving >= 0 && pane.placeTarget === place.index + 1 && (place.index + 1 >= place.ListView.view.count || !place.ListView.view.model[place.index + 1].id)
-                        x: 12; y: parent.height - 2; width: parent.width - 24; height: 2; radius: 1; color: tone.text
                     }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter; x: pane.iconsOnly ? 16 : 12; spacing: 12
@@ -1354,6 +1534,29 @@ Item {
                         Accessible.description: place.modelData.note || ""
                         Accessible.selected: place.modelData.path.length > 0 && pane.browser.path === place.modelData.path
                         Accessible.onPressAction: if (!place.busy) open()
+                        // The places are one stop for Tab; Up and Down move
+                        // among them and Enter opens the one with the line.
+                        id: placeKey
+                        activeFocusOnTab: placesList.keyStop === place.index
+                        Accessible.focusable: true
+                        onActiveFocusChanged: if (activeFocus) placesList.keysOn = place.index
+                        // Opened, the keys go on to what is in it.
+                        function openByKey() {
+                            if (place.busy) return
+                            placesList.keysOn = -1
+                            files.forceActiveFocus()
+                            open()
+                        }
+                        Keys.onUpPressed: place.index === 0 ? fold.forceActiveFocus(Qt.BacktabFocusReason) : placesList.takeKeys(place.index - 1)
+                        Keys.onDownPressed: placesList.takeKeys(place.index + 1)
+                        Keys.onReturnPressed: openByKey()
+                        Keys.onEnterPressed: openByKey()
+                        Keys.onSpacePressed: openByKey()
+                        Rectangle {
+                            anchors.fill: parent; anchors.margins: 3; radius: pane.paperRadius
+                            color: "transparent"; border.color: tone.text; border.width: 1.5
+                            visible: placeKey.activeFocus
+                        }
                         // On the rail a pointer resting on a place names it.
                         HoverHandler { id: placeHover }
                         C.ToolTip.visible: pane.iconsOnly && placeHover.hovered
@@ -1361,29 +1564,51 @@ Item {
                         C.ToolTip.delay: 600
                         function open() { place.modelData.drive ? pane.browser.openDrive(place.modelData.drive) : pane.browser.navigate(place.modelData.path) }
                         TapHandler {
-                            enabled: !place.busy
+                            id: placeTap
                             longPressThreshold: 0.5
-                            onTapped: parent.open()
-                            // A touch and hold opens the place's own sheet.
-                            onLongPressed: pane.showPlaceSheet(place.modelData, null, placeRow.mapToItem(pane, point.position.x, point.position.y))
+                            // A finger's hold lifts the row: moved, it is
+                            // carried; let go, its own sheet opens.
+                            property bool held: false
+                            property bool moved: false
+                            property point at
+                            onTapped: if (!place.busy) parent.open()
+                            onLongPressed: {
+                                at = placeRow.mapToItem(pane, point.position.x, point.position.y)
+                                if (!placeFinger.active) { pane.showPlaceSheet(place.modelData, null, at); return }
+                                moved = false
+                                held = true
+                                pane.placeHeld = true
+                            }
+                            onCanceled: moved = true
                         }
                         TapHandler {
                             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                             acceptedButtons: Qt.RightButton
                             onTapped: point => pane.showPlaceSheet(place.modelData, null, placeRow.mapToItem(pane, point.position.x, point.position.y))
                         }
-                        // A place the person keeps moves by dragging it.
                         DragHandler {
                             objectName: "files-place-move-" + place.modelData.label
                             target: null
-                            enabled: !!place.modelData.id
                             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                             onActiveChanged: {
-                                if (active) { pane.placeMoving = place.index; pane.placeTarget = place.index }
+                                if (active) pane.startPlaceMove(place.index, pane.mapFromItem(null, centroid.scenePressPosition.x, centroid.scenePressPosition.y))
                                 else pane.finishPlaceMove()
                             }
-                            onCentroidChanged: if (active) pane.aimPlaceMove(placeRow.mapToItem(pane, centroid.position.x, centroid.position.y))
-                            onCanceled: { pane.placeMoving = -1; pane.placeTarget = -1 }
+                            onCentroidChanged: if (active) pane.aimPlaceMove(pane.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y))
+                            onCanceled: pane.cancelPlaceMove()
+                        }
+                        DragHandler {
+                            target: null
+                            acceptedDevices: PointerDevice.TouchScreen
+                            dragThreshold: placeTap.held ? Qt.styleHints.startDragDistance : 32767
+                            onActiveChanged: {
+                                if (active) {
+                                    placeTap.moved = true
+                                    pane.startPlaceMove(place.index, pane.mapFromItem(null, centroid.scenePressPosition.x, centroid.scenePressPosition.y))
+                                } else pane.finishPlaceMove()
+                            }
+                            onCentroidChanged: if (active) pane.aimPlaceMove(pane.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y))
+                            onCanceled: { placeTap.moved = true; pane.cancelPlaceMove() }
                         }
                     }
                     Action {
@@ -1428,9 +1653,9 @@ Item {
                         if (active) { startWidth = placesList.width; pane.placesDragWidth = startWidth; return }
                         const width = pane.placesDragWidth
                         pane.placesDragWidth = -1
-                        if (width < 120) { pane.placesOpen = false; return }
+                        if (width < 120) { pane.foldPlaces(true); return }
                         pane.browser.placesWidth = Math.round(width)
-                        pane.placesOpen = true
+                        pane.foldPlaces(false)
                     }
                     onActiveTranslationChanged: if (active) pane.placesDragWidth = Math.max(54, Math.min(240, startWidth + activeTranslation.x))
                 }
@@ -1488,6 +1713,24 @@ Item {
                         if (actions[i] !== statusItem && actions[i].visible) width += actions[i].width + filesActionRow.spacing
                     return width
                 }
+                // With files chosen, the folder shown keeps its whole name: where
+                // the row has no room for it, Rename, Cut, Move to Trash and Copy
+                // give way in that order, and More actions has them all.
+                readonly property bool acting: !!pane.browser && !pane.picking && !pane.inTrash && !!pane.selectedPaths && pane.selectedPaths.length > 0
+                readonly property int givenWay: {
+                    if (!acting) return 0
+                    const pills = [selectionRename, selectionCut, selectionTrash, selectionCopy]
+                    const shown = pills.map(pill => pill !== selectionRename || pane.selectedPaths.length === 1)
+                    let need = 42 + 42 + 1 + 4 * 4 + pathEnd.Layout.minimumWidth + spacing + 42
+                        + pane.crumbsWidth(pane.crumbsFrom(pane.allCrumbs.length - 1))
+                    if (pane.browser.searching) need += stopSearch.implicitWidth + filesActionRow.spacing
+                    if (pane.browser.selecting) need += doneSelecting.implicitWidth + filesActionRow.spacing
+                    for (let i = 0; i < pills.length; ++i) if (shown[i]) need += pills[i].implicitWidth + filesActionRow.spacing
+                    let given = 0
+                    for (; given < pills.length && need > width; ++given)
+                        if (shown[given]) need -= pills[given].implicitWidth + filesActionRow.spacing
+                    return given
+                }
                 readonly property real statusRoom: width - besideCrumbs - pane.crumbsWidth(pane.allCrumbs)
                 Action { id: crumbProbe; visible: false; text: "" }
                 RowLayout {
@@ -1516,7 +1759,7 @@ Item {
                             required property int index
                             height: 42; spacing: 4
                             Text { visible: index>0; text: "›"; color: tone.crumb; height: 42; verticalAlignment: Text.AlignVCenter }
-                            Action { text: modelData.label; width: pane.crumbWidth(modelData.label); onClicked: pane.browser.navigate(modelData.path)
+                            Action { text: modelData.label; width: Math.min(pane.crumbWidth(modelData.label), crumbsList.count===1 ? Math.max(42, crumbsList.width) : 170); onClicked: pane.browser.navigate(modelData.path)
                                 Accessible.name: modelData.folded ? words.i18n("Folders above") : text
                             }
                         }
@@ -1551,6 +1794,7 @@ Item {
                         Layout.fillWidth: true
                         visible: false
                         placeholderText: words.i18n("Absolute folder path")
+                        placeholderTextColor: tone.placeholderText
                         Keys.onEscapePressed: visible=false
                         onActiveFocusChanged: if (!activeFocus) visible=false
                         onAccepted: { pane.browser.navigate(text); visible=false }
@@ -1566,16 +1810,16 @@ Item {
                     Item { Layout.preferredWidth: 0; Layout.preferredHeight: 42 }
                     // With text typed and nothing chosen, the folder and
                     // everything inside it can be searched for that text.
-                    PillAction { objectName: "stop-search"; text: words.i18n("Stop searching"); visible: !!pane.browser && pane.browser.searching; onClicked: pane.browser.stopSearch() }
+                    PillAction { id: stopSearch; objectName: "stop-search"; text: words.i18n("Stop searching"); visible: !!pane.browser && pane.browser.searching; onClicked: pane.browser.stopSearch() }
                     PillAction { objectName: "search-inside"; text: words.i18n("Search inside folders"); visible: pane.browser && pane.browser.searchOffered && !(pane.selectedPaths && pane.selectedPaths.length>0); onClicked: pane.browser.searchInside(pane.browser.filter) }
                     // While files are chosen, what can be done with them.
-                    PillAction { objectName: "done-selecting"; text: words.i18nc("stop choosing several files", "Done"); Accessible.name: words.i18n("Done selecting"); visible: pane.browser && pane.browser.selecting; onClicked: pane.clearSelection() }
+                    PillAction { id: doneSelecting; objectName: "done-selecting"; text: words.i18nc("stop choosing several files", "Done"); Accessible.name: words.i18n("Done selecting"); visible: pane.browser && pane.browser.selecting; onClicked: pane.clearSelection() }
                     PillAction { objectName: "selection-restore"; text: words.i18n("Restore"); visible: !pane.picking && pane.inTrash && pane.selectedPaths.length>0; onClicked: pane.browser.restoreSelected() }
                     PillAction { objectName: "selection-delete"; text: words.i18n("Delete for good"); visible: !pane.picking && pane.inTrash && pane.selectedPaths.length>0; onClicked: deleteConfirm.open() }
-                    PillAction { objectName: "selection-copy"; text: words.i18n("Copy"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: pane.browser.copySelected() }
-                    PillAction { objectName: "selection-cut"; text: words.i18n("Cut"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: pane.browser.cutSelected() }
-                    PillAction { objectName: "selection-rename"; text: words.i18n("Rename"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length===1; onClicked: pane.renameForm() }
-                    PillAction { objectName: "selection-trash"; text: words.i18n("Move to Trash"); visible: !pane.picking && !pane.inTrash && pane.selectedPaths && pane.selectedPaths.length>0; onClicked: trashConfirm.open() }
+                    PillAction { id: selectionCopy; objectName: "selection-copy"; text: words.i18n("Copy"); visible: filesRow.acting && filesRow.givenWay<4; onClicked: pane.browser.copySelected() }
+                    PillAction { id: selectionCut; objectName: "selection-cut"; text: words.i18n("Cut"); visible: filesRow.acting && filesRow.givenWay<2; onClicked: pane.browser.cutSelected() }
+                    PillAction { id: selectionRename; objectName: "selection-rename"; text: words.i18n("Rename"); visible: filesRow.acting && filesRow.givenWay<1 && pane.selectedPaths.length===1; onClicked: pane.renameForm() }
+                    PillAction { id: selectionTrash; objectName: "selection-trash"; text: words.i18n("Move to Trash"); visible: filesRow.acting && filesRow.givenWay<3; onClicked: trashConfirm.open() }
                     Item {
                         id: statusItem
                         objectName: "file-operation-status"
@@ -1689,7 +1933,7 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true; Layout.minimumWidth: 0; visible: pane.creatingFolder
-                C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : words.i18n("Folder name"); Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
+                C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : words.i18n("Folder name"); placeholderTextColor: tone.placeholderText; Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
                     onAccepted: pane.submitName()
                 }
                 PillAction { objectName: "submit-folder"; text: pane.renamePath.length || pane.renamePlaceId.length ? words.i18n("Rename") : words.i18n("Create"); onClicked: pane.submitName() }
@@ -1700,7 +1944,13 @@ Item {
                 id: files
                 objectName: "files-grid"
                 Accessible.role: Accessible.List
-                Accessible.name: pane.browser ? pane.browser.path.split("/").pop() || "/" : ""
+                Accessible.name: !pane.browser ? "" : pane.browser.crumbs.length ? pane.browser.crumbs[pane.browser.crumbs.length - 1].label : pane.browser.path.split("/").pop() || "/"
+                // Tab reaches the files as one stop, on the one the keys were on.
+                Item {
+                    parent: files
+                    activeFocusOnTab: files.count > 0 && !files.activeFocus
+                    onActiveFocusChanged: if (activeFocus) pane.focusFiles()
+                }
                 interactive: !pane.draggingFiles
                 // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
                 Kirigami.WheelHandler {
@@ -1717,12 +1967,18 @@ Item {
                         while (pending <= -120) { pane.resizeTiles(-1); pending += 120 }
                     }
                 }
-                // A handle on the right edge for a long folder: slim at rest,
-                // wide enough for a finger to take, broader while held.
+                // A handle for a long folder: slim at rest, wide enough for a
+                // finger to take, broader while held. It stands in the empty
+                // margin between the files and the window's edge, over no tile.
                 C.ScrollBar.vertical: C.ScrollBar {
                     id: filesScroll
                     objectName: "files-scroll"
+                    parent: pane
+                    x: pane.width
+                    y: filesSide.y + files.y
+                    height: files.height
                     z: 30
+                    visible: files.visible && size < 1
                     policy: files.contentHeight > files.height + 1 ? C.ScrollBar.AlwaysOn : C.ScrollBar.AlwaysOff
                     minimumSize: 0.08
                     hoverEnabled: true
@@ -1731,7 +1987,7 @@ Item {
                     contentItem: Item {
                         implicitWidth: 14
                         Rectangle {
-                            anchors.right: parent.right
+                            anchors.horizontalCenter: parent.horizontalCenter
                             width: filesScroll.pressed ? 10 : filesScroll.hovered ? 8 : 6
                             height: parent.height
                             radius: width / 2
@@ -1767,6 +2023,10 @@ Item {
                         event.accepted=true; return
                     }
                     if (event.key===Qt.Key_Escape && (pane.selectedPaths.length || pane.browser.selecting)) { pane.clearSelection(); event.accepted=true; return }
+                    // Choosing for an application, a file here is chosen, never
+                    // renamed, moved or deleted, as its buttons aren't offered.
+                    if(pane.picking && (event.key===Qt.Key_F2 || event.key===Qt.Key_Delete
+                        || (event.modifiers & Qt.ControlModifier && [Qt.Key_C,Qt.Key_X,Qt.Key_V].includes(event.key)))) { event.accepted=true; return }
                     if(event.key===Qt.Key_F2) { pane.renameForm(); event.accepted=true; return }
                     if(event.key===Qt.Key_Delete) { if(pane.selectedPaths.length)(pane.inTrash ? deleteConfirm : trashConfirm).open(); event.accepted=true; return }
                     if (event.modifiers & Qt.ControlModifier) {
@@ -1841,16 +2101,6 @@ Item {
                         const steps = activeScale >= 1 ? Math.floor(Math.log(activeScale)/Math.log(1.3))
                             : -Math.floor(Math.log(1/activeScale)/Math.log(1.3))
                         pane.browser.tileSize = Math.max(0, Math.min(3, startSize + steps))
-                    }
-                }
-                WheelHandler {
-                    target: null
-                    acceptedModifiers: Qt.ControlModifier
-                    property real pending: 0
-                    onWheel: event => {
-                        pending += event.angleDelta.y
-                        while (pending >= 120) { pane.resizeTiles(1); pending -= 120 }
-                        while (pending <= -120) { pane.resizeTiles(-1); pending += 120 }
                     }
                 }
                 model: pane.browser ? pane.browser.entries : []
@@ -2129,7 +2379,17 @@ Item {
                     visible: files.count===0
                     spacing: 14
                     Text {
+                        id: emptyWords
                         objectName: "files-empty"
+                        // A folder with nothing in it leaves the keys nowhere
+                        // to go, so a screen reader is told.
+                        readonly property bool settled: parent.visible && !!pane.browser && !pane.browser.busy && !pane.browser.searching && text !== ""
+                        onSettledChanged: if (settled) emptySpeech.restart()
+                        Timer {
+                            id: emptySpeech
+                            interval: 700
+                            onTriggered: if (emptyWords.settled) emptyWords.Accessible.announce(emptyWords.text, Accessible.Polite)
+                        }
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
@@ -2139,7 +2399,8 @@ Item {
                         text: !pane.browser ? "" : pane.browser.listingFailed ? pane.browser.error
                             : pane.browser.searching ? words.i18n("Searching…") : pane.browser.busy ? words.i18n("Loading…") : pane.browser.error ? ""
                             : typed.length && pane.browser.placeKind === "folder" ? words.i18n("Nothing here matches “%1”", typed)
-                            : pane.browser.placeKind === "search" ? words.i18n("Nothing found") : pane.browser.placeKind === "recent" ? words.i18n("Nothing used recently") : words.i18n("No files here")
+                            : pane.browser.placeKind === "search" ? words.i18n("Nothing found") : pane.browser.placeKind === "recent" ? words.i18n("Nothing used recently")
+                            : pane.choosingFolder ? words.i18n("No folders here") : words.i18n("No files here")
                     }
                     // Inside the grid a button's press is held by the grid, as
                     // a tile's tap is not, so the way back takes taps as a tile
@@ -2197,23 +2458,32 @@ Item {
             }
             // Choosing for an application: the types it takes and the file
             // picked, or the name to save as, then Cancel and Open or Save.
-            RowLayout {
+            // Saving in one of several formats, the name has a line of its own
+            // above them, except while the on-screen keys leave no room for it.
+            GridLayout {
                 id: pickRow
                 objectName: "files-pick-row"
                 Layout.fillWidth: true; Layout.minimumWidth: 0
-                Layout.preferredHeight: 40
+                Layout.preferredHeight: nameAbove ? 88 : 40
                 Layout.topMargin: 4
                 visible: pane.picking
-                spacing: 8
-                readonly property var filters: pane.picking && pane.pick.filters ? pane.pick.filters : []
+                columnSpacing: 8
+                rowSpacing: 8
+                readonly property bool formats: pane.saving && filters.length > 1
+                readonly property bool nameAbove: formats && !pane.compact
+                readonly property int line: nameAbove ? 1 : 0
+                readonly property var filters: pane.pickFilters
                 readonly property int filter: pane.picking && pane.pick.filter !== undefined ? pane.pick.filter : -1
                 PickButton {
                     id: typePill
                     objectName: "files-pick-type"
+                    Layout.row: pickRow.line
+                    Layout.column: 0
                     // Beside wide places it gives way first, so the buttons
                     // stay in the row and the file picked keeps its name.
-                    most: Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
-                    visible: !pane.saving && !pane.choosingFolder && pickRow.filters.length > 0
+                    most: pickRow.nameAbove ? Math.max(48, Math.min(240, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 32))
+                        : pickRow.formats ? 112 : Math.max(48, Math.min(168, filesSide.width - pickCancel.implicitWidth - pickAccept.implicitWidth - 102))
+                    visible: pane.saving ? pickRow.formats : !pane.choosingFolder && pickRow.filters.length > 0
                     label: pickRow.filter >= 0 && pickRow.filter < pickRow.filters.length ? pickRow.filters[pickRow.filter].name : words.i18n("All files")
                     chevron: pickRow.filters.length > 1
                     enabled: pickRow.filters.length > 1
@@ -2222,11 +2492,13 @@ Item {
                 }
                 Text {
                     objectName: "files-pick-name"
-                    visible: !pane.saving
+                    Layout.row: pickRow.line
+                    Layout.column: 1
+                    visible: !pane.saving || pickRow.nameAbove
                     Layout.fillWidth: true
                     Layout.leftMargin: typePill.visible ? 6 : 0
                     textFormat: Text.PlainText
-                    text: pane.choosingFolder ? (pane.pickedFolder.length ? pane.pickedFolder.split("/").pop() || "/" : "")
+                    text: pane.saving ? "" : pane.choosingFolder ? (pane.pickedFolder.length ? pane.pickedFolder.split("/").pop() || "/" : "")
                         : pane.pickedFiles.length > 1 ? words.i18np("1 chosen", "%1 chosen", pane.pickedFiles.length)
                         : pane.pickedFiles.length ? pane.pickedFiles[0].split("/").pop() : ""
                     elide: Text.ElideMiddle
@@ -2235,6 +2507,9 @@ Item {
                 }
                 Rectangle {
                     objectName: "files-pick-field"
+                    Layout.row: 0
+                    Layout.column: pickRow.nameAbove ? 0 : 1
+                    Layout.columnSpan: pickRow.nameAbove ? 4 : 1
                     visible: pane.saving
                     Layout.fillWidth: true
                     Layout.rightMargin: 2
@@ -2259,6 +2534,7 @@ Item {
                         selectByMouse: true
                         // No file's name holds one, so it is never typed.
                         validator: RegularExpressionValidator { regularExpression: /[^\/]*/ }
+                        onTextEdited: { pane.oneEnding(); pane.followTypedEnding() }
                         Accessible.role: Accessible.EditableText
                         Accessible.name: words.i18n("Name")
                         Keys.onReturnPressed: pane.acceptPick()
@@ -2268,6 +2544,8 @@ Item {
                 PickButton {
                     id: pickCancel
                     objectName: "files-pick-cancel"
+                    Layout.row: pickRow.line
+                    Layout.column: 2
                     most: Math.min(168, filesSide.width * 0.4)
                     label: words.i18n("Cancel")
                     onActivated: pane.pickCancelled()
@@ -2275,6 +2553,8 @@ Item {
                 PickButton {
                     id: pickAccept
                     objectName: "files-pick-accept"
+                    Layout.row: pickRow.line
+                    Layout.column: 3
                     most: Math.min(168, filesSide.width * 0.35)
                     label: pane.picking && pane.pick.accept ? pane.pick.accept
                         : pane.saving || (pane.picking && pane.pick.kind === "saveFiles") ? words.i18n("Save")
@@ -2311,18 +2591,15 @@ Item {
             })
         }
         function onOperationChanged() { pane.syncOperations() }
-        function onQuestionChanged() {
-            if (pane.browser.question && pane.browser.question.name) {
-                nameTakenSheet.answered = false
-                sameForRest.checked = false
-                if (!nameTakenSheet.opened) nameTakenSheet.open()
-            } else if (nameTakenSheet.opened) {
-                nameTakenSheet.answered = true
-                nameTakenSheet.close()
-            }
-        }
+        function onQuestionChanged() { pane.askQuestion() }
         function onApplicationChoiceNeeded(path) { pane.showOpenWith(path) }
         function onRunQuestionNeeded(path) { runConfirm.path = path; runConfirm.open() }
+        function onPickFolderLost(name) {
+            if (!pane.picking) return
+            replaceConfirm.close()
+            driveGone.name = name
+            driveGone.open()
+        }
         // A file opened while choosing for an application is the one
         // chosen; saving, its name is the name to save as.
         function onPickRequested(paths) {

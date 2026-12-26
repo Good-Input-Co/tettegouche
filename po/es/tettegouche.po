@@ -1175,6 +1175,10 @@ msgstr "No se encontró nada"
 msgid "Nothing used recently"
 msgstr "No se ha usado nada recientemente"
 
+#: qml/FilesPane.qml
+msgid "No folders here"
+msgstr "No hay carpetas aquí"
+
 #: qml/FilesPane.qml:1713
 msgid "No files here"
 msgstr "No hay archivos aquí"
@@ -1755,3 +1759,19 @@ msgstr "Maximizar"
 #: qml/WindowBar.qml
 msgid "Restore size"
 msgstr "Restaurar tamaño"
+
+#: qml/FilesPane.qml
+msgid "“%1” was removed"
+msgstr "Se ha retirado «%1»"
+
+#: qml/FilesPane.qml
+msgid "Nothing was saved. This is Home now, and you can choose another folder."
+msgstr "No se ha guardado nada. Ahora estás en la carpeta personal y puedes elegir otra."
+
+#: qml/FilesPane.qml
+msgid "This is Home now, and you can choose another folder."
+msgstr "Ahora estás en la carpeta personal y puedes elegir otra."
+
+#: qml/FilesPane.qml
+msgid "OK"
+msgstr "Aceptar"

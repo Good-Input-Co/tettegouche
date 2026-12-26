@@ -33,11 +33,19 @@ in [INPUT.md](INPUT.md).
 - The places are KDE's own list (`user-places.xbel`, read and written by
   `PlaceBook`), shared with Dolphin and every Open dialog: a place added,
   renamed, hidden or moved in Files is the same there, and the other way round.
-  Recent always comes first. Only local folders and Trash are places in Files;
+  Only local folders and Trash are places in Files;
   network and search places are left to Dolphin. Other media mounted under
   `/run/media`, `/media` or `/mnt` are found from mount metadata, read without
   `statvfs` or readiness probing.
-- Drives follow the places, built-in first: those KDE's file dialogs and Dolphin
+- The side bar is one list in the person's order: Recent, the places, Trash,
+  drives and phones, each anywhere. Until something is moved, Recent comes
+  first and the drives last, under a rule. KDE keeps no such order, so Files
+  keeps it in KDE's file beside the places, each drive by its file system's own
+  number and each phone by its name or KDE Connect's id. What is not plugged in
+  keeps its spot. A place moved in Dolphin moves among the places here; Recent
+  and the drives stay. A new place follows the last place, and a new drive the
+  last drive.
+- Drives come after the places at first, built-in first: those KDE's file dialogs and Dolphin
   list, by KDE's own rule read from Solid, less any hidden in Dolphin's places.
   They follow drives coming, going, mounting and unmounting. A mounted drive's
   free space is read off the GUI thread, at most every half minute; network
@@ -117,7 +125,8 @@ in [INPUT.md](INPUT.md).
   its own (`pickSize` in `qml/Launcher.qml`): 680 wide and 624 tall, four files
   across beside the places' names, the same on every display and in every
   folder, trimmed only by a smaller screen. It has that size from its first
-  frame, and stands centred over the window that asked, or in the room. The top
+  frame, and stands centred over the window that asked, or in the room where
+  that window is too small to frame it or there is none. The top
   line says what the application wants, in Search's words
   ("Open a picture", "Save a file", "Choose a folder"), and which application
   asks, in place of the modes, Expand and Pop out. Search's other screens are
@@ -125,6 +134,11 @@ in [INPUT.md](INPUT.md).
 - Only what the application accepts is listed, by its name patterns and types,
   with every folder; asked for a folder, only folders. The type pill changes
   which of its types is listed, and the one on is sent back.
+- Saving, the same pill offers the application's formats where it has several,
+  on the line under the name; with the on-screen keys up the two share a line.
+  A name without an ending takes its format's, and the next one chosen changes
+  it. An ending the person typed stays, and one that is another format's
+  chooses that format. A type of several kinds, or of any, adds none.
 - The folder an application names is looked for without waiting on it: one that
   is gone, or on a drive that never answers, leaves the folder shown.
 - Choosing several is offered only where the application takes several, and ends
@@ -137,6 +151,11 @@ in [INPUT.md](INPUT.md).
   slash is never part of a name.
 - A name too long for its tile goes on over a second line, in the place of its
   size, and keeps its ending. Files opened from Search keeps one line.
+- A drive that goes while it is being chosen from leaves Home in its place, and
+  that is said first, over everything else: nothing is saved or opened until it
+  is put away, and the name typed stays.
+- A click beside it closes it, except while saving or with several files
+  chosen, so neither a typed name nor the choice is lost.
 - Cancel, ×, Esc, Search put away any other way, and the portal's own Close
   all answer that nothing was chosen. A second request gives up the first.
   Choosing never copies, moves or opens anything itself.

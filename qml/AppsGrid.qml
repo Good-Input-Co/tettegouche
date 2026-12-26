@@ -49,7 +49,7 @@ Item {
             objectName: (isFolder ? "apps-folder-" : "application-tile-") + row
             Accessible.role: Accessible.Button
             Accessible.name: isFolder ? words.i18n("%1, folder", info.name || "") : info.name || ""
-            Accessible.focused: chosen
+            Accessible.focused: chosen && launcher.drawerOpen && !launcher.filesMode
             Accessible.expandable: isFolder
             Accessible.expanded: open
             function carry() {
@@ -450,6 +450,11 @@ Item {
         if (lineOf[row] !== undefined)
             applicationLines.positionViewAtIndex(lineOf[row], ListView.Contain)
     }
+    // What Enter would open, for a screen reader: what is typed moves it
+    // without the keys leaving the field.
+    function spokenChoice() {
+        return choices.length > 0 ? launcher.applicationCatalog.applicationName(currentIndex) : words.i18n("No apps found")
+    }
     // The first press shows what Enter would open; each one after
     // moves the choice, Left and Right by one, Up and Down by a
     // line, to the same place along it.
@@ -529,16 +534,6 @@ Item {
                 const steps = activeScale >= 1 ? Math.floor(Math.log(activeScale)/Math.log(1.3))
                     : -Math.floor(Math.log(1/activeScale)/Math.log(1.3))
                 launcher.applicationCatalog.tileSize = Math.max(0, Math.min(3, startSize + steps))
-            }
-        }
-        WheelHandler {
-            target: null
-            acceptedModifiers: Qt.ControlModifier
-            property real pending: 0
-            onWheel: event => {
-                pending += event.angleDelta.y
-                while (pending >= 120) { applicationGrid.resizeTiles(1); pending -= 120 }
-                while (pending <= -120) { applicationGrid.resizeTiles(-1); pending += 120 }
             }
         }
 
