@@ -463,10 +463,10 @@ msgstr "Terminé"
 
 #: src/FileBrowser.h:1517
 #, kde-format
-msgid "Done, except one item that could not be read: %2"
-msgid_plural "Done, except %1 items that could not be read: %2"
-msgstr[0] "Terminé, sauf un élément illisible : %2"
-msgstr[1] "Terminé, sauf %1 éléments illisibles : %2"
+msgid "Done, except one item: %2"
+msgid_plural "Done, except %1 items: %2"
+msgstr[0] "Terminé, sauf un élément : %2"
+msgstr[1] "Terminé, sauf %1 éléments : %2"
 
 #: src/FileBrowser.h:1519
 #, kde-format
@@ -2343,3 +2343,219 @@ msgstr "Vous êtes maintenant dans le dossier personnel et pouvez en choisir un 
 #: qml/FilesPane.qml
 msgid "OK"
 msgstr "OK"
+
+#: src/FileBrowser.h
+msgid "“%1” can't go inside itself."
+msgstr "« %1 » ne peut pas aller dans lui-même."
+
+#: src/FileBrowser.h
+msgid "Linking…"
+msgstr "Création du lien…"
+
+#: src/FileBrowser.h
+msgid "Undoing…"
+msgstr "Annulation…"
+
+#: src/FileBrowser.h
+msgid "Stopped. Undo goes on from there."
+msgstr "Arrêté. Annuler reprendra à partir de là."
+
+#: src/FileBrowser.h
+msgid "Undone"
+msgstr "Annulé"
+
+#: src/FileBrowser.h
+msgid "Copied its location"
+msgid_plural "Copied %1 locations"
+msgstr[0] "Emplacement copié"
+msgstr[1] "%1 emplacements copiés"
+
+#: src/FileBrowser.h
+msgid "Enter a file name without a slash."
+msgstr "Saisissez un nom de fichier sans barre oblique."
+
+#: src/FileBrowser.h
+msgid "Creating file…"
+msgstr "Création du fichier…"
+
+#: src/FileUndo.h
+msgid "Nothing was undone: %1"
+msgstr "Rien n'a été annulé : %1"
+
+#: src/FileUndo.h
+msgid "Undone, except one item: %2"
+msgid_plural "Undone, except %1 items: %2"
+msgstr[0] "Annulé, sauf un élément : %2"
+msgstr[1] "Annulé, sauf %1 éléments : %2"
+
+#: src/FileUndo.h
+msgid "another “%1” is where it was, so it stays here."
+msgstr "un autre « %1 » est à son ancienne place, il reste donc ici."
+
+#: src/FileUndo.h
+msgid "“%1” has changed since, so it stays."
+msgstr "« %1 » a changé depuis, il reste donc."
+
+#: src/FileUndo.h
+msgid "“%1” is no longer in Trash."
+msgstr "« %1 » n'est plus dans la corbeille."
+
+#: src/FileUndo.h
+msgid "“%1” holds something newer, so it stays."
+msgstr "« %1 » contient quelque chose de plus récent, il reste donc."
+
+#: src/FileUndo.h
+msgid "Undo"
+msgstr "Annuler"
+
+#: src/FileUndo.h
+msgid "Undo copying “%1”"
+msgstr "Annuler la copie de « %1 »"
+
+#: src/FileUndo.h
+msgid "Undo copying 1 item"
+msgid_plural "Undo copying %1 items"
+msgstr[0] "Annuler la copie d'un élément"
+msgstr[1] "Annuler la copie de %1 éléments"
+
+#: src/FileUndo.h
+msgid "Undo moving “%1”"
+msgstr "Annuler le déplacement de « %1 »"
+
+#: src/FileUndo.h
+msgid "Undo moving 1 item"
+msgid_plural "Undo moving %1 items"
+msgstr[0] "Annuler le déplacement d'un élément"
+msgstr[1] "Annuler le déplacement de %1 éléments"
+
+#: src/FileUndo.h
+msgid "Undo linking “%1”"
+msgstr "Annuler le lien vers « %1 »"
+
+#: src/FileUndo.h
+msgid "Undo linking 1 item"
+msgid_plural "Undo linking %1 items"
+msgstr[0] "Annuler le lien vers un élément"
+msgstr[1] "Annuler les liens vers %1 éléments"
+
+#: src/FileUndo.h
+msgid "Undo renaming “%1”"
+msgstr "Annuler le renommage de « %1 »"
+
+#: src/FileUndo.h
+msgid "Undo moving “%1” to Trash"
+msgstr "Annuler la mise à la corbeille de « %1 »"
+
+#: src/FileUndo.h
+msgid "Undo moving 1 item to Trash"
+msgid_plural "Undo moving %1 items to Trash"
+msgstr[0] "Annuler la mise à la corbeille d'un élément"
+msgstr[1] "Annuler la mise à la corbeille de %1 éléments"
+
+#: src/FileUndo.h
+msgid "Undo new folder “%1”"
+msgstr "Annuler le nouveau dossier « %1 »"
+
+#: src/FileUndo.h
+msgid "Undo new file “%1”"
+msgstr "Annuler le nouveau fichier « %1 »"
+
+#: qml/FilesPane.qml
+msgid "Copy here"
+msgstr "Copier ici"
+
+#: qml/FilesPane.qml
+msgid "Move here"
+msgstr "Déplacer ici"
+
+#: qml/FilesPane.qml
+msgid "Link here"
+msgstr "Créer un lien ici"
+
+#: qml/FilesPane.qml
+msgid "Text file"
+msgstr "Fichier texte"
+
+#: qml/FilesPane.qml
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+#: qml/FilesPane.qml
+msgid "New text file"
+msgstr "Nouveau fichier texte"
+
+#: qml/FilesPane.qml
+msgid "Copy location"
+msgstr "Copier l'emplacement"
+
+#: qml/FilesPane.qml
+msgid "Open terminal here"
+msgstr "Ouvrir un terminal ici"
+
+#: qml/FilesPane.qml
+msgid "File name"
+msgstr "Nom du fichier"
+
+#: qml/FilesPane.qml
+msgid "1 item · choose a folder"
+msgid_plural "%1 items · choose a folder"
+msgstr[0] "1 élément · choisissez un dossier"
+msgstr[1] "%1 éléments · choisissez un dossier"
+
+#: qml/FilesPane.qml
+msgid "Move 1 to “%2”"
+msgid_plural "Move %1 to “%2”"
+msgstr[0] "Déplacer 1 vers « %2 »"
+msgstr[1] "Déplacer %1 vers « %2 »"
+
+#: qml/FilesPane.qml
+msgid "Link 1 in “%2”"
+msgid_plural "Link %1 in “%2”"
+msgstr[0] "Lier 1 dans « %2 »"
+msgstr[1] "Lier %1 dans « %2 »"
+
+#: qml/FilesPane.qml
+msgid "Move or copy 1 to “%2”"
+msgid_plural "Move or copy %1 to “%2”"
+msgstr[0] "Déplacer ou copier 1 vers « %2 »"
+msgstr[1] "Déplacer ou copier %1 vers « %2 »"
+
+#: src/FileUndo.h
+msgid "“%1” is in use again, so the one it replaced stays in Trash."
+msgstr "« %1 » est de nouveau utilisé, l'élément remplacé reste donc dans la corbeille."
+
+#: qml/FilesPane.qml
+msgid "Replace moves the one there to Trash."
+msgstr "Remplacer met celui qui s'y trouve à la corbeille."
+
+#: qml/FilesPane.qml
+msgid "The one there can't go to Trash, so replacing it deletes it for good. %1"
+msgstr "Celui qui s'y trouve ne peut pas aller à la corbeille : le remplacer le supprime définitivement. %1"
+
+#: qml/FilesPane.qml
+msgid "Replace for good"
+msgstr "Remplacer définitivement"
+
+#: src/FileBrowser.h
+msgid "Undone. What was copied is in Trash."
+msgstr "Annulé. Ce qui avait été copié est dans la corbeille."
+
+#: src/FileUndo.h
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "« %1 » et son original ne sont plus identiques, la copie reste donc."
+
+#: src/FileUndo.h
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "« %1 » ne peut pas aller à la corbeille, il reste donc. %2"
+
+#: src/FileBrowser.h
+msgid "“%1” is still there, and may not be whole."
+msgstr "« %1 » est toujours là et n'est peut-être pas complet."
+
+#: src/FileBrowser.h
+msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
+msgstr "« %1 » n'a pas pu être remplacé, le nouveau est donc à côté sous le nom « %2 »."
+
+#: src/FileBrowser.h
+msgid "The old “%1” is in Trash, and the new one is here as “%2”."
+msgstr "L'ancien « %1 » est dans la corbeille, le nouveau est ici sous le nom « %2 »."

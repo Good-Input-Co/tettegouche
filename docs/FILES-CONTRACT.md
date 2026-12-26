@@ -44,7 +44,10 @@ in [INPUT.md](INPUT.md).
   number and each phone by its name or KDE Connect's id. What is not plugged in
   keeps its spot. A place moved in Dolphin moves among the places here; Recent
   and the drives stay. A new place follows the last place, and a new drive the
-  last drive.
+  last drive. The list is read again before each change, so two windows, or
+  Files and Dolphin, each keep the other's. A place whose folder is deleted
+  stays until it is removed; one whose folder Files moves or renames goes with
+  it. Drives that share a name are told apart by their number.
 - Drives come after the places at first, built-in first: those KDE's file dialogs and Dolphin
   list, by KDE's own rule read from Solid, less any hidden in Dolphin's places.
   They follow drives coming, going, mounting and unmounting. A mounted drive's
@@ -180,11 +183,17 @@ in [INPUT.md](INPUT.md).
   use asynchronous KIO jobs. They run side by side, each with its own identity,
   reported progress, and the Pause and Cancel its job supports; no other action
   waits on one.
-- Copy and ordinary internal drag preserve originals. Paste honors an explicit
-  KDE cut marker and then moves. A successful move clears only the unchanged,
+- Copy preserves originals. Paste honors an explicit KDE cut marker and then
+  moves. A drag inside Files follows KDE's rules: Shift moves, Ctrl copies and
+  both link; otherwise it asks, or, with KDE's setting for it, moves on one
+  drive and copies to another. What is one drive is read from the mount table
+  alone, never by touching the drive. A successful move clears only the unchanged,
   matching cut clipboard.
 - Internal drops validate listed sources and destination, deduplicate paths, and
-  reject self/descendant folder copies.
+  reject a folder going into itself or its own descendant, saying so.
+- A move to another drive removes each original only once KIO has its copy whole
+  on that drive. A full drive, or one pulled out halfway, leaves every file
+  whole on one side or the other.
 - Files carried out to another application are offered as a copy only, as the
   addresses of items still listed, and are exported to KDE's document portal so
   a sandboxed application can read them. The process stays alive until the
@@ -199,16 +208,50 @@ in [INPUT.md](INPUT.md).
 - No job receives an overwrite flag. A name already taken asks you, one
   question at a time: Replace, Skip, Keep both under KDE's suggested name, or
   Stop, with a choice for the rest; a folder merges instead of being replaced.
-  Nothing is replaced without Replace. In a copy or move of several, a file
+  Nothing is replaced without Replace. The new file arrives beside the old one
+  under KDE's next free name; once it is whole, the old one is moved to Trash
+  and the new one takes its name, so a copy that fails or stops leaves the old
+  one in its place. Should the name be lost at that moment, the old one comes
+  back out of Trash, or Files says it is there and Undo brings it back. Where
+  Trash refuses it, the question comes back with the
+  reason: Replace for good deletes it, and anything else keeps both. Every
+  question here takes no press for a moment after it opens, so the second click
+  of a pair never answers it, and Keep both stands where Replace was. A folder
+  never replaces a file. In a copy or move of several, a file
   that cannot be read is skipped and the rest go on; the job ends saying what
   was left behind, to Files and to Ambient. Any other error, or an unreadable
   file alone, stops the job with its message; items already done stay, and
   the job says it finished only in part.
-- Permanent deletion happens only in Trash, and only after a confirmation:
+- Nothing out of sight stays chosen: a file the typed text leaves out, one that
+  has gone, or one hidden again is no longer chosen, so no action meets a file
+  the person can't see. A question about files that have all gone closes.
+- Undo covers what Files did since Search started, latest first, in any of its
+  windows, one record for them all. It is KIO's own jobs, recorded as each file
+  is done, so a job stopped or failed halfway is taken back as far as it went.
+  KIO's own undo manager is part of its widget library, whose questions a
+  process with no widgets cannot show.
+- Undo receives no overwrite either, and asks nothing: what cannot go back
+  stays and is named. A copy goes to Trash, never away for good, and only
+  while its original is there and both have one time and size; a folder copied
+  whole goes in one piece. Where Trash refuses it, the copy stays. A folder is
+  removed only when empty. A file that Replace moved to Trash comes back once
+  the new one is gone. What stayed is offered once more, then let go. Emptying
+  Trash takes its records away.
+- Permanent deletion happens only in Trash, by Replace for good, or by Undo of
+  a link or an empty new file; in Trash only after a confirmation:
   Empty Trash, from the folder's menu, giving the count and size, which also
   forgets the restore records; or Delete for good on items chosen in the Trash
   place. Restore there puts the chosen items back where they came from through
   KIO's own restore.
+- KIO stops watching the folders a move takes from and watches them again only
+  when it ends by itself; a move stopped has Files watch them again, and look
+  once for what had already gone.
+- A paused copy is still written by KIO, unseen, to the end of the file it is
+  on. Stopped then, Files deletes that file once, and only when it is proven to
+  be that copy: the very file there at Stop, made while the job ran, with the
+  size and time of its original or, cut short, nothing its original does not
+  hold. Edited, made anew, slow to prove or on a drive that keeps too little to
+  tell, it stays, and Files names it.
 - Compress and Extract are Ark's own batch jobs, which Plasma tracks, so Ambient
   shows them. Files starts them and owns none of their progress. It waits for
   Ark to end, and Ark goes on if Files closes first. What is new in the folder
@@ -285,5 +328,5 @@ in [INPUT.md](INPUT.md).
 
 ## Current boundary
 
-There is no content search, network location browsing, split view, or general
-undo. An iPhone is not verified.
+There is no content search, network location browsing or split view, and Undo
+has no redo. An iPhone is not verified.

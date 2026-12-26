@@ -93,6 +93,18 @@ public:
         bookmark.setMetaDataItem(QStringLiteral("IsHidden"), hidden ? QStringLiteral("true") : QStringLiteral("false"));
         save();
     }
+    // A folder the person keeps here moved or renamed in Files: its place goes
+    // with it, and its name too where it was the folder's. KDE's own places
+    // stand for a kind of folder and stay.
+    void follow(const QString &from, const QString &to) {
+        if (at(from).isNull() || QFileInfo::exists(from) || !QFileInfo(to).isDir()) return;
+        catchUp();
+        auto bookmark = at(from);
+        if (bookmark.isNull() || bookmark.metaDataItem(QStringLiteral("isSystemItem")) == QLatin1String("true")) return;
+        if (bookmark.text() == QFileInfo(from).fileName()) bookmark.setFullText(QFileInfo(to).fileName());
+        bookmark.setUrl(QUrl::fromLocalFile(to));
+        save();
+    }
     // Only a place the person added goes; KDE's own are hidden instead.
     void remove(const QString &id) {
         auto bookmark = current(id);
@@ -143,6 +155,7 @@ private:
         return path.isEmpty() || pathOf(same) == path ? same : at(path);
     }
     KBookmark at(const QString &path) {
+        if (!QFile::exists(file()) && !m_manager) return {};
         const auto root = manager()->root();
         for (auto b = root.first(); !path.isEmpty() && !b.isNull(); b = root.next(b)) if (pathOf(b) == path) return b;
         return {};
