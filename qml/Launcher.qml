@@ -2058,6 +2058,7 @@ Item {
 
             Loader {
                 id: filesLoader
+                objectName: "files-loader"
                 active: false
                 // An application's Open or Save takes keys from its first frame.
                 asynchronous: !root.picking

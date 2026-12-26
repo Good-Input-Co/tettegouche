@@ -1175,6 +1175,10 @@ msgstr "Nichts gefunden"
 msgid "Nothing used recently"
 msgstr "Zuletzt nichts verwendet"
 
+#: qml/FilesPane.qml
+msgid "No folders here"
+msgstr "Hier sind keine Ordner"
+
 #: qml/FilesPane.qml:1713
 msgid "No files here"
 msgstr "Hier sind keine Dateien"

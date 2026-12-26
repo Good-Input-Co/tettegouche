@@ -202,6 +202,166 @@ private Q_SLOTS:
         QCOMPARE(recent.applicationCount(), 1);
     }
 
+    // Which places are distant is told from the system's list and a path's
+    // name, through links, with nothing asked of the place itself.
+    void knowsADistantPlaceByName()
+    {
+        const QString link = home(QStringLiteral("Shared"));
+        QVERIFY(QFile::link(QStringLiteral("/mnt/office drive/shared"), link));
+        const DistantPlaces places(
+            "22 1 0:20 / / rw,relatime shared:1 - btrfs /dev/sda2 rw\n"
+            "30 22 0:40 / /mnt/office\\040drive rw shared:2 master:1 - nfs4 host:/x rw\n"
+            "31 22 0:41 / /run/user/1000/gvfs rw - fuse.gvfsd-fuse gvfsd-fuse rw\n"
+            "32 22 0:42 / /mnt/disk rw shared:3 - autofs systemd-1 rw\n"
+            "33 32 8:17 / /mnt/disk rw shared:4 - ext4 /dev/sdb1 rw\n"
+            "34 22 0:43 / /mnt/asleep rw shared:5 - autofs systemd-1 rw\n");
+        QCOMPARE(places.placeOf(QStringLiteral("/mnt/office drive/a/b.txt")), QStringLiteral("/mnt/office drive"));
+        QCOMPARE(places.placeOf(link + QStringLiteral("/b.txt")), QStringLiteral("/mnt/office drive"));
+        QCOMPARE(places.placeOf(QStringLiteral("/run/user/1000/gvfs/smb/b.txt")), QStringLiteral("/run/user/1000/gvfs"));
+        QCOMPARE(places.placeOf(QStringLiteral("/mnt/asleep/b.txt")), QStringLiteral("/mnt/asleep"));
+        // A link beside the way there, and one that goes up before it goes on.
+        QVERIFY(QFile::link(QStringLiteral("Shared/plan.txt"), home(QStringLiteral("plan"))));
+        QCOMPARE(places.placeOf(home(QStringLiteral("plan"))), QStringLiteral("/mnt/office drive"));
+        QVERIFY(QDir().mkpath(home(QStringLiteral("deep/er"))));
+        QVERIFY(QFile::link(home(QStringLiteral("deep/er")), home(QStringLiteral("down"))));
+        QCOMPARE(places.placeOf(home(QStringLiteral("down/../../Shared/b.txt"))), QStringLiteral("/mnt/office drive"));
+        QVERIFY(places.placeOf(home(QStringLiteral("down/../Shared/b.txt"))).isEmpty());
+        QVERIFY(places.placeOf(QStringLiteral("/mnt/disk/b.txt")).isEmpty());
+        QVERIFY(places.placeOf(QStringLiteral("/mnt/office drives/b.txt")).isEmpty());
+        QVERIFY(places.placeOf(home(QStringLiteral("Documents/notes.txt"))).isEmpty());
+    }
+
+    // A file on a drive that has stopped answering holds nothing up: what else
+    // was used is offered at once, and the file once its drive answers. The
+    // drive is asked one thing at a time, and nothing more while it is silent.
+    void waitsForNoDrive()
+    {
+        const QString drive = home(QStringLiteral("Office"));
+        const QString other = home(QStringLiteral("Store"));
+        RecentUse recent;
+        recent.setPlaces([drive, other] {
+            return DistantPlaces("30 22 0:40 / " + QFile::encodeName(drive) + " rw - nfs4 host:/x rw\n"
+                                 + "31 22 0:41 / " + QFile::encodeName(other) + " rw - cifs //host/y rw\n");
+        });
+        QStringList asked;
+        QList<RecentUse::Answered> answers;
+        recent.setAsker([&](RecentUse *, const QString &path, const RecentUse::Answered &answered) {
+            asked.append(path);
+            answers.append(answered);
+        });
+        recent.setReader([drive, other] {
+            return QList<RecentUse::Used>{
+                {drive + QStringLiteral("/plan.txt"), 50},
+                {drive + QStringLiteral("/gone.txt"), 40},
+                {other + QStringLiteral("/list.txt"), 30},
+                {home(QStringLiteral("Documents/notes.txt")), 20},
+            };
+        });
+        recent.refresh();
+        QCOMPARE(names(recent), QStringList{QStringLiteral("notes.txt")});
+        QCOMPARE(asked, (QStringList{drive + QStringLiteral("/plan.txt"), other + QStringLiteral("/list.txt")}));
+        answers.at(1)({true, 1000});
+        QTRY_COMPARE(names(recent), (QStringList{QStringLiteral("list.txt"), QStringLiteral("notes.txt")}));
+        // Opened again while the first drive is silent, it is asked no more;
+        // the one that answered shows at once, and is asked again.
+        recent.refresh();
+        QCOMPARE(names(recent), (QStringList{QStringLiteral("list.txt"), QStringLiteral("notes.txt")}));
+        QCOMPARE(asked.count(other + QStringLiteral("/list.txt")), 2);
+        QCOMPARE(asked.count(drive + QStringLiteral("/plan.txt")), 1);
+        QVERIFY(!asked.contains(drive + QStringLiteral("/gone.txt")));
+        answers.at(0)({true, 1000});
+        QCOMPARE(asked.last(), drive + QStringLiteral("/gone.txt"));
+        answers.last()({false, 0});
+        QTRY_COMPARE(names(recent), (QStringList{QStringLiteral("plan.txt"), QStringLiteral("list.txt"), QStringLiteral("notes.txt")}));
+        // Gone since: it leaves once its drive says so.
+        answers.at(2)({false, 0});
+        QTRY_COMPARE(names(recent), (QStringList{QStringLiteral("plan.txt"), QStringLiteral("notes.txt")}));
+        QCOMPARE(role(recent, 0, RecentUse::WhereRole), QStringLiteral("Office"));
+        QCOMPARE(role(recent, 0, RecentUse::IconRole), QStringLiteral("text-plain"));
+        // Opening it asks again first, and waits for nothing either; however
+        // often it is pressed, its silent drive is asked once.
+        const auto before = asked.size();
+        QVERIFY(recent.open(0));
+        QVERIFY(recent.open(0));
+        QCOMPARE(asked.size(), before + 1);
+        QCOMPARE(asked.last(), drive + QStringLiteral("/plan.txt"));
+        // Answered as gone, it opens nothing and is asked no more.
+        answers.last()({false, 0});
+        QCOMPARE(asked.size(), before + 1);
+    }
+
+    // A drive put in place after Search last opened is known as one by the
+    // time a window changes or a file is opened, not at the next opening.
+    void learnsOfADriveBetweenOpenings()
+    {
+        const QString drive = home(QStringLiteral("Later"));
+        write(drive + QStringLiteral("/plan.txt"), "plan");
+        QByteArray list;
+        RecentUse recent;
+        recent.setPlaces([&list] { return DistantPlaces(list); });
+        QStringList asked;
+        recent.setAsker([&](RecentUse *, const QString &path, const RecentUse::Answered &) { asked.append(path); });
+        recent.setReader([drive] { return QList<RecentUse::Used>{{drive + QStringLiteral("/plan.txt"), 10}}; });
+        recent.refresh();
+        QCOMPARE(names(recent), QStringList{QStringLiteral("plan.txt")});
+        QVERIFY(asked.isEmpty());
+
+        list = "30 22 0:40 / " + QFile::encodeName(drive) + " rw - nfs4 host:/x rw\n";
+        QVERIFY(recent.open(0));
+        QCOMPARE(asked, QStringList{drive + QStringLiteral("/plan.txt")});
+        recent.refilter();
+        QCOMPARE(recent.count(), 0);
+        QCOMPARE(asked.size(), 1);
+    }
+
+    // Drives gone silent never take up all that KDE asks at once.
+    void asksFewDrivesAtOnce()
+    {
+        RecentUse recent;
+        recent.setPlaces([] {
+            QByteArray list;
+            for (int i = 0; i < 4; ++i) {
+                list += "30 22 0:40 / /drive" + QByteArray::number(i) + " rw - nfs4 host:/x rw\n";
+            }
+            return DistantPlaces(list);
+        });
+        QList<RecentUse::Answered> answers;
+        recent.setAsker([&](RecentUse *, const QString &, const RecentUse::Answered &answered) { answers.append(answered); });
+        recent.setReader([] {
+            QList<RecentUse::Used> record;
+            for (int i = 0; i < 4; ++i) {
+                record.append({QStringLiteral("/drive%1/notes").arg(i), uint(40 - i)});
+            }
+            return record;
+        });
+        recent.refresh();
+        recent.refresh();
+        QCOMPARE(answers.size(), 2);
+        answers.at(1)({true, 1000});
+        QCOMPARE(answers.size(), 3);
+        QTRY_COMPARE(recent.count(), 1);
+        // A name that doesn't tell its kind names no application.
+        QVERIFY(recent.applicationFor(0).isEmpty());
+    }
+
+    // KDE itself is asked the same way of a place that does answer.
+    void offersFromADriveThatAnswers()
+    {
+        const QString drive = home(QStringLiteral("Answers"));
+        write(drive + QStringLiteral("/here.txt"), "here");
+        QDir().mkpath(drive + QStringLiteral("/folder.txt"));
+        RecentUse recent;
+        recent.setPlaces([drive] { return DistantPlaces("30 22 0:40 / " + QFile::encodeName(drive) + " rw - nfs4 host:/x rw\n"); });
+        recent.setReader([drive] {
+            return QList<RecentUse::Used>{{drive + QStringLiteral("/folder.txt"), 30},
+                                          {drive + QStringLiteral("/gone.txt"), 20},
+                                          {drive + QStringLiteral("/here.txt"), 10}};
+        });
+        recent.refresh();
+        QCOMPARE(recent.count(), 0);
+        QTRY_COMPARE(names(recent), QStringList{QStringLiteral("here.txt")});
+    }
+
     // A file gone since Search opened opens nothing.
     void opensNothingGone()
     {

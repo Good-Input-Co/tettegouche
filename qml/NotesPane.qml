@@ -887,7 +887,11 @@ Item {
                     textFormat: TextEdit.PlainText
                     readOnly: !pane.writable
                     placeholderText: words.i18n("Write it down…")
-                    placeholderTextColor: "#73000000"
+                    placeholderTextColor: Qt.alpha(pane.ink, 0.62)
+                    // KDE's text area draws these words in its disabled colour,
+                    // whatever placeholderTextColor says.
+                    Kirigami.Theme.inherit: false
+                    Kirigami.Theme.disabledTextColor: placeholderTextColor
                     Accessible.name: words.i18n("Note")
                     // Typing is the person's; a change kept elsewhere arrives
                     // only while it is not being typed into.
@@ -1167,7 +1171,7 @@ Item {
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
                         placeholderText: words.i18n("New folder")
-                        placeholderTextColor: tone.hintText
+                        placeholderTextColor: tone.placeholderText
                         Accessible.name: words.i18n("New folder")
                         background: Rectangle {
                             radius: 20

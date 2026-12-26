@@ -132,7 +132,7 @@ than repeat it.
 | Type | Narrows the applications to those whose names match. What is typed shows in the search field, which keeps its place from Search's first screen. |
 | Arrow keys, typed into or not | The first press shows, lifted, the application or folder Enter would open; then Left and Right move one, Up and Down a row, passing over any section's row and keeping it in view. |
 | Enter | Opens the chosen application, or opens or closes the chosen folder: the first one, unless the arrow keys moved it. |
-| Tap or click an application | Opens it, or brings it forward if it is already open. |
+| Tap or click an application | Opens it, or brings it forward if it is already open. Open on another workspace only, one that offers New window, such as a terminal or a browser, opens a new window here; any other comes as Settings says apps come. |
 | Turn the mouse wheel over the applications | Scrolls them 80 pixels a notch, as in Search. |
 | Tap or click − or + in the size pill, at the right of the row after the order | Makes the tiles one size smaller or larger, as in Files. |
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes, as in Files; smaller sizes fit more applications across, as many as the width holds. Ctrl+0 returns them to the usual size. The size is kept, apart from Files' own. |
@@ -227,10 +227,11 @@ than repeat it.
 | Tap or click ⏏ beside a plugged-in drive | Makes it safe to pull out: its row says Ejecting…, then Files says it can be unplugged, and a drive powered off leaves the list. While Files copies or moves to or from it, the row says Ejects when done, and it ejects after. |
 | Plug in or pull out a drive while Files is open | It appears under the places, or leaves them. A tab showing a drive that leaves or is ejected goes Home. |
 | Another application opens a folder or asks to show files, as it would a file manager: Plasma's Open with File Manager for a drive, or Show in folder in a browser's downloads | Once Files is the file manager, it opens at the folder, or with the files chosen in theirs, or with a file's Properties when those are asked for. A plugged-in phone and Trash open in Files; network shares open in Dolphin. |
-| An application asks to open or save a file, once Files is the file chooser | Search opens on Files at the file chooser's own size, its top line saying what the application wants and which one asks, with only × at its end. Only the types it takes are listed, with every folder. |
+| An application asks to open or save a file, once Files is the file chooser | Search opens on Files at the file chooser's own size, on the display with the window that asks, its top line saying what the application wants and which one asks, with only × at its end. Only the types it takes are listed, with every folder. |
 | While choosing for an application: tap or click a file, then Open; or double-click it, Enter, or tap it twice | The file goes to the application and Search closes. Where it takes several, choose several, then Open. A folder opens as itself; asked for a folder, Choose takes the one chosen, or the one shown. |
 | While choosing for an application: tap or click the type pill, at the bottom row's start | Its types, such as Images or All files; the one chosen narrows the list. |
-| While saving for an application | The name to save as sits at the bottom, chosen up to its ending, so typing replaces the name and keeps the type. Tap a folder to save there; a file chosen lends its name. Save, or Enter in the name, saves; a name already there asks Replace first. |
+| While saving for an application | The name to save as sits at the bottom, chosen up to its ending, so typing replaces the name and keeps the type. An ending typed as well counts once. Tap a folder to save there; a file chosen lends its name. Save, or Enter in the name, saves; a name already there asks Replace first. |
+| While choosing for an application: F2, Delete, or Ctrl with C, X or V | Nothing: a file here is only chosen. |
 | While choosing for an application: Cancel, ×, or Esc | Search closes and the application is told nothing was chosen. |
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes. Ctrl+0 returns them to the usual size. The size is kept. |
 | Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Other file actions stay available while it runs. |

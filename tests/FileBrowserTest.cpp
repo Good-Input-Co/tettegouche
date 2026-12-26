@@ -502,6 +502,13 @@ private Q_SLOTS:
         QCOMPARE(names(browser),(QStringList{QStringLiteral("shore.png"),QStringLiteral("trip")}));
         browser.setAccepted({},{QStringLiteral("image/*")});
         QCOMPARE(names(browser),(QStringList{QStringLiteral("lake.JPG"),QStringLiteral("shore.png"),QStringLiteral("trip")}));
+        // Every file, as Windows writes it, takes in a name with no dot.
+        { QFile f(root.filePath(QStringLiteral("Makefile"))); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("x"); }
+        browser.setAccepted({QStringLiteral("*.*")},{});
+        QTRY_VERIFY(names(browser).contains(QStringLiteral("Makefile")));
+        QVERIFY(QFile::remove(root.filePath(QStringLiteral("Makefile"))));
+        QTRY_VERIFY(!names(browser).contains(QStringLiteral("Makefile")));
+        browser.setAccepted({},{QStringLiteral("image/*")});
         QSignalSpy picked(&browser,&FileBrowser::pickRequested);
         QSignalSpy opened(&browser,&FileBrowser::openRequested);
         browser.setSelectedPath(root.filePath(QStringLiteral("shore.png")));

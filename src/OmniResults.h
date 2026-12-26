@@ -12,6 +12,7 @@
 #include <KShell>
 #include <QDebug>
 #include <QFileInfo>
+#include "DistantPlaces.h"
 #include <QRegularExpression>
 #include <QSet>
 #include <QConcatenateTablesProxyModel>
@@ -1272,6 +1273,10 @@ protected:
     mutable int m_verdictChecks = 0;
     // Whether a file is still there, asked once for each match judged.
     std::function<bool(const QString &)> m_fileExists = [](const QString &path) { return QFileInfo::exists(path); };
+    // Whether a file or folder is on the network or another place that can
+    // stop answering, told without asking it. Nothing there is asked while
+    // someone types: KDE's word that the file exists is taken.
+    std::function<bool(const QString &)> m_distant = &DistantPlaces::holds;
     bool candidateEligible(const KRunner::QueryMatch &match, int priority) const {
         if (searchTier(match) != 1 && !noteMatch(match) && priority >= 5000) return false;
         if (match.runner() && match.runner() != &m_aliasRunner
@@ -1286,7 +1291,7 @@ protected:
         const auto path = matchFilePath(match);
         // KDE's file index can name a file deleted since it was indexed; a
         // file that is gone is never listed, in either scope.
-        if (!path.isEmpty() && m_fileExists && !m_fileExists(path)) return false;
+        if (!path.isEmpty() && m_fileExists && !m_distant(path) && !m_fileExists(path)) return false;
         const bool inside = priority == FilesFoundInside;
         if (m_allFiles) return !path.isEmpty()
             && (inside || nameMatchQuality(QFileInfo(path).fileName(), queryString()) < 3);
@@ -1298,7 +1303,9 @@ protected:
         // family profile's prefs.js, at any depth above the file.
         const auto directory = QFileInfo(path).absolutePath();
         if (!m_repoDirectories.contains(directory)) {
-            QDir parent(directory);
+            QString near = directory;
+            while (near.size() > 1 && m_distant(near)) near = QFileInfo(near).path();
+            QDir parent(near);
             bool owned = false;
             do {
                 for (const auto &marker : {".git", "Local State", "Secure Preferences", "prefs.js"}) {

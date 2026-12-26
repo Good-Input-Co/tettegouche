@@ -21,6 +21,7 @@
 #include "RecentUse.h"
 #include "SavedSites.h"
 #include "RunnerIdentity.h"
+#include "ThemeIcons.h"
 #include "TransferActivityBridge.h"
 
 #include <KIO/ApplicationLauncherJob>
@@ -338,6 +339,8 @@ int main(int argc, char **argv)
     followSurfaces();
     QObject::connect(&surfaces, &Plasma::Theme::themeChanged, &application, followSurfaces);
     new StyleColours(&application);
+    // Icons already drawn follow another icon theme too, in Search and Files.
+    tettegouche::followIconTheme(&application);
     const QStringList arguments = application.arguments();
     const auto valueAfter = [&arguments](const QString &flag) {
         const int index = arguments.indexOf(flag);
