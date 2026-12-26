@@ -207,9 +207,9 @@ among them. The launcher asks for one each time it opens.
   pick a window. No timer checks it.
 
 **Opening something already open.** Each open application in the results carries
-its window's id, and Tettegouche asks Kadunce to activate that exact window. A
-tap uses the list read when Search opened and kept current since. It waits for
-Kadunce only if that first reading hasn't arrived.
+its window's id. To bring that window forward, Tettegouche asks Kadunce to
+activate that exact one. A tap uses the list read when Search opened and kept
+current since. It waits for Kadunce only if that first reading hasn't arrived.
 
 **Without Kadunce,** the list of open windows comes from Plasma's task manager,
 through the `org.kde.taskmanager` QML module, so no private library is linked.

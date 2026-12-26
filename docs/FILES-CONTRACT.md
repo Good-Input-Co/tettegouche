@@ -1,7 +1,8 @@
 # How Files works
 
 How Files lists, opens, copies, moves and deletes files, and the rules any change
-to it has to keep. What each tap and key does is in [INPUT.md](INPUT.md).
+to it has to keep. What each tap and key does is in [INPUT.md](INPUT.md),
+and what Files doesn't do is in [LIMITATIONS.md](LIMITATIONS.md).
 
 - [Rules that protect people's files](#rules-that-protect-peoples-files)
 - [Folders, places and tabs](#folders-places-and-tabs)
@@ -12,6 +13,7 @@ to it has to keep. What each tap and key does is in [INPUT.md](INPUT.md).
 - [Copying, moving and deleting](#copying-moving-and-deleting)
 - [Files' own window](#files-own-window)
 - [When Search closes during a job](#when-search-closes-during-a-job)
+- [Current boundary](#current-boundary)
 
 Kadunce shows windows as cards, and Spread is its view of all of them. Ambient is
 the set of islands beside the dot in the panel. KIO is KDE's library for file
@@ -206,57 +208,57 @@ Files can also be the window an application shows to open or save a file.
 
 ## Copying, moving and deleting
 
-### Jobs
+### Jobs, copying and dragging
 
 - Copying, moving, making a folder, renaming, Trash, restoring and drops between
   folders are KIO jobs that run in the background, side by side. Each has an ID,
-  progress, and the Pause and Cancel it supports. No action waits for another job.
-- No job is ever given an overwrite flag. If a name is taken, Files asks one
-  question at a time: Replace, Skip, Keep both (with the name KDE suggests) or
-  Stop, and whether to do the same for the rest. A folder merges instead of being
-  replaced.
-- In a copy or move of several files, one that can't be read is skipped and the
-  rest go on. The job ends by saying what was left behind, in Files and in
-  Ambient.
-- Any other error, or a single file that can't be read, stops the job with a
-  message. Items already done stay, and the job says it finished only in part.
+  progress, and the Pause and Cancel it supports. No other action
+  waits on one.
+- Copy and ordinary internal drag preserve originals. Paste honors an explicit
+  KDE cut marker and then moves. A successful move clears only the unchanged,
+  matching cut clipboard.
+- Internal drops validate listed sources and destination, deduplicate paths, and
+  reject self/descendant folder copies.
+- Files carried out to another application are offered as a copy only, as the
+  addresses of items still listed, and are exported to KDE's document portal so
+  a sandboxed application can read them. The process stays alive until the
+  other application takes or refuses them.
+- A drop from another application is always a copy, whatever that application
+  offers, into the folder shown or a folder in the list. Only local files and web
+  addresses are accepted. A file already in that folder is left alone, and so is a
+  folder dropped into itself or a folder inside it. A name already taken asks, as
+  Paste does.
+
+### Names, replacing and deleting
+
+- Folder and rename inputs reject empty names, dot/dotdot, slash, and NUL. A
+  captured target check prevents a changed selection from renaming another item.
+- No job receives an overwrite flag. A name already taken asks you, one
+  question at a time: Replace, Skip, Keep both under KDE's suggested name, or
+  Stop, with a choice for the rest; a folder merges instead of being replaced.
+  Nothing is replaced without Replace. In a copy or move of several, a file
+  that cannot be read is skipped and the rest go on; the job ends saying what
+  was left behind, to Files and to Ambient. Any other error, or an unreadable
+  file alone, stops the job with its message; items already done stay, and
+  the job says it finished only in part.
+- Permanent deletion happens only in Trash, and only after a confirmation:
+  Empty Trash, from the folder's menu, giving the count and size, which also
+  forgets the restore records; or Delete for good on items chosen in the Trash
+  place. Restore there puts the chosen items back where they came from through
+  KIO's own restore.
+- Compress and Extract are Ark's own batch jobs, which Plasma tracks, so Ambient
+  shows them. Files starts them and owns none of their progress. It waits for
+  Ark to end, and Ark goes on if Files closes first. What is new in the folder
+  then is what Ark made: while the line still says Ark is working, it names
+  that, or says nothing was made, and a single new item is chosen where Files
+  still shows the folder.
 - The line beside the row's buttons is about the last thing done. Going to another
   folder, tab or search clears it, unless a job is still running.
 
-### Copy, cut and rename
-
-- Copying and dragging inside Files leave the originals. Paste moves files only if
-  KDE's clipboard says they were cut. After a move, the clipboard is cleared only
-  if it still holds the same files.
-- A drop inside Files checks where the files come from and where they go, and
-  ignores duplicates. It refuses to copy a folder into itself or into a folder
-  inside it.
-- A name can't be empty, `.` or `..`, and can't contain a slash or a NUL. Rename
-  checks its target, so choosing another file meanwhile can't rename the wrong
-  one.
-
-### Dragging between applications
-
-- **Out of Files:** the files are offered as a copy only, as the addresses of
-  items still in the list. They go to KDE's document portal too, so that a
-  sandboxed application can read them. The launcher keeps running until the other
-  application takes or refuses them.
-- **Into Files:** always a copy, whatever the other application offers, into the
-  folder shown or a folder in the list. Only local files and web addresses are
-  accepted. A file already in that folder is left alone, and so is a folder
-  dropped into itself or a folder inside it. A name already taken asks, as Paste
-  does.
-
 ### Trash
 
-- Moving files to Trash always asks first. If Trash fails, Files never deletes
-  them for good instead.
-- Files deletes for good only in Trash, and only after asking:
-  - **Empty Trash**, in the folder's menu, says how many items and how much space.
-    It also forgets the records described below.
-  - **Delete for good** applies to the items chosen in Trash.
-- **Restore**, in Trash, uses KIO to put the chosen items back where they came
-  from.
+- Delete and **Move to Trash** ask first. Dropping files on Trash doesn't. If
+  Trash fails, Files never deletes the files for good instead.
 
 **Restore last trashed item** covers only what Files itself moved to Trash, newest
 first, one at a time:
@@ -270,15 +272,6 @@ first, one at a time:
 4. A record is also dropped when its item is restored or deleted in Trash, or when
    Files reads Trash and the item isn't there. The menu offers the action only
    while there's something to bring back.
-
-### Compress and Extract
-
-These are Ark's own jobs. Plasma tracks them, so Ambient shows their progress.
-
-- Files starts Ark and waits for it to end. Ark goes on if Files closes first.
-- When Ark ends, Files looks for what is new in the folder and names it, or says
-  nothing was made. If there's one new item and Files still shows that folder, it
-  is chosen.
 
 ## Files' own window
 
@@ -319,4 +312,7 @@ copies and moves, with Cancel, Pause and Resume, each checked against the job's
 UUID. Ambient uses it, and checks that its snapshot is current before it acts on a
 job. The jobs still belong to Files.
 
-What Files doesn't do is in [LIMITATIONS.md](LIMITATIONS.md).
+## Current boundary
+
+There is no content search, network location browsing, split view, or general
+undo. An iPhone is not verified.

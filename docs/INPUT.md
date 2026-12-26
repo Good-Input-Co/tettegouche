@@ -43,7 +43,7 @@ bundles them.
 | Right, with the cursor at the end of what is typed | Goes into the rows under the chosen result, and › turns to ‹. Down and Up then move one row. Left, or Up from the first row, returns to the result. Down from the last row goes to the next result. |
 | Enter | Opens the chosen result. While results are still arriving, it waits and opens the best one. With nothing found, or only documents that have the words inside them and none chosen, it searches the web in your browser. |
 | Move the pointer onto a result or one of its actions | Chooses it, so Enter opens it. A pointer that is resting chooses nothing when results arrive under it. While a result shows its actions, another takes over only after the pointer rests on it a moment. |
-| Tap or click a result | Opens it. An application marked OPEN comes forward instead of opening again. A fact from Core, such as "Storage · 91% full", opens the card that acts on it. |
+| Tap or click a result | Opens it. An application marked OPEN usually comes forward instead of opening again. A fact from Core, such as "Storage · 91% full", opens the card that acts on it. |
 | Choose an application or a file among the results | Its actions show under it, and leave when you choose another result. An application shows up to four of its own, such as New Window. A file shows Open With…, Show in Folder, Copy Path and Move to Trash. A folder shows the same without Open With…. |
 | Tap or click an application's action, or Enter on it | Starts that action, and Search closes. |
 | Tap or click Copy Path, or Enter on it | Copies the file's full path, and Search closes. |
@@ -244,7 +244,6 @@ bundles them.
 | Meta+E | Opens Files filling the screen. Pressed again there, it closes Search. Change it where you change Meta+G. If Dolphin is installed it has Meta+E already, so take the key away from Dolphin in System Settings first. |
 | Type | Shows only the names that match in the folder, Recent or search you're looking at. It doesn't look inside other folders. |
 | With text typed and nothing chosen, tap or click "Search inside folders", or press Enter | Looks in this folder and every folder inside it for names with that text. Each result shows its folder. Stop searching keeps what it has found, and Back returns to the folder. It skips hidden files unless they're shown. |
-| Drag the top edge down | Files follows, and closes if you pull it far enough. |
 | Esc | Cancels a drag. If there is none, it lets go of the chosen files. If there are none, it closes Files, and Search too if you opened Files with Meta+E. |
 | With the on-screen keys up | The folder, its path and its actions stay above the keys. The tabs and the Open button hide until the keys go down. |
 
@@ -274,10 +273,9 @@ bundles them.
 
 | Input | What happens |
 | --- | --- |
-| Tap or click Actions, at the right end of the search field | Opens a menu with New folder, Order, Size and Show hidden. |
+| Tap or click Actions, at the right end of the search field | Opens a menu that includes New folder, Order, Size and Show hidden. |
 | Choose Order | Offers name A–Z, name Z–A, newest first and largest first. Recent keeps its own order. |
 | Tap or click − or + on the Size line | Makes the icons one size smaller or larger. |
-| Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Changes the size of the icons, in four steps. Ctrl+0 returns to the usual size. Files remembers it. |
 | Turn on Show hidden | Shows hidden files, dimmed. |
 | Tap or click Expand, at the header's right | Files fills the screen, or returns to Search's size, as Expand does in Apps. |
 | Files at Search's size, as in Spread | The places fold to a rail of their icons, each named when a pointer rests on it, and the tiles come one size smaller. Filling the screen brings both back; the tile size you chose is kept. |
@@ -310,37 +308,31 @@ bundles them.
 | Shift with an arrow, Home or End | Extends the selection. |
 | Ctrl with an arrow | Moves the focus outline and leaves the chosen files alone. |
 | Ctrl+Shift with an arrow | Adds the range to the files chosen. |
-| Ctrl+A, or Select all | Chooses everything in the folder. |
-| Enter, or tap or click Open, which shows under the files once one is chosen | Opens the chosen file. |
 
-### Copying, renaming and deleting
+### Opening, copying, moving and deleting
 
 | Input | What happens |
 | --- | --- |
-| Right-click a file, or tap or click ⋯ with files chosen | Opens their menu: Open, Open with, Copy, Cut, Rename, Move to Trash, Compress, Extract here for archives, Restore last trashed item, Select all, Hide or Unhide, and Properties. A folder also has Paste into it. |
-| Right-click empty space or the empty end of the path, or touch and hold either | Opens the folder's menu: Paste here, Select all, New tab, Refresh, New folder, Restore last trashed item and Empty Trash. Recent, a search and a folder you can't write to have no Paste here or New folder. |
-| Ctrl+C, or tap or click Copy | Copies the chosen files. |
-| Ctrl+X, or Cut | Cuts the chosen files. |
-| Ctrl+V, Paste here, or Paste in the row under the search field | Pastes a copy, or moves what you cut. Paste shows in the row only when there's something to paste. |
-| Paste or drop onto a name already taken | Asks: Replace, Skip, Keep both or Stop. A folder offers Merge instead of Replace. "Do the same for the rest" answers for all of them, and Esc stops. Nothing is replaced unless you choose Replace. |
-| F2, or Rename | Lets you rename the one chosen file, with the name selected and its ending left alone. Enter or Rename keeps the new name. Esc or Cancel leaves it. |
-| Choose New folder, in the Actions menu or the folder's menu | Asks for a name. Enter or Create makes the folder. Esc or Cancel doesn't. |
-| Delete, or Move to Trash | Asks first, then moves the files to Trash. In Trash, it asks whether to delete the chosen files for good. |
-| Restore last trashed item | Brings back the last file Files moved to Trash. Again brings back the one before it. |
-| Choose Empty Trash | Asks first, with how many items and how much space, then deletes everything in Trash for good. |
-| Choose Open with | Lists applications for that kind of file, the default first. Show all applications lists every one. "Always use it" makes your choice KDE's default for that kind. |
+| Enter, or tap or click Open, which shows under the files once one is chosen | Opens the selected file, as a double-click does. With nothing selected and text typed, Enter searches inside folders. |
+| Right-click a file, or tap or click ⋯ with files chosen | Their action menu: Open, Open with, Copy, Cut, Rename, Move to Trash, Compress, Extract here for archives, Restore last trashed item, Select all, Hide or Unhide, Properties, and for a folder, Paste into it. |
+| Choose Open with | Lists the applications for the file's kind, the default first; Show all applications lists every one, with a filter. "Always use it" makes the pick KDE's default for that kind. A tap opens the file and closes Search. |
 | Choose Compress | Makes a zip file beside the first one, using Ark. One item keeps its name, and several become Archive.zip. An island shows the progress, and the zip is chosen when it's done. |
 | Choose Extract here | Unpacks each archive beside itself, using Ark, in a folder if it holds several items. An island shows the progress. |
 | Choose Hide | Hides the chosen files by listing their names in the folder's `.hidden` file, which Dolphin also reads. Show hidden shows them dimmed, and Unhide brings them back. A file whose name starts with a dot has neither, and nor does a folder you can't write to. |
-| With one file or folder chosen, choose Properties in its menu, or press Alt+Enter | Shows its kind, size, folder and dates. Photos, songs and videos show more, such as the camera or the length. A folder's total size appears once it's counted. Close or Esc closes it. |
-| Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one. Everything else in Files keeps working while it runs. |
-
-### Dragging files
-
-| Input | What happens |
-| --- | --- |
-| Drag a file with the mouse, or touch and hold it and then drag | Drags the chosen files. Drop them on a folder, a place or a mounted drive to copy them there, or on Trash to trash them. Drop a folder in the empty part of the places to make it a place. Anywhere else in Files, nothing happens. The list scrolls near its top and bottom edges. |
-| Drag files past the edge of Files | Takes them out to any application, on this display or another. It gets a copy, and the originals stay. |
+| With one file or folder chosen, choose Properties in its menu, or press Alt+Enter | Shows its kind, size, folder and dates. A folder's total size and what it holds follow once counted; a photo adds its dimensions, date taken and camera, a song its title, artist, album and length, a video its dimensions and length. Close or Esc puts it away. |
+| Right-click empty space or the empty end of the path, or touch and hold either | The folder's action menu: Paste here, Select all, New tab, Refresh, New folder, Restore last trashed item, Empty Trash. Recent, a search and a folder that cannot be written offer no Paste here or New folder. |
+| Choose Empty Trash | Asks first, giving how many items and how much space; Empty Trash removes everything in Trash for good. |
+| Ctrl+C, or tap or click Copy | Copies the chosen files. |
+| Ctrl+X, or Cut | Cuts the chosen files. |
+| Ctrl+V, or Paste here or Paste in the bar | Pastes a copy, or moves what was cut. |
+| Paste or drop onto a name already taken | Asks: Replace, Skip, Keep both or Stop; a folder offers Merge instead of Replace. With several arriving, "Do the same for the rest" answers once for all. Esc stops. Nothing is replaced without Replace. |
+| Ctrl+A, or Select all | Selects everything in the folder. |
+| F2, or Rename | Lets you rename the one chosen file, with the name selected and its ending left alone. Enter or Rename keeps the new name. Esc or Cancel leaves it. |
+| Delete, or Move to Trash | Asks first, then moves the files to Trash. In Trash, it asks whether to delete the chosen files for good. |
+| Restore last trashed item | Brings back the last file Files moved to Trash. Again brings back the one before it. |
+| Tap or click New folder | Shows a name field. Enter or Create makes the folder; Esc or Cancel leaves it. |
+| Drag a file with the mouse, or touch and hold it and then drag | Carries the selection, labelled with the folder or place under it; dropped on a folder, a place or a mounted drive, it is copied there, and dropped on Trash it goes to Trash. Folders dropped on the places' empty room become places. Near the top or bottom edge the list scrolls. Dropped anywhere else inside Files, nothing happens. |
+| Carry files past the edge of Files | They leave Files and go on as the system's own drag, for any application, on this display or another. Dropped on one, it receives a copy; the originals stay. Dropped on nothing, nothing happens. |
 | Drag files from another application over Files, and let go | Copies them into the folder under them, or the folder shown. It never moves them. In Recent or a search you can only drop on a folder. With Files in Search, this works only from a window on another display, because a press beside Search closes it. |
 
 ### Drives
@@ -361,6 +353,14 @@ bundles them.
 | While choosing for an application: tap or click the type pill, at the bottom row's start | Its types, such as Images or All files; the one chosen narrows the list. |
 | While saving for an application | The name to save as sits at the bottom, chosen up to its ending, so typing replaces the name and keeps the type. Tap a folder to save there; a file chosen lends its name. Save, or Enter in the name, saves; a name already there asks Replace first. |
 | While choosing for an application: Cancel, ×, or Esc | Search closes and the application is told nothing was chosen. |
+
+### Icon size, running jobs and closing
+
+| Input | What happens |
+| --- | --- |
+| Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes. Ctrl+0 returns them to the usual size. The size is kept. |
+| Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Other file actions stay available while it runs. |
+| Drag the drawer's top edge down | The drawer follows. Let go and it closes if pulled far enough, or stays open. |
 
 ### Places
 
