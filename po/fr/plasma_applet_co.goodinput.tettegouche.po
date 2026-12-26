@@ -496,7 +496,7 @@ msgstr "%1 sur %2"
 #: applet/AmbientSurface.qml:337
 msgctxt "bytes written so far"
 msgid "%1 so far"
-msgstr "%1 pour l’instant"
+msgstr "Déjà %1"
 
 #: applet/AmbientSurface.qml:339
 msgid "File size %1"

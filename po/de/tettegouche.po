@@ -1463,7 +1463,7 @@ msgstr "Eigenschaften"
 
 #: qml/FilesPane.qml:729 qml/Launcher.qml:2252
 msgid "Order"
-msgstr "Reihenfolge"
+msgstr "Sortieren"
 
 #: qml/FilesPane.qml:731 qml/Launcher.qml:2254
 msgid "Sort: %1"

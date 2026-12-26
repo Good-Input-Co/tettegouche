@@ -1945,8 +1945,8 @@ msgstr "à l'instant"
 #: qml/Launcher.qml:240
 msgid "%1 min ago"
 msgid_plural "%1 min ago"
-msgstr[0] "il y a %1 min"
-msgstr[1] "il y a %1 min"
+msgstr[0] "%1 min"
+msgstr[1] "%1 min"
 
 #: qml/Launcher.qml:243
 msgid "%1 h ago"
