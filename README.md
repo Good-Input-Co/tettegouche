@@ -199,11 +199,11 @@ Light. Choosing one opens the settings page, where you make any change.
 <details>
 <summary>On its own, or with Kadunce and Shuffle</summary>
 
-Tettegouche works on its own. Choosing an application that is already open
-brings its window forward instead of opening another: through Kadunce, which
-shows the card that holds it, or through Plasma's own window list where
-Kadunce is not running. Expanded Apps and Files views can also use the space
-Kadunce provides.
+Tettegouche works on its own. Choosing an application that's already open brings
+its window forward. With Kadunce, that also works for a window inside a card. If a
+terminal, a browser or another application that offers New window is open only on
+another of Kadunce's workspaces, a new window opens on this one. Expanded Apps and
+Files can also use the space Kadunce provides.
 
 Without Kadunce, which shows windows as cards, or with a version it can't use,
 Tettegouche opens in its own window. **Pin to dock** and the room Search leaves

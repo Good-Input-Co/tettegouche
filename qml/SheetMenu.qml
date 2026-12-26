@@ -78,8 +78,17 @@ C.Popup {
     // Opens under an item, its right edge level with the item's.
     function openUnder(item) { openFrom(item.mapToItem(bounds, 0, 0, item.width, item.height), "under") }
 
+    // A menu longer than its room scrolls inside it, so every line can be
+    // reached in a small window or above the on-screen keys.
+    height: Math.min(implicitHeight, Math.max(120, floor - edge))
+    readonly property var lineItems: lines.children
+
     // The keys move along the lines that can be chosen.
     property int current: -1
+    onCurrentChanged: {
+        const line = lines.children[current]
+        if (line) scroller.contentY = Math.max(0, Math.min(Math.max(line.y + line.height - scroller.height, scroller.contentY), line.y))
+    }
     function chosenLines() {
         const out = []
         for (const line of lines.children)
@@ -89,22 +98,75 @@ C.Popup {
     function step(by) {
         const choices = chosenLines()
         if (!choices.length) return
-        const at = choices.indexOf(lines.children[current])
+        // The first press goes on from the choice that is on, where one is.
+        const at = current >= 0 ? choices.indexOf(lines.children[current])
+            : choices.findIndex(line => line.checkable && line.checked)
         const next = at < 0 ? (by > 0 ? 0 : choices.length - 1)
             : (at + by + choices.length) % choices.length
-        current = Array.prototype.indexOf.call(lines.children, choices[next])
+        // The children are a list and no array, so an array's own search
+        // finds nothing in them.
+        for (let i = 0; i < lines.children.length; ++i)
+            if (lines.children[i] === choices[next]) { current = i; return }
     }
-    contentItem: Column {
-        id: lines
-        spacing: 2
-        focus: true
-        Keys.onUpPressed: menu.step(-1)
-        Keys.onDownPressed: menu.step(1)
-        Keys.onLeftPressed: menu.sideways(-1)
-        Keys.onRightPressed: menu.sideways(1)
-        Keys.onReturnPressed: if (menu.current >= 0) lines.children[menu.current].choose()
-        Keys.onEnterPressed: if (menu.current >= 0) lines.children[menu.current].choose()
+    contentItem: Flickable {
+        id: scroller
+        implicitHeight: lines.implicitHeight
+        contentHeight: lines.implicitHeight
+        interactive: contentHeight > height + 1
+        boundsBehavior: Flickable.StopAtBounds
+        clip: interactive
+        Column {
+            id: lines
+            width: scroller.width
+            spacing: 2
+            focus: true
+            Keys.onUpPressed: menu.step(-1)
+            Keys.onDownPressed: menu.step(1)
+            Keys.onLeftPressed: menu.sideways(-1)
+            Keys.onRightPressed: menu.sideways(1)
+            Keys.onReturnPressed: if (menu.current >= 0) lines.children[menu.current].choose()
+            Keys.onEnterPressed: if (menu.current >= 0) lines.children[menu.current].choose()
+        }
+        // The lines fade where more lie past that edge, and a mark at the
+        // side says how far along they are.
+        Rectangle {
+            parent: scroller
+            width: parent.width; height: 36
+            visible: scroller.interactive && !scroller.atYBeginning
+            gradient: Gradient {
+                GradientStop { position: 0; color: tone.surface }
+                GradientStop { position: 1; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+            }
+        }
+        Rectangle {
+            parent: scroller
+            width: parent.width; height: 36
+            objectName: "menu-goes-on"
+            visible: scroller.interactive && !scroller.atYEnd
+            y: parent.height - height
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
+                GradientStop { position: 0.8; color: tone.surface }
+            }
+            SuiteIcon {
+                glyph: "chevron-down"
+                width: 14; height: 14
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+            }
+        }
+        Rectangle {
+            parent: scroller
+            visible: scroller.interactive
+            x: parent.width - width
+            y: 6 + scroller.visibleArea.yPosition * (parent.height - 12)
+            width: 3; radius: 1.5
+            height: scroller.visibleArea.heightRatio * (parent.height - 12)
+            color: tone.secondaryText
+            opacity: 0.6
+        }
     }
+    onAboutToShow: scroller.contentY = 0
     onOpened: lines.forceActiveFocus()
     Component.onCompleted: {
         for (const line of lines.children)
@@ -116,15 +178,15 @@ C.Popup {
 
     background: Rectangle {
         id: face
+        radius: 12
+        color: tone.surface
+        border.width: 1
+        border.color: tone.outline
         // The sheet's colours, from the theme of the window it opens in.
         SearchColors {
             id: tone
             theme: face.Kirigami.Theme
         }
-        radius: 12
-        color: tone.surface
-        border.width: 1
-        border.color: tone.outline
         // A press between lines stops at the menu.
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
     }

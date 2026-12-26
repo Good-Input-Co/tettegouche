@@ -437,6 +437,42 @@ Item {
             }
         }
     }
+    // The keys stay in the field while the highlight moves, so a screen reader
+    // is told what Enter would open: at once for an arrow, and once the
+    // results settle for what is typed.
+    function sayChoice(typed) {
+        speech.typed = typed
+        speech.interval = typed ? 600 : 60
+        speech.restart()
+    }
+    function say(what, first) {
+        if (what !== "") query.Accessible.announce(what, first ? Accessible.Assertive : Accessible.Polite)
+    }
+    Timer {
+        id: speech
+        property bool typed: false
+        onTriggered: {
+            if (!root.Window.window || !root.Window.window.visible || (typed && query.text.length === 0)) return
+            if (typed && root.searchResults.querying) {
+                restart()
+                return
+            }
+            root.say(root.drawerOpen ? (root.filesMode ? "" : applicationGrid.spokenChoice())
+                : root.peopleShown ? peoplePane.spokenChoice() : resultsArea.spokenChoice(), !typed)
+        }
+    }
+    // Where Search is, said as it opens and as it moves between its places.
+    readonly property string place: !root.launcherController ? ""
+        : root.modeOpen ? (root.modeShown === "notes" ? words.i18n("Notes") : "")
+        : root.picking ? modeRow.pickWords : root.drawerOpen ? (root.filesMode ? words.i18n("Files") : words.i18n("Apps"))
+        : root.helpersShown ? (root.askOffered ? words.i18n("Ask") : words.i18n("Helpers")) : root.peopleShown ? words.i18n("People") : words.i18n("Search")
+    onPlaceChanged: placeSpeech.restart()
+    Timer {
+        id: placeSpeech
+        interval: 250
+        onTriggered: if (root.Window.window && root.Window.window.visible) root.say(root.place, true)
+    }
+
     function childKey(child) { return JSON.stringify([child.label, child.status || "", child.action || ""]) }
     // Open With is the label over a file's actions, not one of them: the
     // keys pass it by, and only a tap opens it.
@@ -453,6 +489,7 @@ Item {
     // Down and Up move one at a time; Left, or Up from the first, comes back
     // to the result, and Down from the last goes on to the next result.
     function moveResultSelection(direction) {
+        root.sayChoice(false)
         if (root.quickAction !== null) {
             if (root.quickActionChosen) {
                 // Down leaves the quick action for the first result.
@@ -498,6 +535,7 @@ Item {
         root.searchResults.pinSelection(resultList.currentIndex)
         root.selectedChildKey = root.childKey(children[0])
         root.childLaunchFailed = false
+        root.sayChoice(false)
         resultList.positionViewAtIndex(resultList.currentIndex, ListView.Contain)
         return true
     }
@@ -509,6 +547,7 @@ Item {
         if (root.selectedChildKey === "") return false
         root.selectedChildKey = ""
         root.childLaunchFailed = false
+        root.sayChoice(false)
         return true
     }
     function openChildSettings() {
@@ -1180,7 +1219,10 @@ Item {
         return savedOpened(!!root.savedSites && root.savedSites.openAllSites())
     }
 
-    function movePerson(direction) { peoplePane.move(direction) }
+    function movePerson(direction) {
+        peoplePane.move(direction)
+        root.sayChoice(false)
+    }
     function submit() {
         if (root.peopleShown) {
             peoplePane.submit()
@@ -1198,10 +1240,11 @@ Item {
             return
         }
         if (root.drawerOpen && root.filesMode) {
-            // With nothing chosen, Enter searches inside the folder as its
+            // With nothing chosen that the typed text still shows, Enter searches inside the folder as its
             // pill does; otherwise it opens what is chosen.
             if (!root.fileBrowser) return
-            if (root.fileBrowser.searchOffered && root.fileBrowser.selectedPaths.length === 0)
+            const chosen = root.fileBrowser.selectedPaths
+            if (root.fileBrowser.searchOffered && !root.fileBrowser.entries.some(entry => chosen.indexOf(entry.path) >= 0))
                 root.fileBrowser.searchInside(root.fileBrowser.filter)
             else
                 root.fileBrowser.openSelected()
@@ -1338,6 +1381,18 @@ Item {
                 return
             }
         }
+        // Files, with the keys on no box of words: an arrow goes in among the
+        // files, as Down does from what is typed. A name being typed, or a
+        // path, keeps its arrows.
+        const holder = root.Window.activeFocusItem
+        const typing = !!holder && holder.cursorPosition !== undefined
+        if (root.drawerOpen && root.filesMode && !typing && filesLoader.item
+                && (event.key === Qt.Key_Down || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Left)
+                && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            filesLoader.item.focusFiles()
+            event.accepted = true
+            return
+        }
         // Tab moves between the controls; anything else typed goes into
         // search.
         if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter
@@ -1375,6 +1430,7 @@ Item {
             if (!root.openingPrepared) root.prepareOpening()
             root.openingPrepared = false
             root.forceActiveFocus()
+            placeSpeech.restart()
             if (root.searchEngaged) query.forceActiveFocus()
             root.typingAwaitsWindow = root.searchEngaged && !(root.Window.window && root.Window.window.active)
         }
@@ -1525,7 +1581,12 @@ Item {
         color: "transparent"
         visible: !root.launcherController.guestMode
 
+        // A click beside Search puts it away, unless that would lose the name
+        // typed for a file being saved or several files chosen for an
+        // application; then only Cancel, the close button and Esc do.
         TapHandler {
+            enabled: !root.picking || (root.pick.kind === "open"
+                && (!root.fileBrowser || root.fileBrowser.selectedPaths.length < 2))
             onTapped: event => {
                 const point = sheet.mapFromItem(backdrop, event.position.x, event.position.y)
                 if (!sheet.contains(point)) root.launcherController.close()
@@ -1703,11 +1764,16 @@ Item {
                 + drawerHandle.sectionGap + 54 + (filesLoader.item ? filesLoader.item.tile.height : 132))
             : 340
         // Choosing a file for an application, it stands centred over the
-        // window that asked, as far as the room allows.
+        // window that asked, as far as the room allows. A window it would
+        // nearly cover, a quarter or a narrow half, has no room to frame it:
+        // it is centred on the screen then, as with no window.
+        readonly property real pickClear: 32
         readonly property rect pickParent: root.picking && root.launcherController.pickParent
             ? root.launcherController.pickParent : Qt.rect(0, 0, 0, 0)
         readonly property bool overParent: !root.launcherController.guestMode
-            && !root.launcherController.drawerExpanded && pickParent.width > 0 && pickParent.height > 0
+            && !root.launcherController.drawerExpanded
+            && pickParent.width >= pickSize.width + 2 * pickClear
+            && pickParent.height >= pickSize.height + 2 * pickClear
         x: root.launcherController.guestMode
             ? root.launcherController.guestX
             : overParent
@@ -2058,6 +2124,7 @@ Item {
 
             Loader {
                 id: filesLoader
+                objectName: "files-loader"
                 active: false
                 // An application's Open or Save takes keys from its first frame.
                 asynchronous: !root.picking
@@ -2066,6 +2133,7 @@ Item {
                     browser: root.fileBrowser
                     compact: root.keysUp
                     card: !root.launcherController.drawerExpanded
+                    narrow: sheet.targetWidth < 560
                     keysReach: root.keysReach
                     carryArea: sheet
                     pick: root.picking ? root.pick : null

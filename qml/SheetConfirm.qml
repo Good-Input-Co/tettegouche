@@ -21,8 +21,16 @@ C.Dialog {
     }
     // The verb on the pill that goes ahead: "Move to Trash", not "OK".
     property string action: ""
+    // Something to know rather than to answer: its one pill puts it away.
+    property bool notice: false
     // What going ahead does, said under the question.
     property string body: ""
+    readonly property AnswerHold answerHold: AnswerHold {
+        objectName: confirm.objectName + "-hold"
+        parent: question.parent
+    }
+    onAboutToShow: answerHold.hold()
+    closePolicy: notice || answerHold.holding ? C.Popup.CloseOnEscape : C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
     modal: true
     dim: false
     focus: true
@@ -66,8 +74,8 @@ C.Dialog {
     footer: RowLayout {
         spacing: 8
         Item { Layout.fillWidth: true }
-        ConfirmPill { objectName: "confirm-cancel"; text: words.i18n("Cancel"); focus: true; onClicked: confirm.reject() }
-        ConfirmPill { objectName: "confirm-action"; text: confirm.action; strong: true; onClicked: confirm.accept() }
+        ConfirmPill { objectName: "confirm-cancel"; text: words.i18n("Cancel"); visible: !confirm.notice; focus: !confirm.notice; onClicked: confirm.reject() }
+        ConfirmPill { objectName: "confirm-action"; text: confirm.action; strong: true; focus: confirm.notice; onClicked: if (!confirm.answerHold.holding) confirm.accept() }
         Item { implicitWidth: 14 }
     }
     background: Rectangle {

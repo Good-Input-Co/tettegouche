@@ -582,6 +582,24 @@ private Q_SLOTS:
         QVERIFY(provider.activities().isEmpty());
     }
 
+    // Files writes a replacing file beside the old one and gives it the name
+    // once its job has ended: that is no second arrival. Another file is.
+    void filesystemNameTakenAfterTheEnd() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,300,400);
+        QFile beside(dir.filePath(QStringLiteral("film (1).mp4"))); QVERIFY(beside.open(QIODevice::WriteOnly)); QCOMPARE(beside.write("abcd"),4); beside.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        provider.consume(provider.activities().first().toMap().value(QStringLiteral("id")).toString());
+        QVERIFY(provider.activities().isEmpty());
+        QVERIFY(QFile::rename(beside.fileName(),dir.filePath(QStringLiteral("film.mp4"))));
+        QTest::qWait(100); QVERIFY(provider.activities().isEmpty());
+        QTemporaryDir elsewhere(dir.filePath(QStringLiteral("in-XXXXXX"))); QVERIFY(elsewhere.isValid());
+        QFile other(QDir(elsewhere.path()).filePath(QStringLiteral("other"))); QVERIFY(other.open(QIODevice::WriteOnly)); other.write("x"); other.close();
+        QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("other"))));
+        QTRY_COMPARE(provider.activities().size(),1);
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("other"));
+    }
+
     // A plain "name.part" with nothing held at its name still shows the name.
     void filesystemPlainPartial() {
         QTemporaryDir dir; QVERIFY(dir.isValid());
@@ -1310,7 +1328,7 @@ private Q_SLOTS:
         QSignalSpy ends(&provider,&TetteTransferProvider::finished);
         QTest::qWait(50);
         files.navigate(dir.path()); QTRY_VERIFY(!files.busy());
-        files.copyDropped({source.fileName()},locked);
+        files.dropFiles({source.fileName()},locked,QStringLiteral("copy"));
         QTRY_VERIFY_WITH_TIMEOUT(!files.working(),5000);
         QVERIFY(files.failedJustNow());
         QTRY_COMPARE(ends.size(),1);
@@ -1514,7 +1532,7 @@ private Q_SLOTS:
         TetteTransferProvider provider(QDBusConnection::sessionBus());
         QTest::qWait(50);
         files.navigate(dir.path()); QTRY_VERIFY(!files.busy());
-        files.copyDropped({source.fileName()},dir.filePath(QStringLiteral("target")));
+        files.dropFiles({source.fileName()},dir.filePath(QStringLiteral("target")),QStringLiteral("copy"));
         QVERIFY(files.working()); QVERIFY(!files.activitySnapshot().isEmpty());
         const auto operationId=files.operations().first().toMap().value(QStringLiteral("id")).toString();
         QVERIFY(files.operations().first().toMap().value(QStringLiteral("canSuspend")).toBool());
@@ -1526,7 +1544,7 @@ private Q_SLOTS:
         QVERIFY(liveRow.value(QStringLiteral("capabilities")).toMap().value(QStringLiteral("resume")).toBool());
         // A second copy runs beside the first, each its own row; the bridge
         // pauses it, and Ambient cancels it alone.
-        files.copyDropped({source.fileName()},dir.filePath(QStringLiteral("second")));
+        files.dropFiles({source.fileName()},dir.filePath(QStringLiteral("second")),QStringLiteral("copy"));
         QCOMPARE(files.operations().size(),2);
         const auto secondId=files.operations().last().toMap().value(QStringLiteral("id")).toString();
         bridge.suspend(secondId);

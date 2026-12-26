@@ -420,6 +420,7 @@ const ApplicationCatalog::Folder *ApplicationCatalog::folderAt(int row) const
 
 bool ApplicationCatalog::shown(const Entry &entry) const
 {
+    if (m_filterText.isEmpty() && entry.applicationId == m_elsewhere) return false;
     return m_showHidden || !m_hidden.contains(entry.applicationId);
 }
 
@@ -941,6 +942,13 @@ void ApplicationCatalog::setShowHidden(bool showHidden)
     m_showHidden = showHidden;
     rebuildVisibleRows();
     Q_EMIT showHiddenChanged();
+}
+
+void ApplicationCatalog::setElsewhere(const QString &applicationId)
+{
+    if (m_elsewhere == applicationId) return;
+    m_elsewhere = applicationId;
+    rebuildVisibleRows();
 }
 
 int ApplicationCatalog::hiddenCount() const

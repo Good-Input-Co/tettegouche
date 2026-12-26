@@ -21,10 +21,12 @@
 #include "RecentUse.h"
 #include "SavedSites.h"
 #include "RunnerIdentity.h"
+#include "ThemeIcons.h"
 #include "TransferActivityBridge.h"
 
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
+#include <KTerminalLauncherJob>
 #include <KIO/OpenUrlJob>
 #include <KLocalizedString>
 #include <KRunner/RunnerManager>
@@ -338,6 +340,8 @@ int main(int argc, char **argv)
     followSurfaces();
     QObject::connect(&surfaces, &Plasma::Theme::themeChanged, &application, followSurfaces);
     new StyleColours(&application);
+    // Icons already drawn follow another icon theme too, in Search and Files.
+    tettegouche::followIconTheme(&application);
     const QStringList arguments = application.arguments();
     const auto valueAfter = [&arguments](const QString &flag) {
         const int index = arguments.indexOf(flag);
@@ -479,6 +483,14 @@ int main(int argc, char **argv)
     QObject::connect(&core, &CoreFactProvider::actionsChanged, &results, &OmniResults::helpersChanged);
     // Layouts joins the Helpers behind More while Core keeps layouts.
     QObject::connect(&core, &CoreFactProvider::layoutsChanged, &results, &OmniResults::helpersChanged);
+    // The Helpers' own entry stands in Apps only while their pill doesn't show.
+    const bool helpersPill = !application.arguments().contains(QStringLiteral("--no-helpers-pill"));
+    const auto placeHelpers = [&core, &catalog, helpersPill] {
+        catalog.setElsewhere(helpersPill && !core.actions().isEmpty()
+                                 ? QStringLiteral("io.github.carlsonjm.SplitRock.desktop") : QString());
+    };
+    QObject::connect(&core, &CoreFactProvider::actionsChanged, &catalog, placeHelpers);
+    placeHelpers();
     // Core's saved layouts: Layouts opens its island in the band, through
     // the widget there, and Search closes; a layout found by name opens.
     results.setCoreLayouts([&core] { return core.keepsLayouts(); }, [&core] { return core.layouts(); },
@@ -539,6 +551,17 @@ int main(int argc, char **argv)
             auto *job = new KIO::OpenUrlJob(url);
             job->setRunExecutables(false);
             job->setShowOpenOrExecuteDialog(false);
+            QObject::connect(job, &KJob::result, files, [files, &controller](KJob *completed) {
+                const QString error = completed->error() ? completed->errorString() : QString();
+                files->finishOpen(error);
+                if (!completed->error()) controller.finishLaunch();
+            });
+            job->start();
+        });
+        // The person's own terminal, as KDE has it set, in a folder of Files.
+        QObject::connect(files, &FileBrowser::terminalRequested, &controller, [files, &controller](const QString &folder) {
+            auto *job = new KTerminalLauncherJob(QString());
+            job->setWorkingDirectory(folder);
             QObject::connect(job, &KJob::result, files, [files, &controller](KJob *completed) {
                 const QString error = completed->error() ? completed->errorString() : QString();
                 files->finishOpen(error);
@@ -628,7 +651,7 @@ int main(int argc, char **argv)
          !application.arguments().contains(QStringLiteral("--no-notes-pill"))},
         // So can the Helpers pill.
         {QStringLiteral("helpersPillShown"),
-         !application.arguments().contains(QStringLiteral("--no-helpers-pill"))},
+         helpersPill},
         // The People pill shows only once it is turned on.
         {QStringLiteral("peoplePillShown"),
          application.arguments().contains(QStringLiteral("--people-pill"))},

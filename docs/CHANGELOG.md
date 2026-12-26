@@ -8,21 +8,68 @@ them. Gooseberry is the notes app. Split Rock looks after the computer.
 
 Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 
-- Saving a file from an application takes the name typed every time. From the
-  second time on, it went into the search field, and Save kept the old name.
-- Choosing a file for an application opens a narrower window of one size on
-  every display, whatever the folder holds, at that size from the start rather
-  than growing into it. An application's long name or file type no longer
-  pushes Cancel and Open out of view.
-- Choosing a file, names that begin alike can be told apart: a long one goes on
-  over a second line and keeps its ending. Saving says when a folder can't be
-  saved in, opens a folder whose name is typed, and always starts with the name
-  the application asked for.
-- Choosing several files for one application no longer carries over into the
-  next, where folders took a tick instead of opening. Opening a folder on a
-  drive that has stopped answering, there or because an application asks for it,
-  no longer holds Search still.
-- The places in Files fade at the foot of their list while more lie below.
+**Choosing and saving files for an application**
+
+- The window is narrower and has one size on every display, whatever the folder
+  holds. It opens over the application that asked, even with two displays. If it
+  would nearly cover that application, it opens in the middle of the screen.
+- A long application name or file type no longer pushes Cancel and Open out of
+  view.
+- Long names run onto a second line and keep their endings, so you can tell similar
+  ones apart.
+- You can choose the format beside Cancel and Save. The name gets that format's
+  ending unless you type your own. Before, the first format was always used.
+- Typing the same ending again no longer saves "note.txt.txt".
+- Saving always starts with the name the application asked for, and uses the name
+  you type. The second time you saved, typing used to go into the search field.
+- Typing a folder's name opens that folder. Files says so if a folder can't be
+  saved in.
+- If you pull out the drive you're saving to, Files tells you before you can save
+  anything else, and keeps the name you typed.
+- A click beside the window no longer cancels while you're saving or have several
+  files chosen.
+- Delete and F2 no longer move or rename files here.
+- Choosing a folder where there are only files now says "No folders here". "All
+  files" includes names with no ending, such as "Makefile".
+- Choosing several files for one application no longer affects the next one, where
+  folders got a tick instead of opening.
+
+**Files**
+
+- You can undo a move, copy, rename, new folder, new file or a move to Trash, with
+  Ctrl+Z or Undo in the menus. Undo never replaces or deletes anything newer, and a
+  copy it takes back goes to Trash.
+- Dragging files onto a folder, a place or a drive asks whether to move, copy or
+  link them. Hold Shift to move or Ctrl to copy without being asked. Files also
+  follows KDE's setting to move without asking.
+- A file you replace stays until the new one has arrived whole. Then it goes to
+  Trash, and Undo brings it back. If it can't go to Trash, Files asks first.
+- The side bar opens with its names showing at every size, and stays folded if you
+  fold it.
+- You can put everything in the side bar in any order. Drag it, or touch and hold
+  it first. A drive keeps its spot while it's unplugged.
+- A folder kept in the side bar stays there when Files moves or renames it.
+- The menu has Duplicate, Copy location, New text file and Open terminal here. A
+  menu too long for the window scrolls.
+- The scroll handle is in the margin, so it no longer covers files. The folder's
+  name is no longer cut when you choose a file.
+- The side bar fades at the bottom while there's more below.
+- A question about a name already taken now shows even if it came while Files was
+  opening. Before, the copy waited and you couldn't see why.
+- Choosing thousands of files, or opening a folder on a drive that has stopped
+  answering, no longer freezes Search.
+
+**Search and Apps**
+
+- If a terminal, a browser or another application that offers New window is open
+  only on another workspace, choosing it opens a new window here. Before, nothing
+  showed up.
+- Changing your icon theme changes the icons in Search, Apps and Files right away.
+- Apps leaves out Split Rock's launcher entry while the Helpers mode shows, because
+  both open the same thing.
+- The arrow keys and Enter work in Search's menus.
+- The faint words in an empty field, such as "Write it down…", are readable on every
+  color scheme.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.
 - Meta+N starts a quick note from anywhere and puts it away when you press it
@@ -41,6 +88,9 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   window of its own instead of a full-screen Search, and brings its window
   forward where it is open already. With cards, a new one stands beside the card
   in front if both fit. A tap on the dot still opens Search.
+- Search opens at once when a recent file is on a network drive that has
+  stopped answering. Such a file joins Recent files once its drive answers.
+  Typing doesn't wait for one either, nor does the menu of a file found there.
 - Show desktop, Layouts and the quick note can stand in the screen's corner,
   behind a small chevron, where the desktop is laid out for it: push the
   pointer into the corner, tap the chevron, or press it, slide and let go on

@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QVariantList>
+#include <QHash>
 #include <QMap>
 #include <QTimer>
 #include <QSocketNotifier>
@@ -38,5 +39,6 @@ private:
     QSocketNotifier *m_notifier = nullptr;
     QMap<QString, Entry> m_entries;
     QMap<quint32, Entry> m_moves;
+    QHash<QString, qint64> m_ended;
     QTimer m_expiry;
 };

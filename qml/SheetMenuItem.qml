@@ -55,7 +55,7 @@ Item {
     Accessible.onPressAction: choose()
 
     readonly property bool keyed: !!menu && menu.current >= 0
-        && menu.contentItem.children[menu.current] === line
+        && menu.lineItems[menu.current] === line
     Rectangle {
         anchors.fill: parent
         radius: height / 2

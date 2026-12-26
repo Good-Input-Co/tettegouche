@@ -459,10 +459,10 @@ msgstr "Fertig"
 
 #: src/FileBrowser.h:1517
 #, kde-format
-msgid "Done, except one item that could not be read: %2"
-msgid_plural "Done, except %1 items that could not be read: %2"
-msgstr[0] "Fertig, außer einem Element, das nicht gelesen werden konnte: %2"
-msgstr[1] "Fertig, außer %1 Elementen, die nicht gelesen werden konnten: %2"
+msgid "Done, except one item: %2"
+msgid_plural "Done, except %1 items: %2"
+msgstr[0] "Fertig, außer einem Element: %2"
+msgstr[1] "Fertig, außer %1 Elementen: %2"
 
 #: src/FileBrowser.h:1519
 #, kde-format
@@ -1175,6 +1175,10 @@ msgstr "Nichts gefunden"
 msgid "Nothing used recently"
 msgstr "Zuletzt nichts verwendet"
 
+#: qml/FilesPane.qml
+msgid "No folders here"
+msgstr "Hier sind keine Ordner"
+
 #: qml/FilesPane.qml:1713
 msgid "No files here"
 msgstr "Hier sind keine Dateien"
@@ -1755,3 +1759,235 @@ msgstr "Maximieren"
 #: qml/WindowBar.qml
 msgid "Restore size"
 msgstr "Größe wiederherstellen"
+
+#: qml/FilesPane.qml
+msgid "“%1” was removed"
+msgstr "„%1“ wurde entfernt"
+
+#: qml/FilesPane.qml
+msgid "Nothing was saved. This is Home now, and you can choose another folder."
+msgstr "Es wurde nichts gespeichert. Sie sind jetzt im Persönlichen Ordner und können einen anderen Ordner wählen."
+
+#: qml/FilesPane.qml
+msgid "This is Home now, and you can choose another folder."
+msgstr "Sie sind jetzt im Persönlichen Ordner und können einen anderen Ordner wählen."
+
+#: qml/FilesPane.qml
+msgid "OK"
+msgstr "OK"
+
+#: src/FileBrowser.h
+msgid "“%1” can't go inside itself."
+msgstr "„%1“ kann nicht in sich selbst verschoben werden."
+
+#: src/FileBrowser.h
+msgid "Linking…"
+msgstr "Verknüpfen …"
+
+#: src/FileBrowser.h
+msgid "Undoing…"
+msgstr "Wird rückgängig gemacht …"
+
+#: src/FileBrowser.h
+msgid "Stopped. Undo goes on from there."
+msgstr "Angehalten. „Rückgängig“ macht dort weiter."
+
+#: src/FileBrowser.h
+msgid "Undone"
+msgstr "Rückgängig gemacht"
+
+#: src/FileBrowser.h
+msgid "Copied its location"
+msgid_plural "Copied %1 locations"
+msgstr[0] "Ort kopiert"
+msgstr[1] "%1 Orte kopiert"
+
+#: src/FileBrowser.h
+msgid "Enter a file name without a slash."
+msgstr "Geben Sie einen Dateinamen ohne Schrägstrich ein."
+
+#: src/FileBrowser.h
+msgid "Creating file…"
+msgstr "Datei wird erstellt …"
+
+#: src/FileUndo.h
+msgid "Nothing was undone: %1"
+msgstr "Nichts wurde rückgängig gemacht: %1"
+
+#: src/FileUndo.h
+msgid "Undone, except one item: %2"
+msgid_plural "Undone, except %1 items: %2"
+msgstr[0] "Rückgängig gemacht, außer einem Element: %2"
+msgstr[1] "Rückgängig gemacht, außer %1 Elementen: %2"
+
+#: src/FileUndo.h
+msgid "another “%1” is where it was, so it stays here."
+msgstr "eine andere Datei „%1“ liegt am alten Ort, daher bleibt es hier."
+
+#: src/FileUndo.h
+msgid "“%1” has changed since, so it stays."
+msgstr "„%1“ wurde seitdem geändert und bleibt daher."
+
+#: src/FileUndo.h
+msgid "“%1” is no longer in Trash."
+msgstr "„%1“ ist nicht mehr im Papierkorb."
+
+#: src/FileUndo.h
+msgid "“%1” holds something newer, so it stays."
+msgstr "„%1“ enthält etwas Neueres und bleibt daher."
+
+#: src/FileUndo.h
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: src/FileUndo.h
+msgid "Undo copying “%1”"
+msgstr "Kopieren von „%1“ rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo copying 1 item"
+msgid_plural "Undo copying %1 items"
+msgstr[0] "Kopieren von 1 Element rückgängig machen"
+msgstr[1] "Kopieren von %1 Elementen rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo moving “%1”"
+msgstr "Verschieben von „%1“ rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo moving 1 item"
+msgid_plural "Undo moving %1 items"
+msgstr[0] "Verschieben von 1 Element rückgängig machen"
+msgstr[1] "Verschieben von %1 Elementen rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo linking “%1”"
+msgstr "Verknüpfen von „%1“ rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo linking 1 item"
+msgid_plural "Undo linking %1 items"
+msgstr[0] "Verknüpfen von 1 Element rückgängig machen"
+msgstr[1] "Verknüpfen von %1 Elementen rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo renaming “%1”"
+msgstr "Umbenennen von „%1“ rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo moving “%1” to Trash"
+msgstr "„%1“ aus dem Papierkorb zurückholen"
+
+#: src/FileUndo.h
+msgid "Undo moving 1 item to Trash"
+msgid_plural "Undo moving %1 items to Trash"
+msgstr[0] "1 Element aus dem Papierkorb zurückholen"
+msgstr[1] "%1 Elemente aus dem Papierkorb zurückholen"
+
+#: src/FileUndo.h
+msgid "Undo new folder “%1”"
+msgstr "Neuen Ordner „%1“ rückgängig machen"
+
+#: src/FileUndo.h
+msgid "Undo new file “%1”"
+msgstr "Neue Datei „%1“ rückgängig machen"
+
+#: qml/FilesPane.qml
+msgid "Copy here"
+msgstr "Hierher kopieren"
+
+#: qml/FilesPane.qml
+msgid "Move here"
+msgstr "Hierher verschieben"
+
+#: qml/FilesPane.qml
+msgid "Link here"
+msgstr "Hier verknüpfen"
+
+#: qml/FilesPane.qml
+msgid "Text file"
+msgstr "Textdatei"
+
+#: qml/FilesPane.qml
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: qml/FilesPane.qml
+msgid "New text file"
+msgstr "Neue Textdatei"
+
+#: qml/FilesPane.qml
+msgid "Copy location"
+msgstr "Ort kopieren"
+
+#: qml/FilesPane.qml
+msgid "Open terminal here"
+msgstr "Terminal hier öffnen"
+
+#: qml/FilesPane.qml
+msgid "File name"
+msgstr "Dateiname"
+
+#: qml/FilesPane.qml
+msgid "1 item · choose a folder"
+msgid_plural "%1 items · choose a folder"
+msgstr[0] "1 Element · Ordner auswählen"
+msgstr[1] "%1 Elemente · Ordner auswählen"
+
+#: qml/FilesPane.qml
+msgid "Move 1 to “%2”"
+msgid_plural "Move %1 to “%2”"
+msgstr[0] "1 nach „%2“ verschieben"
+msgstr[1] "%1 nach „%2“ verschieben"
+
+#: qml/FilesPane.qml
+msgid "Link 1 in “%2”"
+msgid_plural "Link %1 in “%2”"
+msgstr[0] "1 in „%2“ verknüpfen"
+msgstr[1] "%1 in „%2“ verknüpfen"
+
+#: qml/FilesPane.qml
+msgid "Move or copy 1 to “%2”"
+msgid_plural "Move or copy %1 to “%2”"
+msgstr[0] "1 nach „%2“ verschieben oder kopieren"
+msgstr[1] "%1 nach „%2“ verschieben oder kopieren"
+
+#: src/FileUndo.h
+msgid "“%1” is in use again, so the one it replaced stays in Trash."
+msgstr "„%1“ ist wieder vergeben, daher bleibt das ersetzte Element im Papierkorb."
+
+#: qml/FilesPane.qml
+msgid "Replace moves the one there to Trash."
+msgstr "„Ersetzen“ legt das vorhandene Element in den Papierkorb."
+
+#: qml/FilesPane.qml
+msgid "The one there can't go to Trash, so replacing it deletes it for good. %1"
+msgstr "Das vorhandene Element kann nicht in den Papierkorb, beim Ersetzen wird es endgültig gelöscht. %1"
+
+#: qml/FilesPane.qml
+msgid "Replace for good"
+msgstr "Endgültig ersetzen"
+
+#: src/FileBrowser.h
+msgid "Undone. What was copied is in Trash."
+msgstr "Rückgängig gemacht. Die Kopie liegt im Papierkorb."
+
+#: src/FileUndo.h
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "„%1“ und das Original stimmen nicht mehr überein, daher bleibt die Kopie."
+
+#: src/FileUndo.h
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "„%1“ kann nicht in den Papierkorb und bleibt daher. %2"
+
+#: src/FileBrowser.h
+msgid "“%1” is still there, and may not be whole."
+msgstr "„%1“ ist noch da und ist möglicherweise nicht vollständig."
+
+#: src/FileBrowser.h
+msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
+msgstr "„%1“ konnte nicht ersetzt werden, die neue Datei liegt daher als „%2“ daneben."
+
+#: src/FileBrowser.h
+msgid "The old “%1” is in Trash, and the new one is here as “%2”."
+msgstr "Die alte Datei „%1“ liegt im Papierkorb, die neue ist hier als „%2“."

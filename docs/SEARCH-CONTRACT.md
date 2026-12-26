@@ -365,6 +365,10 @@ Without Core, or while it lists no Helpers, there's no pill. Turning the pill
 off also removes Helpers from the dot's slide, but typing on the first screen
 still finds them.
 
+While the pill shows, Apps leaves out Split Rock's own launcher entry, Helpers,
+because both open the same tools. Typing its name still finds it. Without the pill,
+Apps lists it.
+
 #### Ask
 
 Ask is Split Rock's assistant, which answers questions on this computer. Where

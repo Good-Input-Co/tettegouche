@@ -167,10 +167,13 @@ centers its sheet in it. It never reserves room on the screen.
   where they are as the keyboard rectangle, and the launcher keeps its sheet
   above them.
 
-The window uses KWin's `utility` scope. KWin treats a scope it doesn't know as
-a normal window, and its open and close animation zooms a normal window with a
-fade and a blur; a utility surface is left out of it, so Search shows where it
-rests and at its size from the first frame.
+The window uses KWin's `utility` scope. KWin treats a scope it doesn't know as a
+normal window, and zooms and blurs a normal window as it opens and closes. With
+`utility`, Search shows in place and at its full size from the first frame.
+
+**Icons follow the icon theme.** Kirigami keeps the picture an icon was first drawn
+with. When KDE's icon loader reports a change, `src/ThemeIcons.h` makes every icon
+in each window load its picture again.
 
 Tettegouche adds no daemon or polling loop and keeps no activity history. It
 does not take over the compositor or the task manager, or hold state for other
@@ -329,12 +332,26 @@ A number or address goes to the application KDE names for it, as an `sms:`,
 
 `RecentUse` reads KDE's record of use through PlasmaActivitiesStats when Search
 opens, for the first screen ([SEARCH-CONTRACT.md](SEARCH-CONTRACT.md) § First
-screen). What the dock pins comes from the Bottom Surface's
-`pinnedApplications`, what is open from Kadunce's workspace context, and
-whether the screen is shared from the portal's status item; each is optional,
-and with none of them nothing is left out on its account.
-The same answer tells an application's sheet in Apps whether to offer Pin to
-dock.
+screen). It leaves some things out, using what other programs report:
+
+| What it asks | Where the answer comes from |
+| --- | --- |
+| What the dock pins | `pinnedApplications`, from Shuffle's Bottom Surface |
+| What is open | Kadunce's workspace context |
+| Whether the screen is being shared | The desktop portal's status item |
+
+Each is optional. If one is missing, nothing is left out because of it. The dock's
+answer also tells an application's sheet in Apps whether to offer Pin to dock.
+
+**Files that may be slow to answer.** A recent file on this computer's own drives is
+checked right away. One on a network drive, a drive mounted on demand or a place
+that a program provides is checked through KIO:
+
+- `DistantPlaces` spots such a place from the system's list of mounts and the
+  path's name. It never touches the place to find out.
+- KIO gets one question at a time for each place, and the file shows once there's an
+  answer. While a place stays silent, its other files aren't checked and don't show.
+- A file there that you find by typing is listed because KDE says it exists.
 
 The other calls between Tettegouche and Shuffle's dock:
 

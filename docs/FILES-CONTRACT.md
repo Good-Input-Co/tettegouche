@@ -1,19 +1,19 @@
 # How Files works
 
 How Files lists, opens, copies, moves and deletes files, and the rules any change
-to it has to keep. What each tap and key does is in [INPUT.md](INPUT.md),
-and what Files doesn't do is in [LIMITATIONS.md](LIMITATIONS.md).
+to it has to keep. What each tap and key does is in [INPUT.md](INPUT.md).
 
 - [Rules that protect people's files](#rules-that-protect-peoples-files)
 - [Folders, places and tabs](#folders-places-and-tabs)
+- [Places and drives](#places-and-drives)
 - [Choosing and opening files](#choosing-and-opening-files)
 - [Answering as the file manager](#answering-as-the-file-manager)
 - [Choosing for an application](#choosing-for-an-application)
 - [Thumbnails and Properties](#thumbnails-and-properties)
 - [Copying, moving and deleting](#copying-moving-and-deleting)
+- [Undo](#undo)
 - [Files' own window](#files-own-window)
 - [When Search closes during a job](#when-search-closes-during-a-job)
-- [Current boundary](#current-boundary)
 
 Kadunce shows windows as cards, and Spread is its view of all of them. Ambient is
 the set of islands beside the dot in the panel. KIO is KDE's library for file
@@ -67,32 +67,59 @@ file jobs. `FilesPane.qml` draws the result.
   which reads the folders and needs no file index. It matches names only, letter
   for letter. It includes hidden files only while they're shown. A search started
   from a search replaces it, so Back returns to the folder.
-- The places are KDE's own list (`user-places.xbel`, read and written by
-  `PlaceBook`), shared with Dolphin and every Open dialog: a place added,
-  renamed, hidden or moved in Files is the same there, and the other way round.
-  Recent always comes first. Only local folders and Trash are places in Files;
-  network and search places are left to Dolphin. Other media mounted under
-  `/run/media`, `/media` or `/mnt` are found from mount metadata, read without
-  `statvfs` or readiness probing.
-- Drives follow the places, built-in first: those KDE's file dialogs and Dolphin
-  list, by KDE's own rule read from Solid, less any hidden in Dolphin's places.
-  They follow drives coming, going, mounting and unmounting. A mounted drive's
-  free space is read off the GUI thread, at most every half minute; network
-  mounts are never read. Solid is first asked when Files opens, never at
-  launcher startup. KDE's places model is not used:
-  it answers a failed lookup of its own with a widget message box, which aborts
-  the launcher.
-- Solid mounts a drive when you open it.
-- You can eject a plugged-in drive once it's mounted. Files unmounts it and powers
-  it off if the system can, or ejects the disc. If one of Files' own jobs is using
-  the drive, the eject waits for the last one to end.
-- When a drive unmounts or leaves, every tab showing or searching it goes Home.
 - You can open up to 20 tabs. Path, history, scroll position, order, filter and
   hidden files belong to each tab or window. The tabs' folders are saved for next
   time, including Recent and Trash. A search is saved as its folder. History and
   chosen files aren't saved.
 - Typing filters by name, ignoring case, within what is shown. Enter must never
   open an application result that isn't on screen.
+
+## Places and drives
+
+The places are the list beside the files: Recent, folders, Trash, drives and
+phones.
+
+- The folders and Trash come from KDE's own list, `user-places.xbel`, which
+  `PlaceBook` reads and writes. Dolphin and every Open dialog share it, so a place
+  you add, rename, hide or move in one shows the same in the others.
+- Files shows only local folders and Trash from that list. Network and search
+  places are left to Dolphin.
+- A place whose folder is deleted stays until you remove it. If Files moves or
+  renames the folder, the place goes with it.
+
+### Order
+
+- You can put everything beside the files in any order. Until you move something,
+  Recent comes first and the drives come last, under a line.
+- KDE has nowhere to keep that order, so Files saves it in the same file, beside
+  the places. A drive is saved by its file system's ID, and a phone by its name or
+  KDE Connect's ID.
+- A drive or phone that isn't plugged in keeps its spot.
+- Moving a place in Dolphin moves it among the places here. Recent and the drives
+  stay where they are.
+- A new place goes after the last place, and a new drive after the last drive.
+- Files reads the list again before each change. Two Files windows, or Files and
+  Dolphin, can't undo each other's changes.
+
+### Drives
+
+- Built-in drives come first at the start. Files lists the drives that KDE's file
+  dialogs and Dolphin list, using KDE's rule on what Solid, its hardware library,
+  reports. Drives hidden in Dolphin's places are left out.
+- Drives that share a name are told apart by their ID.
+- Other drives mounted under `/run/media`, `/media` or `/mnt` are found in the
+  system's list of mounts. Files doesn't call `statvfs` or test whether they answer.
+- The list follows drives as they come, go, mount and unmount.
+- A mounted drive's free space is read off the GUI thread, at most every half
+  minute. Network mounts are never read.
+- Files first asks Solid when Files opens, never while the launcher starts.
+- Files doesn't use KDE's places model. When a lookup fails, that model shows a
+  widget message box, which crashes the launcher.
+- Solid mounts a drive when you open it.
+- You can eject a plugged-in drive once it's mounted. Files unmounts it and powers
+  it off if the system can, or ejects the disc. If one of Files' own jobs is using
+  the drive, the eject waits for the last one to end.
+- When a drive unmounts or leaves, every tab showing or searching it goes Home.
 
 ### Phones
 
@@ -163,34 +190,65 @@ Files can also be the window an application shows to open or save a file.
   chooser. The service and portal files are installed in `share/tettegouche`, and
   Shuffle puts them in place.
 - Applications that draw their own file chooser keep it.
-- A request opens Search on Files, even while Files has a window, at a size of
-  its own (`pickSize` in `qml/Launcher.qml`): 680 wide and 624 tall, four files
-  across beside the places' names, the same on every display and in every
-  folder, trimmed only by a smaller screen. It has that size from its first
-  frame, and stands centred over the window that asked, or in the room. The top
-  line says what the application wants, in Search's words
-  ("Open a picture", "Save a file", "Choose a folder"), and which application
-  asks, in place of the modes, Expand and Pop out. Search's other screens are
-  not reachable until it is answered.
+- A request opens Search on Files, even if a Files window is open. You can't reach
+  Search's other screens until you choose or cancel.
+- The top line says what the application wants, such as "Open a picture", "Save a
+  file" or "Choose a folder", and which application asks. It takes the place of
+  the modes, Expand and Pop out.
 - Only what the application accepts is listed, by its name patterns and types,
-  with every folder; asked for a folder, only folders. The type pill changes
-  which of its types is listed, and the one on is sent back.
-- The folder an application names is looked for without waiting on it: one that
-  is gone, or on a drive that never answers, leaves the folder shown.
+  with every folder. If it asks for a folder, only folders are listed. The type
+  button changes which of its types is listed, and Files sends back the one that
+  is on.
+- Files looks for the folder an application names without waiting for it. If the
+  folder is gone, or on a drive that never answers, Files stays on the folder it
+  was showing.
+
+### Size and place
+
+The size is `pickSize` in `qml/Launcher.qml`.
+
+| What | Value |
+| --- | --- |
+| Width | 680 px |
+| Height | 624 px |
+| Files across | Four, beside the places with their names showing |
+
+- It has this size from the first frame, on every display and in every folder.
+  Only a smaller screen trims it.
+- It opens centered over the window that asked. If that window isn't at least
+  32 px larger on every side, or there is no window, it opens in the middle of the
+  screen.
+
+### Choosing
+
 - You can choose several only if the application takes several, and that ends with
   the request. Files are ticked, and folders still open.
 - Double-click, Enter or a second tap sends a file to the application. A folder
   opens.
+- A name too long for its tile runs onto a second line, where its size would be,
+  and keeps its ending. In Files opened from Search, names keep to one line.
+- If the drive you're choosing from goes away, Files shows Home and says so before
+  anything else. Nothing can be saved or opened until you close that message. The
+  name you typed stays.
+- A click beside the window cancels, except while you're saving or have several
+  files chosen. That way you don't lose the name or the choice.
+- Cancel, ×, Esc, closing Search any other way and the portal's Close all tell the
+  application that nothing was chosen. A second request cancels the first.
+- Choosing never copies, moves or opens anything.
+
+### Saving
+
 - When saving, the name is selected up to its ending. Choosing a file copies its
   name. Files asks before it replaces a file with the same name.
 - You can only save into a folder. If a folder can't be written to, Files says so
   before it answers the application. Typing a folder's name opens that folder. A
   slash is never part of a name.
-- A name too long for its tile goes on over a second line, in the place of its
-  size, and keeps its ending. Files opened from Search keeps one line.
-- Cancel, ×, Esc, Search put away any other way, and the portal's own Close
-  all answer that nothing was chosen. A second request gives up the first.
-  Choosing never copies, moves or opens anything itself.
+- If the application offers several formats, the type button shows them on the line
+  under the name. With the on-screen keys up, the two share a line.
+- A name with no ending gets the format's ending, and choosing another format
+  changes it. An ending you type stays. If it belongs to another format, Files
+  switches to that format.
+- A format that covers several kinds of file, or any file, adds no ending.
 
 ## Thumbnails and Properties
 
@@ -208,57 +266,124 @@ Files can also be the window an application shows to open or save a file.
 
 ## Copying, moving and deleting
 
-### Jobs, copying and dragging
+### Jobs
 
 - Copying, moving, making a folder, renaming, Trash, restoring and drops between
   folders are KIO jobs that run in the background, side by side. Each has an ID,
-  progress, and the Pause and Cancel it supports. No other action
-  waits on one.
-- Copy and ordinary internal drag preserve originals. Paste honors an explicit
-  KDE cut marker and then moves. A successful move clears only the unchanged,
-  matching cut clipboard.
-- Internal drops validate listed sources and destination, deduplicate paths, and
-  reject self/descendant folder copies.
-- Files carried out to another application are offered as a copy only, as the
-  addresses of items still listed, and are exported to KDE's document portal so
-  a sandboxed application can read them. The process stays alive until the
-  other application takes or refuses them.
-- A drop from another application is always a copy, whatever that application
-  offers, into the folder shown or a folder in the list. Only local files and web
-  addresses are accepted. A file already in that folder is left alone, and so is a
-  folder dropped into itself or a folder inside it. A name already taken asks, as
-  Paste does.
-
-### Names, replacing and deleting
-
-- Folder and rename inputs reject empty names, dot/dotdot, slash, and NUL. A
-  captured target check prevents a changed selection from renaming another item.
-- No job receives an overwrite flag. A name already taken asks you, one
-  question at a time: Replace, Skip, Keep both under KDE's suggested name, or
-  Stop, with a choice for the rest; a folder merges instead of being replaced.
-  Nothing is replaced without Replace. In a copy or move of several, a file
-  that cannot be read is skipped and the rest go on; the job ends saying what
-  was left behind, to Files and to Ambient. Any other error, or an unreadable
-  file alone, stops the job with its message; items already done stay, and
-  the job says it finished only in part.
-- Permanent deletion happens only in Trash, and only after a confirmation:
-  Empty Trash, from the folder's menu, giving the count and size, which also
-  forgets the restore records; or Delete for good on items chosen in the Trash
-  place. Restore there puts the chosen items back where they came from through
-  KIO's own restore.
-- Compress and Extract are Ark's own batch jobs, which Plasma tracks, so Ambient
-  shows them. Files starts them and owns none of their progress. It waits for
-  Ark to end, and Ark goes on if Files closes first. What is new in the folder
-  then is what Ark made: while the line still says Ark is working, it names
-  that, or says nothing was made, and a single new item is chosen where Files
-  still shows the folder.
+  progress, and the Pause and Cancel it supports. No action waits for another job.
+- In a copy or move of several files, one that can't be read is skipped and the
+  rest go on. The job ends by saying what was left behind, in Files and in
+  Ambient.
+- Any other error, or a single file that can't be read, stops the job with a
+  message. Items already done stay, and the job says it finished only in part.
+- A move to another drive removes each original only once its whole copy is on
+  that drive. If the drive fills up or is pulled out halfway, every file is still
+  whole on one side or the other.
+- KIO stops watching the folders a move takes from, and watches them again only if
+  the move ends without being stopped. If you stop it, Files starts the watching
+  again and looks once for what had already gone.
 - The line beside the row's buttons is about the last thing done. Going to another
   folder, tab or search clears it, unless a job is still running.
+
+**Stopping a paused copy.** KIO finishes writing the file it's on, even while the
+copy is paused. If you stop the copy then, Files deletes that file once, and only
+if it can prove all of this:
+
+- It's the same file that was there when you stopped, and it was made while the
+  job ran.
+- It has the size and time of its original. If it was cut short, it holds nothing
+  that its original doesn't.
+
+If the file was edited or made again, takes too long to check, or is on a drive
+that records too little to tell, it stays and Files names it.
+
+### When a name is taken
+
+No job is ever given an overwrite flag. If a name is taken, Files asks one question
+at a time, and whether to do the same for the rest:
+
+| Answer | What happens |
+| --- | --- |
+| **Replace** | The new file takes the old one's place, and the old one goes to Trash |
+| **Merge** | Shown instead of Replace for a folder. The two folders become one |
+| **Skip** | The old file stays, and the new one isn't copied |
+| **Keep both** | The new file gets the name KDE suggests |
+| **Stop** | The job stops |
+
+- Nothing is replaced unless you choose Replace. A folder never replaces a file.
+- A question ignores every press for a moment after it opens, so the second click
+  of a double-click can't answer it.
+
+Replace works in this order, so a copy that fails or stops leaves the old file in
+its place:
+
+1. The new file arrives beside the old one, under the next free name KDE suggests.
+2. Once the new file is whole, Files moves the old one to Trash.
+3. The new file takes the old one's name.
+
+- If the new file can't take the name at step 3, Files brings the old one back out
+  of Trash. If that fails too, Files says the old one is in Trash, and Undo brings
+  it back.
+- If Trash refuses the old file at step 2, Files asks again and gives the reason.
+  **Replace for good** deletes the old file. Any other answer keeps both. Keep both
+  stands where Replace was.
+
+### Copy, cut and rename
+
+- Copying leaves the originals. Paste moves files only if KDE's clipboard says they
+  were cut. After a move, the clipboard is cleared only if it still holds the same
+  files.
+- Nothing you can't see stays chosen. A file is let go when the text you type
+  leaves it out, when it's gone, or when it's hidden again. A question about files
+  that have all gone closes.
+- A name can't be empty, `.` or `..`, and can't contain a slash or a NUL. Rename
+  checks its target, so choosing another file meanwhile can't rename the wrong
+  one.
+
+### Dragging inside Files
+
+What a drop on a folder, a place or a mounted drive does:
+
+| When you let go | What happens |
+| --- | --- |
+| With Shift | Moves |
+| With Ctrl | Copies |
+| With Ctrl and Shift | Links |
+| With no key | Asks: Move here, Copy here or Link here |
+| With no key, if KDE is set to move files on one drive without asking | Moves on the same drive, and copies to another |
+
+- The KDE setting is `DndBehavior=MoveIfSameDevice`, in the `KDE` group of
+  `kdeglobals`.
+- Files reads the system's list of mounts to tell whether two folders are on one
+  drive. It never touches the drive to find out.
+- A drop checks where the files come from and where they go, and ignores
+  duplicates. A folder can't go into itself or into a folder inside it, and Files
+  says so.
+
+### Dragging between applications
+
+- **Out of Files:** the files are offered as a copy only, as the addresses of
+  items still in the list. They go to KDE's document portal too, so that a
+  sandboxed application can read them. The launcher keeps running until the other
+  application takes or refuses them.
+- **Into Files:** always a copy, whatever the other application offers, into the
+  folder shown or a folder in the list. Only local files and web addresses are
+  accepted. A file already in that folder is left alone, and so is a folder
+  dropped into itself or a folder inside it. A name already taken asks, as Paste
+  does.
 
 ### Trash
 
 - Delete and **Move to Trash** ask first. Dropping files on Trash doesn't. If
   Trash fails, Files never deletes the files for good instead.
+- In Trash, Files deletes for good only after asking:
+  - **Empty Trash**, in the folder's menu, says how many items and how much space.
+    It also forgets the records described below.
+  - **Delete for good** applies to the items chosen in Trash.
+- Outside Trash, only two things delete for good: **Replace for good**, and Undo of
+  a link or of a new file that is still empty.
+- **Restore**, in Trash, uses KIO to put the chosen items back where they came
+  from.
 
 **Restore last trashed item** covers only what Files itself moved to Trash, newest
 first, one at a time:
@@ -272,6 +397,42 @@ first, one at a time:
 4. A record is also dropped when its item is restored or deleted in Trash, or when
    Files reads Trash and the item isn't there. The menu offers the action only
    while there's something to bring back.
+
+### Compress and Extract
+
+These are Ark's own jobs. Plasma tracks them, so Ambient shows their progress.
+
+- Files starts Ark and waits for it to end. Ark goes on if Files closes first.
+- When Ark ends, Files looks for what is new in the folder and names it, or says
+  nothing was made. If there's one new item and Files still shows that folder, it
+  is chosen.
+
+## Undo
+
+Undo takes back what Files did, the latest first, since Search started. All of
+Files' windows share one list of the last 50 actions. There's no redo.
+
+It covers copying, moving, linking, renaming, new folders, new files and moving to
+Trash. Each file is recorded as it's done, so a job that stopped or failed halfway
+is taken back as far as it went.
+
+| What Files did | What Undo does |
+| --- | --- |
+| Copied a file | Moves the copy to Trash, if the original is still there and both have the same time and size |
+| Copied a whole folder | Moves the copy to Trash in one piece, if everything in it still matches. If not, checks each file |
+| Replaced a file | Also brings the old file back from Trash, once the new one is gone |
+| Moved or renamed | Puts it back where it was |
+| Made a link, or an empty new file | Deletes it, if it hasn't changed |
+| Made a folder | Removes it, if it's empty |
+| Moved to Trash | Restores it from Trash |
+
+- Undo asks nothing and never overwrites. What can't go back stays where it is, and
+  Files names it.
+- If Trash refuses a copy, the copy stays.
+- Files offers what stayed once more, then drops it from the list.
+- Emptying Trash removes the records of what was in it.
+- The steps are KIO jobs. KIO's own undo manager is part of its widget library,
+  and this process can't show that library's questions.
 
 ## Files' own window
 
@@ -312,7 +473,4 @@ copies and moves, with Cancel, Pause and Resume, each checked against the job's
 UUID. Ambient uses it, and checks that its snapshot is current before it acts on a
 job. The jobs still belong to Files.
 
-## Current boundary
-
-There is no content search, network location browsing, split view, or general
-undo. An iPhone is not verified.
+What Files doesn't do is in [LIMITATIONS.md](LIMITATIONS.md).

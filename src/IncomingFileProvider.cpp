@@ -140,6 +140,11 @@ void IncomingFileProvider::drain() {
                     auto entry = m_moves.take(event->cookie);
                     if (entry.identity == Ambient::fileIdentity(QDir(m_directory).filePath(name)))
                         m_entries.insert(name, entry);
+                } else if (event->mask & IN_MOVED_TO) {
+                    // A file already told of to its end only takes its name.
+                    const auto now = Ambient::nowUs() / 1000;
+                    m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
+                    if (m_ended.contains(Ambient::fileIdentity(QDir(m_directory).filePath(name)))) continue;
                 }
                 touch(name, event->mask & (IN_CLOSE_WRITE | IN_MOVED_TO));
             }
@@ -216,7 +221,10 @@ void IncomingFileProvider::consume(const QString &id) {
     // The empty file held at a consumed partial's final name goes with it.
     QSet<QString> held;
     for (const auto &e : m_entries)
-        if (e.id == id) if (const auto base = partialBase(e.name); !base.isEmpty()) held.insert(base);
+        if (e.id == id) {
+            if (!e.identity.isEmpty()) m_ended.insert(e.identity, Ambient::nowUs() / 1000 + 2000);
+            if (const auto base = partialBase(e.name); !base.isEmpty()) held.insert(base);
+        }
     m_entries.removeIf([&id, &held](const auto &e) { return e.value().id == id || (held.contains(e.key()) && e.value().size == 0); });
     scheduleExpiry();
 }
