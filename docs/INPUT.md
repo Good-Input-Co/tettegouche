@@ -53,6 +53,7 @@ than repeat it.
 | Tap the search field or its magnifier | Raises the on-screen keys. |
 | Touch the on-screen keys | Types into the search. It never closes Search. |
 | Tap or click the × at the field's end | Clears the search and raises the on-screen keys. |
+| Down or Up, with a screen reader running | Each result is read as the highlight reaches it: its name, what it is, and its place in the list. After typing, the first result is read once the letters stop. Search, Apps, Files, Notes, People and Helpers say their name as they open. |
 | Down or Up | Moves the highlight from one result to the next. The highlight covers the result's own row; the rows under it, a setting's detail rows or the highlighted result's actions, go with it as one choice and are passed over together, with › at the right while there are rows to go into. |
 | Right, with the cursor at the end of what is typed | Goes in among the highlighted result's rows: the first takes a pill of its own, the result's row keeps a fainter fill, and › turns to ‹. Down and Up then move one row; Up from the first, or Left, returns to the result, and Down from the last goes on to the next result. Anywhere else in the words, or with Shift, Ctrl, Alt or Meta, Right and Left move the cursor as usual. |
 | Type "remind me to check the build tomorrow", or "note: milk" | A quick action leads the results, under Quick action: what it will do in a sentence, and Open. It is there only while Gooseberry is installed, and it holds the highlight. |
@@ -160,6 +161,7 @@ than repeat it.
 | Down, from what is typed | Moves the keys into the files, on the first one. |
 | With text typed and nothing chosen, tap or click "Search inside folders", or press Enter | Looks through this folder and every folder inside it for names containing the text as typed. Results arrive while it runs, each with the folder it is in. Back returns to the folder; Stop searching keeps what it has found. Hidden files are searched only while shown. |
 | Tap or click a place | Opens that folder. |
+| Tab to the places, then Up or Down | A line marks the place the keys are on, and a screen reader says it. Enter or Space opens it and takes the keys to its files. |
 | Tap or click Recent | Shows the 30 files and folders used most recently, newest first, each with the folder it is in. The sort stays the order of use. |
 | Tap a folder in Recent or in a search's results | Opens it in place and clears the typed text. |
 | Tap or click a part of the path | Opens that folder. Inside your home folder the path starts at Home, as the places name it; elsewhere it starts at the system's root, /. Each part keeps its whole name: where the row has too little room, the first parts fold into …, which opens the folder above the parts shown, and a line about what was just done gives its room up first. |
@@ -198,7 +200,7 @@ than repeat it.
 | Touch and hold empty space | Opens the folder's action menu beside the finger. |
 | Tap or click "Done" | Stops choosing several and clears the selection. |
 | Tap or click Copy, Cut, Rename or Move to Trash in the row | Acts on the chosen files, as the keys and the action menu do. Rename shows for one file. |
-| Arrow keys, Home or End | Move the selection one file, one row, or to the first or last file. |
+| Arrow keys, Home or End | Move the selection one file, one row, or to the first or last file. From the search field, Down goes into the files; from a button beside them, any arrow does. |
 | Shift with an arrow, Home or End | Extends the selection. |
 | Ctrl with an arrow | Moves the focus outline without changing the selection. |
 | Ctrl+Shift with an arrow | Adds the range to the selection. |

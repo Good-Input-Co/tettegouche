@@ -23,6 +23,10 @@ Item {
     required property bool resultsListed
 
     readonly property var action: launcher.quickAction
+    // What it says to a screen reader, and again as that changes: the time
+    // chosen for a reminder, or a switch once it is set.
+    readonly property string spoken: action === null ? "" : titleText() + ". " + subText()
+    onSpokenChanged: if (launcher.quickActionLeads && (editing || done || launcher.quickActionFailed)) launcher.sayChoice(false)
     readonly property bool reminder: action !== null && action.kind === "reminder"
     readonly property var choices: reminder && action.choices ? action.choices : []
     readonly property bool editing: launcher.quickActionEditing && choices.length > 1

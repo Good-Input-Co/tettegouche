@@ -43,6 +43,10 @@ Item {
         list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + direction))
         list.positionViewAtIndex(list.currentIndex, ListView.Contain)
     }
+    function spokenChoice() {
+        const person = people[list.currentIndex]
+        return personOpen || !person ? "" : person.name + ", " + person.summary
+    }
     function submit() {
         if (personOpen || list.count === 0) return
         client.open(people[Math.max(0, list.currentIndex)].id)
