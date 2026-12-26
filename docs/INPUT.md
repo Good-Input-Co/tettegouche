@@ -53,6 +53,7 @@ than repeat it.
 | Tap the search field or its magnifier | Raises the on-screen keys. |
 | Touch the on-screen keys | Types into the search. It never closes Search. |
 | Tap or click the × at the field's end | Clears the search and raises the on-screen keys. |
+| Down or Up, with a screen reader running | Each result is read as the highlight reaches it: its name, what it is, and its place in the list. After typing, the first result is read once the letters stop. Search, Apps, Files, Notes, People and Helpers say their name as they open. |
 | Down or Up | Moves the highlight from one result to the next. The highlight covers the result's own row; the rows under it, a setting's detail rows or the highlighted result's actions, go with it as one choice and are passed over together, with › at the right while there are rows to go into. |
 | Right, with the cursor at the end of what is typed | Goes in among the highlighted result's rows: the first takes a pill of its own, the result's row keeps a fainter fill, and › turns to ‹. Down and Up then move one row; Up from the first, or Left, returns to the result, and Down from the last goes on to the next result. Anywhere else in the words, or with Shift, Ctrl, Alt or Meta, Right and Left move the cursor as usual. |
 | Type "remind me to check the build tomorrow", or "note: milk" | A quick action leads the results, under Quick action: what it will do in a sentence, and Open. It is there only while Gooseberry is installed, and it holds the highlight. |
@@ -160,6 +161,7 @@ than repeat it.
 | Down, from what is typed | Moves the keys into the files, on the first one. |
 | With text typed and nothing chosen, tap or click "Search inside folders", or press Enter | Looks through this folder and every folder inside it for names containing the text as typed. Results arrive while it runs, each with the folder it is in. Back returns to the folder; Stop searching keeps what it has found. Hidden files are searched only while shown. |
 | Tap or click a place | Opens that folder. |
+| Tab to the places, then Up or Down | A line marks the place the keys are on, and a screen reader says it. Enter or Space opens it and takes the keys to its files. |
 | Tap or click Recent | Shows the 30 files and folders used most recently, newest first, each with the folder it is in. The sort stays the order of use. |
 | Tap a folder in Recent or in a search's results | Opens it in place and clears the typed text. |
 | Tap or click a part of the path | Opens that folder. Inside your home folder the path starts at Home, as the places name it; elsewhere it starts at the system's root, /. Each part keeps its whole name: where the row has too little room, the first parts fold into …, which opens the folder above the parts shown, and a line about what was just done gives its room up first. |
@@ -170,7 +172,7 @@ than repeat it.
 | Ctrl+T, New tab in the folder's menu, or + in the tab row | Opens a new tab on the current folder. The tab row shows only while two or more tabs are open. |
 | Open in new tab, from a folder's menu | Opens that folder in a tab of its own. |
 | Show in folder, from a file's menu in Recent or a search | Opens the folder that holds it, with the file chosen. |
-| Drag the handle at the right edge of a long folder | Scrolls through it at once. |
+| Drag the handle in the margin at the right of a long folder | Scrolls through it at once. |
 | Turn the mouse wheel over the files, the places or Open with's list | Scrolls 80 pixels a notch, as in Search. With Ctrl, it sizes the tiles instead. |
 | Tap or click a tab | Switches to it. |
 | Ctrl+Tab | Switches to the next tab. |
@@ -180,8 +182,8 @@ than repeat it.
 | Tap or click − or + in the size pill | Makes the tiles one size smaller or larger, as a pinch does. |
 | Tap or click the eye, inside the search field beside its search icon | Shows hidden files, dimmed; again, hides them. |
 | Tap or click Expand, at the header's right | Files fills the screen, or returns to Search's size, as Expand does in Apps. |
-| Files at Search's size, as in Spread | The places fold to a rail of their icons, each named when a pointer rests on it, and the tiles come one size smaller. Filling the screen brings both back; the tile size you chose is kept. |
-| The places' button, which says Fold while they are open | Folds the places to the rail or opens them as wide as their longest name, up to 240, so no name is cut short. Open, they stay open until this button or their edge folds them; a touch on the folder leaves them as they are. |
+| Files at Search's size, as in Spread | The tiles come one size smaller. Filling the screen brings them back; the tile size you chose is kept. |
+| The places' button, which says Fold while they are open | The places stand open with their names, as wide as the longest one, up to 240. The button folds them to a rail of their icons, each named when a pointer rests on it, or opens them again, and Files keeps them so the next time too. Too narrow a window starts with them folded, and choosing a file for an application starts with them open. |
 | Tap or click Pop out, beside Expand | Files opens in a window of its own, with its tabs and folder as they were, and Search closes. Each Pop out opens another window. Inside Kadunce's Spread the window takes Search's card; after that it is an ordinary window, resized, moved and closed as any is. |
 | With a Files window open: `Meta+E`, the dot's slide, a folder another application opens, or a drive or arrival from Ambient | Brings the window last used forward, back from minimized, and shows what was asked there. Files in Search still opens Files in Search. |
 | In Files' own window | The header keeps search with its eye, and the sort button stays after New folder; the row of modes and its buttons give way to the window's own: search stands in the bar along the top, between the icon and the window's buttons, and the desktop draws no title bar. Pressing the icon opens the desktop's window menu, holding or dragging an empty part of the bar moves the window, and pressing it twice maximizes or restores it; Apps, Ask and People windows are the same. Typing goes into search; Esc clears it, and with nothing typed, nothing chosen and nothing carried, closes the window. |
@@ -197,8 +199,8 @@ than repeat it.
 | Tap empty space | Clears the selection. |
 | Touch and hold empty space | Opens the folder's action menu beside the finger. |
 | Tap or click "Done" | Stops choosing several and clears the selection. |
-| Tap or click Copy, Cut, Rename or Move to Trash in the row | Acts on the chosen files, as the keys and the action menu do. Rename shows for one file. |
-| Arrow keys, Home or End | Move the selection one file, one row, or to the first or last file. |
+| Tap or click Copy, Cut, Rename or Move to Trash in the row | Acts on the chosen files, as the keys and the action menu do. Rename shows for one file. Where the row has no room for the folder's whole name beside them, Rename, Cut, Move to Trash and Copy step into ⋯, in that order. |
+| Arrow keys, Home or End | Move the selection one file, one row, or to the first or last file. From the search field, Down goes into the files; from a button beside them, any arrow does. |
 | Shift with an arrow, Home or End | Extends the selection. |
 | Ctrl with an arrow | Moves the focus outline without changing the selection. |
 | Ctrl+Shift with an arrow | Adds the range to the selection. |
@@ -241,8 +243,9 @@ than repeat it.
 | With the on-screen keys up | The current folder, its path and its actions stay above them, and the tabs and the Open row step aside until the keys go down. Menus open above the keys. |
 | Drag the places' edge, the gap beside the rule, by finger or pointer | Sizes the places from their rail of icons up to 240; let go under 120 and they fold. The width is kept, apart from each window's own. |
 | Tap or click + beside Fold | Add this folder, Add a folder…, or Show or hide places. Places are KDE's own, shared with Dolphin and every Open dialog. |
-| Touch and hold or right-click a place | Its sheet: Open in new tab, Rename, Hide, and Remove from places for a place you added; Trash adds Empty Trash. |
-| Drag a place you keep with the mouse, or by its handle in Show or hide places | Moves it among the places. |
+| Touch and hold a place and let go, or right-click it | Its sheet: Open in new tab, Rename, Hide, and Remove from places for a place you added; Trash adds Empty Trash. |
+| Drag anything beside the files with the mouse, or touch and hold it and then drag: Recent, a place, Trash, a drive or a phone | Moves it anywhere in the list; the others make way, and near the top or bottom edge the list scrolls. A drive keeps its spot for the next time it is plugged in, and a place moves in Dolphin's list too. |
+| Drag a place by its handle in Show or hide places | Moves it among the places. |
 | Tap or click the eye in Show or hide places | Shows or hides that place, here and in Dolphin. |
 | Tap or click Trash among the places | Shows what Trash holds, each with the folder it came from. With files chosen, Restore puts them back and Delete for good, after asking, removes them. |
 | A drive among the places | Says how much room it has left. |
