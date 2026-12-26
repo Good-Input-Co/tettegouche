@@ -4,7 +4,8 @@ It knows nothing of where records come from. Three layers: a handle is one way
 to reach someone, a record is what one source says, a person owns handles.
 
 Joining goes by evidence, strongest first:
-  1. the user's own joins and splits, kept by handle so they survive a rebuild;
+  1. the user's own joins and splits, kept by a handle only that person has, so
+     they survive a rebuild (or by the card, for someone who has none);
   2. one record listing several handles (the source already says so);
   3. the same handle in two records, unless that handle looks shared;
   4. the same name: a suggestion only, never a join.
@@ -25,7 +26,8 @@ from .vcard import Handle, Record
 
 @dataclass
 class Decisions:
-    """What the user decided by hand, as pairs of handle keys."""
+    """What the user decided by hand, as pairs of keys: a handle's, or a card's
+    own where no handle tells that person from everyone else."""
     joins: list[tuple[str, str]] = field(default_factory=list)
     splits: list[tuple[str, str]] = field(default_factory=list)
     # Two cards the user took apart although they share a number or address,
@@ -81,6 +83,15 @@ def agree(a: str, b: str) -> bool:
     return not ta or not tb or ta <= tb or tb <= ta
 
 
+def card_key(r: Record) -> str:
+    return f"card:{r.id}"
+
+
+def keys(r: Record) -> set[str]:
+    """Everything a decision by hand can name this card by."""
+    return {h.key for h in r.handles} | {card_key(r)}
+
+
 class _Sets:
     def __init__(self, n: int):
         self.parent = list(range(n))
@@ -103,16 +114,18 @@ def resolve(records: list[Record], decisions: Decisions | None = None) -> Result
     decisions = decisions or Decisions()
     sets = _Sets(len(records))
     by_handle: dict[str, list[int]] = {}
+    by_card: dict[str, list[int]] = {}
     for i, r in enumerate(records):
+        by_card.setdefault(card_key(r), []).append(i)
         for h in r.handles:
             by_handle.setdefault(h.key, []).append(i)
     kept: list[Join] = []
     blocked: list[Join] = []
 
     def apart(a: int, b: int) -> bool:
-        """Would joining these put two handles together the user split?"""
-        ha = {h.key for i in sets.members(a) for h in records[i].handles}
-        hb = {h.key for i in sets.members(b) for h in records[i].handles}
+        """Would joining these put two people together the user split?"""
+        ha = {k for i in sets.members(a) for k in keys(records[i])}
+        hb = {k for i in sets.members(b) for k in keys(records[i])}
         if any((x in ha and y in hb) or (x in hb and y in ha) for x, y in decisions.splits):
             return True
         ia = {records[i].id for i in sets.members(a)}
@@ -129,8 +142,8 @@ def resolve(records: list[Record], decisions: Decisions | None = None) -> Result
         kept.append(j)
 
     for x, y in decisions.joins:                       # 1. by hand
-        for a in by_handle.get(x, [])[:1]:
-            for b in by_handle.get(y, [])[:1]:
+        for a in (by_handle.get(x) or by_card.get(x, []))[:1]:
+            for b in (by_handle.get(y) or by_card.get(y, []))[:1]:
                 join(Join("hand", a, b, f"{x} = {y}"), by_hand=True)
 
     shared: dict[str, list[int]] = {}
@@ -168,8 +181,8 @@ def resolve(records: list[Record], decisions: Decisions | None = None) -> Result
             return
         if any(s.people == (pa, pb) for s in suggestions):
             return
-        ha = {h.key for h in people[pa].handles}
-        hb = {h.key for h in people[pb].handles}
+        ha = {k for i in people[pa].records for k in keys(records[i])}
+        hb = {k for i in people[pb].records for k in keys(records[i])}
         if any((x in ha and y in hb) or (x in hb and y in ha) for x, y in decisions.splits):
             return                                      # the user already said no
         seen.add((pa, pb, reason))
