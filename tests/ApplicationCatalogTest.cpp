@@ -546,6 +546,8 @@ private Q_SLOTS:
         // Gone again however this ends, so no later case counts it.
         const auto cleanup = qScopeGuard([&] { QFile::remove(path); });
         ApplicationCatalog catalog;
+        // What earlier cases changed has been announced.
+        QTest::qWait(3000);
         QSignalSpy announced(KSycoca::self(), &KSycoca::databaseChanged);
         const auto rebuiltElsewhere = [&] {
             // Past the time KDE waits between two looks at its list.
