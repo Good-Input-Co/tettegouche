@@ -32,6 +32,10 @@ Item {
     readonly property int hintWidth: 34
     readonly property real disc: Math.max(16, Math.min(34, height - 12))
 
+    // Out all the time, where the person keeps them so.
+    readonly property bool kept: surface.doorsOut
+    onKeptChanged: shut()
+    Component.onCompleted: open = kept
     property bool open: false
     property double openedAt: 0
     // While a press slides: the door under it, or none.
@@ -59,7 +63,7 @@ Item {
         leaving.stop();
         resting.stop();
         hold.stop();
-        open = false;
+        open = kept;
         sliding = false;
         choice = "";
     }
@@ -187,7 +191,7 @@ Item {
             Keys.onRightPressed: if (index > 0) repeater.itemAt(index - 1).forceActiveFocus(Qt.TabFocusReason)
             Keys.onEscapePressed: {
                 corner.shut();
-                hint.forceActiveFocus(Qt.TabFocusReason);
+                if (!corner.kept) hint.forceActiveFocus(Qt.TabFocusReason);
             }
 
             Rectangle {
