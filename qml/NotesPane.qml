@@ -435,6 +435,9 @@ Item {
         if (pickable(at)) {
             picked = at
             list.positionViewAtIndex(at, ListView.Contain)
+            // The keys stay in the field, so a screen reader is told which.
+            const row = rows[at]
+            find.Accessible.announce(row.kind === "note" ? row.note.title : row.folder.label, Accessible.Assertive)
         } else if (step < 0) {
             picked = -1
         }
