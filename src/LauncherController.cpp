@@ -7,6 +7,7 @@
 #include "QuickActions.h"
 
 #include "ApplicationCatalog.h"
+#include "DistantPlaces.h"
 #include "DockBand.h"
 #include "FileBrowser.h"
 #include "KadunceClient.h"
@@ -247,8 +248,11 @@ QVariantList LauncherController::resultActions(int row) const
     }
     if (searchTier(match) != 1) return {};
     const QFileInfo file(matchFilePath(match));
-    if (!file.isAbsolute() || !file.exists()) return {};
-    if (file.isFile()) add(i18n("Open With…"), QStringLiteral("open-with"));
+    // On the network, or anywhere else that can stop answering, it isn't asked
+    // for a menu to open.
+    const bool distant = DistantPlaces::holds(file.filePath());
+    if (!file.isAbsolute() || (!distant && !file.exists())) return {};
+    if (distant ? match.iconName() != QLatin1String("inode-directory") : file.isFile()) add(i18n("Open With…"), QStringLiteral("open-with"));
     if (m_fileBrowser) add(i18n("Show in Folder"), QStringLiteral("show-in-folder"));
     add(i18n("Copy Path"), QStringLiteral("copy-path"));
     if (m_fileBrowser) add(i18n("Move to Trash"), QStringLiteral("trash"));
@@ -271,14 +275,15 @@ int LauncherController::runResultAction(int row, const QString &action)
     }
     if (searchTier(match) != 1) return -1;
     const auto path = QDir::cleanPath(QFileInfo(matchFilePath(match)).absoluteFilePath());
-    if (!QFileInfo::exists(path)) return -1;
+    const bool distant = DistantPlaces::holds(path);
+    if (!distant && !QFileInfo::exists(path)) return -1;
     if (action == QStringLiteral("copy-path")) {
         QGuiApplication::clipboard()->setText(path);
         return 1;
     }
     if (!m_fileBrowser) return -1;
     if (action == QStringLiteral("show-in-folder")) reveal({path}, false);
-    else if ((action == QStringLiteral("open-with") && QFileInfo(path).isFile())
+    else if ((action == QStringLiteral("open-with") && (distant || QFileInfo(path).isFile()))
              || action == QStringLiteral("trash")) reveal({path}, false, action);
     else return -1;
     return 0;
