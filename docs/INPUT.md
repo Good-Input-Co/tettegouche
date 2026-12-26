@@ -231,6 +231,7 @@ than repeat it.
 | While choosing for an application: tap or click a file, then Open; or double-click it, Enter, or tap it twice | The file goes to the application and Search closes. Where it takes several, choose several, then Open. A folder opens as itself; asked for a folder, Choose takes the one chosen, or the one shown. |
 | While choosing for an application: tap or click the type pill, at the bottom row's start | Its types, such as Images or All files; the one chosen narrows the list. |
 | While saving for an application | The name to save as sits at the bottom, chosen up to its ending, so typing replaces the name and keeps the type. An ending typed as well counts once. Tap a folder to save there; a file chosen lends its name. Save, or Enter in the name, saves; a name already there asks Replace first. |
+| While choosing for an application: F2, Delete, or Ctrl with C, X or V | Nothing: a file here is only chosen. |
 | While choosing for an application: Cancel, ×, or Esc | Search closes and the application is told nothing was chosen. |
 | Pinch, Ctrl with + or −, or Ctrl and the scroll wheel | Makes the tiles larger or smaller, in four sizes. Ctrl+0 returns them to the usual size. The size is kept. |
 | Tap or click Pause, Resume or × on a running copy or move | Pauses, resumes or cancels that one alone. Other file actions stay available while it runs. |

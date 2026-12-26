@@ -104,4 +104,13 @@ rg -q '\-\-no-notes' "${project_root}/src/main.cpp" \
 # Search stays ready after it opens an app: a finished launch must not quit it.
 rg -Fq 'setQuitLockEnabled(false)' "${project_root}/src/main.cpp"
 
+# The faint words in an empty field are the text colour, thinned: KDE's own
+# grey for them is barely seen on some schemes.
+bare="$(rg -N -A1 '^\s*placeholderText: |[;{] placeholderText: ' qml applet --glob '*.qml' --no-heading \
+    | awk '/placeholderText: /{ if (held != "") print held; held=$0 } /placeholderTextColor/{ held="" } END { if (held != "") print held }')"
+if [[ -n "${bare}" ]]; then
+    printf 'A field leaves its faint words in KDE'"'"'s grey:\n%s\n' "${bare}" >&2
+    exit 1
+fi
+
 echo "Tettegouche source checks passed."

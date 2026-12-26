@@ -5,6 +5,16 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Choosing another icon theme changes the icons in Search, Apps and Files at
+  once. They kept the old theme's until Search next started.
+- Choosing a file for an application, Delete no longer offers to move it to the
+  Trash and F2 no longer renames it. Choosing a folder where there are only
+  files says "No folders here", not that there are no files, and "All files"
+  as some applications write it takes in names with no dot, such as "Makefile".
+- A question about a name already taken, asked while Files was still opening,
+  is shown once it has; before, the copy waited on it unseen.
+- The faint words in an empty field, such as "Write it down…" on a new note,
+  read clearly on every colour scheme.
 - Saving a file, an ending typed along with the name counts once: "note.txt"
   is no longer saved as "note.txt.txt".
 - Saving a file from an application takes the name typed every time. From the

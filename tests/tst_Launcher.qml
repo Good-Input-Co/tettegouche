@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtTest
+import org.kde.ki18n
 import "../qml" as App
 
 TestCase {
@@ -2352,6 +2353,35 @@ TestCase {
         verify(!findChild(launcher, "recent-files-empty").visible)
         compare(sheet.height, rests)
     }
+    // Search starting up works out its favorites once: they arrive while what
+    // is shown is being worked out from them, and don't set that going again.
+    Component {
+        id: favoritesMade
+        // What stands after them asks how many rows they take before they are
+        // there, as Search's first screen does.
+        Item {
+            property alias favorites: favorites
+            App.SavedFavorites {
+                id: favorites
+                launcher: test.launcherItem
+                tone: App.SearchColors { theme: lightScheme }
+                words: KI18nContext { translationDomain: "tettegouche" }
+                width: 600
+                height: 100
+                items: test.savedReady
+            }
+            Item { readonly property int rows: favorites.rowsUsed }
+        }
+    }
+    readonly property Item launcherItem: launcher
+    property var savedReady: [{title: "News", url: "https://news.example"}, {title: "Maps", url: "https://maps.example"}]
+    function test_favoritesWorkedOutOnce() {
+        failOnWarning(/Binding loop/)
+        const made = createTemporaryObject(favoritesMade, launcher)
+        verify(made, favoritesMade.errorString())
+        compare(made.favorites.shown.length, 2)
+        compare(made.favorites.pages, 1)
+    }
     // Output Browser's favorites and shelves rest under Recent apps, each
     // a section of its own, and leave with the browser.
     function test_savedSitesSections() {
@@ -4040,6 +4070,58 @@ TestCase {
         verify(findChild(launcher,"files-pick-accept").enabled)
         filesMock.selectedPath=""
         controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // A file being chosen for an application is never renamed, moved, or put
+    // in Trash by a key, as none of that is offered there; and a folder that
+    // holds no folders to choose says so, not that it is empty of files.
+    function test_filesPickOnlyChooses() {
+        launcher.fileBrowser=filesMock
+        const held=filesMock.entries
+        filesMock.selecting=false
+        filesMock.selectedPath=""
+        controller.pick={handle:"/request/9",kind:"open",heading:"Open",app:"",multiple:false,directory:false,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        filesMock.selectedPath="/home/test/Notes.txt"
+        const grid=findChild(launcher,"files-grid"), pane=findChild(launcher,"files-pane")
+        grid.forceActiveFocus()
+        verify(grid.activeFocus)
+        keyClick(Qt.Key_Delete)
+        wait(400)
+        verify(!findChild(launcher,"trash-confirm").opened)
+        keyClick(Qt.Key_F2)
+        verify(!pane.creatingFolder)
+        compare(pane.renamePath,"")
+        compare(findChild(launcher,"files-pick-name").text,"Notes.txt")
+        filesMock.selectedPath=""
+        filesMock.entries=[]
+        const empty=findChild(launcher,"files-empty")
+        compare(empty.text,"No files here")
+        controller.pick={handle:"/request/10",kind:"open",heading:"Choose a folder",app:"",multiple:false,directory:true,
+            filters:[],filter:-1,name:"",folder:"",accept:"",files:[]}
+        compare(empty.text,"No folders here")
+        filesMock.entries=held
+        controller.pick=({})
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
+    }
+    // A question asked before Files has loaded is asked once it has.
+    function test_filesAsksWhatWaited() {
+        launcher.fileBrowser=filesMock
+        filesMock.answers=[]
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        const loader=findChild(launcher,"files-loader")
+        loader.active=false
+        filesMock.question={name:"a.txt",folder:"dst",isFolder:false,several:false,canReplace:true,
+            canSkip:true,canKeepBoth:true,existing:"",arriving:""}
+        loader.active=true
+        tryVerify(() => { const sheet=findChild(launcher,"name-taken-sheet"); return !!sheet && sheet.opened })
+        keyClick(Qt.Key_Escape)
+        tryCompare(filesMock,"answers",["stop"])
         launcher.setDrawerOpen(false)
         tryCompare(launcher,"drawerProgress",0)
     }

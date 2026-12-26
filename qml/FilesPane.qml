@@ -295,7 +295,18 @@ Item {
         return null;
     }
     onBrowserChanged: syncOperations()
-    Component.onCompleted: syncOperations()
+    // A question asked while Files was still loading is asked once it is here.
+    Component.onCompleted: { syncOperations(); askQuestion() }
+    function askQuestion() {
+        if (pane.browser && pane.browser.question && pane.browser.question.name) {
+            nameTakenSheet.answered = false
+            sameForRest.checked = false
+            if (!nameTakenSheet.opened) nameTakenSheet.open()
+        } else if (nameTakenSheet.opened) {
+            nameTakenSheet.answered = true
+            nameTakenSheet.close()
+        }
+    }
     // A tap that lands just after a file or folder opened belongs to the tap
     // that opened it: a double tap opens a file once, and after a folder it
     // leaves whatever now sits under the finger alone.
@@ -823,6 +834,7 @@ Item {
                 Layout.fillWidth: true
                 visible: openWithSheet.showingAll
                 placeholderText: words.i18n("Filter applications")
+                placeholderTextColor: tone.placeholderText
             }
             ListView {
                 id: openWithList
@@ -1561,6 +1573,7 @@ Item {
                         Layout.fillWidth: true
                         visible: false
                         placeholderText: words.i18n("Absolute folder path")
+                        placeholderTextColor: tone.placeholderText
                         Keys.onEscapePressed: visible=false
                         onActiveFocusChanged: if (!activeFocus) visible=false
                         onAccepted: { pane.browser.navigate(text); visible=false }
@@ -1699,7 +1712,7 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true; Layout.minimumWidth: 0; visible: pane.creatingFolder
-                C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : words.i18n("Folder name"); Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
+                C.TextField { id: folderName; objectName: "folder-name"; Layout.fillWidth: true; placeholderText: pane.renamePlaceId.length ? words.i18n("Place name") : pane.renamePath.length ? words.i18n("New name") : words.i18n("Folder name"); placeholderTextColor: tone.placeholderText; Keys.onEscapePressed: { pane.creatingFolder=false; pane.renamePlaceId="" }
                     onAccepted: pane.submitName()
                 }
                 PillAction { objectName: "submit-folder"; text: pane.renamePath.length || pane.renamePlaceId.length ? words.i18n("Rename") : words.i18n("Create"); onClicked: pane.submitName() }
@@ -1777,6 +1790,10 @@ Item {
                         event.accepted=true; return
                     }
                     if (event.key===Qt.Key_Escape && (pane.selectedPaths.length || pane.browser.selecting)) { pane.clearSelection(); event.accepted=true; return }
+                    // Choosing for an application, a file here is chosen, never
+                    // renamed, moved or deleted, as its buttons aren't offered.
+                    if(pane.picking && (event.key===Qt.Key_F2 || event.key===Qt.Key_Delete
+                        || (event.modifiers & Qt.ControlModifier && [Qt.Key_C,Qt.Key_X,Qt.Key_V].includes(event.key)))) { event.accepted=true; return }
                     if(event.key===Qt.Key_F2) { pane.renameForm(); event.accepted=true; return }
                     if(event.key===Qt.Key_Delete) { if(pane.selectedPaths.length)(pane.inTrash ? deleteConfirm : trashConfirm).open(); event.accepted=true; return }
                     if (event.modifiers & Qt.ControlModifier) {
@@ -2139,7 +2156,8 @@ Item {
                         text: !pane.browser ? "" : pane.browser.listingFailed ? pane.browser.error
                             : pane.browser.searching ? words.i18n("Searching…") : pane.browser.busy ? words.i18n("Loading…") : pane.browser.error ? ""
                             : typed.length && pane.browser.placeKind === "folder" ? words.i18n("Nothing here matches “%1”", typed)
-                            : pane.browser.placeKind === "search" ? words.i18n("Nothing found") : pane.browser.placeKind === "recent" ? words.i18n("Nothing used recently") : words.i18n("No files here")
+                            : pane.browser.placeKind === "search" ? words.i18n("Nothing found") : pane.browser.placeKind === "recent" ? words.i18n("Nothing used recently")
+                            : pane.choosingFolder ? words.i18n("No folders here") : words.i18n("No files here")
                     }
                     // Inside the grid a button's press is held by the grid, as
                     // a tile's tap is not, so the way back takes taps as a tile
@@ -2312,16 +2330,7 @@ Item {
             })
         }
         function onOperationChanged() { pane.syncOperations() }
-        function onQuestionChanged() {
-            if (pane.browser.question && pane.browser.question.name) {
-                nameTakenSheet.answered = false
-                sameForRest.checked = false
-                if (!nameTakenSheet.opened) nameTakenSheet.open()
-            } else if (nameTakenSheet.opened) {
-                nameTakenSheet.answered = true
-                nameTakenSheet.close()
-            }
-        }
+        function onQuestionChanged() { pane.askQuestion() }
         function onApplicationChoiceNeeded(path) { pane.showOpenWith(path) }
         function onRunQuestionNeeded(path) { runConfirm.path = path; runConfirm.open() }
         // A file opened while choosing for an application is the one
