@@ -172,6 +172,8 @@ Rectangle {
         font.weight: Font.Medium
         clip: true
         inputMethodHints: Qt.ImhNoPredictiveText
+        Accessible.name: launcher.drawerOpen || launcher.peopleShown || launcher.helpersShown || launcher.askShown
+            ? placeholder.text : words.i18n("Search")
 
         onTextChanged: {
             launcher.selectedChildKey = ""
@@ -188,6 +190,7 @@ Rectangle {
             resultList.currentIndex = resultList.count > 0 ? 0 : -1
             resultList.settleAtBeginning()
             applicationGrid.reset()
+            if (text.length > 0) launcher.sayChoice(true)
         }
 
         onActiveFocusChanged: {

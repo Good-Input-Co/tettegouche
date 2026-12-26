@@ -55,6 +55,8 @@ Rectangle {
     height: shown ? column.implicitHeight + 24 : 0
     radius: 10
     color: tone.subtle
+    onPhaseChanged: if (phase === "answered" || phase === "problem")
+        Qt.callLater(() => { if (answer.visible) answer.Accessible.announce(answer.Accessible.name) })
     Accessible.role: Accessible.StaticText
     Accessible.name: heading.visible ? heading.text + ". " + said.text : said.text
 

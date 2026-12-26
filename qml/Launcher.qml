@@ -437,6 +437,42 @@ Item {
             }
         }
     }
+    // The keys stay in the field while the highlight moves, so a screen reader
+    // is told what Enter would open: at once for an arrow, and once the
+    // results settle for what is typed.
+    function sayChoice(typed) {
+        speech.typed = typed
+        speech.interval = typed ? 600 : 60
+        speech.restart()
+    }
+    function say(what, first) {
+        if (what !== "") query.Accessible.announce(what, first ? Accessible.Assertive : Accessible.Polite)
+    }
+    Timer {
+        id: speech
+        property bool typed: false
+        onTriggered: {
+            if (typed && query.text.length === 0) return
+            if (typed && root.searchResults.querying) {
+                restart()
+                return
+            }
+            root.say(root.drawerOpen ? (root.filesMode ? "" : applicationGrid.spokenChoice())
+                : root.peopleShown ? peoplePane.spokenChoice() : resultsArea.spokenChoice(), !typed)
+        }
+    }
+    // Where Search is, said as it opens and as it moves between its places.
+    readonly property string place: !root.launcherController ? ""
+        : root.modeOpen ? (root.modeShown === "notes" ? words.i18n("Notes") : "")
+        : root.picking ? modeRow.pickWords : root.drawerOpen ? (root.filesMode ? words.i18n("Files") : words.i18n("Apps"))
+        : root.helpersShown ? (root.askOffered ? words.i18n("Ask") : words.i18n("Helpers")) : root.peopleShown ? words.i18n("People") : words.i18n("Search")
+    onPlaceChanged: placeSpeech.restart()
+    Timer {
+        id: placeSpeech
+        interval: 250
+        onTriggered: if (root.Window.window && root.Window.window.visible) root.say(root.place, true)
+    }
+
     function childKey(child) { return JSON.stringify([child.label, child.status || "", child.action || ""]) }
     // Open With is the label over a file's actions, not one of them: the
     // keys pass it by, and only a tap opens it.
@@ -453,6 +489,7 @@ Item {
     // Down and Up move one at a time; Left, or Up from the first, comes back
     // to the result, and Down from the last goes on to the next result.
     function moveResultSelection(direction) {
+        root.sayChoice(false)
         if (root.quickAction !== null) {
             if (root.quickActionChosen) {
                 // Down leaves the quick action for the first result.
@@ -498,6 +535,7 @@ Item {
         root.searchResults.pinSelection(resultList.currentIndex)
         root.selectedChildKey = root.childKey(children[0])
         root.childLaunchFailed = false
+        root.sayChoice(false)
         resultList.positionViewAtIndex(resultList.currentIndex, ListView.Contain)
         return true
     }
@@ -509,6 +547,7 @@ Item {
         if (root.selectedChildKey === "") return false
         root.selectedChildKey = ""
         root.childLaunchFailed = false
+        root.sayChoice(false)
         return true
     }
     function openChildSettings() {
@@ -1180,7 +1219,10 @@ Item {
         return savedOpened(!!root.savedSites && root.savedSites.openAllSites())
     }
 
-    function movePerson(direction) { peoplePane.move(direction) }
+    function movePerson(direction) {
+        peoplePane.move(direction)
+        root.sayChoice(false)
+    }
     function submit() {
         if (root.peopleShown) {
             peoplePane.submit()
@@ -1338,6 +1380,15 @@ Item {
                 return
             }
         }
+        // Files with nothing typed: an arrow goes in among the files, as Down
+        // does from what is typed.
+        if (root.drawerOpen && root.filesMode && !query.activeFocus && filesLoader.item
+                && (event.key === Qt.Key_Down || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Left)
+                && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            filesLoader.item.focusFiles()
+            event.accepted = true
+            return
+        }
         // Tab moves between the controls; anything else typed goes into
         // search.
         if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter
@@ -1375,6 +1426,7 @@ Item {
             if (!root.openingPrepared) root.prepareOpening()
             root.openingPrepared = false
             root.forceActiveFocus()
+            placeSpeech.restart()
             if (root.searchEngaged) query.forceActiveFocus()
             root.typingAwaitsWindow = root.searchEngaged && !(root.Window.window && root.Window.window.active)
         }

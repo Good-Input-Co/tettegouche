@@ -49,6 +49,25 @@ Item {
         launcher.selectedChildKey = key
         launcher.childLaunchFailed = false
     }
+    // The highlighted choice in words, for a screen reader: the quick action,
+    // the result, or the row chosen under it; with nothing found, what Enter
+    // does instead.
+    function spokenChoice() {
+        if (launcher.quickActionLeads && resultList.headerItem)
+            return resultList.headerItem.spoken
+        if (launcher.selectedChildKey !== "") {
+            const child = launcher.currentChildren().find(item => launcher.childKey(item) === launcher.selectedChildKey)
+            return !child ? "" : child.status
+                ? words.i18nc("a setting, then its state", "%1 · %2", child.label, child.status) : child.label
+        }
+        const row = resultList.currentItem
+        if (resultList.count === 0 || !row)
+            return webFallback.visible ? webFallback.text : ""
+        const kind = row.model.subtext || ""
+        const named = kind !== "" ? words.i18nc("a result, then what it is", "%1, %2", row.model.display, kind) : row.model.display
+        return words.i18nc("a result, its place in the list, and how many there are", "%1, %2 of %3",
+            named, resultList.currentIndex + 1, resultList.count)
+    }
     property int pointerDwellRow: -1
     // A result chosen by a tap or a hold: the highlight, and what opens.
     function choose(row) {
@@ -664,6 +683,7 @@ Item {
     }
 
     Text {
+        id: webFallback
         anchors.centerIn: parent
         visible: query.text.length > 0
             && !launcher.searchResults.querying
