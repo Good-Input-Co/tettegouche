@@ -173,6 +173,7 @@ KCMUtils.SimpleKCM {
             enabled: cfg_quickActions
             text: cfg_quickReminderTime
             placeholderText: "09:00"
+            placeholderTextColor: Qt.alpha(Kirigami.Theme.textColor, 0.62)
             inputMask: "99:99"
             validator: RegularExpressionValidator { regularExpression: /^([01][0-9]|2[0-3]):[0-5][0-9]$/ }
             onEditingFinished: if (acceptableInput) cfg_quickReminderTime = text

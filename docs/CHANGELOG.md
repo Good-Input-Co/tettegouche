@@ -5,8 +5,25 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Choosing another icon theme changes the icons in Search, Apps and Files at
+  once. They kept the old theme's until Search next started.
+- Choosing a file for an application, Delete no longer offers to move it to the
+  Trash and F2 no longer renames it. Choosing a folder where there are only
+  files says "No folders here", not that there are no files, and "All files"
+  as some applications write it takes in names with no dot, such as "Makefile".
+- A question about a name already taken, asked while Files was still opening,
+  is shown once it has; before, the copy waited on it unseen.
+- The faint words in an empty field, such as "Write it down…" on a new note,
+  read clearly on every colour scheme.
+- Saving a file, an ending typed along with the name counts once: "note.txt"
+  is no longer saved as "note.txt.txt".
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
+- Choosing a file with two displays opens over the application that asked, not
+  on the display the pointer happens to be on, and no longer off to one side.
+- Choosing a terminal, a browser or another application that can open more
+  windows, open only on another workspace, opens a new window here. Before,
+  nothing came, and what was typed next went to the window out of sight.
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
   than growing into it. An application's long name or file type no longer
@@ -41,6 +58,9 @@ history carries the implementation detail.
   window of its own instead of a full-screen Search, and brings its window
   forward where it is open already. With cards, a new one stands beside the card
   in front if both fit. A tap on the dot still opens Search.
+- Search opens at once when a recent file is on a network drive that has
+  stopped answering. Such a file joins Recent files once its drive answers.
+  Typing doesn't wait for one either, nor does the menu of a file found there.
 - Show desktop, Layouts and the quick note can stand in the screen's corner,
   behind a small chevron, where the desktop is laid out for it: push the
   pointer into the corner, tap the chevron, or press it, slide and let go on

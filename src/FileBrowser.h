@@ -1070,6 +1070,9 @@ public:
     void setAccepted(const QStringList &patterns, const QStringList &mimeTypes) {
         m_accepted.clear();
         for (const auto &pattern : patterns) {
+            // Windows' way of writing every file, which browsers pass on: a
+            // name needs no dot for it, as "Makefile" has none.
+            if (pattern == QLatin1String("*.*")) { m_accepted.append(QRegularExpression(QString())); continue; }
             const auto expression = QRegularExpression::fromWildcard(pattern, Qt::CaseInsensitive);
             if (expression.isValid()) m_accepted.append(expression);
         }

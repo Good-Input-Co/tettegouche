@@ -48,7 +48,9 @@ Item {
     }
     // Every time Search opens, the rows start from the favorites themselves.
     function reset() {
-        path = []
+        // Left alone where no folder is open: what is shown is worked out from
+        // it, and may be what the new favorites are being read for.
+        if (path.length > 0) path = []
         pills.restart()
     }
     onItemsChanged: reset()
