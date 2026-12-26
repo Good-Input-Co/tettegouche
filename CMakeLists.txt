@@ -15,7 +15,7 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core DBus Gui Qml Quick Test)
-find_package(KF6 6.26 REQUIRED COMPONENTS Bookmarks Config CoreAddons FileMetaData GlobalAccel I18n KIO Runner Service BluezQt Solid)
+find_package(KF6 6.26 REQUIRED COMPONENTS Bookmarks Config CoreAddons FileMetaData GlobalAccel I18n IconThemes KIO Runner Service BluezQt Solid)
 find_package(KF6Kirigami 6.26 REQUIRED)
 find_package(KF6KirigamiPlatform 6.26 REQUIRED)
 find_package(LayerShellQt 6.7 REQUIRED)
@@ -140,6 +140,7 @@ target_link_libraries(tettegouche-launcher PUBLIC
     KF6::FileMetaData
     KF6::I18n
     KF6::I18nQml
+    KF6::IconThemes
     KF6::KIOGui
     KF6::Runner
     KF6::Service
@@ -420,6 +421,16 @@ if(BUILD_TESTING)
         --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:notes-door-test>)
     set_tests_properties(notes-door-test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60)
     # People, over a stand-in for the people provider in a temporary folder.
+    # Kirigami's own Icon, drawn with Qt's icon lookup alone, so the test
+    # reads its themes from a folder of its own.
+    qt_add_executable(theme-icons-test tests/ThemeIconsTest.cpp src/ThemeIcons.h)
+    target_include_directories(theme-icons-test PRIVATE src)
+    target_link_libraries(theme-icons-test PRIVATE KF6::IconThemes Qt6::Quick Qt6::Test)
+    add_test(NAME theme-icons-test COMMAND theme-icons-test)
+    set_tests_properties(theme-icons-test PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QPA_PLATFORMTHEME=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
+        TIMEOUT 30)
+
     qt_add_executable(people-client-test tests/PeopleClientTest.cpp src/PeopleClient.cpp src/PeopleClient.h)
     target_include_directories(people-client-test PRIVATE src)
     target_link_libraries(people-client-test PRIVATE KF6::KIOGui KF6::Service Qt6::DBus Qt6::Gui Qt6::Test)

@@ -107,6 +107,10 @@ open and close animation zooms a normal window in from four fifths with a
 fade and a blur; a utility surface is left out of it, so Search shows where it
 rests and at its size from the first frame.
 
+Icons follow the icon theme. Kirigami keeps the picture an icon was drawn with,
+so once KDE's icon loader says icons changed, every icon in each window is asked
+to look its picture up again (`src/ThemeIcons.h`).
+
 Tettegouche adds no daemon or polling loop and keeps no activity history. It
 does not take over the compositor or the task manager, or hold state for other
 applications.
