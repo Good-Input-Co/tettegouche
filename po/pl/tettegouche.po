@@ -1973,9 +1973,9 @@ msgstr "przed chwilą"
 #: qml/Launcher.qml:240
 msgid "%1 min ago"
 msgid_plural "%1 min ago"
-msgstr[0] "%1 min temu"
-msgstr[1] "%1 min temu"
-msgstr[2] "%1 min temu"
+msgstr[0] "%1 min"
+msgstr[1] "%1 min"
+msgstr[2] "%1 min"
 
 #: qml/Launcher.qml:243
 msgid "%1 h ago"

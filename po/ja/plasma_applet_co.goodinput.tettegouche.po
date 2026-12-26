@@ -493,7 +493,7 @@ msgstr "%1 / %2"
 #: applet/AmbientSurface.qml:337
 msgctxt "bytes written so far"
 msgid "%1 so far"
-msgstr "これまでに%1"
+msgstr "現在%1"
 
 #: applet/AmbientSurface.qml:339
 msgid "File size %1"
@@ -580,7 +580,7 @@ msgstr[0] "%2ほか%1件が開きませんでした"
 msgctxt "@info windows a saved layout brought from other workspaces"
 msgid "Moved 1 window here"
 msgid_plural "Moved %1 windows here"
-msgstr[0] "%1個のウィンドウをここに移動しました"
+msgstr[0] "%1個をここに移動しました"
 
 #: applet/AmbientSurface.qml:487
 msgctxt "@info an app a saved layout brought from another workspace"

@@ -1156,7 +1156,7 @@ msgstr "앱 제거…"
 
 #: qml/AppsWindow.qml:270 qml/FilesPane.qml:665 qml/FilesPane.qml:1201 qml/FilesPane.qml:1901 qml/FilesPane.qml:2022 qml/Launcher.qml:2453
 msgid "Rename"
-msgstr "이름 바꾸기"
+msgstr "이름 변경"
 
 #: qml/AppsWindow.qml:276 qml/Launcher.qml:2459
 msgid "Remove folder"
