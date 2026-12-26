@@ -1240,10 +1240,11 @@ Item {
             return
         }
         if (root.drawerOpen && root.filesMode) {
-            // With nothing chosen, Enter searches inside the folder as its
+            // With nothing chosen that the typed text still shows, Enter searches inside the folder as its
             // pill does; otherwise it opens what is chosen.
             if (!root.fileBrowser) return
-            if (root.fileBrowser.searchOffered && root.fileBrowser.selectedPaths.length === 0)
+            const chosen = root.fileBrowser.selectedPaths
+            if (root.fileBrowser.searchOffered && !root.fileBrowser.entries.some(entry => chosen.indexOf(entry.path) >= 0))
                 root.fileBrowser.searchInside(root.fileBrowser.filter)
             else
                 root.fileBrowser.openSelected()

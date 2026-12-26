@@ -916,11 +916,11 @@ TestCase {
         verify(uninstall.visible)
         // Its own actions come first, each by its own index.
         const lines = []
-        for (const line of sheet.contentItem.children) if (line.isSheetMenuItem && line.visible) lines.push(line.text)
+        for (const line of sheet.lineItems) if (line.isSheetMenuItem && line.visible) lines.push(line.text)
         compare(lines, ["New Window", "New Private Window", "Hide", "About this app", "Edit Application…", "Uninstall…"])
         verify(!findChild(launcher, "application-sheet-pin").visible)
         let privateWindow = null
-        for (const line of sheet.contentItem.children) if (line.text === "New Private Window") privateWindow = line
+        for (const line of sheet.lineItems) if (line.text === "New Private Window") privateWindow = line
         const closes = controller.closes
         mouseClick(privateWindow, privateWindow.width / 2, privateWindow.height / 2)
         compare(catalog.ran, [1, 2])
@@ -1276,7 +1276,7 @@ TestCase {
         mouseClick(putIn, putIn.width / 2, putIn.height / 2)
         tryCompare(picker, "opened", true)
         let games = null
-        for (const line of picker.contentItem.children) if (line.text === "Games") games = line
+        for (const line of picker.lineItems) if (line.text === "Games") games = line
         verify(games && games.visible)
         mouseClick(games, games.width / 2, games.height / 2)
         compare(catalog.putIn, [1, "f1"])
@@ -3136,8 +3136,26 @@ TestCase {
         property string pastedInto: ""
         function pasteInto(path) { pastedInto=path }
         property var droppedPaths: []
-        function copyDropped(paths,destination) { droppedPaths=paths; pastedInto=destination }
-        function paste() { pastedInto=path }
+        // What letting go over a folder does; "ask" puts the choice up.
+        property var dropAnswer: ({action:"copy",otherDrive:false})
+        property string droppedAs: ""
+        function dropChoice(paths,destination) { return destination==="trash:/" ? {action:"trash",otherDrive:false} : dropAnswer }
+        function dropFiles(paths,destination,action) { droppedPaths=paths; pastedInto=destination; droppedAs=action }
+        property bool canUndo: false
+        property string undoText: ""
+        property int undos: 0
+        function undo() { undos++ }
+        property bool canDuplicate: true
+        property int duplicates: 0
+        function duplicateSelected() { duplicates++ }
+        property int locationsCopied: 0
+        function copyLocation() { locationsCopied++ }
+        property string terminalIn: ""
+        function openTerminal(folder) { terminalIn=folder }
+        property string createdFile: ""
+        function newTextFile(name) { createdFile=name }
+        property int pastes: 0
+        function paste() { pastedInto=path; pastes++ }
         function selectAll() {}
         property var boxedPaths: []
         function selectPaths(paths) { boxedPaths=paths }
@@ -3153,6 +3171,7 @@ TestCase {
         function cutSelected() { cutCalls++ }
         function trashSelected() { trashCalls++ }
         function restoreTrash() {}
+        function runProgram(path) {}
         property bool selecting: false
         property bool canPaste: false
         property string operationStatus: ""
@@ -3193,8 +3212,6 @@ TestCase {
         function removePlace(id) { placeCalls = placeCalls.concat(["remove " + id]) }
         function arrangePlace(key, before) { placeCalls = placeCalls.concat(["arrange " + key + " > " + before]) }
         function movePlace(id, before) { placeCalls = placeCalls.concat(["move " + id + " " + before]) }
-        property var copiedToPlace: []
-        function copyToPlace(paths, place) { copiedToPlace = [paths, place] }
         property int restores: 0
         property int deletes: 0
         function restoreSelected() { restores++ }
@@ -3608,6 +3625,12 @@ TestCase {
         filesMock.operations=[]
         filesMock.operationChanged()
         tryVerify(()=>findChild(launcher,"operation-pause-op-1")===null)
+        // The keys are still the files': Ctrl+V pastes at once.
+        verify(grid.activeFocus)
+        const pastes=filesMock.pastes
+        keyClick(Qt.Key_V,Qt.ControlModifier)
+        compare(filesMock.pastes,pastes+1)
+        tryVerify(()=>findChild(launcher,"operation-pause-op-1")===null)
         // Rename selects the name and leaves its extension.
         filesMock.selectedPath="/home/test/Notes.txt"
         pane.renameForm()
@@ -3723,7 +3746,7 @@ TestCase {
             const cancel=findChild(launcher,"files-pick-cancel")
             const accept=findChild(launcher,"files-pick-accept")
             filesMock.selectedPath="/home/test/Notes.txt"
-            verify(findChild(launcher,"selection-trash").visible)
+            verify(findChild(launcher,"more-actions").visible)
             pane.renameForm()
             findChild(launcher,"empty-trash-confirm").open()
             wait(50)
@@ -3749,6 +3772,39 @@ TestCase {
         filesMock.placesWidth=placesWidth
         filesMock.selectedPath=""
         controller.pick=({})
+    }
+    // The last button of Files' own top row is never cut off, whatever is
+    // chosen, beside the widest places and with long words on its buttons.
+    function test_filesActionsFit() {
+        launcher.fileBrowser=filesMock
+        controller.pick=({})
+        const placesWidth=filesMock.placesWidth, crumbs=filesMock.crumbs
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        const pane=findChild(launcher,"files-pane")
+        const pills=["stop-search","done-selecting","selection-restore","selection-delete","selection-copy","selection-cut","selection-rename","selection-trash"].map(name => findChild(launcher,name))
+        const words=pills.map(pill => pill.text)
+        filesMock.crumbs=[{label:"Home",path:"/home/test"},{label:"Photography Selects",path:"/home/test/Photography Selects"}]
+        for (const places of [0,240]) for (const long of [false,true]) for (const kind of ["one","several","trash","trash-several","searching"]) {
+            filesMock.placesWidth=places
+            pills.forEach((pill,i) => pill.text=long ? "Endgültig von hier löschen" : words[i])
+            filesMock.placeKind=kind.startsWith("trash") ? "trash" : "folder"
+            filesMock.selecting=kind.endsWith("several")
+            filesMock.searching=kind==="searching"
+            filesMock.selectedPath="/home/test/Notes.txt"
+            wait(30)
+            const row=findChild(launcher,"files-row")
+            const what=[places,long,kind,Math.round(pane.width)].join(" ")+": "
+            compare(what+pastEdge(row,row),what)
+            const more=findChild(launcher,"more-actions")
+            verify(more.visible && more.width>=42,what+"More actions shows")
+            verify(findChild(launcher,"files-crumbs").width>=40,what+"the path shows")
+        }
+        pills.forEach((pill,i) => pill.text=words[i])
+        filesMock.placesWidth=placesWidth; filesMock.crumbs=crumbs
+        filesMock.selecting=false; filesMock.searching=false; filesMock.placeKind="folder"; filesMock.selectedPath=""
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher,"drawerProgress",0)
     }
     function test_typedNamesReachEverySave() {
         launcher.fileBrowser=filesMock
@@ -3920,7 +3976,7 @@ TestCase {
         const types=findChild(launcher,"files-pick-types")
         tryCompare(types,"opened",true)
         let allFiles=null
-        for (const line of types.contentItem.children) if (line.text==="All files") allFiles=line
+        for (const line of types.lineItems) if (line.text==="All files") allFiles=line
         verify(allFiles)
         mouseClick(allFiles,allFiles.width/2,allFiles.height/2)
         compare(controller.pickFilters,[1])
@@ -4177,7 +4233,10 @@ TestCase {
         // Save behind it does nothing, and leaves it standing.
         mouseClick(accept,accept.width/2,accept.height/2)
         compare(controller.picks.length,0)
+        // Nor does a key pressed as it opens put it away unread.
+        keyClick(Qt.Key_Return)
         verify(gone.opened)
+        tryCompare(gone.answerHold,"holding",false)
         keyClick(Qt.Key_Return)
         tryCompare(gone,"opened",false)
         compare(controller.picks.length,0)
@@ -4270,7 +4329,7 @@ TestCase {
         const types=findChild(launcher,"files-pick-types")
         tryCompare(types,"opened",true)
         let line=null
-        for (const l of types.contentItem.children) if (l.text==="JPEG image") line=l
+        for (const l of types.lineItems) if (l.text==="JPEG image") line=l
         mouseClick(line,line.width/2,line.height/2)
         compare(controller.pickFilters,[1])
         compare(name.text,"drawing.jpg")
@@ -4325,7 +4384,7 @@ TestCase {
         touchEvent(type).press(0,type).commit()
         touchEvent(type).release(0,type).commit()
         tryCompare(types,"opened",true)
-        for (const l of types.contentItem.children) if (l.text==="PNG image") line=l
+        for (const l of types.lineItems) if (l.text==="PNG image") line=l
         touchEvent(line).press(0,line).commit()
         touchEvent(line).release(0,line).commit()
         tryCompare(types,"opened",false)
@@ -4632,6 +4691,110 @@ TestCase {
     // Every row beside Files moves, Recent, a drive and a phone as well as a
     // folder: by mouse at once, by finger after a hold. A hold let go where it
     // began opens the place's sheet instead, and a swipe only scrolls.
+    // Letting files go over a folder does what the drag's label says, or asks
+    // where they were let go; Undo, and the lines a file and a folder have.
+    function test_filesDropAndUndo() {
+        launcher.fileBrowser=filesMock
+        filesMock.selectedPath=""; filesMock.selecting=false
+        filesMock.placeKind="folder"
+        launcher.setDrawerOpen(true,"files")
+        tryCompare(launcher,"drawerProgress",1)
+        wait(250)
+        const pane=findChild(launcher,"files-pane"), label=findChild(launcher,"files-drag-text")
+        const sheet=findChild(launcher,"drop-sheet"), menu=findChild(launcher,"file-context-menu")
+        const file=() => findChild(launcher,"file-entry-Notes.txt"), folder=() => findChild(launcher,"file-entry-Projects")
+        const grid=findChild(launcher,"files-grid")
+        const carry=() => {
+            wait(100)
+            filesMock.droppedPaths=[]; filesMock.pastedInto=""; filesMock.droppedAs=""
+            mousePress(file(),file().width/2,40)
+            mouseMove(file(),file().width/2-30,40,30)
+            mouseMove(folder(),folder().width/2,40,30)
+            verify(pane.draggingFiles)
+        }
+        filesMock.dropAnswer={action:"move",otherDrive:false}
+        carry()
+        compare(label.text,"Move 1 to “Projects”")
+        // Ctrl pressed while the files hold still.
+        filesMock.dropAnswer={action:"copy",otherDrive:false}
+        tryCompare(label,"text","Copy 1 to “Projects”")
+        filesMock.dropAnswer={action:"move",otherDrive:false}
+        mouseRelease(folder(),folder().width/2,40)
+        tryCompare(filesMock,"droppedAs","move"); compare(filesMock.pastedInto,"/home/test/Projects")
+        verify(!sheet.visible)
+
+        filesMock.dropAnswer={action:"ask",otherDrive:false}
+        carry()
+        compare(label.text,"Move or copy 1 to “Projects”")
+        mouseRelease(folder(),folder().width/2,40)
+        tryCompare(sheet,"opened",true)
+        compare(filesMock.droppedAs,"")
+        verify(!findChild(launcher,"drop-copy-first").visible)
+        // Put away, nothing happens.
+        keyClick(Qt.Key_Escape)
+        tryCompare(sheet,"visible",false)
+        compare(filesMock.droppedAs,"")
+        for(const pick of [["drop-move","move"],["drop-copy","copy"],["drop-link","link"]]) {
+            carry(); mouseRelease(folder(),folder().width/2,40)
+            tryCompare(sheet,"opened",true)
+            mouseClick(findChild(launcher,pick[0]))
+            tryCompare(sheet,"visible",false)
+            compare(filesMock.droppedAs,pick[1]); compare(filesMock.pastedInto,"/home/test/Projects")
+            compare(filesMock.droppedPaths,["/home/test/Notes.txt"])
+        }
+        // To another drive, the first line is Copy.
+        filesMock.dropAnswer={action:"ask",otherDrive:true}
+        carry(); mouseRelease(folder(),folder().width/2,40)
+        tryCompare(sheet,"opened",true)
+        verify(!findChild(launcher,"drop-copy").visible)
+        verify(findChild(launcher,"drop-copy-first").y<findChild(launcher,"drop-move").y)
+        mouseClick(findChild(launcher,"drop-copy-first"))
+        compare(filesMock.droppedAs,"copy")
+        filesMock.dropAnswer={action:"copy",otherDrive:false}
+
+        // Undo stands in the menus only while there is something to undo.
+        const at=item => mouseClick(item,item.width/2,40,Qt.RightButton)
+        const line=name => findChild(launcher,name)
+        const empty=() => { wait(50); mouseClick(grid,grid.width-6,grid.height-60,Qt.RightButton); tryCompare(menu,"opened",true) }
+        empty(); verify(!line("context-undo").visible); keyClick(Qt.Key_Escape); tryCompare(menu,"visible",false)
+        filesMock.canUndo=true; filesMock.undoText="Undo moving “Notes.txt”"
+        empty(); compare(line("context-undo").text,"Undo moving “Notes.txt”")
+        verify(menu.y>=0 && menu.y+menu.height<=pane.height)
+        mouseClick(line("context-undo")); compare(filesMock.undos,1); tryCompare(menu,"visible",false)
+        grid.forceActiveFocus(); keyClick(Qt.Key_Z,Qt.ControlModifier); compare(filesMock.undos,2)
+        empty(); mouseClick(line("context-terminal")); compare(filesMock.terminalIn,filesMock.path); tryCompare(menu,"visible",false)
+        empty(); mouseClick(line("context-copy-location")); compare(filesMock.locationsCopied,1); tryCompare(menu,"visible",false)
+        empty(); mouseClick(line("context-new-file")); tryCompare(menu,"visible",false)
+        const name=line("folder-name")
+        tryCompare(name,"activeFocus",true)
+        compare(name.text,"Text file.txt"); compare(name.selectedText,"Text file")
+        keyClick(Qt.Key_L); keyClick(Qt.Key_Return)
+        compare(filesMock.createdFile,"l.txt")
+
+        wait(100); at(file()); tryCompare(menu,"opened",true)
+        verify(!line("context-undo").visible && !line("context-terminal").visible && !line("context-new-file").visible)
+        verify(menu.y>=0 && menu.y+menu.height<=pane.height)
+        mouseClick(line("context-duplicate")); compare(filesMock.duplicates,1); tryCompare(menu,"visible",false)
+        at(folder()); tryCompare(menu,"opened",true)
+        verify(menu.y>=0 && menu.y+menu.height<=pane.height)
+        mouseClick(line("context-terminal")); compare(filesMock.terminalIn,"/home/test/Projects")
+        tryCompare(menu,"visible",false)
+        // Above the on-screen keys a long menu scrolls to its last line.
+        launcher.keysRect=Qt.rect(0,launcher.height-300,launcher.width,300)
+        tryCompare(launcher,"keysReach",310)
+        at(file()); tryCompare(menu,"opened",true)
+        verify(menu.y>=0 && pane.mapToItem(launcher,0,menu.y+menu.height).y<=launcher.height-310)
+        const last=line("context-properties")
+        verify(last.mapToItem(menu.contentItem,0,0).y>menu.contentItem.height)
+        for(let i=0;i<menu.lineItems.length;++i)if(menu.lineItems[i]===last)menu.current=i
+        verify(last.mapToItem(menu.contentItem,0,last.height).y<=menu.contentItem.height+1)
+        keyClick(Qt.Key_Escape); tryCompare(menu,"visible",false)
+        launcher.keysRect=Qt.rect(0,0,0,0); tryCompare(launcher,"keysReach",0)
+        filesMock.canUndo=false; filesMock.undoText=""
+        clearLauncherAfterFiles()
+    }
+    function clearLauncherAfterFiles() { filesMock.selectedPath=""; launcher.setDrawerOpen(false,"files"); tryCompare(launcher,"drawerProgress",0) }
+
     function test_filesPlacesArrange() {
         launcher.fileBrowser=filesMock
         filesMock.selectedPath=""
@@ -5173,9 +5336,11 @@ TestCase {
         compare(findChild(launcher, "name-taken-existing").text, "5 bytes, modified Today")
         verify(findChild(launcher, "name-taken-skip").visible)
         compare(findChild(launcher, "name-taken-replace").text, "Replace")
+        compare(findChild(launcher, "name-taken-trash").text, "Replace moves the one there to Trash.")
         const keep = findChild(launcher, "name-taken-keep")
         // A sheet lays out its buttons before it is first drawn.
-        const laidOut = () => keep.x !== findChild(launcher, "name-taken-replace").x
+        const hold = findChild(launcher, "name-taken-hold")
+        const laidOut = () => !hold.holding && keep.x !== findChild(launcher, "name-taken-replace").x
         tryVerify(laidOut)
         mouseClick(keep, keep.width / 2, keep.height / 2)
         compare(filesMock.answers, ["keep"])
@@ -5192,6 +5357,15 @@ TestCase {
         mouseClick(replace, replace.width / 2, replace.height / 2)
         compare(filesMock.answers, ["keep", "replace+all"])
         tryCompare(sheet, "opened", false)
+        // One that can't go to Trash says so, and its button does.
+        filesMock.question = {name: "b.txt", folder: "dst", isFolder: false, several: false, canReplace: true,
+            canSkip: false, canKeepBoth: true, existing: "", arriving: "", noTrash: "Trash is full."}
+        tryCompare(sheet, "opened", true)
+        verify(findChild(launcher, "name-taken-trash").text.endsWith("deletes it for good. Trash is full."))
+        const forGood = findChild(launcher, "name-taken-for-good")
+        verify(forGood.visible && !replace.visible)
+        filesMock.question = ({})
+        tryCompare(sheet, "opened", false)
         // A folder is merged; Esc stops.
         filesMock.question = {name: "Photos", folder: "dst", isFolder: true, several: false, canReplace: true,
             canSkip: false, canKeepBoth: true, existing: "", arriving: ""}
@@ -5201,6 +5375,118 @@ TestCase {
         keyClick(Qt.Key_Escape)
         tryCompare(sheet, "opened", false)
         compare(filesMock.answers, ["keep", "replace+all", "stop"])
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+    }
+    // A second click or tap where Replace was never answers the question that
+    // follows, however fast or often it comes, nor does one answer a question
+    // that a click just opened.
+    function test_filesFastSecondPress() {
+        launcher.fileBrowser = filesMock
+        filesMock.answers = []
+        filesMock.selectedPath = "/home/test/Notes.txt"
+        launcher.setDrawerOpen(true, "files")
+        tryCompare(launcher, "drawerProgress", 1)
+        const sheet = findChild(launcher, "name-taken-sheet"), hold = findChild(launcher, "name-taken-hold")
+        const replace = findChild(launcher, "name-taken-replace"), keep = findChild(launcher, "name-taken-keep"), forGood = findChild(launcher, "name-taken-for-good")
+        const first = {name: "a.txt", folder: "dst", isFolder: false, several: false, canReplace: true, canSkip: false, canKeepBoth: true, existing: "", arriving: ""}
+        const touch = touchEvent(launcher)
+        for (const finger of [false, true]) {
+            filesMock.answers = []
+            filesMock.question = first
+            tryCompare(sheet, "opened", true)
+            tryCompare(hold, "holding", false)
+            tryVerify(() => keep.x !== replace.x)
+            const spot = replace.mapToItem(launcher, replace.width / 2, replace.height / 2)
+            const press = () => {
+                if (!finger) { mouseClick(launcher, spot.x, spot.y); return }
+                touch.press(0, launcher, spot.x, spot.y).commit(); touch.release(0, launcher, spot.x, spot.y).commit()
+            }
+            press()
+            compare(filesMock.answers, ["replace"])
+            filesMock.question = Object.assign({noTrash: "It has no Trash."}, first)
+            for (let i = 0; i < 6; ++i) { press(); wait(200) }
+            compare(filesMock.answers, ["replace"])
+            tryVerify(() => sheet.opened && !hold.holding)
+            // A slow one lands on the answer that deletes nothing.
+            for (const x of [4, replace.width / 2, replace.width - 4]) {
+                const there = replace.parent.mapFromItem(launcher, spot.x - replace.width / 2 + x, spot.y)
+                verify(there.x > forGood.x + forGood.width, "Replace for good is not where Replace was")
+            }
+            verify(forGood.visible && keep.visible && keep.x > forGood.x + forGood.width)
+            mouseClick(forGood, forGood.width / 2, forGood.height / 2)
+            compare(filesMock.answers, ["replace", "replace"])
+            tryCompare(sheet, "opened", false)
+        }
+        // The questions before something is deleted or run hold the same way.
+        const deletes = filesMock.deletes
+        for (const name of ["delete-confirm", "trash-confirm", "run-confirm", "empty-trash-confirm"]) {
+            const confirm = findChild(launcher, name)
+            let accepted = 0
+            const count = () => ++accepted
+            confirm.accepted.connect(count)
+            confirm.open()
+            tryCompare(confirm, "opened", true)
+            const answer = findChild(confirm.footer, "confirm-action")
+            verify(confirm.answerHold.holding, name)
+            mouseClick(answer, answer.width / 2, answer.height / 2)
+            compare(accepted, 0, name)
+            verify(confirm.opened, name)
+            // Nor does clicking or tapping on beside it put it away, however long.
+            const beside = launcher.width / 2, above = 6
+            for (let i = 0; i < 6; ++i) {
+                if (i % 2) mouseClick(launcher, beside, above)
+                else { touch.press(0, launcher, beside, above).commit(); touch.release(0, launcher, beside, above).commit() }
+                wait(200)
+                verify(confirm.opened, name + " stays, press " + i)
+            }
+            tryCompare(confirm.answerHold, "holding", false)
+            // A press there after that does, as before.
+            mouseClick(launcher, beside, above)
+            tryCompare(confirm, "opened", false)
+            compare(accepted, 0, name)
+            confirm.open()
+            tryCompare(confirm, "opened", true)
+            tryCompare(confirm.answerHold, "holding", false)
+            mouseClick(answer, answer.width / 2, answer.height / 2)
+            compare(accepted, 1, name)
+            confirm.accepted.disconnect(count)
+            tryCompare(confirm, "opened", false)
+        }
+        filesMock.deletes = deletes
+        filesMock.selectedPath = ""
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+    }
+    // End and Home bring the whole of the last and first file into view, clear
+    // of the fades; and Return opens nothing the typed text has hidden.
+    function test_filesEndAndHidden() {
+        launcher.fileBrowser = filesMock
+        const entries = filesMock.entries
+        filesMock.selecting = false; filesMock.placeKind = "folder"
+        filesMock.entries = Array.from({length: 200}, (_, i) => ({name: "File " + i, path: "/home/test/File " + i, directory: false, hidden: false, icon: "text-plain", thumbnail: "", detail: "1 KiB"}))
+        launcher.setDrawerOpen(true, "files")
+        tryCompare(launcher, "drawerProgress", 1)
+        const grid = findChild(launcher, "files-grid"), fade = findChild(launcher, "files-fade")
+        const row = index => Math.floor(index / Math.max(1, Math.floor(grid.width / grid.cellWidth))) * grid.cellHeight + grid.originY
+        for (const start of [false, true]) {
+            filesMock.selectedPath = start ? "/home/test/File 0" : ""
+            grid.forceActiveFocus()
+            keyClick(Qt.Key_End)
+            wait(50)
+            compare(filesMock.selectedPath, "/home/test/File 199")
+            // As far as the wheel goes.
+            fuzzyCompare(grid.contentY, grid.originY + grid.contentHeight + grid.bottomMargin - grid.height, 1)
+            // One further down than is shown stops clear of the fade.
+            grid.contentY = grid.originY
+            const next = Math.floor(grid.height / grid.cellHeight) * Math.floor(grid.width / grid.cellWidth)
+            grid.showWhole(next)
+            verify(row(next) + grid.cellHeight <= grid.contentY + grid.height - fade.height + 1, "the row is clear of the fade")
+            keyClick(Qt.Key_Home)
+            wait(50)
+            compare(grid.contentY, grid.originY)
+        }
+        filesMock.selectedPath = ""; filesMock.entries = entries
         launcher.setDrawerOpen(false)
         tryCompare(launcher, "drawerProgress", 0)
     }
