@@ -120,6 +120,23 @@ private Q_SLOTS:
         QVERIFY(!catalog.runAction(-1, 0));
     }
 
+    // An application with a door of its own isn't listed twice, and is still
+    // found by its name.
+    void leavesOutAnApplicationWithItsOwnDoor()
+    {
+        ApplicationCatalog catalog;
+        const int count = order(catalog).size();
+        catalog.setElsewhere(QStringLiteral("alpha.desktop"));
+        QCOMPARE(order(catalog).size(), count - 1);
+        QCOMPARE(rowOf(catalog, QStringLiteral("alpha.desktop")), -1);
+        catalog.setFilterText(QStringLiteral("alp"));
+        QVERIFY(rowOf(catalog, QStringLiteral("alpha.desktop")) >= 0);
+        catalog.setFilterText({});
+        QCOMPARE(rowOf(catalog, QStringLiteral("alpha.desktop")), -1);
+        catalog.setElsewhere({});
+        QCOMPARE(order(catalog).size(), count);
+    }
+
     // A hidden application leaves the list, typed for or not, and stays
     // hidden for the next catalog; the eye shows it again, marked.
     void hidesAnApplicationUntilShown()
@@ -546,6 +563,8 @@ private Q_SLOTS:
         // Gone again however this ends, so no later case counts it.
         const auto cleanup = qScopeGuard([&] { QFile::remove(path); });
         ApplicationCatalog catalog;
+        // What earlier cases changed has been announced.
+        QTest::qWait(3000);
         QSignalSpy announced(KSycoca::self(), &KSycoca::databaseChanged);
         const auto rebuiltElsewhere = [&] {
             // Past the time KDE waits between two looks at its list.

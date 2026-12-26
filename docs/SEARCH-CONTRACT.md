@@ -390,7 +390,9 @@ Notes had when the note left. A
 - "Show the Helpers pill when Split Rock is installed", on by default, hides
   the first screen's Helpers
   pill and the dot's Helpers door; Helpers still answer a search. The door is
-  offered where Split Rock's Core is running or ready to start.
+  offered where Split Rock's Core is running or ready to start. While the pill
+  shows, Apps leaves out Split Rock's own entry, Helpers, which opens the same;
+  it is still found by its name, and stands in Apps where the pill doesn't.
 
 ### Quick actions
 

@@ -116,7 +116,7 @@ add_library(tettegouche-launcher STATIC
     src/QuickSwitches.h
     src/BusValue.h
     src/UseRecord.h
-    src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/PlaceBook.h
+    src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/FileUndo.h src/PlaceBook.h
     src/FileDetails.cpp src/FileDetails.h
     src/FileThumbnails.cpp src/FileThumbnails.h
     src/TransferActivityBridge.cpp src/TransferActivityBridge.h
@@ -165,7 +165,7 @@ qt_add_resources(tettegouche "tettegouche_qml"
         qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml qml/WindowBar.qml
         assets/co.goodinput.tettegouche-apps.svg assets/co.goodinput.tettegouche-ask.svg
         assets/co.goodinput.tettegouche-files.svg assets/co.goodinput.tettegouche-people.svg
-        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
+        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/AnswerHold.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
         assets/icons/lucide/chevron-down.svg
         assets/icons/lucide/chevron-left.svg
         assets/icons/suite/shuffle-expand.svg
@@ -356,13 +356,13 @@ if(BUILD_TESTING)
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/people)
     set_tests_properties(people-provider-test PROPERTIES ENVIRONMENT PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/people)
     qt_add_executable(activity-provider-test tests/ActivityProviderTest.cpp
-        src/TransferActivityBridge.cpp src/TransferActivityBridge.h src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/PlaceBook.h)
+        src/TransferActivityBridge.cpp src/TransferActivityBridge.h src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/FileUndo.h src/PlaceBook.h)
     target_link_libraries(activity-provider-test PRIVATE tettegouche-activities KF6::Bookmarks KF6::KIOCore KF6::Service KF6::Solid Qt6::Test Qt6::Quick)
     add_test(NAME activity-provider-test COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-panel-test.sh
         $<TARGET_FILE:activity-provider-test> ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
     set_tests_properties(activity-provider-test PROPERTIES TIMEOUT 45
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
-    qt_add_executable(file-browser-test tests/FileBrowserTest.cpp src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/PlaceBook.h
+    qt_add_executable(file-browser-test tests/FileBrowserTest.cpp src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/FileUndo.h src/PlaceBook.h
         src/FileDetails.cpp src/FileDetails.h src/FileThumbnails.cpp src/FileThumbnails.h)
     target_include_directories(file-browser-test PRIVATE src)
     target_link_libraries(file-browser-test PRIVATE KF6::Bookmarks KF6::I18n KF6::KIOCore KF6::KIOGui KF6::FileMetaData KF6::Service KF6::Solid Qt6::Test Qt6::Quick)
@@ -380,6 +380,8 @@ if(BUILD_TESTING)
     set_tests_properties(words-test PROPERTIES TIMEOUT 60)
     add_test(NAME files-sealed-test COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/verify-files-sealed.sh $<TARGET_FILE:file-browser-test>)
     set_tests_properties(files-sealed-test PROPERTIES TIMEOUT 150)
+    add_test(NAME files-drives-test COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/verify-files-drives.sh $<TARGET_FILE:file-browser-test>)
+    set_tests_properties(files-drives-test PROPERTIES TIMEOUT 150 SKIP_RETURN_CODE 77)
     qt_add_executable(application-catalog-test tests/ApplicationCatalogTest.cpp
         src/ApplicationCatalog.cpp src/ApplicationCatalog.h src/DockFolderLook.cpp src/DockFolderLook.h
         src/UseRecord.h)

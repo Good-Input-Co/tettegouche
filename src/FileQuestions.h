@@ -52,6 +52,9 @@ public:
     // What KIO could not carry and Files skipped, in KIO's words.
     QStringList skipped() const { return m_skipped; }
 
+    // Replace for every file still to be asked about.
+    bool replacesRest = false;
+
     // Answers KIO after the question, never inside it.
     void answerNameTaken(KIO::RenameDialog_Result result, const QUrl &newUrl, KJob *job)
     {
