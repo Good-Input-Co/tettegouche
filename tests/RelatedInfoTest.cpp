@@ -41,7 +41,7 @@ int main(int argc, char **argv) {
     tool.write("#!/bin/sh\ncat '" + said.toUtf8() + "'\n");
     tool.close();
     tool.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
-    qputenv("PATH", bin.path().toUtf8() + ':' + qgetenv("PATH"));
+    qputenv("PATH", QByteArray(bin.path().toUtf8() + ':' + qgetenv("PATH")));
     RelatedInfo info;
     const auto key = QStringLiteral("connect");
     const auto settle = [&info] {
