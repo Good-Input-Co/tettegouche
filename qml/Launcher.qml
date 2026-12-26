@@ -452,7 +452,7 @@ Item {
         id: speech
         property bool typed: false
         onTriggered: {
-            if (typed && query.text.length === 0) return
+            if (!root.Window.window || !root.Window.window.visible || (typed && query.text.length === 0)) return
             if (typed && root.searchResults.querying) {
                 restart()
                 return
@@ -1380,9 +1380,12 @@ Item {
                 return
             }
         }
-        // Files with nothing typed: an arrow goes in among the files, as Down
-        // does from what is typed.
-        if (root.drawerOpen && root.filesMode && !query.activeFocus && filesLoader.item
+        // Files, with the keys on no box of words: an arrow goes in among the
+        // files, as Down does from what is typed. A name being typed, or a
+        // path, keeps its arrows.
+        const holder = root.Window.activeFocusItem
+        const typing = !!holder && holder.cursorPosition !== undefined
+        if (root.drawerOpen && root.filesMode && !typing && filesLoader.item
                 && (event.key === Qt.Key_Down || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Left)
                 && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             filesLoader.item.focusFiles()
