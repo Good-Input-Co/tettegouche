@@ -1101,7 +1101,10 @@ Window {
                                 text: overlay.question ? overlay.question.detail || "" : ""
                                 opacity: 0.66
                                 wrapMode: Text.Wrap
-                                maximumLineCount: 2
+                                // Room for a whole answer to "and then what?": the
+                                // end of a Shuffle trial needs four lines on a
+                                // tablet, and the last says how to come back.
+                                maximumLineCount: 4
                             }
                         }
                     }

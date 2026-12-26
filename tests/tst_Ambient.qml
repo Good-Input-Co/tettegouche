@@ -1129,6 +1129,24 @@ TestCase {
         compare(invoked.signalArguments[1][2], "not-now");
     }
 
+    // Core's longest words, the end of a Shuffle trial, stand whole: the last
+    // of them say how to come back.
+    function test_a_core_question_shows_all_its_words() {
+        const detail = "Shuffle stays on until you sign out. Then this PC opens plain KDE Plasma with all "
+            + "your apps and files. Add a key any time to bring Shuffle back.";
+        const fact = {id: "core:trial", generation: 1, kind: "core", state: "running",
+            title: "Shuffle trial", line: "Your trial has ended", detail: detail, actionText: "Add key",
+            asks: true, choices: [{action: "buy", text: "Buy Shuffle"}], dismissText: "Switch now",
+            capabilities: {open: true, buy: true, "not-now": true}};
+        const surface = createSurface(640, [fact]);
+        settle();
+        const opened = openIsland(surface, "core");
+        const words = findChild(opened.contentItem, "ambient-island-core-detail");
+        compare(words.text, detail);
+        verify(!words.truncated);
+        compare(findChild(opened.contentItem, "ambient-island-core-choice-buy").label, "Buy Shuffle");
+    }
+
     // An offer with its own words for Not now and no choices has two pills;
     // Core's words are drawn as given, and the card closes when Core stops
     // asking.
