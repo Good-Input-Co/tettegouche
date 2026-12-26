@@ -479,6 +479,14 @@ int main(int argc, char **argv)
     QObject::connect(&core, &CoreFactProvider::actionsChanged, &results, &OmniResults::helpersChanged);
     // Layouts joins the Helpers behind More while Core keeps layouts.
     QObject::connect(&core, &CoreFactProvider::layoutsChanged, &results, &OmniResults::helpersChanged);
+    // The Helpers' own entry stands in Apps only while their pill doesn't show.
+    const bool helpersPill = !application.arguments().contains(QStringLiteral("--no-helpers-pill"));
+    const auto placeHelpers = [&core, &catalog, helpersPill] {
+        catalog.setElsewhere(helpersPill && !core.actions().isEmpty()
+                                 ? QStringLiteral("io.github.carlsonjm.SplitRock.desktop") : QString());
+    };
+    QObject::connect(&core, &CoreFactProvider::actionsChanged, &catalog, placeHelpers);
+    placeHelpers();
     // Core's saved layouts: Layouts opens its island in the band, through
     // the widget there, and Search closes; a layout found by name opens.
     results.setCoreLayouts([&core] { return core.keepsLayouts(); }, [&core] { return core.layouts(); },
@@ -628,7 +636,7 @@ int main(int argc, char **argv)
          !application.arguments().contains(QStringLiteral("--no-notes-pill"))},
         // So can the Helpers pill.
         {QStringLiteral("helpersPillShown"),
-         !application.arguments().contains(QStringLiteral("--no-helpers-pill"))},
+         helpersPill},
         // The People pill shows only once it is turned on.
         {QStringLiteral("peoplePillShown"),
          application.arguments().contains(QStringLiteral("--people-pill"))},

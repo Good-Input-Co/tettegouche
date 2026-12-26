@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Split Rock's Helpers have an entry of their own in the desktop's launcher.
+  Apps doesn't list it beside the Helpers pill, which opens the same.
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
 - Choosing a file for an application opens a narrower window of one size on
