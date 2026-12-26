@@ -1,8 +1,20 @@
 [Desktop Entry]
 Type=Application
 Name=Apps
+Name[de]=Apps
+Name[es]=Apps
+Name[fr]=Applis
+Name[pt_BR]=Apps
 GenericName=Application Launcher
+GenericName[de]=Anwendungsstarter
+GenericName[es]=Lanzador de aplicaciones
+GenericName[fr]=Lanceur d'applications
+GenericName[pt_BR]=Lançador de aplicativos
 Comment=Open Apps in Tettegouche's Search
+Comment[de]=Apps in der Suche von Tettegouche öffnen
+Comment[es]=Abre Apps en la Búsqueda de Tettegouche
+Comment[fr]=Ouvrir les Applis dans la Recherche de Tettegouche
+Comment[pt_BR]=Abrir Apps na Pesquisa do Tettegouche
 Exec=tettegouche --drawer apps
 SingleMainWindow=true
 Icon=co.goodinput.tettegouche-apps

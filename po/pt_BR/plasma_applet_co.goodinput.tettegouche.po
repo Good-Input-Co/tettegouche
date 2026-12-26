@@ -1,13 +1,12 @@
 # Brazilian Portuguese translation of plasma_applet_co.goodinput.tettegouche.
-# Machine-made first translation; corrections from native speakers are welcome.
-#, fuzzy
+# No native speaker has read this yet. Made by machine; corrections are welcome.
 msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_co.goodinput.tettegouche\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 14:21+0000\n"
-"PO-Revision-Date: 2026-10-30 00:00+0000\n"
-"Last-Translator: Claude\n"
+"POT-Creation-Date: 2026-12-26 12:00+0000\n"
+"PO-Revision-Date: 2026-12-26 12:00+0000\n"
+"Last-Translator: none yet\n"
 "Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -25,48 +24,58 @@ msgstr "Abrir Apps"
 msgid "Open Files"
 msgstr "Abrir Arquivos"
 
-#: src/MprisActivityProvider.cpp:94 applet/AmbientIsland.qml:312 applet/AmbientIsland.qml:359 applet/AmbientSurface.qml:320
+#: src/LauncherKeys.cpp:45 applet/AmbientSurface.qml:863
+#, kde-format
+msgid "New quick note"
+msgstr "Nova nota rápida"
+
+#: src/MprisActivityProvider.cpp:109 applet/AmbientIsland.qml:730 applet/AmbientIsland.qml:795 applet/AmbientSurface.qml:378
 #, kde-format
 msgid "Media"
 msgstr "Mídia"
 
 #: src/DriveActivityProvider.cpp:105
+#, kde-format
 msgid "New drive"
 msgstr "Unidade nova"
 
 #: src/DriveActivityProvider.cpp:203
+#, kde-format
 msgid "Not formatted"
 msgstr "Não formatada"
 
 #: src/DriveActivityProvider.cpp:203
+#, kde-format
 msgid "%1, not formatted"
 msgstr "%1, não formatada"
 
-#: src/DriveActivityProvider.cpp:133
+#: src/DriveActivityProvider.cpp:204
 #, kde-format
 msgid "Plugged in"
 msgstr "Na tomada"
 
-#: src/DriveActivityProvider.cpp:133
+#: src/DriveActivityProvider.cpp:204
 #, kde-format
 msgid "%1, plugged in"
 msgstr "%1, conectado"
 
 #: src/DriveActivityProvider.cpp:206 applet/AmbientSurface.qml:412
+#, kde-format
 msgid "Format"
 msgstr "Formatar"
 
-#: src/DriveActivityProvider.cpp:134
+#: src/DriveActivityProvider.cpp:206
 #, kde-format
 msgid "Open in Files"
 msgstr "Abrir no Arquivos"
 
-#: src/DriveActivityProvider.cpp:139 src/TetteTransferProvider.cpp:58 applet/main.qml:278
+#: src/DriveActivityProvider.cpp:211 src/TetteTransferProvider.cpp:58 applet/main.qml:434
 #, kde-format
 msgid "Files"
 msgstr "Arquivos"
 
 #: src/DriveRules.h:78
+#, kde-format
 msgid "macOS disk"
 msgstr "Disco do macOS"
 
@@ -85,17 +94,17 @@ msgstr "A transferência falhou"
 msgid "Arrived in Downloads"
 msgstr "Chegou em Downloads"
 
-#: src/FinishNotices.cpp:99 applet/AmbientIsland.qml:656
+#: src/FinishNotices.cpp:99 applet/AmbientIsland.qml:2031
 #, kde-format
 msgid "Show in Files"
 msgstr "Mostrar no Arquivos"
 
-#: src/IncomingFileProvider.cpp:152
+#: src/IncomingFileProvider.cpp:207
 #, kde-format
-msgid "Incoming file"
-msgstr "Arquivo recebido"
+msgid "Downloading"
+msgstr "Baixando"
 
-#: applet/AmbientIsland.qml:35
+#: applet/AmbientIsland.qml:36
 msgid "Ambient"
 msgstr "Ambiente"
 
@@ -149,8 +158,7 @@ msgctxt "@info what to type to turn Bluetooth off"
 msgid "bluetooth off"
 msgstr "bluetooth off"
 
-#: applet/AmbientIsland.qml:241 applet/AmbientIsland.qml:242
-#: applet/AmbientIsland.qml:1535
+#: applet/AmbientIsland.qml:241 applet/AmbientIsland.qml:242 applet/AmbientIsland.qml:1538
 msgctxt "@info between apps in a Stack"
 msgid ", "
 msgstr ", "
@@ -165,7 +173,7 @@ msgctxt "@info between a saved layout's groups"
 msgid " · "
 msgstr " · "
 
-#: applet/AmbientIsland.qml:312
+#: applet/AmbientIsland.qml:730
 msgid "Transfers"
 msgstr "Transferências"
 
@@ -179,356 +187,352 @@ msgctxt "@title after Music: the player"
 msgid " · %1"
 msgstr " · %1"
 
-#: applet/AmbientIsland.qml:402
+#: applet/AmbientIsland.qml:853
 msgid "Position"
 msgstr "Posição"
 
-#: applet/AmbientIsland.qml:470 applet/AmbientSurface.qml:1093
-msgid "Previous"
-msgstr "Anterior"
-
-#: applet/AmbientIsland.qml:488 applet/AmbientSurface.qml:1105
-msgid "Pause"
-msgstr "Pausar"
-
-#: applet/AmbientIsland.qml:488 applet/AmbientSurface.qml:1105
-msgid "Play"
-msgstr "Reproduzir"
-
-#: applet/AmbientIsland.qml:509 applet/AmbientSurface.qml:1117
-msgid "Next"
-msgstr "Próximo"
-
-#: applet/AmbientIsland.qml:524
+#: applet/AmbientIsland.qml:922
 msgid "Show %1 here"
 msgstr "Mostrar %1 aqui"
 
-#: applet/AmbientIsland.qml:542
+#: applet/AmbientIsland.qml:941
 msgid "playing"
 msgstr "tocando"
 
-#: applet/AmbientIsland.qml:542
+#: applet/AmbientIsland.qml:941
 msgid "paused"
 msgstr "pausado"
 
-#: applet/AmbientIsland.qml:558
+#: applet/AmbientIsland.qml:957
 msgid "Pause %1"
 msgstr "Pausar %1"
 
-#: applet/AmbientIsland.qml:559
+#: applet/AmbientIsland.qml:958
 msgid "Play %1"
 msgstr "Reproduzir %1"
 
-#: applet/AmbientIsland.qml:569
+#: applet/AmbientIsland.qml:982
 msgid "player"
 msgstr "player"
 
-#: applet/AmbientIsland.qml:569
+#: applet/AmbientIsland.qml:982
 msgid "Show %1"
 msgstr "Mostrar %1"
 
-#: applet/AmbientIsland.qml:990 applet/AmbientIsland.qml:1223
-#: applet/AmbientIsland.qml:1419 applet/AmbientIsland.qml:2038
+#: applet/AmbientIsland.qml:990 applet/AmbientIsland.qml:1226 applet/AmbientIsland.qml:1422 applet/AmbientIsland.qml:2041
 msgid "Close"
 msgstr "Fechar"
 
-#: applet/AmbientIsland.qml:585 applet/AmbientSurface.qml:331
-msgid "1 transfer"
-msgid_plural "%1 transfers"
-msgstr[0] "1 transferência"
-msgstr[1] "%1 transferências"
+#: applet/AmbientIsland.qml:1004 applet/AmbientSurface.qml:1358
+msgid "Previous"
+msgstr "Anterior"
 
-#: applet/AmbientIsland.qml:585 applet/AmbientSurface.qml:289
-msgid "Transfer"
-msgstr "Transferência"
+#: applet/AmbientIsland.qml:1022 applet/AmbientSurface.qml:1371
+msgid "Pause"
+msgstr "Pausar"
 
-#: applet/AmbientIsland.qml:625
-msgid "Paused"
-msgstr "Pausado"
+#: applet/AmbientIsland.qml:1022 applet/AmbientSurface.qml:1371
+msgid "Play"
+msgstr "Reproduzir"
 
-#: applet/AmbientIsland.qml:627
-msgid "Incoming file · completion unknown"
-msgstr "Arquivo recebido · progresso desconhecido"
+#: applet/AmbientIsland.qml:1051 applet/AmbientSurface.qml:1385
+msgid "Next"
+msgstr "Próximo"
 
-#: applet/AmbientIsland.qml:639
-msgid "Resume"
-msgstr "Retomar"
-
-#: applet/AmbientIsland.qml:639
-msgid "Pause transfer"
-msgstr "Pausar a transferência"
-
-#: applet/AmbientIsland.qml:648 applet/AmbientSurface.qml:1231
-msgid "Cancel %1"
-msgstr "Cancelar %1"
-
-#: applet/AmbientSurface.qml:271
-msgctxt "gigabytes"
-msgid "%1 GB"
-msgstr "%1 GB"
-
-#: applet/AmbientSurface.qml:272
-msgctxt "megabytes"
-msgid "%1 MB"
-msgstr "%1 MB"
-
-#: applet/AmbientSurface.qml:273
-msgctxt "kilobytes"
-msgid "%1 KB"
-msgstr "%1 KB"
-
-#: applet/AmbientSurface.qml:274
-msgctxt "bytes"
-msgid "%1 B"
-msgstr "%1 B"
-
-#: applet/AmbientSurface.qml:279
-msgctxt "bytes done of all"
-msgid "%1 of %2"
-msgstr "%1 de %2"
-
-#: applet/AmbientSurface.qml:281
-msgid "File size %1"
-msgstr "Tamanho do arquivo %1"
-
-#: applet/AmbientSurface.qml:343
-msgid "1 transfer ended"
-msgid_plural "%1 transfers ended"
-msgstr[0] "1 transferência encerrada"
-msgstr[1] "%1 transferências encerradas"
-
-#: applet/AmbientSurface.qml:343
-msgid "1 file arrived"
-msgid_plural "%1 files arrived"
-msgstr[0] "1 arquivo chegou"
-msgstr[1] "%1 arquivos chegaram"
-
-#: applet/AmbientSurface.qml:349
-msgid "Drive"
-msgstr "Disco"
-
-#: applet/AmbientSurface.qml:352
+#: applet/AmbientIsland.qml:1118 applet/AmbientSurface.qml:412
 msgid "Open"
 msgstr "Abrir"
 
-#: applet/AmbientIsland.qml:1144
+#: applet/AmbientIsland.qml:1147
 msgctxt "@title what Search does from typed words"
 msgid "Quick actions"
 msgstr "Ações rápidas"
 
-#: applet/AmbientIsland.qml:1145
+#: applet/AmbientIsland.qml:1148
 msgctxt "@title after Quick actions"
 msgid " · what to type in Search"
 msgstr " · o que digitar na Pesquisa"
 
-#: applet/AmbientIsland.qml:1153
+#: applet/AmbientIsland.qml:1156
 msgid "Every quick action is turned off in Search's settings."
 msgstr "Todas as ações rápidas estão desativadas nas configurações da Pesquisa."
 
-#: applet/AmbientIsland.qml:1200
+#: applet/AmbientIsland.qml:1203
 msgctxt "@info what to type, in quotation marks"
 msgid "“%1”"
 msgstr "“%1”"
 
-#: applet/AmbientIsland.qml:1214
+#: applet/AmbientIsland.qml:1217
 msgctxt "@action:button puts a quick action's words in Search"
 msgid "Try"
 msgstr "Testar"
 
-#: applet/AmbientIsland.qml:1215
+#: applet/AmbientIsland.qml:1218
 msgctxt "@action:button a quick action's name"
 msgid "Try %1"
 msgstr "Testar %1"
 
-#: applet/AmbientIsland.qml:1286
+#: applet/AmbientIsland.qml:1289
 msgctxt "@title the saved layouts"
 msgid "Layouts"
 msgstr "Layouts"
 
-#: applet/AmbientIsland.qml:1288
+#: applet/AmbientIsland.qml:1291
 msgctxt "@title after Layouts"
 msgid " · %1 saved"
 msgid_plural " · %1 saved"
 msgstr[0] " · %1 salvo"
 msgstr[1] " · %1 salvos"
 
-#: applet/AmbientIsland.qml:1297
-msgid ""
-"Your layout needs a display that isn't connected. It comes back when the "
-"display does."
-msgid_plural ""
-"Your %1 layouts need a display that isn't connected. They come back when the "
-"display does."
+#: applet/AmbientIsland.qml:1300
+msgid "Your layout needs a display that isn't connected. It comes back when the display does."
+msgid_plural "Your %1 layouts need a display that isn't connected. They come back when the display does."
 msgstr[0] "Seu layout precisa de uma tela que não está conectada. Ele volta quando a tela voltar."
 msgstr[1] "Seus %1 layouts precisam de uma tela que não está conectada. Eles voltam quando a tela voltar."
 
-#: applet/AmbientIsland.qml:1300
+#: applet/AmbientIsland.qml:1303
 msgid "Nothing saved yet. Arrange your apps, then save what's open."
 msgstr "Nada salvo ainda. Arrume seus apps e salve o que está aberto."
 
-#: applet/AmbientIsland.qml:1377
+#: applet/AmbientIsland.qml:1380
 msgctxt "@action:button takes a saved layout off the dock"
 msgid "Unpin from dock"
 msgstr "Desafixar do dock"
 
-#: applet/AmbientIsland.qml:1378
+#: applet/AmbientIsland.qml:1381
 msgctxt "@action:button puts a saved layout on the dock"
 msgid "Pin to dock"
 msgstr "Fixar no dock"
 
-#: applet/AmbientIsland.qml:1384
+#: applet/AmbientIsland.qml:1387
 msgctxt "@action:button forgets a saved layout"
 msgid "Remove"
 msgstr "Remover"
 
-#: applet/AmbientIsland.qml:1401
+#: applet/AmbientIsland.qml:1404
 msgctxt "@action:button opens a saved layout"
 msgid "Open"
 msgstr "Abrir"
 
-#: applet/AmbientIsland.qml:1402
+#: applet/AmbientIsland.qml:1405
 msgctxt "@action:button a saved layout's name"
 msgid "Open %1"
 msgstr "Abrir %1"
 
-#: applet/AmbientIsland.qml:1414
+#: applet/AmbientIsland.qml:1417
 msgid "Save what's open"
 msgstr "Salvar o que está aberto"
 
-#: applet/AmbientIsland.qml:1438
+#: applet/AmbientIsland.qml:1441
 msgid "Save this layout"
 msgstr "Salvar este layout"
 
-#: applet/AmbientIsland.qml:1448
+#: applet/AmbientIsland.qml:1451
 msgctxt "@title after Save this layout, a workspace's name"
 msgid " · what's open on %1"
 msgstr " · o que está aberto em %1"
 
-#: applet/AmbientIsland.qml:1449
+#: applet/AmbientIsland.qml:1452
 msgctxt "@title after Save this layout"
 msgid " · what's open"
 msgstr " · o que está aberto"
 
-#: applet/AmbientIsland.qml:1479
+#: applet/AmbientIsland.qml:1482
 msgid "Name"
 msgstr "Nome"
 
-#: applet/AmbientIsland.qml:1487
+#: applet/AmbientIsland.qml:1490
 msgid "Name it, such as Coding"
 msgstr "Um nome, como Programação"
 
-#: applet/AmbientIsland.qml:1497
+#: applet/AmbientIsland.qml:1500
 msgid "Nothing open here to save. Arrange your apps, then come back."
 msgstr "Nada aberto aqui para salvar. Arrume seus apps e volte depois."
 
-#: applet/AmbientIsland.qml:1498
+#: applet/AmbientIsland.qml:1501
 msgid "Looking at what's open…"
 msgstr "Vendo o que está aberto…"
 
-#: applet/AmbientIsland.qml:1528
+#: applet/AmbientIsland.qml:1531
 msgctxt "@info apps together in one Stack"
 msgid "Stack"
 msgstr "Pilha"
 
-#: applet/AmbientIsland.qml:1536
+#: applet/AmbientIsland.qml:1539
 msgctxt "@info an app in a pane beside others"
 msgid "Side by side"
 msgstr "Lado a lado"
 
-#: applet/AmbientIsland.qml:1537
+#: applet/AmbientIsland.qml:1540
 msgctxt "@info an app not in a Stack"
 msgid "On its own"
 msgstr "Sozinho"
 
-#: applet/AmbientIsland.qml:1548
+#: applet/AmbientIsland.qml:1551
 msgctxt "@action:button takes a group out of the layout"
 msgid "Remove"
 msgstr "Remover"
 
-#: applet/AmbientIsland.qml:1561
+#: applet/AmbientIsland.qml:1564
 msgctxt "@action:button saves the layout"
 msgid "Save"
 msgstr "Salvar"
 
-#: applet/AmbientIsland.qml:1566 applet/AmbientSurface.qml:469
+#: applet/AmbientIsland.qml:1569 applet/AmbientSurface.qml:469
 msgid "Not now"
 msgstr "Agora não"
 
-#: applet/AmbientIsland.qml:1585
+#: applet/AmbientIsland.qml:1588
 msgctxt "@title the open quick note island"
 msgid "Quick note"
 msgstr "Nota rápida"
 
-#: applet/AmbientIsland.qml:1587
+#: applet/AmbientIsland.qml:1590
 msgctxt "@title after Quick note: where it is kept"
 msgid " · %1"
 msgstr " · %1"
 
-#: applet/AmbientIsland.qml:1624 applet/ConfigGeneral.qml:191
+#: applet/AmbientIsland.qml:1627 applet/ConfigGeneral.qml:192
 msgid "Note"
 msgstr "Nota"
 
-#: applet/AmbientIsland.qml:1635
+#: applet/AmbientIsland.qml:1638
 msgid "Write it down…"
 msgstr "Anote…"
 
-#: applet/AmbientIsland.qml:1735
+#: applet/AmbientIsland.qml:1738
 msgid "Line"
 msgstr "Linha"
 
-#: applet/AmbientIsland.qml:1783
+#: applet/AmbientIsland.qml:1786
 msgid "Colour"
 msgstr "Cor"
 
-#: applet/AmbientIsland.qml:1790
+#: applet/AmbientIsland.qml:1793
 msgid "Checklist"
 msgstr "Lista de verificação"
 
-#: applet/AmbientIsland.qml:1803
+#: applet/AmbientIsland.qml:1806
 msgid "Remind"
 msgstr "Lembrar"
 
-#: applet/AmbientIsland.qml:1811
+#: applet/AmbientIsland.qml:1814
 msgid "Stick to a window"
 msgstr "Prender a uma janela"
 
-#: applet/AmbientIsland.qml:1814 applet/AmbientIsland.qml:1815
+#: applet/AmbientIsland.qml:1817 applet/AmbientIsland.qml:1818
 msgid "Stuck to %1"
 msgstr "Presa a %1"
 
-#: applet/AmbientIsland.qml:1889
+#: applet/AmbientIsland.qml:1892
 msgid "No reminder"
 msgstr "Sem lembrete"
 
-#: applet/AmbientIsland.qml:1920
+#: applet/AmbientIsland.qml:1923
 msgid "Don't stick to a window"
 msgstr "Não prender a uma janela"
 
-#: applet/AmbientIsland.qml:1936
+#: applet/AmbientIsland.qml:1939
 msgid "Done"
 msgstr "Concluído"
 
-#: applet/AmbientIsland.qml:1941
+#: applet/AmbientIsland.qml:1944
 msgid "Open in Notes"
 msgstr "Abrir em Notas"
 
-#: applet/AmbientIsland.qml:1955
+#: applet/AmbientIsland.qml:1958
 msgctxt "@title the open transfers island"
 msgid "Transfers"
 msgstr "Transferências"
 
-#: applet/AmbientIsland.qml:1957
+#: applet/AmbientIsland.qml:1960
 msgctxt "@title after Transfers"
 msgid " · %1 file"
 msgid_plural " · %1 files"
 msgstr[0] " · %1 arquivo"
 msgstr[1] " · %1 arquivos"
 
-#: applet/AmbientSurface.qml:357
+#: applet/AmbientIsland.qml:2001
+msgid "Paused"
+msgstr "Pausado"
+
+#: applet/AmbientIsland.qml:2014
+msgid "Resume"
+msgstr "Retomar"
+
+#: applet/AmbientIsland.qml:2014
+msgid "Pause transfer"
+msgstr "Pausar a transferência"
+
+#: applet/AmbientIsland.qml:2023 applet/AmbientSurface.qml:1491
+msgid "Cancel %1"
+msgstr "Cancelar %1"
+
+#: applet/AmbientSurface.qml:326
+msgctxt "gigabytes"
+msgid "%1 GB"
+msgstr "%1 GB"
+
+#: applet/AmbientSurface.qml:327
+msgctxt "megabytes"
+msgid "%1 MB"
+msgstr "%1 MB"
+
+#: applet/AmbientSurface.qml:328
+msgctxt "kilobytes"
+msgid "%1 KB"
+msgstr "%1 KB"
+
+#: applet/AmbientSurface.qml:329
+msgctxt "bytes"
+msgid "%1 B"
+msgstr "%1 B"
+
+#: applet/AmbientSurface.qml:334
+msgctxt "bytes done of all"
+msgid "%1 of %2"
+msgstr "%1 de %2"
+
+#: applet/AmbientSurface.qml:337
+msgctxt "bytes written so far"
+msgid "%1 so far"
+msgstr "%1 até agora"
+
+#: applet/AmbientSurface.qml:339
+msgid "File size %1"
+msgstr "Tamanho do arquivo %1"
+
+#: applet/AmbientSurface.qml:347
+msgid "Transfer"
+msgstr "Transferência"
+
+#: applet/AmbientSurface.qml:389
+msgid "1 transfer"
+msgid_plural "%1 transfers"
+msgstr[0] "1 transferência"
+msgstr[1] "%1 transferências"
+
+#: applet/AmbientSurface.qml:401
+msgid "1 transfer ended"
+msgid_plural "%1 transfers ended"
+msgstr[0] "1 transferência encerrada"
+msgstr[1] "%1 transferências encerradas"
+
+#: applet/AmbientSurface.qml:401
+msgid "1 file arrived"
+msgid_plural "%1 files arrived"
+msgstr[0] "1 arquivo chegou"
+msgstr[1] "%1 arquivos chegaram"
+
+#: applet/AmbientSurface.qml:407
+msgid "Drive"
+msgstr "Disco"
+
+#: applet/AmbientSurface.qml:417
 msgid "Sharing your screen"
 msgstr "Compartilhando sua tela"
 
-#: applet/AmbientSurface.qml:358
+#: applet/AmbientSurface.qml:418
 msgid "Stop"
 msgstr "Parar"
 
@@ -536,7 +540,7 @@ msgstr "Parar"
 msgid "Notifications quiet"
 msgstr "Notificações em silêncio"
 
-#: applet/AmbientSurface.qml:365
+#: applet/AmbientSurface.qml:429
 msgid "An application"
 msgstr "Um aplicativo"
 
@@ -544,7 +548,7 @@ msgstr "Um aplicativo"
 msgid "Waiting for you"
 msgstr "Esperando você"
 
-#: applet/AmbientSurface.qml:375
+#: applet/AmbientSurface.qml:446
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
@@ -558,7 +562,7 @@ msgctxt "@info the rest of a saved layout's apps"
 msgid "The rest is in place"
 msgstr "O resto está no lugar"
 
-#: applet/AmbientSurface.qml:380
+#: applet/AmbientSurface.qml:453
 msgid "Don't tell me again"
 msgstr "Não me avise de novo"
 
@@ -579,15 +583,58 @@ msgid_plural "%2 and %1 more didn't open"
 msgstr[0] "%2 e mais %1 app não abriram"
 msgstr[1] "%2 e mais %1 apps não abriram"
 
-#: applet/AmbientSurface.qml:388
+#: applet/AmbientSurface.qml:482
+msgctxt "@info windows a saved layout brought from other workspaces"
+msgid "Moved 1 window here"
+msgid_plural "Moved %1 windows here"
+msgstr[0] "1 janela movida para cá"
+msgstr[1] "%1 janelas movidas para cá"
+
+#: applet/AmbientSurface.qml:487
+msgctxt "@info an app a saved layout brought from another workspace"
+msgid "Moved %1 here"
+msgstr "%1 movida para cá"
+
+#: applet/AmbientSurface.qml:492
+msgctxt "@info the saved layout that brought the windows"
+msgid "For the %1 layout"
+msgstr "Para o layout %1"
+
+#: applet/AmbientSurface.qml:506
+msgctxt "@action:button returns moved windows to where they were"
+msgid "Put back"
+msgstr "Devolver"
+
+#: applet/AmbientSurface.qml:508
+msgid "Put back %1"
+msgstr "Devolver %1"
+
+#: applet/AmbientSurface.qml:509
+msgid "Put back 1 window"
+msgid_plural "Put back %1 windows"
+msgstr[0] "Devolver 1 janela"
+msgstr[1] "Devolver %1 janelas"
+
+#: applet/AmbientSurface.qml:512
+msgid "Returns it to where it was."
+msgid_plural "Returns them to where they were."
+msgstr[0] "Volta para onde estava."
+msgstr[1] "Voltam para onde estavam."
+
+#: applet/AmbientSurface.qml:513
+msgctxt "%1 is a sentence"
+msgid "%1 The %2 layout stays open."
+msgstr "%1 O layout %2 continua aberto."
+
+#: applet/AmbientSurface.qml:522
 msgid "Pinned note"
 msgstr "Nota fixada"
 
-#: applet/AmbientSurface.qml:618
+#: applet/AmbientSurface.qml:854
 msgid "Media %1, open"
 msgstr "Mídia %1, abrir"
 
-#: applet/AmbientSurface.qml:619
+#: applet/AmbientSurface.qml:855
 msgid "1 transfer, open"
 msgid_plural "%1 transfers, open"
 msgstr[0] "1 transferência, abrir"
@@ -597,11 +644,11 @@ msgstr[1] "%1 transferências, abrir"
 msgid "%1, notifications quiet"
 msgstr "%1, notificações em silêncio"
 
-#: applet/AmbientSurface.qml:622
+#: applet/AmbientSurface.qml:858
 msgid "%1 is waiting: %2, show it"
 msgstr "%1 está esperando: %2, mostrar"
 
-#: applet/AmbientSurface.qml:623
+#: applet/AmbientSurface.qml:859
 msgid "%1 is waiting, show it"
 msgstr "%1 está esperando, mostrar"
 
@@ -609,47 +656,11 @@ msgstr "%1 está esperando, mostrar"
 msgid "%1, not formatted, format"
 msgstr "%1, não formatada, formatar"
 
-#: applet/AmbientSurface.qml:624
+#: applet/AmbientSurface.qml:861
 msgid "%1, open in Files"
 msgstr "%1, abrir no Arquivos"
 
-#: applet/AmbientSurface.qml:625
-msgid "New quick note"
-msgstr "Nova nota rápida"
-
-#: applet/AmbientSurface.qml:627
-msgid "%1, %2"
-msgstr "%1, %2"
-
-#: applet/AmbientSurface.qml:628
-msgid "%1, open"
-msgstr "%1, abrir"
-
-#: applet/AmbientSurface.qml:1285
-msgid "Show %1 in Files"
-msgstr "Mostrar %1 no Arquivos"
-
-#: applet/AmbientSurface.qml:1617
-msgid "Format %1"
-msgstr "Formatar %1"
-
-#: applet/AmbientSurface.qml:1352
-msgid "Open %1 in Files"
-msgstr "Abrir %1 no Arquivos"
-
-#: applet/AmbientSurface.qml:1423
-msgid "Stop: %1"
-msgstr "Parar: %1"
-
-#: applet/AmbientSurface.qml:1554
-msgid "%1: %2"
-msgstr "%1: %2"
-
-#: applet/AmbientSurface.qml:1997
-msgid "Layouts"
-msgstr "Layouts"
-
-#: applet/AmbientSurface.qml:1618
+#: applet/AmbientSurface.qml:862 applet/AmbientSurface.qml:2192
 msgid "Pinned note: %1"
 msgstr "Nota fixada: %1"
 
@@ -665,40 +676,72 @@ msgstr "Trazer as janelas de volta"
 msgid "Show desktop"
 msgstr "Mostrar a área de trabalho"
 
-#: applet/AmbientSurface.qml:1673
+#: applet/AmbientSurface.qml:868
+msgid "%1, %2"
+msgstr "%1, %2"
+
+#: applet/AmbientSurface.qml:869
+msgid "%1, open"
+msgstr "%1, abrir"
+
+#: applet/AmbientSurface.qml:1546
+msgid "Show %1 in Files"
+msgstr "Mostrar %1 no Arquivos"
+
+#: applet/AmbientSurface.qml:1617
+msgid "Format %1"
+msgstr "Formatar %1"
+
+#: applet/AmbientSurface.qml:1618
+msgid "Open %1 in Files"
+msgstr "Abrir %1 no Arquivos"
+
+#: applet/AmbientSurface.qml:1720
+msgid "Stop: %1"
+msgstr "Parar: %1"
+
+#: applet/AmbientSurface.qml:1859
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: applet/AmbientSurface.qml:1997
+msgid "Layouts"
+msgstr "Layouts"
+
+#: applet/AmbientSurface.qml:2124
 msgid "Put away the note"
 msgid_plural "Put away the %1 notes"
 msgstr[0] "Guardar a nota"
 msgstr[1] "Guardar as %1 notas"
 
-#: applet/AmbientSurface.qml:1674
+#: applet/AmbientSurface.qml:2125
 msgid "Show the note"
 msgid_plural "Show the %1 notes"
 msgstr[0] "Mostrar a nota"
 msgstr[1] "Mostrar as %1 notas"
 
-#: applet/AmbientSurface.qml:1702
+#: applet/AmbientSurface.qml:2145
 msgctxt "more than nine notes"
 msgid "9+"
 msgstr "9+"
 
-#: applet/ConfigGeneral.qml:35
+#: applet/ConfigGeneral.qml:67
 msgid "Kadunce:"
 msgstr "Kadunce:"
 
-#: applet/ConfigGeneral.qml:36
+#: applet/ConfigGeneral.qml:68
 msgid "Open inside Spread when available"
 msgstr "Abrir dentro do Leque quando possível"
 
-#: applet/ConfigGeneral.qml:44
+#: applet/ConfigGeneral.qml:76
 msgid "Search shows:"
 msgstr "A Pesquisa mostra:"
 
-#: applet/ConfigGeneral.qml:45
+#: applet/ConfigGeneral.qml:77
 msgid "Recent apps"
 msgstr "Apps recentes"
 
-#: applet/ConfigGeneral.qml:56
+#: applet/ConfigGeneral.qml:88
 msgid "Recent files"
 msgstr "Arquivos recentes"
 
@@ -710,27 +753,27 @@ msgstr "Favoritos do Output Browser"
 msgid "Shelves from Output Browser"
 msgstr "Prateleiras do Output Browser"
 
-#: applet/ConfigGeneral.qml:65
+#: applet/ConfigGeneral.qml:110
 msgid "Notes:"
 msgstr "Notas:"
 
-#: applet/ConfigGeneral.qml:66
+#: applet/ConfigGeneral.qml:111
 msgid "Show Notes when Gooseberry is installed"
 msgstr "Mostrar Notas quando o Gooseberry estiver instalado"
 
-#: applet/ConfigGeneral.qml:72
+#: applet/ConfigGeneral.qml:117
 msgid "Show the Notes pill"
 msgstr "Mostrar o botão de Notas"
 
-#: applet/ConfigGeneral.qml
+#: applet/ConfigGeneral.qml:124
 msgid "Show notes among the results"
 msgstr "Mostrar notas entre os resultados"
 
-#: applet/ConfigGeneral.qml:79
+#: applet/ConfigGeneral.qml:131
 msgid "Helpers:"
 msgstr "Ajudantes:"
 
-#: applet/ConfigGeneral.qml:80
+#: applet/ConfigGeneral.qml:132
 msgid "Show the Helpers pill when Split Rock is installed"
 msgstr "Mostrar o botão de Ajudantes quando o Split Rock estiver instalado"
 
@@ -778,51 +821,51 @@ msgstr "Abrir a página do interruptor"
 msgid "Default reminder time:"
 msgstr "Hora padrão dos lembretes:"
 
-#: applet/ConfigGeneral.qml:182
+#: applet/ConfigGeneral.qml:183
 msgid "Actions:"
 msgstr "Ações:"
 
-#: applet/ConfigGeneral.qml:184
+#: applet/ConfigGeneral.qml:185
 msgid "Reminder"
 msgstr "Lembrete"
 
-#: applet/ConfigGeneral.qml:198
+#: applet/ConfigGeneral.qml:199
 msgid "Keep awake"
 msgstr "Manter ativo"
 
-#: applet/ConfigGeneral.qml:205
+#: applet/ConfigGeneral.qml:206
 msgid "Do not disturb"
 msgstr "Não perturbe"
 
-#: applet/ConfigGeneral.qml:212
+#: applet/ConfigGeneral.qml:213
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: applet/ConfigGeneral.qml:86
+#: applet/ConfigGeneral.qml:219
 msgid "Ambient:"
 msgstr "Ambiente:"
 
-#: applet/ConfigGeneral.qml:87
+#: applet/ConfigGeneral.qml:220
 msgid "Show islands beside the launcher"
 msgstr "Mostrar ilhas ao lado do lançador"
 
-#: applet/ConfigGeneral.qml:93
+#: applet/ConfigGeneral.qml:226
 msgid "Show the quick note island"
 msgstr "Mostrar a ilha de nota rápida"
 
-#: applet/ConfigGeneral.qml:232
+#: applet/ConfigGeneral.qml:233
 msgid "Show the Layouts island"
 msgstr "Mostrar a ilha Layouts"
 
-#: applet/ConfigGeneral.qml:239
+#: applet/ConfigGeneral.qml:240
 msgid "Show the Show desktop island"
 msgstr "Mostrar a ilha “Mostrar a área de trabalho”"
 
-#: applet/ConfigGeneral.qml:100
+#: applet/ConfigGeneral.qml:247
 msgid "Motion:"
 msgstr "Movimento:"
 
-#: applet/ConfigGeneral.qml:101
+#: applet/ConfigGeneral.qml:248
 msgid "Animate the launcher indicator"
 msgstr "Animar o indicador do lançador"
 
@@ -830,92 +873,31 @@ msgstr "Animar o indicador do lançador"
 msgid "General"
 msgstr "Geral"
 
-#: applet/main.qml:102
+#: applet/main.qml:137
 msgid "Launcher is open"
 msgstr "O lançador está aberto"
 
-#: applet/main.qml:103
+#: applet/main.qml:138
 msgid "Find an application"
 msgstr "Encontrar um aplicativo"
 
-#: applet/main.qml:277
+#: applet/main.qml:433
 msgid "Apps"
 msgstr "Apps"
 
-#: applet/main.qml:279
+#: applet/main.qml:435
 msgid "Ask"
 msgstr "Perguntar"
 
-#: applet/main.qml:279
+#: applet/main.qml:435
 msgid "Helpers"
 msgstr "Ajudantes"
 
-#: applet/main.qml:279
+#: applet/main.qml:435
 msgid "Notes"
 msgstr "Notas"
 
-#: applet/main.qml:348
+#: applet/main.qml:528
 msgctxt "@action:button %1 is the widget's name"
 msgid "Open %1"
 msgstr "Abrir %1"
-
-#: src/IncomingFileProvider.cpp
-msgid "Downloading"
-msgstr "Baixando"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgctxt "bytes written so far"
-msgid "%1 so far"
-msgstr "%1 até agora"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgctxt "@info windows a saved layout brought from other workspaces"
-msgid "Moved 1 window here"
-msgid_plural "Moved %1 windows here"
-msgstr[0] "1 janela movida para cá"
-msgstr[1] "%1 janelas movidas para cá"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgctxt "@info an app a saved layout brought from another workspace"
-msgid "Moved %1 here"
-msgstr "%1 movida para cá"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgctxt "@info the saved layout that brought the windows"
-msgid "For the %1 layout"
-msgstr "Para o layout %1"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgctxt "@action:button returns moved windows to where they were"
-msgid "Put back"
-msgstr "Devolver"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgid "Put back %1"
-msgstr "Devolver %1"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgid "Put back 1 window"
-msgid_plural "Put back %1 windows"
-msgstr[0] "Devolver 1 janela"
-msgstr[1] "Devolver %1 janelas"
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgid "Returns it to where it was."
-msgid_plural "Returns them to where they were."
-msgstr[0] "Volta para onde estava."
-msgstr[1] "Voltam para onde estavam."
-
-#: applet/AmbientSurface.qml
-#, kde-format
-msgctxt "%1 is a sentence"
-msgid "%1 The %2 layout stays open."
-msgstr "%1 O layout %2 continua aberto."
