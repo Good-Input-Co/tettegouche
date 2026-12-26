@@ -7,10 +7,15 @@ with +, must be inside an i18n call; tests/verify-words.sh then draws Files
 with a catalog that marks every phrase.
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# The languages people see. Another joins them once someone who speaks it has
+# read its words; until then its translations stay out of here.
+LANGUAGES = {"de", "es", "fr", "pt_BR"}
 SOURCES = sorted([*ROOT.glob("src/*.h"), *ROOT.glob("src/*.cpp"), *ROOT.glob("qml/*.qml"),
                   *ROOT.glob("applet/*.qml"), *ROOT.glob("applet/*.js")])
 QML = [p for p in SOURCES if p.suffix in (".qml", ".js")]
@@ -30,8 +35,25 @@ def phrase(text: str) -> bool:
         " " in text or "…" in text or re.match(r"^[A-Z][a-z]", text) is not None)
 
 
+def unread():
+    """Translations and names in a language that isn't to show yet: whatever is
+    here is built and installed, and Plasma picks it by itself."""
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, check=True,
+                             capture_output=True, text=True).stdout.splitlines()
+    found = []
+    for name in tracked:
+        language = re.search(r"(?:^|/)po/([^/]+)/", name)
+        if language and language.group(1) not in LANGUAGES and (ROOT / name).exists():
+            found.append(name)
+        if name.endswith((".desktop", ".desktop.in", ".json")) and (ROOT / name).is_file():
+            text = (ROOT / name).read_text(encoding="utf-8")
+            others = set(re.findall(r'(?m)^\s*"?[A-Za-z-]+\[([A-Za-z_@]+)\]"?\s*[=:]', text)) - LANGUAGES
+            found += [f"{name}: a name in {language}" for language in sorted(others)]
+    return found
+
+
 def main() -> int:
-    problems = []
+    problems = [f"{name}: a language that isn't in LANGUAGES" for name in unread()]
     for path in SOURCES:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             code = re.sub(r"//.*$", "", line)
