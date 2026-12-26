@@ -11,11 +11,14 @@ The rules for anyone who changes this repository, person or assistant.
    in the Kadunce repository.
 
 If you have the private Shuffle checkout beside this one, also read
-`../shuffle/docs/suite/CURRENT_STATE.md` and `../shuffle/docs/suite/SWARM.md`
-for the order of work, what depends on other repositories, and open design
-questions. Old test records are kept there too, for tracing a bug that came back
-or an approach that failed. Don't plan new work from them or from Git history.
-Without that checkout, say that the plan wasn't available. Don't invent an order.
+`../shuffle/docs/suite/CURRENT_STATE.md` for what works today and
+`../shuffle/docs/suite/SWARM.md` for work in hand. The order of work is on the
+board linked from `../shuffle/AGENTS.md`. `ROADMAP-CC.md` beside them is an old
+record. The same folder says what depends on other repositories and which design
+questions are open. Old test records are kept there too, for tracing a bug that
+came back or an approach that failed. Don't plan new work from them or from Git
+history. Without that checkout, say that the plan wasn't available. Don't invent
+an order.
 
 ## Rules for every Good Input repository
 

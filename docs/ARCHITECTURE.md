@@ -29,9 +29,9 @@ other programs it talks to. Read this first if you're changing the code.
 Tettegouche needs none of these, and uses each one it finds:
 
 - **Kadunce**, the card workspace
-- **Gooseberry**, the notes application
-- **Split Rock**, the assistant for looking after the computer. Its Core
-  watches the computer and offers Helpers. Its Ask answers questions
+- **Gooseberry**, the notes app
+- **Split Rock**, which looks after the computer. Its background program, Core,
+  watches the computer and offers Helpers. Its assistant, Ask, answers questions
 - **Output Browser**, for its saved sites
 - **Shuffle**, a desktop built on Plasma that bundles Tettegouche. Its Bottom
   Surface holds the dock, and its Context Bar runs along the top
@@ -183,7 +183,7 @@ applications.
 | Tettegouche | Search, Apps, Files, related settings and Ambient. It launches applications and reads what Kadunce publishes | Look for windows in KWin, or add its window to Kadunce's saved cards |
 | Kadunce | Windows, cards, stacks, focus and displays. It activates open windows, places Search in Spread, moves the cards beside it and picks the final card | Draw Search |
 | Each application or KDE service | Says what it's doing and which actions it supports | Get buttons it doesn't support |
-| Temperance, the status panel | Shows notifications and passing events, and their history | Show anything in Ambient, which never repeats that history |
+| Temperance, the status bar | Shows notifications and passing events, and their history | Show anything in Ambient, which never repeats that history |
 
 `src/shared` holds the code that both Tettegouche and Temperance run: checking
 for Shuffle, sending Configure to Shuffle Settings, and measuring a widget's

@@ -17,8 +17,8 @@ file downloading. What you type stays on this computer unless you search the web
 </p>
 
 Free and open source, for KDE Plasma 6.7 or newer on Wayland. Tested on Plasma
-6.8.3. It takes the place of Plasma's Application Launcher, and works on its own
-or as part of Shuffle for Plasma.
+6.8.3. It takes the place of Plasma's Application Launcher. Works on its own;
+part of Shuffle for Plasma.
 
 ## What you get
 
@@ -118,7 +118,7 @@ application, touch and hold it or right-click it.
 | --- | --- |
 | "do not disturb until 3" | Turns on Do Not Disturb until 3 |
 | "bluetooth off" | Turns Bluetooth off |
-| "keep awake 1h" | Keeps the computer awake for an hour. Needs Temperance, a status bar for the panel |
+| "keep awake 1h" | Keeps the computer awake for an hour. Needs Temperance, the status bar |
 | "remind me to call the bank at 3" | Opens a note with the reminder set. Needs Gooseberry |
 | "note: milk" | Opens a new note with that text. Needs Gooseberry |
 | "quick actions" | Lists all of these, each with a button to try it |
@@ -282,7 +282,7 @@ to do**, that is normal: it is already installed.
 ### 2. Download
 
 This puts the code in a folder called `tettegouche` in your home folder. Use
-`git`, not GitHub's Download ZIP, so that a later update is one command:
+`git`, not GitHub's Download ZIP, so that a later update is one command.
 
 ```bash
 cd ~

@@ -31,7 +31,7 @@ do, and how the islands share the panel. For the taps, clicks and keys, see
 | End | The note that takes a transfer's place for a minute after it finishes |
 | Host | A desktop, such as Shuffle, that places the widget and sets [its layout](#host-settings) |
 
-Temperance, the status panel, handles notifications and passing events. They
+Temperance, the status bar, handles notifications and passing events. They
 don't appear in Ambient.
 
 ## Which islands there are
@@ -46,7 +46,7 @@ don't appear in Ambient.
 | Waiting application | An application that needs you | Plasma's window list | |
 | Core | A fact that needs attention, such as a filling drive | Split Rock's Core, which watches the computer | Split Rock |
 | Moved windows | Windows a saved layout brought from other workspaces | Kadunce, the card workspace | Kadunce |
-| Quick note | A button for a new note, and your pinned note | Gooseberry, the notes application | Gooseberry, with its Capture action |
+| Quick note | A button for a new note, and your pinned note | Gooseberry, the notes app | Gooseberry, with its Capture action |
 | Layouts | A button for saved layouts | Split Rock's Core | Split Rock, and a layout that fits the displays connected now |
 | Show desktop | A button that shows the desktop | KWin | KWin on the session bus |
 
@@ -506,7 +506,7 @@ defaults suit an ordinary panel.
 | `ambientAlign` | `center`, `start` or `end` of the room the islands have | unset: beside the dot, with the widget as wide as its islands |
 | `islandOutline` | on, each island is a faint pill; off, words and glyphs alone | on |
 | `islandSpacing` | Room between islands, 4 to 32 px. A value outside that uses the nearest end. Without an outline, it's also the room at the end the group sits against | unset: 8 px with an outline, 24 px without |
-| `pearlLook` | `pearl`, the Tette Dot; `magnifier`, a search glyph of the same color, size and place, with a thin ring round it while Search is open | `pearl` |
+| `pearlLook` | `pearl`, the dot; `magnifier`, a search glyph of the same color, size and place, with a thin ring round it while Search is open | `pearl` |
 
 **Placement:**
 
