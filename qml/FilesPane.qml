@@ -1175,6 +1175,18 @@ Item {
             Layout.fillHeight: true
             clip: true
             interactive: pane.placeMoving < 0
+            // One place takes Tab: the one the keys were last on, or the one
+            // that is open. The rows move the keys themselves.
+            keyNavigationEnabled: false
+            property int keysOn: -1
+            readonly property int keyStop: keysOn >= 0 && keysOn < count ? keysOn
+                : Math.max(0, (model || []).findIndex(place => place.path.length > 0 && place.path === pane.browser.path))
+            function takeKeys(index) {
+                if (index < 0 || index >= count) return
+                positionViewAtIndex(index, ListView.Contain)
+                const row = itemAtIndex(index)
+                if (row) row.takeKeys()
+            }
             // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
             Kirigami.WheelHandler { target: placesList; verticalStepSize: Qt.styleHints.wheelScrollLines * 80 / 3 }
             model: pane.browser ? pane.browser.places : []
@@ -1229,6 +1241,7 @@ Item {
                     C.ToolTip.text: pane.placesFolded ? text : words.i18n("Fold the places to a row of icons")
                     C.ToolTip.delay: 600
                     onClicked: pane.placesOpen = !pane.placesOpen
+                    Keys.onDownPressed: placesList.takeKeys(placesList.keyStop)
                     background: Rectangle {
                         radius: 20
                         color: fold.down ? tone.wash(0.16)
@@ -1271,6 +1284,7 @@ Item {
                     width: 40; implicitHeight: 40
                     glyph: "shuffle-add"
                     text: words.i18n("Add a place")
+                    Keys.onDownPressed: placesList.takeKeys(placesList.keyStop)
                     onClicked: {
                         const at = addPlace.mapToItem(pane, 0, addPlace.height + 4)
                         addPlaceSheet.openAt(at.x, at.y)
@@ -1288,6 +1302,7 @@ Item {
                     && (index === 0 || ListView.view.model[index - 1].section !== "drives")
                 readonly property bool busy: modelData.busy === true
                 readonly property bool ejectable: modelData.canEject === true && !busy && !pane.iconsOnly
+                function takeKeys() { placeKey.forceActiveFocus(Qt.TabFocusReason) }
                 objectName: "files-place-" + modelData.label
                 width: ListView.view.width; height: 54 + (firstDrive ? 13 : 0)
                 Rectangle { visible: place.firstDrive; x: 12; y: 6; width: parent.width - 24; height: 1; color: tone.line }
@@ -1354,6 +1369,29 @@ Item {
                         Accessible.description: place.modelData.note || ""
                         Accessible.selected: place.modelData.path.length > 0 && pane.browser.path === place.modelData.path
                         Accessible.onPressAction: if (!place.busy) open()
+                        // The places are one stop for Tab; Up and Down move
+                        // among them and Enter opens the one with the line.
+                        id: placeKey
+                        activeFocusOnTab: placesList.keyStop === place.index
+                        Accessible.focusable: true
+                        onActiveFocusChanged: if (activeFocus) placesList.keysOn = place.index
+                        // Opened, the keys go on to what is in it.
+                        function openByKey() {
+                            if (place.busy) return
+                            placesList.keysOn = -1
+                            files.forceActiveFocus()
+                            open()
+                        }
+                        Keys.onUpPressed: place.index === 0 ? fold.forceActiveFocus(Qt.BacktabFocusReason) : placesList.takeKeys(place.index - 1)
+                        Keys.onDownPressed: placesList.takeKeys(place.index + 1)
+                        Keys.onReturnPressed: openByKey()
+                        Keys.onEnterPressed: openByKey()
+                        Keys.onSpacePressed: openByKey()
+                        Rectangle {
+                            anchors.fill: parent; anchors.margins: 3; radius: pane.paperRadius
+                            color: "transparent"; border.color: tone.text; border.width: 1.5
+                            visible: placeKey.activeFocus
+                        }
                         // On the rail a pointer resting on a place names it.
                         HoverHandler { id: placeHover }
                         C.ToolTip.visible: pane.iconsOnly && placeHover.hovered
@@ -1700,7 +1738,13 @@ Item {
                 id: files
                 objectName: "files-grid"
                 Accessible.role: Accessible.List
-                Accessible.name: pane.browser ? pane.browser.path.split("/").pop() || "/" : ""
+                Accessible.name: !pane.browser ? "" : pane.browser.crumbs.length ? pane.browser.crumbs[pane.browser.crumbs.length - 1].label : pane.browser.path.split("/").pop() || "/"
+                // Tab reaches the files as one stop, on the one the keys were on.
+                Item {
+                    parent: files
+                    activeFocusOnTab: files.count > 0 && !files.activeFocus
+                    onActiveFocusChanged: if (activeFocus) pane.focusFiles()
+                }
                 interactive: !pane.draggingFiles
                 // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
                 Kirigami.WheelHandler {
@@ -2129,7 +2173,17 @@ Item {
                     visible: files.count===0
                     spacing: 14
                     Text {
+                        id: emptyWords
                         objectName: "files-empty"
+                        // A folder with nothing in it leaves the keys nowhere
+                        // to go, so a screen reader is told.
+                        readonly property bool settled: parent.visible && !!pane.browser && !pane.browser.busy && !pane.browser.searching && text !== ""
+                        onSettledChanged: if (settled) emptySpeech.restart()
+                        Timer {
+                            id: emptySpeech
+                            interval: 700
+                            onTriggered: if (emptyWords.settled) emptyWords.Accessible.announce(emptyWords.text, Accessible.Polite)
+                        }
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap

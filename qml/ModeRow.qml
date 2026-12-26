@@ -112,6 +112,8 @@ Item {
         : launcher.drawerOpen ? (launcher.filesMode ? "files" : "apps")
         : launcher.helpersShown ? "helpers"
         : launcher.peopleShown ? "people" : ""
+    // What is asked for, and by which application, as the row shows it.
+    readonly property string pickWords: [pickHeading.text, pickApp.text].filter(words => words !== "").join(" ")
     readonly property real pillGap: 4
     // The height of the highlight and of a mode's wash, inside the row's 44.
     readonly property real keyHeight: 34
