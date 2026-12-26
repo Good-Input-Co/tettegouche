@@ -1,0 +1,2646 @@
+# Polish translation of tettegouche.
+# No native speaker has read this yet. Made by machine; corrections are welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: tettegouche\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:00+0000\n"
+"PO-Revision-Date: 2026-12-26 12:00+0000\n"
+"Last-Translator: none yet\n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/LauncherController.cpp:196
+#, kde-format
+msgid "Open Bluetooth settings"
+msgstr "Otwórz ustawienia Bluetooth"
+
+#: src/LauncherController.cpp:197
+#, kde-format
+msgid "Open Sound settings"
+msgstr "Otwórz ustawienia dźwięku"
+
+#: src/LauncherController.cpp:198
+#, kde-format
+msgid "Open Network settings"
+msgstr "Otwórz ustawienia sieci"
+
+#: src/LauncherController.cpp:199
+#, kde-format
+msgid "Open Display settings"
+msgstr "Otwórz ustawienia ekranu"
+
+#: src/LauncherController.cpp:200
+#, kde-format
+msgid "Open Power settings"
+msgstr "Otwórz ustawienia zasilania"
+
+#: src/LauncherController.cpp:201
+#, kde-format
+msgid "Open Printer settings"
+msgstr "Otwórz ustawienia drukarek"
+
+#: src/LauncherController.cpp:202
+#, kde-format
+msgid "Open Device Actions"
+msgstr "Otwórz działania dla urządzeń"
+
+#: src/LauncherController.cpp:203
+#, kde-format
+msgid "Open Default Applications"
+msgstr "Otwórz domyślne aplikacje"
+
+#: src/LauncherController.cpp:204
+#, kde-format
+msgid "Open Night Light settings"
+msgstr "Otwórz ustawienia nocnego światła"
+
+#: src/LauncherController.cpp:205 src/LauncherController.cpp:207
+#, kde-format
+msgid "Open KDE Connect"
+msgstr "Otwórz KDE Connect"
+
+#: src/LauncherController.cpp:255
+#, kde-format
+msgid "Open With…"
+msgstr "Otwórz za pomocą…"
+
+#: src/LauncherController.cpp:256
+#, kde-format
+msgid "Show in Folder"
+msgstr "Pokaż w katalogu"
+
+#: src/LauncherController.cpp:257
+#, kde-format
+msgid "Copy Path"
+msgstr "Skopiuj ścieżkę"
+
+#: src/LauncherController.cpp:258 qml/FilesPane.qml:667 qml/FilesPane.qml:1162 qml/FilesPane.qml:1902
+#, kde-format
+msgid "Move to Trash"
+msgstr "Przenieś do kosza"
+
+#: src/LauncherController.cpp:1257 src/FileBrowser.h:432 src/FileBrowser.h:443 qml/FilesWindow.qml:46 qml/Launcher.qml:467 qml/ModeRow.qml:383
+#, kde-format
+msgid "Files"
+msgstr "Pliki"
+
+#: src/LauncherController.cpp:1358 qml/Launcher.qml:467 qml/ModeRow.qml:382
+#, kde-format
+msgid "Apps"
+msgstr "Aplikacje"
+
+#: src/LauncherController.cpp:1362 qml/Launcher.qml:468 qml/ModeRow.qml:386
+#, kde-format
+msgid "Ask"
+msgstr "Zapytaj"
+
+#: src/LauncherController.cpp:1367 qml/Launcher.qml:468 qml/ModeRow.qml:385 qml/PeoplePane.qml:194
+#, kde-format
+msgid "People"
+msgstr "Osoby"
+
+#: src/LauncherController.cpp:1665
+#, kde-format
+msgid "Files cannot open %1, and Dolphin is not installed."
+msgstr "Pliki nie mogą otworzyć %1, a Dolphin nie jest zainstalowany."
+
+#: src/ApplicationCatalog.cpp:292 src/ApplicationCatalog.cpp:553 src/ApplicationCatalog.cpp:620 src/ApplicationCatalog.cpp:1088
+#, kde-format
+msgctxt "@label an Apps folder with no name"
+msgid "Folder"
+msgstr "Katalog"
+
+#: src/ApplicationCatalog.cpp:572
+#, kde-format
+msgctxt "@label an Apps folder of games"
+msgid "Games"
+msgstr "Gry"
+
+#: src/ApplicationCatalog.cpp:574
+#, kde-format
+msgctxt "@label an Apps folder of media players"
+msgid "Media"
+msgstr "Multimedia"
+
+#: src/ApplicationCatalog.cpp:575
+#, kde-format
+msgctxt "@label an Apps folder of programming tools"
+msgid "Code"
+msgstr "Kod"
+
+#: src/ApplicationCatalog.cpp:576
+#, kde-format
+msgctxt "@label an Apps folder of office applications"
+msgid "Office"
+msgstr "Biuro"
+
+#: src/ApplicationCatalog.cpp:577
+#, kde-format
+msgctxt "@label an Apps folder of graphics applications"
+msgid "Graphics"
+msgstr "Grafika"
+
+#: src/ApplicationCatalog.cpp:578
+#, kde-format
+msgctxt "@label an Apps folder of internet applications"
+msgid "Internet"
+msgstr "Internet"
+
+#: src/ApplicationCatalog.cpp:580
+#, kde-format
+msgctxt "@label an Apps folder of system tools"
+msgid "System"
+msgstr "System"
+
+#: src/ApplicationCatalog.cpp:581
+#, kde-format
+msgctxt "@label an Apps folder of utilities"
+msgid "Tools"
+msgstr "Narzędzia"
+
+#: src/ApplicationCatalog.cpp:1066
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "Used today"
+msgstr "Używane dziś"
+
+#: src/ApplicationCatalog.cpp:1067 src/ApplicationCatalog.cpp:1074
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "This week"
+msgstr "W tym tygodniu"
+
+#: src/ApplicationCatalog.cpp:1068 src/ApplicationCatalog.cpp:1075
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "This month"
+msgstr "W tym miesiącu"
+
+#: src/ApplicationCatalog.cpp:1069
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "Earlier"
+msgstr "Wcześniej"
+
+#: src/ApplicationCatalog.cpp:1076
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "This year"
+msgstr "W tym roku"
+
+#: src/ApplicationCatalog.cpp:1077
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "Older"
+msgstr "Starsze"
+
+#: src/ApplicationCatalog.cpp:1297
+#, kde-format
+msgctxt "@info what updates an app"
+msgid "Discover, from %1"
+msgstr "Discover, źródło: %1"
+
+#: src/ApplicationCatalog.cpp:1308
+#, kde-format
+msgctxt "@info what updates an app"
+msgid "Snap Store"
+msgstr "Snap Store"
+
+#: src/ApplicationCatalog.cpp:1326
+#, kde-format
+msgctxt "@info what updates an app"
+msgid "System updates"
+msgstr "Uaktualnienia systemu"
+
+#: src/FileBrowser.h:201
+#, kde-format
+msgid "“%1” can be unplugged."
+msgstr "„%1” można już odłączyć."
+
+#: src/FileBrowser.h:240
+#, kde-format
+msgid "Kind"
+msgstr "Rodzaj"
+
+#: src/FileBrowser.h:240 src/FileBrowser.h:2317
+#, kde-format
+msgid "Folder"
+msgstr "Katalog"
+
+#: src/FileBrowser.h:241 src/FileBrowser.h:242 qml/FilesPane.qml:751 qml/Launcher.qml:2274
+#, kde-format
+msgid "Size"
+msgstr "Rozmiar"
+
+#: src/FileBrowser.h:241
+#, kde-format
+msgid "Counting…"
+msgstr "Liczenie…"
+
+#: src/FileBrowser.h:241
+#, kde-format
+msgid "Contains"
+msgstr "Zawartość"
+
+#: src/FileBrowser.h:243
+#, kde-format
+msgid "%1 (%2 bytes)"
+msgstr "%1 (bajty: %2)"
+
+#: src/FileBrowser.h:244
+#, kde-format
+msgid "Where"
+msgstr "Położenie"
+
+#: src/FileBrowser.h:245
+#, kde-format
+msgid "Modified"
+msgstr "Zmieniono"
+
+#: src/FileBrowser.h:246
+#, kde-format
+msgid "Created"
+msgstr "Utworzono"
+
+#: src/FileBrowser.h:247
+#, kde-format
+msgid "Last opened"
+msgstr "Ostatnio otwarto"
+
+#: src/FileBrowser.h:259
+#, kde-format
+msgid "Unknown"
+msgstr "Nieznane"
+
+#: src/FileBrowser.h:262
+#, kde-format
+msgid "1 file"
+msgid_plural "%1 files"
+msgstr[0] "1 plik"
+msgstr[1] "%1 pliki"
+msgstr[2] "%1 plików"
+
+#: src/FileBrowser.h:262
+#, kde-format
+msgid "1 folder"
+msgid_plural "%1 folders"
+msgstr[0] "1 katalog"
+msgstr[1] "%1 katalogi"
+msgstr[2] "%1 katalogów"
+
+#: src/FileBrowser.h:261
+#, kde-format
+msgctxt "what a folder holds: files, folders"
+msgid "%1 and %2"
+msgstr "%1 i %2"
+
+#: src/FileBrowser.h:356
+#, kde-format
+msgid "Compressing with Ark…"
+msgstr "Pakowanie w Arku…"
+
+#: src/FileBrowser.h:362
+#, kde-format
+msgid "Extracting with Ark…"
+msgstr "Rozpakowywanie w Arku…"
+
+#: src/FileBrowser.h:415
+#, kde-format
+msgid "Emptying Trash…"
+msgstr "Opróżnianie kosza…"
+
+#: src/FileBrowser.h:721
+#, kde-format
+msgid "“%1” can't go inside itself."
+msgstr "„%1” nie może trafić do własnego wnętrza."
+
+#: src/FileBrowser.h:736 src/FileBrowser.h:1208
+#, kde-format
+msgid "Moving…"
+msgstr "Przenoszenie…"
+
+#: src/FileBrowser.h:736
+#, kde-format
+msgid "Linking…"
+msgstr "Tworzenie dowiązania…"
+
+#: src/FileBrowser.h:736 src/FileBrowser.h:1186 src/FileBrowser.h:1208 src/FileBrowser.h:1225
+#, kde-format
+msgid "Copying…"
+msgstr "Kopiowanie…"
+
+#: src/FileBrowser.h:745
+#, kde-format
+msgid "Undoing…"
+msgstr "Cofanie…"
+
+#: src/FileBrowser.h:748
+#, kde-format
+msgid "Stopped. Undo goes on from there."
+msgstr "Zatrzymano. Cofnij ruszy od tego miejsca."
+
+#: src/FileBrowser.h:749
+#, kde-format
+msgid "Undone. What was copied is in Trash."
+msgstr "Cofnięto. To, co skopiowano, jest w koszu."
+
+#: src/FileBrowser.h:749
+#, kde-format
+msgid "Undone"
+msgstr "Cofnięto"
+
+#: src/FileBrowser.h:769 src/FileBrowser.h:1146 src/FileBrowser.h:1148
+#, kde-format
+msgid "Restoring from Trash…"
+msgstr "Przywracanie z kosza…"
+
+#: src/FileBrowser.h:782
+#, kde-format
+msgid "Deleting…"
+msgstr "Kasowanie…"
+
+#: src/FileBrowser.h:792 src/FileBrowser.h:837 src/FileBrowser.h:1683 qml/FilesPane.qml:221
+#, kde-format
+msgid "Recent"
+msgstr "Ostatnie"
+
+#: src/FileBrowser.h:793 src/FileBrowser.h:1688 src/FileBrowser.h:1714 src/FileBrowser.h:1831 src/FileBrowser.h:2044 src/PlaceBook.h:209 qml/FilesPane.qml:2505
+#, kde-format
+msgid "Home"
+msgstr "Katalog domowy"
+
+#: src/FileBrowser.h:794 src/PlaceBook.h:211
+#, kde-format
+msgid "Documents"
+msgstr "Dokumenty"
+
+#: src/FileBrowser.h:795 src/PlaceBook.h:212
+#, kde-format
+msgid "Downloads"
+msgstr "Pobrane"
+
+#: src/FileBrowser.h:796 src/PlaceBook.h:213
+#, kde-format
+msgid "Pictures"
+msgstr "Obrazy"
+
+#: src/FileBrowser.h:839 src/FileBrowser.h:1684 src/PlaceBook.h:208
+#, kde-format
+msgid "Trash"
+msgstr "Kosz"
+
+#: src/FileBrowser.h:906
+#, kde-format
+msgid "This file is no longer available. Refresh the folder."
+msgstr "Ten plik nie jest już dostępny. Odśwież katalog."
+
+#: src/FileBrowser.h:952
+#, kde-format
+msgid "“%1” can't be made to run here."
+msgstr "„%1” nie można tu ustawić jako program do uruchamiania."
+
+#: src/FileBrowser.h:1037
+#, kde-format
+msgid "Selection changed. Refresh and select again."
+msgstr "Zaznaczenie się zmieniło. Odśwież i zaznacz ponownie."
+
+#: src/FileBrowser.h:1041
+#, kde-format
+msgid "Copied 1 item to clipboard"
+msgid_plural "Copied %1 items to clipboard"
+msgstr[0] "Skopiowano 1 element do schowka"
+msgstr[1] "Skopiowano %1 elementy do schowka"
+msgstr[2] "Skopiowano %1 elementów do schowka"
+
+#: src/FileBrowser.h:1056
+#, kde-format
+msgid "Cut 1 item — paste to move"
+msgid_plural "Cut %1 items — paste to move"
+msgstr[0] "Wycięto 1 element: wklej, aby przenieść"
+msgstr[1] "Wycięto %1 elementy: wklej, aby przenieść"
+msgstr[2] "Wycięto %1 elementów: wklej, aby przenieść"
+
+#: src/FileBrowser.h:1076
+#, kde-format
+msgid "Renaming…"
+msgstr "Zmienianie nazwy…"
+
+#: src/FileBrowser.h:1104
+#, kde-format
+msgid "Moving to Trash…"
+msgstr "Przenoszenie do kosza…"
+
+#: src/FileBrowser.h:1132
+#, kde-format
+msgid "That item is no longer in Trash."
+msgstr "Tego elementu nie ma już w koszu."
+
+#: src/FileBrowser.h:1194
+#, kde-format
+msgid "Destination is no longer available."
+msgstr "Miejsce docelowe nie jest już dostępne."
+
+#: src/FileBrowser.h:1233
+#, kde-format
+msgid "Copied its location"
+msgid_plural "Copied %1 locations"
+msgstr[0] "Skopiowano położenie"
+msgstr[1] "Skopiowano %1 położenia"
+msgstr[2] "Skopiowano %1 położeń"
+
+#: src/FileBrowser.h:1294
+#, kde-format
+msgid "Enter an absolute local folder path."
+msgstr "Wpisz pełną ścieżkę do katalogu na tym komputerze."
+
+#: src/FileBrowser.h:1467
+#, kde-format
+msgid "“%1” is no longer mounted, so Files went to Home."
+msgstr "„%1” nie jest już podpięty, więc Pliki przeszły do katalogu domowego."
+
+#: src/FileBrowser.h:1500
+#, kde-format
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "1 element"
+msgstr[1] "%1 elementy"
+msgstr[2] "%1 elementów"
+
+#: src/FileBrowser.h:1516
+#, kde-format
+msgid "Ejects when done"
+msgstr "Wysunie się po zakończeniu"
+
+#: src/FileBrowser.h:1516
+#, kde-format
+msgid "Ejecting…"
+msgstr "Wysuwanie…"
+
+#: src/FileBrowser.h:1516 qml/FilesPane.qml:2547
+#, kde-format
+msgid "Opening…"
+msgstr "Otwieranie…"
+
+#: src/FileBrowser.h:1572
+#, kde-format
+msgid "%1 free"
+msgstr "Wolne: %1"
+
+#: src/FileBrowser.h:1763
+#, kde-format
+msgid "Enter a folder name without a slash."
+msgstr "Wpisz nazwę katalogu bez ukośnika."
+
+#: src/FileBrowser.h:1763
+#, kde-format
+msgid "Enter a file name without a slash."
+msgstr "Wpisz nazwę pliku bez ukośnika."
+
+#: src/FileBrowser.h:1784
+#, kde-format
+msgid "Creating folder…"
+msgstr "Tworzenie katalogu…"
+
+#: src/FileBrowser.h:1784
+#, kde-format
+msgid "Creating file…"
+msgstr "Tworzenie pliku…"
+
+#: src/FileBrowser.h:1807
+#, kde-format
+msgid "Could not hide that here."
+msgstr "Nie udało się tego tutaj ukryć."
+
+#: src/FileBrowser.h:1807
+#, kde-format
+msgid "Could not unhide that here."
+msgstr "Nie udało się tego tutaj odkryć."
+
+#: src/FileBrowser.h:1898
+#, kde-format
+msgid "You don't have permission to open “%1”."
+msgstr "Nie masz uprawnień, aby otworzyć „%1”."
+
+#: src/FileBrowser.h:1900 src/FileUndo.h:236
+#, kde-format
+msgid "“%1” isn't there any more."
+msgstr "„%1” już tam nie ma."
+
+#: src/FileBrowser.h:1981
+#, kde-format
+msgid "Ark could not be started."
+msgstr "Nie udało się uruchomić Arka."
+
+#: src/FileBrowser.h:1990
+#, kde-format
+msgid "No archive was made."
+msgstr "Nie utworzono archiwum."
+
+#: src/FileBrowser.h:1990
+#, kde-format
+msgid "Nothing was extracted."
+msgstr "Niczego nie rozpakowano."
+
+#: src/FileBrowser.h:1991
+#, kde-format
+msgid "Made 1 archive."
+msgid_plural "Made %1 archives."
+msgstr[0] "Utworzono 1 archiwum."
+msgstr[1] "Utworzono %1 archiwa."
+msgstr[2] "Utworzono %1 archiwów."
+
+#: src/FileBrowser.h:1991
+#, kde-format
+msgid "Extracted 1 item."
+msgid_plural "Extracted %1 items."
+msgstr[0] "Rozpakowano 1 element."
+msgstr[1] "Rozpakowano %1 elementy."
+msgstr[2] "Rozpakowano %1 elementów."
+
+#: src/FileBrowser.h:1992
+#, kde-format
+msgid "Made “%1”"
+msgstr "Utworzono „%1”"
+
+#: src/FileBrowser.h:1992
+#, kde-format
+msgid "Extracted to “%1”"
+msgstr "Rozpakowano do „%1”"
+
+#: src/FileBrowser.h:2039
+#, kde-format
+msgid "%1, modified %2"
+msgstr "%1, zmieniono %2"
+
+#: src/FileBrowser.h:2107
+#, kde-format
+msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
+msgstr "Nie udało się zastąpić „%1”, więc nowy element jest obok jako „%2”."
+
+#: src/FileBrowser.h:2114
+#, kde-format
+msgid "The old “%1” is in Trash, and the new one is here as “%2”."
+msgstr "Stary element „%1” jest w koszu, a nowy jest tutaj jako „%2”."
+
+#: src/FileBrowser.h:2246 qml/AppAbout.qml:170 qml/AskAnswer.qml:310 qml/FilesPane.qml:301 qml/FilesPane.qml:305 qml/FilesPane.qml:377 qml/FilesPane.qml:1321
+#, kde-format
+msgid "Done"
+msgstr "Gotowe"
+
+#: src/FileBrowser.h:2247
+#, kde-format
+msgid "Done, except one item: %2"
+msgid_plural "Done, except %1 items: %2"
+msgstr[0] "Gotowe, oprócz jednego elementu: %2"
+msgstr[1] "Gotowe, oprócz %1 elementów: %2"
+msgstr[2] "Gotowe, oprócz %1 elementów: %2"
+
+#: src/FileBrowser.h:2249
+#, kde-format
+msgid "Stopped."
+msgstr "Zatrzymano."
+
+#: src/FileBrowser.h:2249
+#, kde-format
+msgid "Stopped: %1"
+msgstr "Zatrzymano: %1"
+
+#: src/FileBrowser.h:2250
+#, kde-format
+msgid " Some items may already have transferred."
+msgstr " Część elementów mogła już zostać przeniesiona."
+
+#: src/FileBrowser.h:2252
+#, kde-format
+msgid "“%1” is still there, and may not be whole."
+msgstr "„%1” nadal tam jest i może być niekompletny."
+
+#: src/FileBrowser.h:2317
+#, kde-format
+msgid "1 byte"
+msgstr "1 bajt"
+
+#: src/FileUndo.h:139
+#, kde-format
+msgid "Nothing was undone: %1"
+msgstr "Niczego nie cofnięto: %1"
+
+#: src/FileUndo.h:140
+#, kde-format
+msgid "Undone, except one item: %2"
+msgid_plural "Undone, except %1 items: %2"
+msgstr[0] "Cofnięto, oprócz jednego elementu: %2"
+msgstr[1] "Cofnięto, oprócz %1 elementów: %2"
+msgstr[2] "Cofnięto, oprócz %1 elementów: %2"
+
+#: src/FileUndo.h:227
+#, kde-format
+msgid "another “%1” is where it was, so it stays here."
+msgstr "na dawnym miejscu jest inny element „%1”, więc ten zostaje tutaj."
+
+#: src/FileUndo.h:269
+#, kde-format
+msgid "“%1” has changed since, so it stays."
+msgstr "Od tamtej pory „%1” ma nową zawartość, więc zostaje."
+
+#: src/FileUndo.h:318
+#, kde-format
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "„%1” i oryginał nie są już takie same, więc kopia zostaje."
+
+#: src/FileUndo.h:321
+#, kde-format
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "„%1” nie może trafić do kosza, więc zostaje. %2"
+
+#: src/FileUndo.h:395
+#, kde-format
+msgid "“%1” is no longer in Trash."
+msgstr "„%1” nie ma już w koszu."
+
+#: src/FileUndo.h:398
+#, kde-format
+msgid "“%1” is in use again, so the one it replaced stays in Trash."
+msgstr "Nazwa „%1” jest znów zajęta, więc zastąpiony element zostaje w koszu."
+
+#: src/FileUndo.h:418
+#, kde-format
+msgid "“%1” holds something newer, so it stays."
+msgstr "„%1” zawiera coś nowszego, więc zostaje."
+
+#: src/FileUndo.h:446 src/FileUndo.h:459
+#, kde-format
+msgid "Undo"
+msgstr "Cofnij"
+
+#: src/FileUndo.h:451
+#, kde-format
+msgid "Undo copying “%1”"
+msgstr "Cofnij kopiowanie „%1”"
+
+#: src/FileUndo.h:451
+#, kde-format
+msgid "Undo copying 1 item"
+msgid_plural "Undo copying %1 items"
+msgstr[0] "Cofnij kopiowanie 1 elementu"
+msgstr[1] "Cofnij kopiowanie %1 elementów"
+msgstr[2] "Cofnij kopiowanie %1 elementów"
+
+#: src/FileUndo.h:452
+#, kde-format
+msgid "Undo moving “%1”"
+msgstr "Cofnij przeniesienie „%1”"
+
+#: src/FileUndo.h:452
+#, kde-format
+msgid "Undo moving 1 item"
+msgid_plural "Undo moving %1 items"
+msgstr[0] "Cofnij przeniesienie 1 elementu"
+msgstr[1] "Cofnij przeniesienie %1 elementów"
+msgstr[2] "Cofnij przeniesienie %1 elementów"
+
+#: src/FileUndo.h:453
+#, kde-format
+msgid "Undo linking “%1”"
+msgstr "Cofnij dowiązanie do „%1”"
+
+#: src/FileUndo.h:453
+#, kde-format
+msgid "Undo linking 1 item"
+msgid_plural "Undo linking %1 items"
+msgstr[0] "Cofnij dowiązanie do 1 elementu"
+msgstr[1] "Cofnij dowiązania do %1 elementów"
+msgstr[2] "Cofnij dowiązania do %1 elementów"
+
+#: src/FileUndo.h:454
+#, kde-format
+msgid "Undo renaming “%1”"
+msgstr "Cofnij zmianę nazwy „%1”"
+
+#: src/FileUndo.h:455
+#, kde-format
+msgid "Undo moving “%1” to Trash"
+msgstr "Wyjmij „%1” z kosza"
+
+#: src/FileUndo.h:455
+#, kde-format
+msgid "Undo moving 1 item to Trash"
+msgid_plural "Undo moving %1 items to Trash"
+msgstr[0] "Wyjmij 1 element z kosza"
+msgstr[1] "Wyjmij %1 elementy z kosza"
+msgstr[2] "Wyjmij %1 elementów z kosza"
+
+#: src/FileUndo.h:456
+#, kde-format
+msgid "Undo new folder “%1”"
+msgstr "Cofnij nowy katalog „%1”"
+
+#: src/FileUndo.h:457
+#, kde-format
+msgid "Undo new file “%1”"
+msgstr "Cofnij nowy plik „%1”"
+
+#: src/PlaceBook.h:211
+#, kde-format
+msgid "Desktop"
+msgstr "Pulpit"
+
+#: src/PlaceBook.h:212
+#, kde-format
+msgid "Music"
+msgstr "Muzyka"
+
+#: src/PlaceBook.h:213
+#, kde-format
+msgid "Videos"
+msgstr "Filmy"
+
+#: src/FileDevices.h:193 src/FileDevices.h:356
+#, kde-format
+msgid "“%1” could not be opened.%2"
+msgstr "Nie udało się otworzyć „%1”.%2"
+
+#: src/FileDevices.h:200
+#, kde-format
+msgid "“%1” could not be ejected.%2"
+msgstr "Nie udało się wysunąć „%1”.%2"
+
+#: src/FileDevices.h:232
+#, kde-format
+msgid "Files needs kio-fuse to open “%1” by cable."
+msgstr "Pliki potrzebują kio-fuse, aby otworzyć „%1” przez kabel."
+
+#: src/FileDevices.h:233
+#, kde-format
+msgid "“%1” could not be opened. Unlock it, and let this computer reach its files."
+msgstr "Nie udało się otworzyć „%1”. Odblokuj to urządzenie i zezwól temu komputerowi na dostęp do plików."
+
+#: src/FileDevices.h:331
+#, kde-format
+msgid "Files needs sshfs to open “%1” over Wi-Fi."
+msgstr "Pliki potrzebują sshfs, aby otworzyć „%1” przez Wi-Fi."
+
+#: src/FileDevices.h:355
+#, kde-format
+msgid "Allow KDE Connect on “%1” to reach its files, then open it again."
+msgstr "Zezwól KDE Connect na „%1” na dostęp do plików, a potem otwórz ponownie."
+
+#: src/DriveRules.h:78
+#, kde-format
+msgid "macOS disk"
+msgstr "Dysk macOS"
+
+#: src/OmniResults.h:186
+#, kde-format
+msgctxt "@info words Search finds Layouts by, comma separated"
+msgid "layout, layouts, desk, save layout"
+msgstr "układ, układy, biurko, zapisz układ, layout"
+
+#: src/OmniResults.h:202
+#, kde-format
+msgctxt "@info words Search finds Quick actions by, comma separated"
+msgid "quick actions"
+msgstr "szybkie działania, quick actions"
+
+#: src/OmniResults.h:721 qml/NotesPane.qml:653
+#, kde-format
+msgid "Empty note"
+msgstr "Pusta notatka"
+
+#: src/OmniResults.h:724
+#, kde-format
+msgid "Note stuck to %1"
+msgstr "Notatka przyklejona do: %1"
+
+#: src/OmniResults.h:725
+#, kde-format
+msgid "Note in %1"
+msgstr "Notatka w: %1"
+
+#: src/OmniResults.h:734
+#, kde-format
+msgctxt "@info a line of a note, then where it is"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/OmniResults.h:778
+#, kde-format
+msgctxt "@action:button opens a saved layout"
+msgid "Open"
+msgstr "Otwórz"
+
+#: src/OmniResults.h:825 src/OmniResults.h:982
+#, kde-format
+msgctxt "@title the saved layouts"
+msgid "Layouts"
+msgstr "Układy"
+
+#: src/OmniResults.h:826
+#, kde-format
+msgctxt "@info under Layouts"
+msgid "Save what's open, reopen it in one tap"
+msgstr "Zapisz to, co otwarte, i otwieraj jednym dotknięciem"
+
+#: src/OmniResults.h:831 src/OmniResults.h:966
+#, kde-format
+msgctxt "@title what Search does from typed words"
+msgid "Quick actions"
+msgstr "Szybkie działania"
+
+#: src/OmniResults.h:832 src/OmniResults.h:967
+#, kde-format
+msgctxt "@info under Quick actions"
+msgid "What to type to get things done"
+msgstr "Co wpisać, aby załatwić sprawę"
+
+#: src/OmniResults.h:839
+#, kde-format
+msgctxt "@title the settings app"
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: src/OmniResults.h:840
+#, kde-format
+msgctxt "@info under Settings"
+msgid "Every setting, in one place"
+msgstr "Wszystkie ustawienia w jednym miejscu"
+
+#: src/OmniResults.h:947
+#, kde-format
+msgctxt "@info what Core watches, then how it stands"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/OmniResults.h:983
+#, kde-format
+msgctxt "@info under Layouts with none saved"
+msgid "Save what's open as a layout"
+msgstr "Zapisz to, co otwarte, jako układ"
+
+#: src/OmniResults.h:984
+#, kde-format
+msgctxt "@info under Layouts"
+msgid "%1 saved"
+msgid_plural "%1 saved"
+msgstr[0] "%1 zapisany"
+msgstr[1] "%1 zapisane"
+msgstr[2] "%1 zapisanych"
+
+#: src/OmniResults.h:1000
+#, kde-format
+msgctxt "@action a saved layout's name"
+msgid "Open your %1 layout"
+msgstr "Otwórz swój układ %1"
+
+#: src/OmniResults.h:1084
+#, kde-format
+msgctxt "an app's description · where it was installed from"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/AppSource.h:22
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: src/AppSource.h:25
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "Snap"
+msgstr "Snap"
+
+#: src/AppSource.h:27
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "Installed for you"
+msgstr "Tylko dla ciebie"
+
+#: src/AppSource.h:28
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "System package"
+msgstr "Pakiet systemowy"
+
+#: src/RelatedInfo.cpp:53 src/RelatedInfo.cpp:161
+#, kde-format
+msgid "Connected"
+msgstr "Połączono"
+
+#: src/RelatedInfo.cpp:69
+#, kde-format
+msgid "%1 more in settings"
+msgstr "Jeszcze %1 w ustawieniach"
+
+#: src/RelatedInfo.cpp:125
+#, kde-format
+msgid " · Muted"
+msgstr " · Wyciszono"
+
+#: src/RelatedInfo.cpp:126
+#, kde-format
+msgid " · In use"
+msgstr " · W użyciu"
+
+#: src/RelatedInfo.cpp:137 src/RelatedInfo.cpp:206 src/RelatedInfo.cpp:221
+#, kde-format
+msgid "Disabled"
+msgstr "Wyłączone"
+
+#: src/RelatedInfo.cpp:139
+#, kde-format
+msgid "Enabled"
+msgstr "Włączone"
+
+#: src/RelatedInfo.cpp:144
+#, kde-format
+msgid " · %1% scale"
+msgstr " · skala %1%"
+
+#: src/RelatedInfo.cpp:161
+#, kde-format
+msgid "VPN · Active"
+msgstr "VPN · Aktywny"
+
+#: src/RelatedInfo.cpp:176
+#, kde-format
+msgid "Output"
+msgstr "Wyjście"
+
+#: src/RelatedInfo.cpp:176
+#, kde-format
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/RelatedInfo.cpp:186
+#, kde-format
+msgid "Battery"
+msgstr "Bateria"
+
+#: src/RelatedInfo.cpp:188
+#, kde-format
+msgid "Charging"
+msgstr "Ładowanie"
+
+#: src/RelatedInfo.cpp:188
+#, kde-format
+msgid "Not charging"
+msgstr "Bez ładowania"
+
+#: src/RelatedInfo.cpp:187
+#, kde-format
+msgctxt "battery charge and state"
+msgid "%1% · %2"
+msgstr "%1% · %2"
+
+#: src/RelatedInfo.cpp:197
+#, kde-format
+msgid "System power profile"
+msgstr "Systemowy profil zasilania"
+
+#: src/RelatedInfo.cpp:206
+#, kde-format
+msgid "Night Light"
+msgstr "Nocne światło"
+
+#: src/RelatedInfo.cpp:207
+#, kde-format
+msgid "Active · %1 K"
+msgstr "Aktywne · %1 K"
+
+#: src/RelatedInfo.cpp:207
+#, kde-format
+msgid "Enabled · Not active"
+msgstr "Włączone · Nieaktywne"
+
+#: src/RelatedInfo.cpp:212
+#, kde-format
+msgid "Reachable"
+msgstr "Osiągalne"
+
+#: src/RelatedInfo.cpp:222
+#, kde-format
+msgid "Printing"
+msgstr "Drukowanie"
+
+#: src/RelatedInfo.cpp:222
+#, kde-format
+msgid "Idle"
+msgstr "Bezczynna"
+
+#: src/RelatedInfo.cpp:230
+#, kde-format
+msgid "Browser"
+msgstr "Przeglądarka"
+
+#: src/RelatedInfo.cpp:231
+#, kde-format
+msgid "Mail"
+msgstr "Poczta"
+
+#: src/RelatedInfo.cpp:231
+#, kde-format
+msgid "File manager"
+msgstr "Menedżer plików"
+
+#: src/RelatedInfo.cpp:244
+#, kde-format
+msgid "Mounted"
+msgstr "Podpięty"
+
+#: src/RelatedInfo.cpp:244
+#, kde-format
+msgid "Not mounted"
+msgstr "Niepodpięty"
+
+#: src/FileChooserPortal.cpp:305
+#, kde-format
+msgid "Choose where to save"
+msgstr "Wybierz miejsce zapisu"
+
+#: src/FileChooserPortal.cpp:306
+#, kde-format
+msgid "Save a picture"
+msgstr "Zapisz obraz"
+
+#: src/FileChooserPortal.cpp:306
+#, kde-format
+msgid "Save a file"
+msgstr "Zapisz plik"
+
+#: src/FileChooserPortal.cpp:307
+#, kde-format
+msgid "Choose a folder"
+msgstr "Wybierz katalog"
+
+#: src/FileChooserPortal.cpp:308
+#, kde-format
+msgid "Open pictures"
+msgstr "Otwórz obrazy"
+
+#: src/FileChooserPortal.cpp:308
+#, kde-format
+msgid "Open files"
+msgstr "Otwórz pliki"
+
+#: src/FileChooserPortal.cpp:309
+#, kde-format
+msgid "Open a picture"
+msgstr "Otwórz obraz"
+
+#: src/FileChooserPortal.cpp:309
+#, kde-format
+msgid "Open a file"
+msgstr "Otwórz plik"
+
+#: qml/AppAbout.qml:102
+msgid "Installed from"
+msgstr "Źródło"
+
+#: qml/AppAbout.qml:103
+msgid "Version"
+msgstr "Wersja"
+
+#: qml/AppAbout.qml:104
+msgid "Size on disk"
+msgstr "Rozmiar na dysku"
+
+#: qml/AppAbout.qml:105
+msgid "Updates through"
+msgstr "Uaktualnienia przez"
+
+#: qml/AppAbout.qml:114
+msgid "Also installed"
+msgstr "Inne kopie"
+
+#: qml/AppAbout.qml:128
+msgid "About %1, %2"
+msgstr "O aplikacji %1, %2"
+
+#: qml/AppAbout.qml:158
+msgid "Uninstall this copy…"
+msgstr "Odinstaluj tę kopię…"
+
+#: qml/AppsGrid.qml:51
+msgid "%1, folder"
+msgstr "%1, katalog"
+
+#: qml/AppsGrid.qml:182 qml/FilesPane.qml:2019
+msgid "Folder name"
+msgstr "Nazwa katalogu"
+
+#: qml/AppsGrid.qml:456
+msgid "No apps found"
+msgstr "Nie znaleziono aplikacji"
+
+#: qml/AppsWindow.qml:143 qml/SearchField.qml:256
+msgid "Find an app"
+msgstr "Znajdź aplikację"
+
+#: qml/AppsWindow.qml:180 qml/Launcher.qml:2337
+msgid "Unpin from dock"
+msgstr "Odepnij od doku"
+
+#: qml/AppsWindow.qml:180 qml/Launcher.qml:2337
+msgid "Pin to dock"
+msgstr "Przypnij do doku"
+
+#: qml/AppsWindow.qml:189 qml/Launcher.qml:2346
+msgid "Put in folder"
+msgstr "Umieść w katalogu"
+
+#: qml/AppsWindow.qml:196 qml/Launcher.qml:2353
+msgid "Take out of folder"
+msgstr "Wyjmij z katalogu"
+
+#: qml/AppsWindow.qml:202 qml/FilesPane.qml:694 qml/Launcher.qml:2359
+msgid "Unhide"
+msgstr "Odkryj"
+
+#: qml/AppsWindow.qml:202 qml/FilesPane.qml:694 qml/FilesPane.qml:1202 qml/Launcher.qml:2359
+msgid "Hide"
+msgstr "Ukryj"
+
+#: qml/AppsWindow.qml:207 qml/Launcher.qml:2364
+msgid "About this app"
+msgstr "O tej aplikacji"
+
+#: qml/AppsWindow.qml:212 qml/Launcher.qml:2369
+msgid "Edit Application…"
+msgstr "Edytuj aplikację…"
+
+#: qml/AppsWindow.qml:220 qml/Launcher.qml:2378 qml/Launcher.qml:2433
+msgid "Uninstall…"
+msgstr "Odinstaluj…"
+
+#: qml/AppsWindow.qml:270 qml/FilesPane.qml:665 qml/FilesPane.qml:1201 qml/FilesPane.qml:1901 qml/FilesPane.qml:2022 qml/Launcher.qml:2453
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+#: qml/AppsWindow.qml:276 qml/Launcher.qml:2459
+msgid "Remove folder"
+msgstr "Usuń katalog"
+
+#: qml/AppsWindow.qml:290 qml/Launcher.qml:2469
+msgid "No applications found"
+msgstr "Nie znaleziono aplikacji"
+
+#: qml/AskAnswer.qml:48
+msgid "the model"
+msgstr "model"
+
+#: qml/AskAnswer.qml:76
+msgid "Ask needs llama.cpp before it can answer here"
+msgstr "Zapytaj potrzebuje llama.cpp, aby odpowiadać tutaj"
+
+#: qml/AskAnswer.qml:77
+msgid "Downloading %1"
+msgstr "Pobieranie: %1"
+
+#: qml/AskAnswer.qml:78
+msgid "Answer here on this computer, or with Codex"
+msgstr "Odpowiadaj tutaj, na tym komputerze, albo z Codex"
+
+#: qml/AskAnswer.qml:79
+msgid "Answer here on this computer"
+msgstr "Odpowiadaj tutaj, na tym komputerze"
+
+#: qml/AskAnswer.qml:93
+msgid "Once it's here, Ask answers this question. If the connection drops, the download picks up where it stopped."
+msgstr "Po pobraniu Zapytaj odpowie na to pytanie. Jeśli połączenie się zerwie, pobieranie ruszy od miejsca, w którym stanęło."
+
+#: qml/AskAnswer.qml:95
+msgid "Looking into it…"
+msgstr "Sprawdzanie…"
+
+#: qml/AskAnswer.qml:96
+msgid "Ask is switched off in Settings."
+msgstr "Zapytaj jest wyłączone w Ustawieniach."
+
+#: qml/AskAnswer.qml:97
+msgid "Ask couldn't answer this time. The Helpers below still can."
+msgstr "Tym razem Zapytaj nie ma odpowiedzi. Pomocnicy poniżej nadal mogą pomóc."
+
+#: qml/AskAnswer.qml:112
+msgid "Or skip both: with Codex only, your questions go to Codex online, on your own ChatGPT plan."
+msgstr "Możesz też pominąć jedno i drugie: z opcją „Tylko Codex” pytania trafiają przez internet do Codex, w ramach twojego planu ChatGPT."
+
+#: qml/AskAnswer.qml:113
+msgid "Or skip the download: with Codex only, your questions go to Codex online, on your own ChatGPT plan."
+msgstr "Możesz też pominąć pobieranie: z opcją „Tylko Codex” pytania trafiają przez internet do Codex, w ramach twojego planu ChatGPT."
+
+#: qml/AskAnswer.qml:132 qml/SearchResults.qml:305
+msgid "Ask Codex"
+msgstr "Zapytaj Codex"
+
+#: qml/AskAnswer.qml:134
+msgid "Install llama.cpp"
+msgstr "Zainstaluj llama.cpp"
+
+#: qml/AskAnswer.qml:135
+msgid "Download %1"
+msgstr "Pobierz: %1"
+
+#: qml/AskAnswer.qml:136
+msgid "Download"
+msgstr "Pobierz"
+
+#: qml/AskAnswer.qml:138
+msgid "Codex only"
+msgstr "Tylko Codex"
+
+#: qml/AskAnswer.qml:139
+msgid "Not now"
+msgstr "Nie teraz"
+
+#: qml/AskAnswer.qml:207
+msgid "%1% of %2"
+msgstr "%1% z %2"
+
+#: qml/AskAnswer.qml:209
+msgid "Install opens Install an app at llama.cpp, and waits for your yes"
+msgstr "Otworzy się „Zainstaluj aplikację” z llama.cpp i zaczeka na twoją zgodę"
+
+#: qml/AskAnswer.qml:211
+msgid "Codex signs you in through its own page"
+msgstr "Logowanie do Codex odbywa się na jego własnej stronie"
+
+#: qml/AskAnswer.qml:213
+msgid "Codex only · nothing is sent until you tap · warnings about scams and passwords still come from this computer"
+msgstr "Tylko Codex · nic nie zostanie wysłane, dopóki nie dotkniesz · ostrzeżenia o oszustwach i hasłach nadal pochodzą z tego komputera"
+
+#: qml/AskAnswer.qml:214
+msgid "From this computer · Codex answers in its own window"
+msgstr "Z tego komputera · Codex odpowiada we własnym oknie"
+
+#: qml/AskAnswer.qml:215
+msgid "On this computer · an answer can take up to a minute"
+msgstr "Na tym komputerze · odpowiedź może zająć do minuty"
+
+#: qml/AskAnswer.qml:216
+msgid "On this computer · Read: %1"
+msgstr "Na tym komputerze · Odczytano: %1"
+
+#: qml/AskAnswer.qml:217
+msgid "Answered on this computer · nothing changes until you tap Do it"
+msgstr "Odpowiedź z tego komputera · nic się nie zmieni, dopóki nie dotkniesz „Zrób to”"
+
+#: qml/AskAnswer.qml:218
+msgid "Answered on this computer · the note opens in Notes"
+msgstr "Odpowiedź z tego komputera · notatka otworzy się w Notatkach"
+
+#: qml/AskAnswer.qml:219
+msgid "Answered on this computer · nothing changes until you open a Helper"
+msgstr "Odpowiedź z tego komputera · nic się nie zmieni, dopóki nie otworzysz Pomocnika"
+
+#: qml/AskAnswer.qml:252
+msgid "“%1”"
+msgstr "„%1”"
+
+#: qml/AskAnswer.qml:263
+msgid "It didn't work: %1"
+msgstr "Nie udało się: %1"
+
+#: qml/AskAnswer.qml:264
+msgid "It didn't work. Nothing was changed."
+msgstr "Nie udało się. Nic nie zmieniono."
+
+#: qml/AskAnswer.qml:286
+msgid "Do it: %1"
+msgstr "Zrób to: %1"
+
+#: qml/AskAnswer.qml:296
+msgid "Doing it…"
+msgstr "Już robię…"
+
+#: qml/AskAnswer.qml:296
+msgid "Do it"
+msgstr "Zrób to"
+
+#: qml/AskAnswer.qml:310
+msgid "Didn't work"
+msgstr "Nie udało się"
+
+#: qml/AskAnswer.qml:351
+msgid "Open “%1”"
+msgstr "Otwórz „%1”"
+
+#: qml/AskWindow.qml:122 qml/SearchField.qml:257
+msgid "Find a Helper or Ask a question"
+msgstr "Znajdź Pomocnika lub zadaj pytanie"
+
+#: qml/AskWindow.qml:123 qml/SearchField.qml:258
+msgid "Look over the computer, free up space…"
+msgstr "Sprawdź komputer, zwolnij miejsce…"
+
+#: qml/AskWindow.qml:171
+msgid "No Helper by that name"
+msgstr "Nie ma Pomocnika o tej nazwie"
+
+#: qml/FilesPane.qml:222 qml/FilesPane.qml:905
+msgid "Name A–Z"
+msgstr "Nazwa A–Z"
+
+#: qml/FilesPane.qml:222 qml/FilesPane.qml:906
+msgid "Name Z–A"
+msgstr "Nazwa Z–A"
+
+#: qml/FilesPane.qml:222
+msgid "Newest"
+msgstr "Najnowsze"
+
+#: qml/FilesPane.qml:222
+msgid "Largest"
+msgstr "Największe"
+
+#: qml/FilesPane.qml:304 qml/FilesPane.qml:2494
+msgid "Searching…"
+msgstr "Szukanie…"
+
+#: qml/FilesPane.qml:566 qml/FilesPane.qml:568
+msgid "Copy here"
+msgstr "Skopiuj tutaj"
+
+#: qml/FilesPane.qml:567
+msgid "Move here"
+msgstr "Przenieś tutaj"
+
+#: qml/FilesPane.qml:569
+msgid "Link here"
+msgstr "Utwórz dowiązanie tutaj"
+
+#: qml/FilesPane.qml:603
+msgid "Text file"
+msgstr "Plik tekstowy"
+
+#: qml/FilesPane.qml:652 qml/FilesPane.qml:2547 qml/FilesPane.qml:2655
+msgid "Open"
+msgstr "Otwórz"
+
+#: qml/FilesPane.qml:653 qml/FilesPane.qml:1897
+msgid "Restore"
+msgstr "Przywróć"
+
+#: qml/FilesPane.qml:654
+msgid "Delete for good…"
+msgstr "Skasuj na zawsze…"
+
+#: qml/FilesPane.qml:655 qml/FilesPane.qml:1200
+msgid "Open in new tab"
+msgstr "Otwórz w nowej karcie"
+
+#: qml/FilesPane.qml:658
+msgid "Show in folder"
+msgstr "Pokaż w katalogu"
+
+#: qml/FilesPane.qml:662 qml/FilesPane.qml:1899 qml/PeoplePane.qml:305
+msgid "Copy"
+msgstr "Skopiuj"
+
+#: qml/FilesPane.qml:663 qml/FilesPane.qml:1900
+msgid "Cut"
+msgstr "Wytnij"
+
+#: qml/FilesPane.qml:664
+msgid "Duplicate"
+msgstr "Powiel"
+
+#: qml/FilesPane.qml:666
+msgid "Open with…"
+msgstr "Otwórz za pomocą…"
+
+#: qml/FilesPane.qml:668
+msgid "Compress"
+msgstr "Spakuj"
+
+#: qml/FilesPane.qml:669
+msgid "Extract here"
+msgstr "Rozpakuj tutaj"
+
+#: qml/FilesPane.qml:670
+msgid "Restore last trashed item"
+msgstr "Przywróć ostatnio wyrzucony element"
+
+#: qml/FilesPane.qml:671 qml/FilesPane.qml:1203
+msgid "Empty Trash…"
+msgstr "Opróżnij kosz…"
+
+#: qml/FilesPane.qml:674
+msgid "Paste into “%1”"
+msgstr "Wklej do „%1”"
+
+#: qml/FilesPane.qml:674
+msgid "Paste here"
+msgstr "Wklej tutaj"
+
+#: qml/FilesPane.qml:679
+msgid "Select all"
+msgstr "Zaznacz wszystko"
+
+#: qml/FilesPane.qml:681 qml/FilesPane.qml:1772
+msgid "New tab"
+msgstr "Nowa karta"
+
+#: qml/FilesPane.qml:682
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: qml/FilesPane.qml:683 qml/FilesPane.qml:719 qml/Launcher.qml:2245 qml/NotesPane.qml:1176 qml/NotesPane.qml:1178
+msgid "New folder"
+msgstr "Nowy katalog"
+
+#: qml/FilesPane.qml:684
+msgid "New text file"
+msgstr "Nowy plik tekstowy"
+
+#: qml/FilesPane.qml:685
+msgid "Copy location"
+msgstr "Skopiuj położenie"
+
+#: qml/FilesPane.qml:688
+msgid "Open terminal here"
+msgstr "Otwórz terminal tutaj"
+
+#: qml/FilesPane.qml:698
+msgid "Properties"
+msgstr "Właściwości"
+
+#: qml/FilesPane.qml:729 qml/Launcher.qml:2252
+msgid "Order"
+msgstr "Kolejność"
+
+#: qml/FilesPane.qml:731 qml/Launcher.qml:2254
+msgid "Sort: %1"
+msgstr "Sortowanie: %1"
+
+#: qml/FilesPane.qml:773 qml/Launcher.qml:2296
+msgid "Show hidden"
+msgstr "Pokaż ukryte"
+
+#: qml/FilesPane.qml:776
+msgid "Show hidden files"
+msgstr "Pokaż ukryte pliki"
+
+#: qml/FilesPane.qml:868
+msgid "This folder can't be saved in"
+msgstr "W tym katalogu nie można zapisywać"
+
+#: qml/FilesPane.qml:869
+msgid "You don't have permission to add files here. Choose another folder, or go to Home."
+msgstr "Nie masz uprawnień, aby dodawać tu pliki. Wybierz inny katalog albo przejdź do domowego."
+
+#: qml/FilesPane.qml:870
+msgid "Go to Home"
+msgstr "Przejdź do domowego"
+
+#: qml/FilesPane.qml:880
+msgid "“%1” was removed"
+msgstr "Odłączono „%1”"
+
+#: qml/FilesPane.qml:882
+msgid "Nothing was saved. This is Home now, and you can choose another folder."
+msgstr "Niczego nie zapisano. Teraz widzisz katalog domowy i możesz wybrać inny."
+
+#: qml/FilesPane.qml:883
+msgid "This is Home now, and you can choose another folder."
+msgstr "Teraz widzisz katalog domowy i możesz wybrać inny."
+
+#: qml/FilesPane.qml:884
+msgid "OK"
+msgstr "OK"
+
+#: qml/FilesPane.qml:892
+msgid "Replace “%1”?"
+msgstr "Zastąpić „%1”?"
+
+#: qml/FilesPane.qml:893
+msgid "A file with this name is already in this folder. Saving replaces it."
+msgstr "Plik o tej nazwie już jest w tym katalogu. Zapis go zastąpi."
+
+#: qml/FilesPane.qml:894 qml/FilesPane.qml:1006
+msgid "Replace"
+msgstr "Zastąp"
+
+#: qml/FilesPane.qml:907
+msgid "Newest first"
+msgstr "Najpierw najnowsze"
+
+#: qml/FilesPane.qml:908
+msgid "Largest first"
+msgstr "Najpierw największe"
+
+#: qml/FilesPane.qml:914
+msgid "Empty Trash?"
+msgstr "Opróżnić kosz?"
+
+#: qml/FilesPane.qml:915
+msgid "Empty Trash"
+msgstr "Opróżnij kosz"
+
+#: qml/FilesPane.qml:919
+msgid "1 item, %2, will be deleted for good. This can't be undone."
+msgid_plural "%1 items, %2, will be deleted for good. This can't be undone."
+msgstr[0] "1 element, %2, zostanie skasowany na zawsze. Tego nie można cofnąć."
+msgstr[1] "%1 elementy, %2, zostaną skasowane na zawsze. Tego nie można cofnąć."
+msgstr[2] "%1 elementów, %2, zostanie skasowanych na zawsze. Tego nie można cofnąć."
+
+#: qml/FilesPane.qml:920
+msgid "1 item will be deleted for good. This can't be undone."
+msgid_plural "%1 items will be deleted for good. This can't be undone."
+msgstr[0] "1 element zostanie skasowany na zawsze. Tego nie można cofnąć."
+msgstr[1] "%1 elementy zostaną skasowane na zawsze. Tego nie można cofnąć."
+msgstr[2] "%1 elementów zostanie skasowanych na zawsze. Tego nie można cofnąć."
+
+#: qml/FilesPane.qml:963
+msgctxt "a name, then the folder it is in"
+msgid "“%1” is already in %2"
+msgstr "„%1” już jest w: %2"
+
+#: qml/FilesPane.qml:970
+msgid "Merge puts what arrives into the folder that is there. A file already in it asks again."
+msgstr "„Scal” dokłada nowe rzeczy do istniejącego katalogu. Jeśli jakiś plik już w nim jest, pytanie pojawi się znowu."
+
+#: qml/FilesPane.qml:978
+msgid "The one there can't go to Trash, so replacing it deletes it for good. %1"
+msgstr "Element, który tam jest, nie może trafić do kosza, więc zastąpienie skasuje go na zawsze. %1"
+
+#: qml/FilesPane.qml:979
+msgid "Replace moves the one there to Trash."
+msgstr "Zastąp przeniesie element, który tam jest, do kosza."
+
+#: qml/FilesPane.qml:985
+msgid "Already there"
+msgstr "Już na miejscu"
+
+#: qml/FilesPane.qml:987
+msgid "Arriving"
+msgstr "Nowy"
+
+#: qml/FilesPane.qml:994
+msgid "Do the same for the rest"
+msgstr "Zrób tak samo z pozostałymi"
+
+#: qml/FilesPane.qml:1001
+msgid "Replace for good"
+msgstr "Zastąp na zawsze"
+
+#: qml/FilesPane.qml:1003
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+#: qml/FilesPane.qml:1004
+msgid "Skip"
+msgstr "Pomiń"
+
+#: qml/FilesPane.qml:1005
+msgid "Keep both"
+msgstr "Zachowaj oba"
+
+#: qml/FilesPane.qml:1006
+msgid "Merge"
+msgstr "Scal"
+
+#: qml/FilesPane.qml:1031
+msgid "Choose an application for “%1”"
+msgstr "Wybierz aplikację dla „%1”"
+
+#: qml/FilesPane.qml:1032
+msgctxt "a file name; the applications follow"
+msgid "Open “%1” with"
+msgstr "Otwórz „%1” za pomocą"
+
+#: qml/FilesPane.qml:1040
+msgid "Filter applications"
+msgstr "Filtruj aplikacje"
+
+#: qml/FilesPane.qml:1060 qml/FilesPane.qml:1067
+msgid "Default"
+msgstr "Domyślna"
+
+#: qml/FilesPane.qml:1082
+msgid "Show all applications"
+msgstr "Pokaż wszystkie aplikacje"
+
+#: qml/FilesPane.qml:1088
+msgctxt "a kind of file, as “PNG image”"
+msgid "Always use it for %1"
+msgstr "Zawsze używaj jej dla: %1"
+
+#: qml/FilesPane.qml:1088
+msgid "Always use it for this kind of file"
+msgstr "Zawsze używaj jej dla plików tego rodzaju"
+
+#: qml/FilesPane.qml:1090 qml/FilesPane.qml:2010 qml/FilesPane.qml:2023 qml/FilesPane.qml:2644 qml/Launcher.qml:2186 qml/SearchResults.qml:179 qml/SheetConfirm.qml:77
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: qml/FilesPane.qml:1149 qml/WindowBar.qml:29
+msgid "Close"
+msgstr "Zamknij"
+
+#: qml/FilesPane.qml:1160
+msgid "Move “%1” to the Trash?"
+msgstr "Przenieść „%1” do kosza?"
+
+#: qml/FilesPane.qml:1161
+msgid "Move 1 item to the Trash?"
+msgid_plural "Move %1 items to the Trash?"
+msgstr[0] "Przenieść 1 element do kosza?"
+msgstr[1] "Przenieść %1 elementy do kosza?"
+msgstr[2] "Przenieść %1 elementów do kosza?"
+
+#: qml/FilesPane.qml:1163
+msgid "Restore last trashed item, in Files' menu, brings them back one at a time."
+msgstr "„Przywróć ostatnio wyrzucony element” w menu Plików przywraca je po jednym."
+
+#: qml/FilesPane.qml:1173
+msgid "Run “%1”?"
+msgstr "Uruchomić „%1”?"
+
+#: qml/FilesPane.qml:1174
+msgid "Run"
+msgstr "Uruchom"
+
+#: qml/FilesPane.qml:1175
+msgid "It was downloaded from the internet. Run only programs from people you trust. Files lets it run from now on."
+msgstr "Ten program pobrano z internetu. Uruchamiaj tylko programy od osób, którym ufasz. Od teraz Pliki pozwolą go uruchamiać."
+
+#: qml/FilesPane.qml:1184
+msgid "Delete 1 item for good?"
+msgid_plural "Delete %1 items for good?"
+msgstr[0] "Skasować 1 element na zawsze?"
+msgstr[1] "Skasować %1 elementy na zawsze?"
+msgstr[2] "Skasować %1 elementów na zawsze?"
+
+#: qml/FilesPane.qml:1185 qml/FilesPane.qml:1898
+msgid "Delete for good"
+msgstr "Skasuj na zawsze"
+
+#: qml/FilesPane.qml:1186
+msgid "This can't be undone."
+msgstr "Tego nie można cofnąć."
+
+#: qml/FilesPane.qml:1205
+msgid "Remove from places"
+msgstr "Usuń z miejsc"
+
+#: qml/FilesPane.qml:1221
+msgid "Add this folder"
+msgstr "Dodaj ten katalog"
+
+#: qml/FilesPane.qml:1226
+msgid "Add a folder…"
+msgstr "Dodaj katalog…"
+
+#: qml/FilesPane.qml:1227 qml/FilesPane.qml:1258
+msgid "Show or hide places"
+msgstr "Pokaż lub ukryj miejsca"
+
+#: qml/FilesPane.qml:1231
+msgid "Add a folder to the places"
+msgstr "Dodaj katalog do miejsc"
+
+#: qml/FilesPane.qml:1315
+msgid "Show %1"
+msgstr "Pokaż: %1"
+
+#: qml/FilesPane.qml:1315
+msgid "Hide %1"
+msgstr "Ukryj: %1"
+
+#: qml/FilesPane.qml:1468
+msgid "Show the places"
+msgstr "Pokaż miejsca"
+
+#: qml/FilesPane.qml:1468 qml/FilesPane.qml:1501
+msgid "Fold"
+msgstr "Zwiń"
+
+#: qml/FilesPane.qml:1469
+msgid "Fold the places"
+msgstr "Zwiń miejsca"
+
+#: qml/FilesPane.qml:1473
+msgid "Fold the places to a row of icons"
+msgstr "Zwiń miejsca do rzędu ikon"
+
+#: qml/FilesPane.qml:1517
+msgid "Add a place"
+msgstr "Dodaj miejsce"
+
+#: qml/FilesPane.qml:1699
+msgid "Eject %1"
+msgstr "Wysuń: %1"
+
+#: qml/FilesPane.qml:1724
+msgid "Places width"
+msgstr "Szerokość miejsc"
+
+#: qml/FilesPane.qml:1769
+msgid "Close tab"
+msgstr "Zamknij kartę"
+
+#: qml/FilesPane.qml:1820 qml/FilesPane.qml:2505 qml/NotesPane.qml:1547
+msgid "Back"
+msgstr "Wstecz"
+
+#: qml/FilesPane.qml:1821
+msgid "Forward"
+msgstr "Dalej"
+
+#: qml/FilesPane.qml:1843
+msgid "Folders above"
+msgstr "Katalogi wyżej"
+
+#: qml/FilesPane.qml:1857
+msgid "Type a path"
+msgstr "Wpisz ścieżkę"
+
+#: qml/FilesPane.qml:1876
+msgid "Absolute folder path"
+msgstr "Pełna ścieżka do katalogu"
+
+#: qml/FilesPane.qml:1893
+msgid "Stop searching"
+msgstr "Zakończ szukanie"
+
+#: qml/FilesPane.qml:1894
+msgid "Search inside folders"
+msgstr "Szukaj w katalogach"
+
+#: qml/FilesPane.qml:1896
+msgctxt "stop choosing several files"
+msgid "Done"
+msgstr "Gotowe"
+
+#: qml/FilesPane.qml:1896
+msgid "Done selecting"
+msgstr "Zakończ zaznaczanie"
+
+#: qml/FilesPane.qml:1940
+msgid "Paste"
+msgstr "Wklej"
+
+#: qml/FilesPane.qml:1946
+msgid "More actions"
+msgstr "Więcej działań"
+
+#: qml/FilesPane.qml:1971
+msgid "Paused · %1"
+msgstr "Wstrzymano · %1"
+
+#: qml/FilesPane.qml:1972
+msgctxt "what is being done, as “Copying…”, then to what"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: qml/FilesPane.qml:2001
+msgid "Resume"
+msgstr "Wznów"
+
+#: qml/FilesPane.qml:2001
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#: qml/FilesPane.qml:2019
+msgid "Place name"
+msgstr "Nazwa miejsca"
+
+#: qml/FilesPane.qml:2019
+msgid "New name"
+msgstr "Nowa nazwa"
+
+#: qml/FilesPane.qml:2019
+msgid "File name"
+msgstr "Nazwa pliku"
+
+#: qml/FilesPane.qml:2022
+msgid "Create"
+msgstr "Utwórz"
+
+#: qml/FilesPane.qml:2494
+msgid "Loading…"
+msgstr "Wczytywanie…"
+
+#: qml/FilesPane.qml:2495
+msgid "Nothing here matches “%1”"
+msgstr "Nic tu nie pasuje do „%1”"
+
+#: qml/FilesPane.qml:2496
+msgid "Nothing found"
+msgstr "Nic nie znaleziono"
+
+#: qml/FilesPane.qml:2496
+msgid "Nothing used recently"
+msgstr "Ostatnio nic nie używano"
+
+#: qml/FilesPane.qml:2497
+msgid "No folders here"
+msgstr "Brak katalogów"
+
+#: qml/FilesPane.qml:2497
+msgid "No files here"
+msgstr "Brak plików"
+
+#: qml/FilesPane.qml:2542
+msgid "1 selected"
+msgid_plural "%1 selected"
+msgstr[0] "Zaznaczono: 1"
+msgstr[1] "Zaznaczono: %1"
+msgstr[2] "Zaznaczono: %1"
+
+#: qml/FilesPane.qml:2581
+msgid "All files"
+msgstr "Wszystkie pliki"
+
+#: qml/FilesPane.qml:2596
+msgid "1 chosen"
+msgid_plural "%1 chosen"
+msgstr[0] "Wybrano: 1"
+msgstr[1] "Wybrano: %1"
+msgstr[2] "Wybrano: %1"
+
+#: qml/FilesPane.qml:2633
+msgid "Name"
+msgstr "Nazwa"
+
+#: qml/FilesPane.qml:2654 qml/SearchResults.qml:178
+msgid "Save"
+msgstr "Zapisz"
+
+#: qml/FilesPane.qml:2655
+msgid "Choose"
+msgstr "Wybierz"
+
+#: qml/FilesPane.qml:2722
+msgid "Add to places"
+msgstr "Dodaj do miejsc"
+
+#: qml/FilesPane.qml:2723
+msgid "Move 1 to Trash"
+msgid_plural "Move %1 to Trash"
+msgstr[0] "Przenieś 1 do kosza"
+msgstr[1] "Przenieś %1 do kosza"
+msgstr[2] "Przenieś %1 do kosza"
+
+#: qml/FilesPane.qml:2724
+msgid "Copy 1 · choose a folder"
+msgid_plural "Copy %1 · choose a folder"
+msgstr[0] "Skopiuj 1 · wybierz katalog"
+msgstr[1] "Skopiuj %1 · wybierz katalog"
+msgstr[2] "Skopiuj %1 · wybierz katalog"
+
+#: qml/FilesPane.qml:2725
+msgid "1 item · choose a folder"
+msgid_plural "%1 items · choose a folder"
+msgstr[0] "1 element · wybierz katalog"
+msgstr[1] "%1 elementy · wybierz katalog"
+msgstr[2] "%1 elementów · wybierz katalog"
+
+#: qml/FilesPane.qml:2726
+msgid "Copy 1 to “%2”"
+msgid_plural "Copy %1 to “%2”"
+msgstr[0] "Skopiuj 1 do „%2”"
+msgstr[1] "Skopiuj %1 do „%2”"
+msgstr[2] "Skopiuj %1 do „%2”"
+
+#: qml/FilesPane.qml:2727
+msgid "Move 1 to “%2”"
+msgid_plural "Move %1 to “%2”"
+msgstr[0] "Przenieś 1 do „%2”"
+msgstr[1] "Przenieś %1 do „%2”"
+msgstr[2] "Przenieś %1 do „%2”"
+
+#: qml/FilesPane.qml:2728
+msgid "Link 1 in “%2”"
+msgid_plural "Link %1 in “%2”"
+msgstr[0] "Utwórz 1 dowiązanie w „%2”"
+msgstr[1] "Utwórz %1 dowiązania w „%2”"
+msgstr[2] "Utwórz %1 dowiązań w „%2”"
+
+#: qml/FilesPane.qml:2729
+msgid "Move or copy 1 to “%2”"
+msgid_plural "Move or copy %1 to “%2”"
+msgstr[0] "Przenieś lub skopiuj 1 do „%2”"
+msgstr[1] "Przenieś lub skopiuj %1 do „%2”"
+msgstr[2] "Przenieś lub skopiuj %1 do „%2”"
+
+#: qml/FilesWindow.qml:46
+msgid "%1 · Files"
+msgstr "%1 · Pliki"
+
+#: qml/FilesWindow.qml:108 qml/Launcher.qml:2021
+msgid "Files actions"
+msgstr "Działania w Plikach"
+
+#: qml/FilesWindow.qml:185 qml/FilesWindow.qml:191 qml/SearchField.qml:256
+msgid "Find a file"
+msgstr "Znajdź plik"
+
+#: qml/FilesWindow.qml:206 qml/SearchField.qml:113 qml/SearchField.qml:116 qml/WindowField.qml:84
+msgid "Clear search"
+msgstr "Wyczyść szukanie"
+
+#: qml/HelpersRow.qml:218 qml/Launcher.qml:468 qml/ModeRow.qml:386
+msgid "Helpers"
+msgstr "Pomocnicy"
+
+#: qml/HelpersRow.qml:244
+msgctxt "@action:button shows fewer Helpers"
+msgid "Less"
+msgstr "Mniej"
+
+#: qml/HelpersRow.qml:245
+msgctxt "@action:button shows the other Helpers"
+msgid "More"
+msgstr "Więcej"
+
+#: qml/Launcher.qml:239
+msgid "just now"
+msgstr "przed chwilą"
+
+#: qml/Launcher.qml:240
+msgid "%1 min ago"
+msgid_plural "%1 min ago"
+msgstr[0] "%1 min temu"
+msgstr[1] "%1 min temu"
+msgstr[2] "%1 min temu"
+
+#: qml/Launcher.qml:243
+msgid "%1 h ago"
+msgid_plural "%1 h ago"
+msgstr[0] "%1 godz. temu"
+msgstr[1] "%1 godz. temu"
+msgstr[2] "%1 godz. temu"
+
+#: qml/Launcher.qml:245
+msgid "yesterday"
+msgstr "wczoraj"
+
+#: qml/Launcher.qml:251
+msgctxt "a recent file's folder and when it was used"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: qml/Launcher.qml:348
+msgctxt "a time the next day"
+msgid "tomorrow %1"
+msgstr "jutro %1"
+
+#: qml/Launcher.qml:349 qml/Launcher.qml:355
+msgctxt "a date, then a time"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: qml/Launcher.qml:352
+msgid "Today %1"
+msgstr "Dziś %1"
+
+#: qml/Launcher.qml:353
+msgid "This evening %1"
+msgstr "Dziś wieczorem %1"
+
+#: qml/Launcher.qml:354
+msgid "Tomorrow %1"
+msgstr "Jutro %1"
+
+#: qml/Launcher.qml:418 qml/Launcher.qml:468 qml/ModeRow.qml:296 qml/SearchField.qml:176
+msgid "Search"
+msgstr "Szukaj"
+
+#: qml/Launcher.qml:466 qml/ModeRow.qml:384 qml/NotesPane.qml:106 qml/NotesPane.qml:111 qml/NotesPane.qml:410
+msgid "Notes"
+msgstr "Notatki"
+
+#: qml/Launcher.qml:1302
+msgid "Web search"
+msgstr "Szukanie w internecie"
+
+#: qml/Launcher.qml:2022
+msgid "Apps actions"
+msgstr "Działania w Aplikacjach"
+
+#: qml/Launcher.qml:2053
+msgid "Actions"
+msgstr "Działania"
+
+#: qml/Launcher.qml:2177
+msgid "Choose applications for the new folder"
+msgstr "Wybierz aplikacje do nowego katalogu"
+
+#: qml/Launcher.qml:2178
+msgid "%1 chosen"
+msgid_plural "%1 chosen"
+msgstr[0] "Wybrano: %1"
+msgstr[1] "Wybrano: %1"
+msgstr[2] "Wybrano: %1"
+
+#: qml/Launcher.qml:2197
+msgid "Make folder"
+msgstr "Utwórz katalog"
+
+#: qml/Launcher.qml:2240 qml/Launcher.qml:2509
+msgid "A to Z"
+msgstr "Od A do Z"
+
+#: qml/Launcher.qml:2241 qml/Launcher.qml:2510
+msgid "Most used"
+msgstr "Najczęściej używane"
+
+#: qml/Launcher.qml:2241 qml/Launcher.qml:2511
+msgid "Newest installed"
+msgstr "Ostatnio zainstalowane"
+
+#: qml/Launcher.qml:2299
+msgid "Show hidden applications"
+msgstr "Pokaż ukryte aplikacje"
+
+#: qml/Launcher.qml:2564
+msgid "Opening"
+msgstr "Otwieranie"
+
+#: qml/ModeRow.qml:277
+msgctxt "the application a file is chosen for"
+msgid "for %1"
+msgstr "dla: %1"
+
+#: qml/ModeRow.qml:410
+msgid "Open in Notes"
+msgstr "Otwórz w Notatkach"
+
+#: qml/ModeRow.qml:411
+msgid "Open Files in its own window"
+msgstr "Otwórz Pliki w osobnym oknie"
+
+#: qml/ModeRow.qml:412
+msgid "Open Ask in its own window"
+msgstr "Otwórz Zapytaj w osobnym oknie"
+
+#: qml/ModeRow.qml:413
+msgid "Open People in its own window"
+msgstr "Otwórz Osoby w osobnym oknie"
+
+#: qml/ModeRow.qml:414
+msgid "Open Apps in its own window"
+msgstr "Otwórz Aplikacje w osobnym oknie"
+
+#: qml/NotesPane.qml:343 qml/NotesPane.qml:408 qml/NotesPane.qml:562 qml/NotesPane.qml:1294
+msgid "Today"
+msgstr "Dziś"
+
+#: qml/NotesPane.qml:346
+msgid "Yesterday"
+msgstr "Wczoraj"
+
+#: qml/NotesPane.qml:356 qml/NotesPane.qml:389 qml/NotesPane.qml:685
+msgid "Inbox"
+msgstr "Skrzynka"
+
+#: qml/NotesPane.qml:357 qml/NotesPane.qml:686 qml/NotesPane.qml:1377
+msgid "Stuck to %1"
+msgstr "Przyklejona do: %1"
+
+#: qml/NotesPane.qml:409 qml/NotesPane.qml:563
+msgid "On windows"
+msgstr "Przy oknach"
+
+#: qml/NotesPane.qml:425
+msgid "Folders"
+msgstr "Katalogi"
+
+#: qml/NotesPane.qml:511 qml/NotesPane.qml:513
+msgid "Find a note"
+msgstr "Znajdź notatkę"
+
+#: qml/NotesPane.qml:528
+msgid "Enter opens"
+msgstr "Enter otwiera"
+
+#: qml/NotesPane.qml:561
+msgid "Everything"
+msgstr "Wszystko"
+
+#: qml/NotesPane.qml:572
+msgid "Tucked away"
+msgstr "Schowane"
+
+#: qml/NotesPane.qml:655
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 notatka"
+msgstr[1] "%1 notatki"
+msgstr[2] "%1 notatek"
+
+#: qml/NotesPane.qml:710
+msgid "No note says that. Enter starts one."
+msgstr "Żadna notatka tego nie zawiera. Enter utworzy nową."
+
+#: qml/NotesPane.qml:711
+msgid "Nothing is tucked away."
+msgstr "Nic nie jest schowane."
+
+#: qml/NotesPane.qml:712
+msgid "No notes yet. Type to start one."
+msgstr "Nie ma jeszcze notatek. Zacznij pisać, aby utworzyć pierwszą."
+
+#: qml/NotesPane.qml:769
+msgid "New note"
+msgstr "Nowa notatka"
+
+#: qml/NotesPane.qml:892
+msgid "Write it down…"
+msgstr "Zapisz to tutaj…"
+
+#: qml/NotesPane.qml:898
+msgid "Note"
+msgstr "Notatka"
+
+#: qml/NotesPane.qml:999
+msgid "Line"
+msgstr "Wiersz"
+
+#: qml/NotesPane.qml:1059
+msgid "Colour"
+msgstr "Kolor"
+
+#: qml/NotesPane.qml:1156
+msgid "%1 · this workspace"
+msgstr "%1 · ten obszar roboczy"
+
+#: qml/NotesPane.qml:1224
+msgid "Don't stick to a window"
+msgstr "Nie przyklejaj do okna"
+
+#: qml/NotesPane.qml:1268
+msgid "No reminder"
+msgstr "Bez przypomnienia"
+
+#: qml/NotesPane.qml:1294
+msgid "Tomorrow"
+msgstr "Jutro"
+
+#: qml/NotesPane.qml:1366
+msgid "Folder: %1"
+msgstr "Katalog: %1"
+
+#: qml/NotesPane.qml:1376
+msgid "Not stuck"
+msgstr "Nieprzyklejona"
+
+#: qml/NotesPane.qml:1378
+msgid "Not stuck to a window"
+msgstr "Nieprzyklejona do okna"
+
+#: qml/NotesPane.qml:1393
+msgid "Saved as you go"
+msgstr "Zapisywana na bieżąco"
+
+#: qml/NotesPane.qml:1407
+msgid "Kept by a newer Gooseberry; not changed here"
+msgstr "Zapisana w nowszym Gooseberry; tutaj bez zmian"
+
+#: qml/NotesPane.qml:1408
+msgid "Not kept yet: %1"
+msgstr "Jeszcze niezapisana: %1"
+
+#: qml/NotesPane.qml:1425
+msgid "Checklist"
+msgstr "Lista zadań"
+
+#: qml/NotesPane.qml:1439
+msgid "Remind"
+msgstr "Przypomnij"
+
+#: qml/NotesPane.qml:1448
+msgid "More"
+msgstr "Więcej"
+
+#: qml/NotesPane.qml:1477
+msgid "Copy all"
+msgstr "Skopiuj wszystko"
+
+#: qml/NotesPane.qml:1490
+msgid "Unpin"
+msgstr "Odepnij"
+
+#: qml/NotesPane.qml:1490
+msgid "Pin"
+msgstr "Przypnij"
+
+#: qml/NotesPane.qml:1498
+msgid "Tuck away"
+msgstr "Schowaj"
+
+#: qml/NotesPane.qml:1513
+msgid "Remove"
+msgstr "Usuń"
+
+#: qml/PeoplePane.qml:81
+msgid "No one here yet"
+msgstr "Nikogo tu jeszcze nie ma"
+
+#: qml/PeoplePane.qml:82
+msgid "No one by that name"
+msgstr "Nie ma nikogo o tym imieniu"
+
+#: qml/PeoplePane.qml:83
+msgid "%1 person"
+msgid_plural "%1 people"
+msgstr[0] "%1 osoba"
+msgstr[1] "%1 osoby"
+msgstr[2] "%1 osób"
+
+#: qml/PeoplePane.qml:96
+msgid "People come from your phone's contacts. Pair the phone in KDE Connect and turn on Contacts there."
+msgstr "Osoby pochodzą z kontaktów w telefonie. Sparuj telefon w KDE Connect i włącz tam Kontakty."
+
+#: qml/PeoplePane.qml:221
+msgid "%1 card, joined by you"
+msgid_plural "%1 cards, joined by you"
+msgstr[0] "%1 wizytówka, połączona przez ciebie"
+msgstr[1] "%1 wizytówki, połączone przez ciebie"
+msgstr[2] "%1 wizytówek, połączonych przez ciebie"
+
+#: qml/PeoplePane.qml:222
+msgid "%1 card with the same number or address"
+msgid_plural "%1 cards with the same number or address"
+msgstr[0] "%1 wizytówka z tym samym numerem lub adresem"
+msgstr[1] "%1 wizytówki z tym samym numerem lub adresem"
+msgstr[2] "%1 wizytówek z tym samym numerem lub adresem"
+
+#: qml/PeoplePane.qml:267
+msgid "Mobile"
+msgstr "Komórka"
+
+#: qml/PeoplePane.qml:268 qml/PeoplePane.qml:298
+msgid "Email"
+msgstr "E-mail"
+
+#: qml/PeoplePane.qml:269
+msgid "Phone"
+msgstr "Telefon"
+
+#: qml/PeoplePane.qml:270
+msgid "Home or work"
+msgstr "Domowy lub służbowy"
+
+#: qml/PeoplePane.qml:285
+msgid "Text"
+msgstr "Wiadomość"
+
+#: qml/PeoplePane.qml:291
+msgid "Call"
+msgstr "Zadzwoń"
+
+#: qml/PeoplePane.qml:305
+msgid "Copied"
+msgstr "Skopiowano"
+
+#: qml/PeoplePane.qml:343
+msgid "Is “%1” the same person?"
+msgstr "Czy „%1” to ta sama osoba?"
+
+#: qml/PeoplePane.qml:351
+msgid "The same name, with %1"
+msgstr "To samo imię i nazwisko, a do tego: %1"
+
+#: qml/PeoplePane.qml:365
+msgid "Not the same"
+msgstr "To ktoś inny"
+
+#: qml/PeoplePane.qml:371
+msgid "Join"
+msgstr "Scal"
+
+#: qml/PeoplePane.qml:386
+msgid "Separate these cards"
+msgstr "Rozdziel te wizytówki"
+
+#: qml/PeopleWindow.qml:85 qml/SearchField.qml:259
+msgid "Find a person"
+msgstr "Znajdź osobę"
+
+#: qml/QuickActionRow.qml:40
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: qml/QuickActionRow.qml:41
+msgid "Keep awake"
+msgstr "Nie usypiaj"
+
+#: qml/QuickActionRow.qml:41
+msgid "Do not disturb"
+msgstr "Nie przeszkadzać"
+
+#: qml/QuickActionRow.qml:45
+msgid "Remind me: %1"
+msgstr "Przypomnij mi: %1"
+
+#: qml/QuickActionRow.qml:46
+msgid "New note: %1"
+msgstr "Nowa notatka: %1"
+
+#: qml/QuickActionRow.qml:48
+msgctxt "%1 is a switch's name"
+msgid "%1 is already on"
+msgstr "%1: już włączone"
+
+#: qml/QuickActionRow.qml:49
+msgctxt "%1 is a switch's name"
+msgid "%1 is already off"
+msgstr "%1: już wyłączone"
+
+#: qml/QuickActionRow.qml:50
+msgctxt "%1 is a switch's name"
+msgid "%1 is on"
+msgstr "%1: włączone"
+
+#: qml/QuickActionRow.qml:51
+msgctxt "%1 is a switch's name"
+msgid "%1 is off"
+msgstr "%1: wyłączone"
+
+#: qml/QuickActionRow.qml:52
+msgctxt "%1 is a switch's name"
+msgid "Turn off %1"
+msgstr "Wyłącz: %1"
+
+#: qml/QuickActionRow.qml:54
+msgctxt "%1 is a switch's name, %2 a time"
+msgid "Turn on %1 until %2"
+msgstr "Włącz do %2: %1"
+
+#: qml/QuickActionRow.qml:56
+msgctxt "%1 is a switch's name"
+msgid "Turn on %1"
+msgstr "Włącz: %1"
+
+#: qml/QuickActionRow.qml:60
+msgid "Its settings page could not be opened this time"
+msgstr "Tym razem nie udało się otworzyć strony ustawień"
+
+#: qml/QuickActionRow.qml:61
+msgid "That could not be changed this time"
+msgstr "Tym razem nie udało się tego zmienić"
+
+#: qml/QuickActionRow.qml:62
+msgid "Notes could not take it this time"
+msgstr "Tym razem nie udało się zapisać w Notatkach"
+
+#: qml/QuickActionRow.qml:64
+msgid "Opens its settings page"
+msgstr "Otwiera stronę ustawień"
+
+#: qml/QuickActionRow.qml:65
+msgid "Nothing to change"
+msgstr "Nie ma nic do zmiany"
+
+#: qml/QuickActionRow.qml:66
+msgid "Happens right here, nothing opens"
+msgstr "Dzieje się od razu tutaj, nic się nie otwiera"
+
+#: qml/QuickActionRow.qml:67
+msgid "Changed right here"
+msgstr "Zmieniono od razu tutaj"
+
+#: qml/QuickActionRow.qml:68
+msgctxt "%1 is a time"
+msgid "Until %1"
+msgstr "Do %1"
+
+#: qml/QuickActionRow.qml:69
+msgid "Until you sign out"
+msgstr "Do wylogowania"
+
+#: qml/QuickActionRow.qml:70
+msgid "Until you turn it off"
+msgstr "Do wyłączenia"
+
+#: qml/QuickActionRow.qml:72
+msgid "Notes · %1 · opens the note for you to look over"
+msgstr "Notatki · %1 · otworzy notatkę do przejrzenia"
+
+#: qml/QuickActionRow.qml:73
+msgid "Notes · opens the note for you to look over"
+msgstr "Notatki · otworzy notatkę do przejrzenia"
+
+#: qml/QuickActionRow.qml:92
+msgid "Quick action"
+msgstr "Szybkie działanie"
+
+#: qml/QuickActionRow.qml:184
+msgid "Change the time"
+msgstr "Zmień godzinę"
+
+#: qml/QuickActionRow.qml:201
+msgctxt "the Tab key"
+msgid "Tab"
+msgstr "Tab"
+
+#: qml/QuickActionRow.qml:209
+msgctxt "after the Tab key: what it does"
+msgid "change"
+msgstr "zmień"
+
+#: qml/QuickActionRow.qml:236
+msgctxt "the keys Ctrl and Z"
+msgid "Ctrl+Z"
+msgstr "Ctrl+Z"
+
+#: qml/QuickActionRow.qml:280
+msgctxt "a pill: take back what was just changed"
+msgid "Undo"
+msgstr "Cofnij"
+
+#: qml/QuickActionRow.qml:281
+msgctxt "a pill: open the note"
+msgid "Open"
+msgstr "Otwórz"
+
+#: qml/QuickActionRow.qml:282
+msgctxt "a pill: open a switch's page"
+msgid "Open"
+msgstr "Otwórz"
+
+#: qml/QuickActionRow.qml:283
+msgctxt "a pill: turn a switch on"
+msgid "Turn on"
+msgstr "Włącz"
+
+#: qml/QuickActionRow.qml:284
+msgctxt "a pill: turn a switch off"
+msgid "Turn off"
+msgstr "Wyłącz"
+
+#: qml/QuickActionRow.qml:347
+msgid "Left and Right choose · Enter opens the note · Esc goes back"
+msgstr "Lewo i Prawo wybierają · Enter otwiera notatkę · Esc wraca"
+
+#: qml/QuickActionRow.qml:362
+msgid "Results"
+msgstr "Wyniki"
+
+#: qml/RecentRow.qml:204
+msgid "See all"
+msgstr "Pokaż wszystko"
+
+#: qml/RecentRow.qml:239
+msgctxt "opens everything of a recent section's kind"
+msgid "See all %1"
+msgstr "Pokaż wszystko: %1"
+
+#: qml/RecentRow.qml:544
+msgid "Recent apps"
+msgstr "Ostatnie aplikacje"
+
+#: qml/RecentRow.qml:555
+msgid "Apps you used lately show up here when they aren't open or in the dock."
+msgstr "Tu pojawiają się ostatnio używane aplikacje, jeśli nie są otwarte ani nie ma ich w doku."
+
+#: qml/RecentRow.qml:579
+msgid "Recent files"
+msgstr "Ostatnie pliki"
+
+#: qml/RecentRow.qml:591
+msgid "The files you open show up here."
+msgstr "Tu pojawiają się otwierane pliki."
+
+#: qml/RecentRow.qml:617
+msgctxt "the web browser's favorite sites"
+msgid "Favorites"
+msgstr "Ulubione"
+
+#: qml/RecentRow.qml:620
+msgctxt "opens the web browser's page of every saved site"
+msgid "All saved sites"
+msgstr "Wszystkie zapisane strony"
+
+#: qml/SavedShelves.qml:199
+msgid "Shelves"
+msgstr "Półki"
+
+#: qml/SavedShelves.qml:213
+msgctxt "leaves an opened shelf of saved sites"
+msgid "Back"
+msgstr "Wstecz"
+
+#: qml/SavedShelves.qml:240
+msgctxt "opens every site of a shelf together in the browser"
+msgid "Open all as a group"
+msgstr "Otwórz wszystkie jako grupę"
+
+#: qml/SearchField.qml:260
+msgid "Just type"
+msgstr "Po prostu pisz"
+
+#: qml/SearchResults.qml:61 qml/SearchResults.qml:586 qml/SearchResults.qml:610
+msgctxt "a setting, then its state"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: qml/SearchResults.qml:67
+msgctxt "a result, then what it is"
+msgid "%1, %2"
+msgstr "%1, %2"
+
+#: qml/SearchResults.qml:68
+msgctxt "a result, its place in the list, and how many there are"
+msgid "%1, %2 of %3"
+msgstr "%1, %2 z %3"
+
+#: qml/SearchResults.qml:120
+msgid "Search everyday files only"
+msgstr "Szukaj tylko w codziennych plikach"
+
+#: qml/SearchResults.qml:120
+msgid "Search all files"
+msgstr "Szukaj we wszystkich plikach"
+
+#: qml/SearchResults.qml:141
+msgid "Folders to skip…"
+msgstr "Pomijane katalogi…"
+
+#: qml/SearchResults.qml:162
+msgid "Folders to skip"
+msgstr "Pomijane katalogi"
+
+#: qml/SearchResults.qml:165
+msgid "One full folder path per line. All files includes these again."
+msgstr "Jedna pełna ścieżka katalogu w wierszu. Opcja „wszystkie pliki” znów je uwzględnia."
+
+#: qml/SearchResults.qml:314
+msgid "For a bigger fix, with your ChatGPT plan"
+msgstr "Do większej naprawy, z twoim planem ChatGPT"
+
+#: qml/SearchResults.qml:337 qml/SearchResults.qml:697
+msgid "Search the web for “%1”"
+msgstr "Szukaj „%1” w internecie"
+
+#: qml/SearchResults.qml:495
+msgctxt "@info:status a mark on an app that is running"
+msgid "OPEN"
+msgstr "OTWARTA"
+
+#: qml/SearchResults.qml:507
+msgid "Result"
+msgstr "Wynik"
+
+#: qml/SearchResults.qml:532
+msgctxt "a pill, then the result it acts on"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: qml/SearchResults.qml:608
+msgctxt "an action, then why it did not happen"
+msgid "%1 · Couldn't do that—try again"
+msgstr "%1 · Nie udało się. Spróbuj ponownie"
+
+#: qml/SearchResults.qml:609
+msgctxt "a setting, then why it did not open"
+msgid "%1 · Couldn't open settings—try again"
+msgstr "%1 · Nie udało się otworzyć ustawień. Spróbuj ponownie"
+
+#: qml/SizePill.qml:44
+msgid "Larger tiles"
+msgstr "Większe kafelki"
+
+#: qml/SizePill.qml:44
+msgid "Smaller tiles"
+msgstr "Mniejsze kafelki"
+
+#: qml/WindowActions.qml:25
+msgid "Open in its own window"
+msgstr "Otwórz w osobnym oknie"
+
+#: qml/WindowActions.qml:44
+msgid "Make smaller"
+msgstr "Zmniejsz"
+
+#: qml/WindowActions.qml:44
+msgid "Expand"
+msgstr "Rozwiń"
+
+#: qml/WindowActions.qml:62
+msgid "Close Search"
+msgstr "Zamknij Szukaj"
+
+#: qml/WindowBar.qml:25
+msgid "%1, window menu"
+msgstr "%1, menu okna"
+
+#: qml/WindowBar.qml:26
+msgid "Minimize"
+msgstr "Zminimalizuj"
+
+#: qml/WindowBar.qml:27
+msgid "Maximize"
+msgstr "Zmaksymalizuj"
+
+#: qml/WindowBar.qml:28
+msgid "Restore size"
+msgstr "Przywróć rozmiar"

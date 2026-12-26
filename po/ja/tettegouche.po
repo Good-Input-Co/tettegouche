@@ -1,0 +1,2576 @@
+# Japanese translation of tettegouche.
+# No native speaker has read this yet. Made by machine; corrections are welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: tettegouche\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:00+0000\n"
+"PO-Revision-Date: 2026-12-26 12:00+0000\n"
+"Last-Translator: none yet\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/LauncherController.cpp:196
+#, kde-format
+msgid "Open Bluetooth settings"
+msgstr "Bluetoothの設定を開く"
+
+#: src/LauncherController.cpp:197
+#, kde-format
+msgid "Open Sound settings"
+msgstr "サウンドの設定を開く"
+
+#: src/LauncherController.cpp:198
+#, kde-format
+msgid "Open Network settings"
+msgstr "ネットワークの設定を開く"
+
+#: src/LauncherController.cpp:199
+#, kde-format
+msgid "Open Display settings"
+msgstr "ディスプレイの設定を開く"
+
+#: src/LauncherController.cpp:200
+#, kde-format
+msgid "Open Power settings"
+msgstr "電源の設定を開く"
+
+#: src/LauncherController.cpp:201
+#, kde-format
+msgid "Open Printer settings"
+msgstr "プリンタの設定を開く"
+
+#: src/LauncherController.cpp:202
+#, kde-format
+msgid "Open Device Actions"
+msgstr "デバイスの操作を開く"
+
+#: src/LauncherController.cpp:203
+#, kde-format
+msgid "Open Default Applications"
+msgstr "標準のアプリの設定を開く"
+
+#: src/LauncherController.cpp:204
+#, kde-format
+msgid "Open Night Light settings"
+msgstr "夜間モードの設定を開く"
+
+#: src/LauncherController.cpp:205 src/LauncherController.cpp:207
+#, kde-format
+msgid "Open KDE Connect"
+msgstr "KDE Connectを開く"
+
+#: src/LauncherController.cpp:255
+#, kde-format
+msgid "Open With…"
+msgstr "別のアプリで開く…"
+
+#: src/LauncherController.cpp:256
+#, kde-format
+msgid "Show in Folder"
+msgstr "フォルダで表示"
+
+#: src/LauncherController.cpp:257
+#, kde-format
+msgid "Copy Path"
+msgstr "パスをコピー"
+
+#: src/LauncherController.cpp:258 qml/FilesPane.qml:667 qml/FilesPane.qml:1162 qml/FilesPane.qml:1902
+#, kde-format
+msgid "Move to Trash"
+msgstr "ゴミ箱に移動"
+
+#: src/LauncherController.cpp:1257 src/FileBrowser.h:432 src/FileBrowser.h:443 qml/FilesWindow.qml:46 qml/Launcher.qml:467 qml/ModeRow.qml:383
+#, kde-format
+msgid "Files"
+msgstr "ファイル"
+
+#: src/LauncherController.cpp:1358 qml/Launcher.qml:467 qml/ModeRow.qml:382
+#, kde-format
+msgid "Apps"
+msgstr "アプリ"
+
+#: src/LauncherController.cpp:1362 qml/Launcher.qml:468 qml/ModeRow.qml:386
+#, kde-format
+msgid "Ask"
+msgstr "質問する"
+
+#: src/LauncherController.cpp:1367 qml/Launcher.qml:468 qml/ModeRow.qml:385 qml/PeoplePane.qml:194
+#, kde-format
+msgid "People"
+msgstr "連絡先"
+
+#: src/LauncherController.cpp:1665
+#, kde-format
+msgid "Files cannot open %1, and Dolphin is not installed."
+msgstr "「ファイル」では%1を開けず、Dolphinもインストールされていません。"
+
+#: src/ApplicationCatalog.cpp:292 src/ApplicationCatalog.cpp:553 src/ApplicationCatalog.cpp:620 src/ApplicationCatalog.cpp:1088
+#, kde-format
+msgctxt "@label an Apps folder with no name"
+msgid "Folder"
+msgstr "フォルダ"
+
+#: src/ApplicationCatalog.cpp:572
+#, kde-format
+msgctxt "@label an Apps folder of games"
+msgid "Games"
+msgstr "ゲーム"
+
+#: src/ApplicationCatalog.cpp:574
+#, kde-format
+msgctxt "@label an Apps folder of media players"
+msgid "Media"
+msgstr "メディア"
+
+#: src/ApplicationCatalog.cpp:575
+#, kde-format
+msgctxt "@label an Apps folder of programming tools"
+msgid "Code"
+msgstr "プログラミング"
+
+#: src/ApplicationCatalog.cpp:576
+#, kde-format
+msgctxt "@label an Apps folder of office applications"
+msgid "Office"
+msgstr "オフィス"
+
+#: src/ApplicationCatalog.cpp:577
+#, kde-format
+msgctxt "@label an Apps folder of graphics applications"
+msgid "Graphics"
+msgstr "グラフィックス"
+
+#: src/ApplicationCatalog.cpp:578
+#, kde-format
+msgctxt "@label an Apps folder of internet applications"
+msgid "Internet"
+msgstr "インターネット"
+
+#: src/ApplicationCatalog.cpp:580
+#, kde-format
+msgctxt "@label an Apps folder of system tools"
+msgid "System"
+msgstr "システム"
+
+#: src/ApplicationCatalog.cpp:581
+#, kde-format
+msgctxt "@label an Apps folder of utilities"
+msgid "Tools"
+msgstr "ツール"
+
+#: src/ApplicationCatalog.cpp:1066
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "Used today"
+msgstr "今日使用"
+
+#: src/ApplicationCatalog.cpp:1067 src/ApplicationCatalog.cpp:1074
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "This week"
+msgstr "今週"
+
+#: src/ApplicationCatalog.cpp:1068 src/ApplicationCatalog.cpp:1075
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "This month"
+msgstr "今月"
+
+#: src/ApplicationCatalog.cpp:1069
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "Earlier"
+msgstr "それ以前"
+
+#: src/ApplicationCatalog.cpp:1076
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "This year"
+msgstr "今年"
+
+#: src/ApplicationCatalog.cpp:1077
+#, kde-format
+msgctxt "@title a section of Apps"
+msgid "Older"
+msgstr "もっと前"
+
+#: src/ApplicationCatalog.cpp:1297
+#, kde-format
+msgctxt "@info what updates an app"
+msgid "Discover, from %1"
+msgstr "Discover（%1から）"
+
+#: src/ApplicationCatalog.cpp:1308
+#, kde-format
+msgctxt "@info what updates an app"
+msgid "Snap Store"
+msgstr "Snap Store"
+
+#: src/ApplicationCatalog.cpp:1326
+#, kde-format
+msgctxt "@info what updates an app"
+msgid "System updates"
+msgstr "システムの更新"
+
+#: src/FileBrowser.h:201
+#, kde-format
+msgid "“%1” can be unplugged."
+msgstr "「%1」を取り外せます。"
+
+#: src/FileBrowser.h:240
+#, kde-format
+msgid "Kind"
+msgstr "種類"
+
+#: src/FileBrowser.h:240 src/FileBrowser.h:2317
+#, kde-format
+msgid "Folder"
+msgstr "フォルダ"
+
+#: src/FileBrowser.h:241 src/FileBrowser.h:242 qml/FilesPane.qml:751 qml/Launcher.qml:2274
+#, kde-format
+msgid "Size"
+msgstr "サイズ"
+
+#: src/FileBrowser.h:241
+#, kde-format
+msgid "Counting…"
+msgstr "計算中…"
+
+#: src/FileBrowser.h:241
+#, kde-format
+msgid "Contains"
+msgstr "含む"
+
+#: src/FileBrowser.h:243
+#, kde-format
+msgid "%1 (%2 bytes)"
+msgstr "%1（%2バイト）"
+
+#: src/FileBrowser.h:244
+#, kde-format
+msgid "Where"
+msgstr "場所"
+
+#: src/FileBrowser.h:245
+#, kde-format
+msgid "Modified"
+msgstr "更新日時"
+
+#: src/FileBrowser.h:246
+#, kde-format
+msgid "Created"
+msgstr "作成日時"
+
+#: src/FileBrowser.h:247
+#, kde-format
+msgid "Last opened"
+msgstr "最後に開いた日時"
+
+#: src/FileBrowser.h:259
+#, kde-format
+msgid "Unknown"
+msgstr "不明"
+
+#: src/FileBrowser.h:262
+#, kde-format
+msgid "1 file"
+msgid_plural "%1 files"
+msgstr[0] "%1個のファイル"
+
+#: src/FileBrowser.h:262
+#, kde-format
+msgid "1 folder"
+msgid_plural "%1 folders"
+msgstr[0] "%1個のフォルダ"
+
+#: src/FileBrowser.h:261
+#, kde-format
+msgctxt "what a folder holds: files, folders"
+msgid "%1 and %2"
+msgstr "%1、%2"
+
+#: src/FileBrowser.h:356
+#, kde-format
+msgid "Compressing with Ark…"
+msgstr "Arkで圧縮中…"
+
+#: src/FileBrowser.h:362
+#, kde-format
+msgid "Extracting with Ark…"
+msgstr "Arkで展開中…"
+
+#: src/FileBrowser.h:415
+#, kde-format
+msgid "Emptying Trash…"
+msgstr "ゴミ箱を空にしています…"
+
+#: src/FileBrowser.h:721
+#, kde-format
+msgid "“%1” can't go inside itself."
+msgstr "「%1」をその中自身に入れることはできません。"
+
+#: src/FileBrowser.h:736 src/FileBrowser.h:1208
+#, kde-format
+msgid "Moving…"
+msgstr "移動中…"
+
+#: src/FileBrowser.h:736
+#, kde-format
+msgid "Linking…"
+msgstr "リンクを作成中…"
+
+#: src/FileBrowser.h:736 src/FileBrowser.h:1186 src/FileBrowser.h:1208 src/FileBrowser.h:1225
+#, kde-format
+msgid "Copying…"
+msgstr "コピー中…"
+
+#: src/FileBrowser.h:745
+#, kde-format
+msgid "Undoing…"
+msgstr "元に戻しています…"
+
+#: src/FileBrowser.h:748
+#, kde-format
+msgid "Stopped. Undo goes on from there."
+msgstr "停止しました。「元に戻す」で続きから再開します。"
+
+#: src/FileBrowser.h:749
+#, kde-format
+msgid "Undone. What was copied is in Trash."
+msgstr "元に戻しました。コピーしたものはゴミ箱にあります。"
+
+#: src/FileBrowser.h:749
+#, kde-format
+msgid "Undone"
+msgstr "元に戻しました"
+
+#: src/FileBrowser.h:769 src/FileBrowser.h:1146 src/FileBrowser.h:1148
+#, kde-format
+msgid "Restoring from Trash…"
+msgstr "ゴミ箱から復元中…"
+
+#: src/FileBrowser.h:782
+#, kde-format
+msgid "Deleting…"
+msgstr "完全に削除中…"
+
+#: src/FileBrowser.h:792 src/FileBrowser.h:837 src/FileBrowser.h:1683 qml/FilesPane.qml:221
+#, kde-format
+msgid "Recent"
+msgstr "最近"
+
+#: src/FileBrowser.h:793 src/FileBrowser.h:1688 src/FileBrowser.h:1714 src/FileBrowser.h:1831 src/FileBrowser.h:2044 src/PlaceBook.h:209 qml/FilesPane.qml:2505
+#, kde-format
+msgid "Home"
+msgstr "ホーム"
+
+#: src/FileBrowser.h:794 src/PlaceBook.h:211
+#, kde-format
+msgid "Documents"
+msgstr "ドキュメント"
+
+#: src/FileBrowser.h:795 src/PlaceBook.h:212
+#, kde-format
+msgid "Downloads"
+msgstr "ダウンロード"
+
+#: src/FileBrowser.h:796 src/PlaceBook.h:213
+#, kde-format
+msgid "Pictures"
+msgstr "画像"
+
+#: src/FileBrowser.h:839 src/FileBrowser.h:1684 src/PlaceBook.h:208
+#, kde-format
+msgid "Trash"
+msgstr "ゴミ箱"
+
+#: src/FileBrowser.h:906
+#, kde-format
+msgid "This file is no longer available. Refresh the folder."
+msgstr "このファイルはもうありません。フォルダを再読み込みしてください。"
+
+#: src/FileBrowser.h:952
+#, kde-format
+msgid "“%1” can't be made to run here."
+msgstr "「%1」はここでは実行できるようにできません。"
+
+#: src/FileBrowser.h:1037
+#, kde-format
+msgid "Selection changed. Refresh and select again."
+msgstr "選択内容が変わりました。再読み込みして、もう一度選択してください。"
+
+#: src/FileBrowser.h:1041
+#, kde-format
+msgid "Copied 1 item to clipboard"
+msgid_plural "Copied %1 items to clipboard"
+msgstr[0] "%1項目をクリップボードにコピーしました"
+
+#: src/FileBrowser.h:1056
+#, kde-format
+msgid "Cut 1 item — paste to move"
+msgid_plural "Cut %1 items — paste to move"
+msgstr[0] "%1項目を切り取りました。貼り付けると移動します"
+
+#: src/FileBrowser.h:1076
+#, kde-format
+msgid "Renaming…"
+msgstr "名前を変更中…"
+
+#: src/FileBrowser.h:1104
+#, kde-format
+msgid "Moving to Trash…"
+msgstr "ゴミ箱に移動中…"
+
+#: src/FileBrowser.h:1132
+#, kde-format
+msgid "That item is no longer in Trash."
+msgstr "その項目はもうゴミ箱にありません。"
+
+#: src/FileBrowser.h:1194
+#, kde-format
+msgid "Destination is no longer available."
+msgstr "移動先はもう利用できません。"
+
+#: src/FileBrowser.h:1233
+#, kde-format
+msgid "Copied its location"
+msgid_plural "Copied %1 locations"
+msgstr[0] "%1か所の場所をコピーしました"
+
+#: src/FileBrowser.h:1294
+#, kde-format
+msgid "Enter an absolute local folder path."
+msgstr "このコンピュータのフォルダの絶対パスを入力してください。"
+
+#: src/FileBrowser.h:1467
+#, kde-format
+msgid "“%1” is no longer mounted, so Files went to Home."
+msgstr "「%1」はもうマウントされていないため、ホームに移動しました。"
+
+#: src/FileBrowser.h:1500
+#, kde-format
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1項目"
+
+#: src/FileBrowser.h:1516
+#, kde-format
+msgid "Ejects when done"
+msgstr "完了後に取り出します"
+
+#: src/FileBrowser.h:1516
+#, kde-format
+msgid "Ejecting…"
+msgstr "取り出し中…"
+
+#: src/FileBrowser.h:1516 qml/FilesPane.qml:2547
+#, kde-format
+msgid "Opening…"
+msgstr "開いています…"
+
+#: src/FileBrowser.h:1572
+#, kde-format
+msgid "%1 free"
+msgstr "空き %1"
+
+#: src/FileBrowser.h:1763
+#, kde-format
+msgid "Enter a folder name without a slash."
+msgstr "スラッシュを含まないフォルダ名を入力してください。"
+
+#: src/FileBrowser.h:1763
+#, kde-format
+msgid "Enter a file name without a slash."
+msgstr "スラッシュを含まないファイル名を入力してください。"
+
+#: src/FileBrowser.h:1784
+#, kde-format
+msgid "Creating folder…"
+msgstr "フォルダを作成中…"
+
+#: src/FileBrowser.h:1784
+#, kde-format
+msgid "Creating file…"
+msgstr "ファイルを作成中…"
+
+#: src/FileBrowser.h:1807
+#, kde-format
+msgid "Could not hide that here."
+msgstr "ここではそれを隠せませんでした。"
+
+#: src/FileBrowser.h:1807
+#, kde-format
+msgid "Could not unhide that here."
+msgstr "ここではそれを再表示できませんでした。"
+
+#: src/FileBrowser.h:1898
+#, kde-format
+msgid "You don't have permission to open “%1”."
+msgstr "「%1」を開く権限がありません。"
+
+#: src/FileBrowser.h:1900 src/FileUndo.h:236
+#, kde-format
+msgid "“%1” isn't there any more."
+msgstr "「%1」はもうそこにありません。"
+
+#: src/FileBrowser.h:1981
+#, kde-format
+msgid "Ark could not be started."
+msgstr "Arkを起動できませんでした。"
+
+#: src/FileBrowser.h:1990
+#, kde-format
+msgid "No archive was made."
+msgstr "アーカイブは作成されませんでした。"
+
+#: src/FileBrowser.h:1990
+#, kde-format
+msgid "Nothing was extracted."
+msgstr "何も展開されませんでした。"
+
+#: src/FileBrowser.h:1991
+#, kde-format
+msgid "Made 1 archive."
+msgid_plural "Made %1 archives."
+msgstr[0] "%1個のアーカイブを作成しました。"
+
+#: src/FileBrowser.h:1991
+#, kde-format
+msgid "Extracted 1 item."
+msgid_plural "Extracted %1 items."
+msgstr[0] "%1項目を展開しました。"
+
+#: src/FileBrowser.h:1992
+#, kde-format
+msgid "Made “%1”"
+msgstr "「%1」を作成しました"
+
+#: src/FileBrowser.h:1992
+#, kde-format
+msgid "Extracted to “%1”"
+msgstr "「%1」に展開しました"
+
+#: src/FileBrowser.h:2039
+#, kde-format
+msgid "%1, modified %2"
+msgstr "%1、更新 %2"
+
+#: src/FileBrowser.h:2107
+#, kde-format
+msgid "“%1” could not be replaced, so the new one is beside it as “%2”."
+msgstr "「%1」を置き換えられなかったため、新しいほうは「%2」として隣にあります。"
+
+#: src/FileBrowser.h:2114
+#, kde-format
+msgid "The old “%1” is in Trash, and the new one is here as “%2”."
+msgstr "古い「%1」はゴミ箱にあり、新しいほうは「%2」としてここにあります。"
+
+#: src/FileBrowser.h:2246 qml/AppAbout.qml:170 qml/AskAnswer.qml:310 qml/FilesPane.qml:301 qml/FilesPane.qml:305 qml/FilesPane.qml:377 qml/FilesPane.qml:1321
+#, kde-format
+msgid "Done"
+msgstr "完了"
+
+#: src/FileBrowser.h:2247
+#, kde-format
+msgid "Done, except one item: %2"
+msgid_plural "Done, except %1 items: %2"
+msgstr[0] "完了しました。ただし%1項目を除きます：%2"
+
+#: src/FileBrowser.h:2249
+#, kde-format
+msgid "Stopped."
+msgstr "停止しました。"
+
+#: src/FileBrowser.h:2249
+#, kde-format
+msgid "Stopped: %1"
+msgstr "停止しました：%1"
+
+#: src/FileBrowser.h:2250
+#, kde-format
+msgid " Some items may already have transferred."
+msgstr " 一部の項目は既に転送されている可能性があります。"
+
+#: src/FileBrowser.h:2252
+#, kde-format
+msgid "“%1” is still there, and may not be whole."
+msgstr "「%1」はまだ残っていて、不完全な可能性があります。"
+
+#: src/FileBrowser.h:2317
+#, kde-format
+msgid "1 byte"
+msgstr "1バイト"
+
+#: src/FileUndo.h:139
+#, kde-format
+msgid "Nothing was undone: %1"
+msgstr "何も元に戻しませんでした：%1"
+
+#: src/FileUndo.h:140
+#, kde-format
+msgid "Undone, except one item: %2"
+msgid_plural "Undone, except %1 items: %2"
+msgstr[0] "元に戻しました。ただし%1項目を除きます：%2"
+
+#: src/FileUndo.h:227
+#, kde-format
+msgid "another “%1” is where it was, so it stays here."
+msgstr "元の場所に別の「%1」があるため、ここに残します。"
+
+#: src/FileUndo.h:269
+#, kde-format
+msgid "“%1” has changed since, so it stays."
+msgstr "「%1」はその後変更されたため、残します。"
+
+#: src/FileUndo.h:318
+#, kde-format
+msgid "“%1” and its original are no longer the same, so the copy stays."
+msgstr "「%1」と元のファイルはもう同じではないため、コピーを残します。"
+
+#: src/FileUndo.h:321
+#, kde-format
+msgid "“%1” can't go to Trash, so it stays. %2"
+msgstr "「%1」はゴミ箱に移動できないため、残します。%2"
+
+#: src/FileUndo.h:395
+#, kde-format
+msgid "“%1” is no longer in Trash."
+msgstr "「%1」はもうゴミ箱にありません。"
+
+#: src/FileUndo.h:398
+#, kde-format
+msgid "“%1” is in use again, so the one it replaced stays in Trash."
+msgstr "「%1」という名前がまた使われているため、置き換えられたものはゴミ箱に残します。"
+
+#: src/FileUndo.h:418
+#, kde-format
+msgid "“%1” holds something newer, so it stays."
+msgstr "「%1」にはより新しいものが入っているため、残します。"
+
+#: src/FileUndo.h:446 src/FileUndo.h:459
+#, kde-format
+msgid "Undo"
+msgstr "元に戻す"
+
+#: src/FileUndo.h:451
+#, kde-format
+msgid "Undo copying “%1”"
+msgstr "「%1」のコピーを元に戻す"
+
+#: src/FileUndo.h:451
+#, kde-format
+msgid "Undo copying 1 item"
+msgid_plural "Undo copying %1 items"
+msgstr[0] "%1項目のコピーを元に戻す"
+
+#: src/FileUndo.h:452
+#, kde-format
+msgid "Undo moving “%1”"
+msgstr "「%1」の移動を元に戻す"
+
+#: src/FileUndo.h:452
+#, kde-format
+msgid "Undo moving 1 item"
+msgid_plural "Undo moving %1 items"
+msgstr[0] "%1項目の移動を元に戻す"
+
+#: src/FileUndo.h:453
+#, kde-format
+msgid "Undo linking “%1”"
+msgstr "「%1」へのリンクを元に戻す"
+
+#: src/FileUndo.h:453
+#, kde-format
+msgid "Undo linking 1 item"
+msgid_plural "Undo linking %1 items"
+msgstr[0] "%1項目へのリンクを元に戻す"
+
+#: src/FileUndo.h:454
+#, kde-format
+msgid "Undo renaming “%1”"
+msgstr "「%1」の名前の変更を元に戻す"
+
+#: src/FileUndo.h:455
+#, kde-format
+msgid "Undo moving “%1” to Trash"
+msgstr "「%1」をゴミ箱から戻す"
+
+#: src/FileUndo.h:455
+#, kde-format
+msgid "Undo moving 1 item to Trash"
+msgid_plural "Undo moving %1 items to Trash"
+msgstr[0] "%1項目をゴミ箱から戻す"
+
+#: src/FileUndo.h:456
+#, kde-format
+msgid "Undo new folder “%1”"
+msgstr "新しいフォルダ「%1」を元に戻す"
+
+#: src/FileUndo.h:457
+#, kde-format
+msgid "Undo new file “%1”"
+msgstr "新しいファイル「%1」を元に戻す"
+
+#: src/PlaceBook.h:211
+#, kde-format
+msgid "Desktop"
+msgstr "デスクトップ"
+
+#: src/PlaceBook.h:212
+#, kde-format
+msgid "Music"
+msgstr "音楽"
+
+#: src/PlaceBook.h:213
+#, kde-format
+msgid "Videos"
+msgstr "ビデオ"
+
+#: src/FileDevices.h:193 src/FileDevices.h:356
+#, kde-format
+msgid "“%1” could not be opened.%2"
+msgstr "「%1」を開けませんでした。%2"
+
+#: src/FileDevices.h:200
+#, kde-format
+msgid "“%1” could not be ejected.%2"
+msgstr "「%1」を取り出せませんでした。%2"
+
+#: src/FileDevices.h:232
+#, kde-format
+msgid "Files needs kio-fuse to open “%1” by cable."
+msgstr "「%1」をケーブルで開くには、kio-fuseが必要です。"
+
+#: src/FileDevices.h:233
+#, kde-format
+msgid "“%1” could not be opened. Unlock it, and let this computer reach its files."
+msgstr "「%1」を開けませんでした。ロックを解除して、このコンピュータからのファイルへのアクセスを許可してください。"
+
+#: src/FileDevices.h:331
+#, kde-format
+msgid "Files needs sshfs to open “%1” over Wi-Fi."
+msgstr "「%1」をWi-Fiで開くには、sshfsが必要です。"
+
+#: src/FileDevices.h:355
+#, kde-format
+msgid "Allow KDE Connect on “%1” to reach its files, then open it again."
+msgstr "「%1」でKDE Connectにファイルへのアクセスを許可してから、もう一度開いてください。"
+
+#: src/DriveRules.h:78
+#, kde-format
+msgid "macOS disk"
+msgstr "macOSディスク"
+
+#: src/OmniResults.h:186
+#, kde-format
+msgctxt "@info words Search finds Layouts by, comma separated"
+msgid "layout, layouts, desk, save layout"
+msgstr "レイアウト, 配置, デスク, レイアウトを保存, layout, layouts, save layout"
+
+#: src/OmniResults.h:202
+#, kde-format
+msgctxt "@info words Search finds Quick actions by, comma separated"
+msgid "quick actions"
+msgstr "クイック操作, quick actions"
+
+#: src/OmniResults.h:721 qml/NotesPane.qml:653
+#, kde-format
+msgid "Empty note"
+msgstr "空のメモ"
+
+#: src/OmniResults.h:724
+#, kde-format
+msgid "Note stuck to %1"
+msgstr "%1に貼ったメモ"
+
+#: src/OmniResults.h:725
+#, kde-format
+msgid "Note in %1"
+msgstr "%1のメモ"
+
+#: src/OmniResults.h:734
+#, kde-format
+msgctxt "@info a line of a note, then where it is"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/OmniResults.h:778
+#, kde-format
+msgctxt "@action:button opens a saved layout"
+msgid "Open"
+msgstr "開く"
+
+#: src/OmniResults.h:825 src/OmniResults.h:982
+#, kde-format
+msgctxt "@title the saved layouts"
+msgid "Layouts"
+msgstr "レイアウト"
+
+#: src/OmniResults.h:826
+#, kde-format
+msgctxt "@info under Layouts"
+msgid "Save what's open, reopen it in one tap"
+msgstr "開いているものを保存し、1タップで開き直す"
+
+#: src/OmniResults.h:831 src/OmniResults.h:966
+#, kde-format
+msgctxt "@title what Search does from typed words"
+msgid "Quick actions"
+msgstr "クイック操作"
+
+#: src/OmniResults.h:832 src/OmniResults.h:967
+#, kde-format
+msgctxt "@info under Quick actions"
+msgid "What to type to get things done"
+msgstr "入力するだけで済ませる操作"
+
+#: src/OmniResults.h:839
+#, kde-format
+msgctxt "@title the settings app"
+msgid "Settings"
+msgstr "設定"
+
+#: src/OmniResults.h:840
+#, kde-format
+msgctxt "@info under Settings"
+msgid "Every setting, in one place"
+msgstr "すべての設定を1か所に"
+
+#: src/OmniResults.h:947
+#, kde-format
+msgctxt "@info what Core watches, then how it stands"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/OmniResults.h:983
+#, kde-format
+msgctxt "@info under Layouts with none saved"
+msgid "Save what's open as a layout"
+msgstr "開いているものをレイアウトとして保存"
+
+#: src/OmniResults.h:984
+#, kde-format
+msgctxt "@info under Layouts"
+msgid "%1 saved"
+msgid_plural "%1 saved"
+msgstr[0] "%1件保存済み"
+
+#: src/OmniResults.h:1000
+#, kde-format
+msgctxt "@action a saved layout's name"
+msgid "Open your %1 layout"
+msgstr "レイアウト「%1」を開く"
+
+#: src/OmniResults.h:1084
+#, kde-format
+msgctxt "an app's description · where it was installed from"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/AppSource.h:22
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: src/AppSource.h:25
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "Snap"
+msgstr "Snap"
+
+#: src/AppSource.h:27
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "Installed for you"
+msgstr "自分専用にインストール"
+
+#: src/AppSource.h:28
+#, kde-format
+msgctxt "where an app was installed from"
+msgid "System package"
+msgstr "システムパッケージ"
+
+#: src/RelatedInfo.cpp:53 src/RelatedInfo.cpp:161
+#, kde-format
+msgid "Connected"
+msgstr "接続済み"
+
+#: src/RelatedInfo.cpp:69
+#, kde-format
+msgid "%1 more in settings"
+msgstr "設定にほか%1件"
+
+#: src/RelatedInfo.cpp:125
+#, kde-format
+msgid " · Muted"
+msgstr " · ミュート中"
+
+#: src/RelatedInfo.cpp:126
+#, kde-format
+msgid " · In use"
+msgstr " · 使用中"
+
+#: src/RelatedInfo.cpp:137 src/RelatedInfo.cpp:206 src/RelatedInfo.cpp:221
+#, kde-format
+msgid "Disabled"
+msgstr "無効"
+
+#: src/RelatedInfo.cpp:139
+#, kde-format
+msgid "Enabled"
+msgstr "有効"
+
+#: src/RelatedInfo.cpp:144
+#, kde-format
+msgid " · %1% scale"
+msgstr " · 拡大率 %1%"
+
+#: src/RelatedInfo.cpp:161
+#, kde-format
+msgid "VPN · Active"
+msgstr "VPN · 接続中"
+
+#: src/RelatedInfo.cpp:176
+#, kde-format
+msgid "Output"
+msgstr "出力"
+
+#: src/RelatedInfo.cpp:176
+#, kde-format
+msgid "Microphone"
+msgstr "マイク"
+
+#: src/RelatedInfo.cpp:186
+#, kde-format
+msgid "Battery"
+msgstr "バッテリ"
+
+#: src/RelatedInfo.cpp:188
+#, kde-format
+msgid "Charging"
+msgstr "充電中"
+
+#: src/RelatedInfo.cpp:188
+#, kde-format
+msgid "Not charging"
+msgstr "充電していません"
+
+#: src/RelatedInfo.cpp:187
+#, kde-format
+msgctxt "battery charge and state"
+msgid "%1% · %2"
+msgstr "%1% · %2"
+
+#: src/RelatedInfo.cpp:197
+#, kde-format
+msgid "System power profile"
+msgstr "システムの電源プロファイル"
+
+#: src/RelatedInfo.cpp:206
+#, kde-format
+msgid "Night Light"
+msgstr "夜間モード"
+
+#: src/RelatedInfo.cpp:207
+#, kde-format
+msgid "Active · %1 K"
+msgstr "動作中 · %1 K"
+
+#: src/RelatedInfo.cpp:207
+#, kde-format
+msgid "Enabled · Not active"
+msgstr "有効 · 停止中"
+
+#: src/RelatedInfo.cpp:212
+#, kde-format
+msgid "Reachable"
+msgstr "接続可能"
+
+#: src/RelatedInfo.cpp:222
+#, kde-format
+msgid "Printing"
+msgstr "印刷中"
+
+#: src/RelatedInfo.cpp:222
+#, kde-format
+msgid "Idle"
+msgstr "待機中"
+
+#: src/RelatedInfo.cpp:230
+#, kde-format
+msgid "Browser"
+msgstr "ブラウザ"
+
+#: src/RelatedInfo.cpp:231
+#, kde-format
+msgid "Mail"
+msgstr "メール"
+
+#: src/RelatedInfo.cpp:231
+#, kde-format
+msgid "File manager"
+msgstr "ファイルマネージャ"
+
+#: src/RelatedInfo.cpp:244
+#, kde-format
+msgid "Mounted"
+msgstr "マウント済み"
+
+#: src/RelatedInfo.cpp:244
+#, kde-format
+msgid "Not mounted"
+msgstr "未マウント"
+
+#: src/FileChooserPortal.cpp:305
+#, kde-format
+msgid "Choose where to save"
+msgstr "保存先を選択"
+
+#: src/FileChooserPortal.cpp:306
+#, kde-format
+msgid "Save a picture"
+msgstr "画像を保存"
+
+#: src/FileChooserPortal.cpp:306
+#, kde-format
+msgid "Save a file"
+msgstr "ファイルを保存"
+
+#: src/FileChooserPortal.cpp:307
+#, kde-format
+msgid "Choose a folder"
+msgstr "フォルダを選択"
+
+#: src/FileChooserPortal.cpp:308
+#, kde-format
+msgid "Open pictures"
+msgstr "画像を開く"
+
+#: src/FileChooserPortal.cpp:308
+#, kde-format
+msgid "Open files"
+msgstr "ファイルを開く"
+
+#: src/FileChooserPortal.cpp:309
+#, kde-format
+msgid "Open a picture"
+msgstr "画像を開く"
+
+#: src/FileChooserPortal.cpp:309
+#, kde-format
+msgid "Open a file"
+msgstr "ファイルを開く"
+
+#: qml/AppAbout.qml:102
+msgid "Installed from"
+msgstr "インストール元"
+
+#: qml/AppAbout.qml:103
+msgid "Version"
+msgstr "バージョン"
+
+#: qml/AppAbout.qml:104
+msgid "Size on disk"
+msgstr "ディスク上のサイズ"
+
+#: qml/AppAbout.qml:105
+msgid "Updates through"
+msgstr "更新の提供元"
+
+#: qml/AppAbout.qml:114
+msgid "Also installed"
+msgstr "ほかのインストール"
+
+#: qml/AppAbout.qml:128
+msgid "About %1, %2"
+msgstr "%1について、%2"
+
+#: qml/AppAbout.qml:158
+msgid "Uninstall this copy…"
+msgstr "この1つをアンインストール…"
+
+#: qml/AppsGrid.qml:51
+msgid "%1, folder"
+msgstr "%1、フォルダ"
+
+#: qml/AppsGrid.qml:182 qml/FilesPane.qml:2019
+msgid "Folder name"
+msgstr "フォルダ名"
+
+#: qml/AppsGrid.qml:456
+msgid "No apps found"
+msgstr "アプリが見つかりません"
+
+#: qml/AppsWindow.qml:143 qml/SearchField.qml:256
+msgid "Find an app"
+msgstr "アプリを検索"
+
+#: qml/AppsWindow.qml:180 qml/Launcher.qml:2337
+msgid "Unpin from dock"
+msgstr "Dockから外す"
+
+#: qml/AppsWindow.qml:180 qml/Launcher.qml:2337
+msgid "Pin to dock"
+msgstr "Dockにピン留め"
+
+#: qml/AppsWindow.qml:189 qml/Launcher.qml:2346
+msgid "Put in folder"
+msgstr "フォルダに入れる"
+
+#: qml/AppsWindow.qml:196 qml/Launcher.qml:2353
+msgid "Take out of folder"
+msgstr "フォルダから出す"
+
+#: qml/AppsWindow.qml:202 qml/FilesPane.qml:694 qml/Launcher.qml:2359
+msgid "Unhide"
+msgstr "再表示"
+
+#: qml/AppsWindow.qml:202 qml/FilesPane.qml:694 qml/FilesPane.qml:1202 qml/Launcher.qml:2359
+msgid "Hide"
+msgstr "隠す"
+
+#: qml/AppsWindow.qml:207 qml/Launcher.qml:2364
+msgid "About this app"
+msgstr "このアプリについて"
+
+#: qml/AppsWindow.qml:212 qml/Launcher.qml:2369
+msgid "Edit Application…"
+msgstr "アプリケーションを編集…"
+
+#: qml/AppsWindow.qml:220 qml/Launcher.qml:2378 qml/Launcher.qml:2433
+msgid "Uninstall…"
+msgstr "アンインストール…"
+
+#: qml/AppsWindow.qml:270 qml/FilesPane.qml:665 qml/FilesPane.qml:1201 qml/FilesPane.qml:1901 qml/FilesPane.qml:2022 qml/Launcher.qml:2453
+msgid "Rename"
+msgstr "名前を変更"
+
+#: qml/AppsWindow.qml:276 qml/Launcher.qml:2459
+msgid "Remove folder"
+msgstr "フォルダを削除"
+
+#: qml/AppsWindow.qml:290 qml/Launcher.qml:2469
+msgid "No applications found"
+msgstr "アプリケーションが見つかりません"
+
+#: qml/AskAnswer.qml:48
+msgid "the model"
+msgstr "モデル"
+
+#: qml/AskAnswer.qml:76
+msgid "Ask needs llama.cpp before it can answer here"
+msgstr "ここで回答するにはllama.cppが必要です"
+
+#: qml/AskAnswer.qml:77
+msgid "Downloading %1"
+msgstr "%1をダウンロード中"
+
+#: qml/AskAnswer.qml:78
+msgid "Answer here on this computer, or with Codex"
+msgstr "このコンピュータまたはCodexで回答"
+
+#: qml/AskAnswer.qml:79
+msgid "Answer here on this computer"
+msgstr "このコンピュータで回答"
+
+#: qml/AskAnswer.qml:93
+msgid "Once it's here, Ask answers this question. If the connection drops, the download picks up where it stopped."
+msgstr "ダウンロードが終わると、この質問に回答します。接続が切れても、止まったところから再開します。"
+
+#: qml/AskAnswer.qml:95
+msgid "Looking into it…"
+msgstr "調べています…"
+
+#: qml/AskAnswer.qml:96
+msgid "Ask is switched off in Settings."
+msgstr "「質問する」は設定でオフになっています。"
+
+#: qml/AskAnswer.qml:97
+msgid "Ask couldn't answer this time. The Helpers below still can."
+msgstr "今回は回答できませんでした。下のヘルパーは引き続き使えます。"
+
+#: qml/AskAnswer.qml:112
+msgid "Or skip both: with Codex only, your questions go to Codex online, on your own ChatGPT plan."
+msgstr "どちらも不要にもできます。「Codexのみ」にすると、質問はお使いのChatGPTプランでオンラインのCodexに送られます。"
+
+#: qml/AskAnswer.qml:113
+msgid "Or skip the download: with Codex only, your questions go to Codex online, on your own ChatGPT plan."
+msgstr "ダウンロードしない方法もあります。「Codexのみ」にすると、質問はお使いのChatGPTプランでオンラインのCodexに送られます。"
+
+#: qml/AskAnswer.qml:132 qml/SearchResults.qml:305
+msgid "Ask Codex"
+msgstr "Codexに質問"
+
+#: qml/AskAnswer.qml:134
+msgid "Install llama.cpp"
+msgstr "llama.cppをインストール"
+
+#: qml/AskAnswer.qml:135
+msgid "Download %1"
+msgstr "%1をダウンロード"
+
+#: qml/AskAnswer.qml:136
+msgid "Download"
+msgstr "ダウンロード"
+
+#: qml/AskAnswer.qml:138
+msgid "Codex only"
+msgstr "Codexのみ"
+
+#: qml/AskAnswer.qml:139
+msgid "Not now"
+msgstr "今はしない"
+
+#: qml/AskAnswer.qml:207
+msgid "%1% of %2"
+msgstr "%2の%1%"
+
+#: qml/AskAnswer.qml:209
+msgid "Install opens Install an app at llama.cpp, and waits for your yes"
+msgstr "「インストール」を押すと、アプリのインストール画面がllama.cppの欄で開き、承認を待ちます"
+
+#: qml/AskAnswer.qml:211
+msgid "Codex signs you in through its own page"
+msgstr "CodexにはCodex自身のページでログインします"
+
+#: qml/AskAnswer.qml:213
+msgid "Codex only · nothing is sent until you tap · warnings about scams and passwords still come from this computer"
+msgstr "Codexのみ · タップするまで何も送信されません · 詐欺とパスワードの警告は引き続きこのコンピュータが出します"
+
+#: qml/AskAnswer.qml:214
+msgid "From this computer · Codex answers in its own window"
+msgstr "このコンピュータから · Codexは専用のウィンドウで回答します"
+
+#: qml/AskAnswer.qml:215
+msgid "On this computer · an answer can take up to a minute"
+msgstr "このコンピュータで · 回答に1分ほどかかることがあります"
+
+#: qml/AskAnswer.qml:216
+msgid "On this computer · Read: %1"
+msgstr "このコンピュータで · 参照：%1"
+
+#: qml/AskAnswer.qml:217
+msgid "Answered on this computer · nothing changes until you tap Do it"
+msgstr "このコンピュータで回答 · 「実行」をタップするまで何も変わりません"
+
+#: qml/AskAnswer.qml:218
+msgid "Answered on this computer · the note opens in Notes"
+msgstr "このコンピュータで回答 · メモは「メモ」で開きます"
+
+#: qml/AskAnswer.qml:219
+msgid "Answered on this computer · nothing changes until you open a Helper"
+msgstr "このコンピュータで回答 · ヘルパーを開くまで何も変わりません"
+
+#: qml/AskAnswer.qml:252
+msgid "“%1”"
+msgstr "「%1」"
+
+#: qml/AskAnswer.qml:263
+msgid "It didn't work: %1"
+msgstr "うまくいきませんでした：%1"
+
+#: qml/AskAnswer.qml:264
+msgid "It didn't work. Nothing was changed."
+msgstr "うまくいきませんでした。何も変更されていません。"
+
+#: qml/AskAnswer.qml:286
+msgid "Do it: %1"
+msgstr "実行：%1"
+
+#: qml/AskAnswer.qml:296
+msgid "Doing it…"
+msgstr "実行中…"
+
+#: qml/AskAnswer.qml:296
+msgid "Do it"
+msgstr "実行"
+
+#: qml/AskAnswer.qml:310
+msgid "Didn't work"
+msgstr "失敗しました"
+
+#: qml/AskAnswer.qml:351
+msgid "Open “%1”"
+msgstr "「%1」を開く"
+
+#: qml/AskWindow.qml:122 qml/SearchField.qml:257
+msgid "Find a Helper or Ask a question"
+msgstr "ヘルパーを検索、または質問"
+
+#: qml/AskWindow.qml:123 qml/SearchField.qml:258
+msgid "Look over the computer, free up space…"
+msgstr "コンピュータの点検、空き容量の確保…"
+
+#: qml/AskWindow.qml:171
+msgid "No Helper by that name"
+msgstr "その名前のヘルパーはありません"
+
+#: qml/FilesPane.qml:222 qml/FilesPane.qml:905
+msgid "Name A–Z"
+msgstr "名前（昇順）"
+
+#: qml/FilesPane.qml:222 qml/FilesPane.qml:906
+msgid "Name Z–A"
+msgstr "名前（降順）"
+
+#: qml/FilesPane.qml:222
+msgid "Newest"
+msgstr "新しい順"
+
+#: qml/FilesPane.qml:222
+msgid "Largest"
+msgstr "大きい順"
+
+#: qml/FilesPane.qml:304 qml/FilesPane.qml:2494
+msgid "Searching…"
+msgstr "検索中…"
+
+#: qml/FilesPane.qml:566 qml/FilesPane.qml:568
+msgid "Copy here"
+msgstr "ここにコピー"
+
+#: qml/FilesPane.qml:567
+msgid "Move here"
+msgstr "ここに移動"
+
+#: qml/FilesPane.qml:569
+msgid "Link here"
+msgstr "ここにリンク"
+
+#: qml/FilesPane.qml:603
+msgid "Text file"
+msgstr "テキストファイル"
+
+#: qml/FilesPane.qml:652 qml/FilesPane.qml:2547 qml/FilesPane.qml:2655
+msgid "Open"
+msgstr "開く"
+
+#: qml/FilesPane.qml:653 qml/FilesPane.qml:1897
+msgid "Restore"
+msgstr "復元"
+
+#: qml/FilesPane.qml:654
+msgid "Delete for good…"
+msgstr "完全に削除…"
+
+#: qml/FilesPane.qml:655 qml/FilesPane.qml:1200
+msgid "Open in new tab"
+msgstr "新しいタブで開く"
+
+#: qml/FilesPane.qml:658
+msgid "Show in folder"
+msgstr "フォルダで表示"
+
+#: qml/FilesPane.qml:662 qml/FilesPane.qml:1899 qml/PeoplePane.qml:305
+msgid "Copy"
+msgstr "コピー"
+
+#: qml/FilesPane.qml:663 qml/FilesPane.qml:1900
+msgid "Cut"
+msgstr "切り取り"
+
+#: qml/FilesPane.qml:664
+msgid "Duplicate"
+msgstr "複製"
+
+#: qml/FilesPane.qml:666
+msgid "Open with…"
+msgstr "別のアプリで開く…"
+
+#: qml/FilesPane.qml:668
+msgid "Compress"
+msgstr "圧縮"
+
+#: qml/FilesPane.qml:669
+msgid "Extract here"
+msgstr "ここに展開"
+
+#: qml/FilesPane.qml:670
+msgid "Restore last trashed item"
+msgstr "最後にゴミ箱に入れた項目を復元"
+
+#: qml/FilesPane.qml:671 qml/FilesPane.qml:1203
+msgid "Empty Trash…"
+msgstr "ゴミ箱を空にする…"
+
+#: qml/FilesPane.qml:674
+msgid "Paste into “%1”"
+msgstr "「%1」に貼り付け"
+
+#: qml/FilesPane.qml:674
+msgid "Paste here"
+msgstr "ここに貼り付け"
+
+#: qml/FilesPane.qml:679
+msgid "Select all"
+msgstr "すべて選択"
+
+#: qml/FilesPane.qml:681 qml/FilesPane.qml:1772
+msgid "New tab"
+msgstr "新しいタブ"
+
+#: qml/FilesPane.qml:682
+msgid "Refresh"
+msgstr "再読み込み"
+
+#: qml/FilesPane.qml:683 qml/FilesPane.qml:719 qml/Launcher.qml:2245 qml/NotesPane.qml:1176 qml/NotesPane.qml:1178
+msgid "New folder"
+msgstr "新しいフォルダ"
+
+#: qml/FilesPane.qml:684
+msgid "New text file"
+msgstr "新しいテキストファイル"
+
+#: qml/FilesPane.qml:685
+msgid "Copy location"
+msgstr "場所をコピー"
+
+#: qml/FilesPane.qml:688
+msgid "Open terminal here"
+msgstr "ここでターミナルを開く"
+
+#: qml/FilesPane.qml:698
+msgid "Properties"
+msgstr "プロパティ"
+
+#: qml/FilesPane.qml:729 qml/Launcher.qml:2252
+msgid "Order"
+msgstr "並べ替え"
+
+#: qml/FilesPane.qml:731 qml/Launcher.qml:2254
+msgid "Sort: %1"
+msgstr "並べ替え：%1"
+
+#: qml/FilesPane.qml:773 qml/Launcher.qml:2296
+msgid "Show hidden"
+msgstr "隠しファイルを表示"
+
+#: qml/FilesPane.qml:776
+msgid "Show hidden files"
+msgstr "隠しファイルを表示"
+
+#: qml/FilesPane.qml:868
+msgid "This folder can't be saved in"
+msgstr "このフォルダには保存できません"
+
+#: qml/FilesPane.qml:869
+msgid "You don't have permission to add files here. Choose another folder, or go to Home."
+msgstr "ここにファイルを追加する権限がありません。別のフォルダを選ぶか、ホームに移動してください。"
+
+#: qml/FilesPane.qml:870
+msgid "Go to Home"
+msgstr "ホームに移動"
+
+#: qml/FilesPane.qml:880
+msgid "“%1” was removed"
+msgstr "「%1」が取り外されました"
+
+#: qml/FilesPane.qml:882
+msgid "Nothing was saved. This is Home now, and you can choose another folder."
+msgstr "何も保存されていません。今はホームを表示しています。別のフォルダも選べます。"
+
+#: qml/FilesPane.qml:883
+msgid "This is Home now, and you can choose another folder."
+msgstr "今はホームを表示しています。別のフォルダも選べます。"
+
+#: qml/FilesPane.qml:884
+msgid "OK"
+msgstr "OK"
+
+#: qml/FilesPane.qml:892
+msgid "Replace “%1”?"
+msgstr "「%1」を置き換えますか？"
+
+#: qml/FilesPane.qml:893
+msgid "A file with this name is already in this folder. Saving replaces it."
+msgstr "同じ名前のファイルがこのフォルダに既にあります。保存すると、そのファイルは置き換えられます。"
+
+#: qml/FilesPane.qml:894 qml/FilesPane.qml:1006
+msgid "Replace"
+msgstr "置き換える"
+
+#: qml/FilesPane.qml:907
+msgid "Newest first"
+msgstr "新しい順"
+
+#: qml/FilesPane.qml:908
+msgid "Largest first"
+msgstr "大きい順"
+
+#: qml/FilesPane.qml:914
+msgid "Empty Trash?"
+msgstr "ゴミ箱を空にしますか？"
+
+#: qml/FilesPane.qml:915
+msgid "Empty Trash"
+msgstr "ゴミ箱を空にする"
+
+#: qml/FilesPane.qml:919
+msgid "1 item, %2, will be deleted for good. This can't be undone."
+msgid_plural "%1 items, %2, will be deleted for good. This can't be undone."
+msgstr[0] "%1項目（%2）が完全に削除されます。元に戻せません。"
+
+#: qml/FilesPane.qml:920
+msgid "1 item will be deleted for good. This can't be undone."
+msgid_plural "%1 items will be deleted for good. This can't be undone."
+msgstr[0] "%1項目が完全に削除されます。元に戻せません。"
+
+#: qml/FilesPane.qml:963
+msgctxt "a name, then the folder it is in"
+msgid "“%1” is already in %2"
+msgstr "「%1」は既に%2にあります"
+
+#: qml/FilesPane.qml:970
+msgid "Merge puts what arrives into the folder that is there. A file already in it asks again."
+msgstr "「統合」を選ぶと、既にあるフォルダの中に入れます。同じ名前のファイルがあるときは、もう一度確認します。"
+
+#: qml/FilesPane.qml:978
+msgid "The one there can't go to Trash, so replacing it deletes it for good. %1"
+msgstr "既にあるものはゴミ箱に移動できないため、置き換えると完全に削除されます。%1"
+
+#: qml/FilesPane.qml:979
+msgid "Replace moves the one there to Trash."
+msgstr "「置き換える」を選ぶと、既にあるものはゴミ箱に移動します。"
+
+#: qml/FilesPane.qml:985
+msgid "Already there"
+msgstr "既にあるもの"
+
+#: qml/FilesPane.qml:987
+msgid "Arriving"
+msgstr "これから入るもの"
+
+#: qml/FilesPane.qml:994
+msgid "Do the same for the rest"
+msgstr "残りも同じようにする"
+
+#: qml/FilesPane.qml:1001
+msgid "Replace for good"
+msgstr "完全に置き換える"
+
+#: qml/FilesPane.qml:1003
+msgid "Stop"
+msgstr "停止"
+
+#: qml/FilesPane.qml:1004
+msgid "Skip"
+msgstr "スキップ"
+
+#: qml/FilesPane.qml:1005
+msgid "Keep both"
+msgstr "両方残す"
+
+#: qml/FilesPane.qml:1006
+msgid "Merge"
+msgstr "統合"
+
+#: qml/FilesPane.qml:1031
+msgid "Choose an application for “%1”"
+msgstr "「%1」を開くアプリケーションを選択"
+
+#: qml/FilesPane.qml:1032
+msgctxt "a file name; the applications follow"
+msgid "Open “%1” with"
+msgstr "「%1」を開くアプリ"
+
+#: qml/FilesPane.qml:1040
+msgid "Filter applications"
+msgstr "アプリケーションを絞り込む"
+
+#: qml/FilesPane.qml:1060 qml/FilesPane.qml:1067
+msgid "Default"
+msgstr "標準"
+
+#: qml/FilesPane.qml:1082
+msgid "Show all applications"
+msgstr "すべてのアプリケーションを表示"
+
+#: qml/FilesPane.qml:1088
+msgctxt "a kind of file, as “PNG image”"
+msgid "Always use it for %1"
+msgstr "%1は常にこのアプリで開く"
+
+#: qml/FilesPane.qml:1088
+msgid "Always use it for this kind of file"
+msgstr "この種類のファイルは常にこのアプリで開く"
+
+#: qml/FilesPane.qml:1090 qml/FilesPane.qml:2010 qml/FilesPane.qml:2023 qml/FilesPane.qml:2644 qml/Launcher.qml:2186 qml/SearchResults.qml:179 qml/SheetConfirm.qml:77
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: qml/FilesPane.qml:1149 qml/WindowBar.qml:29
+msgid "Close"
+msgstr "閉じる"
+
+#: qml/FilesPane.qml:1160
+msgid "Move “%1” to the Trash?"
+msgstr "「%1」をゴミ箱に移動しますか？"
+
+#: qml/FilesPane.qml:1161
+msgid "Move 1 item to the Trash?"
+msgid_plural "Move %1 items to the Trash?"
+msgstr[0] "%1項目をゴミ箱に移動しますか？"
+
+#: qml/FilesPane.qml:1163
+msgid "Restore last trashed item, in Files' menu, brings them back one at a time."
+msgstr "「ファイル」のメニューの「最後にゴミ箱に入れた項目を復元」で、1つずつ元に戻せます。"
+
+#: qml/FilesPane.qml:1173
+msgid "Run “%1”?"
+msgstr "「%1」を実行しますか？"
+
+#: qml/FilesPane.qml:1174
+msgid "Run"
+msgstr "実行"
+
+#: qml/FilesPane.qml:1175
+msgid "It was downloaded from the internet. Run only programs from people you trust. Files lets it run from now on."
+msgstr "インターネットからダウンロードされたものです。信頼できる人のプログラムだけを実行してください。今後は「ファイル」から実行できるようになります。"
+
+#: qml/FilesPane.qml:1184
+msgid "Delete 1 item for good?"
+msgid_plural "Delete %1 items for good?"
+msgstr[0] "%1項目を完全に削除しますか？"
+
+#: qml/FilesPane.qml:1185 qml/FilesPane.qml:1898
+msgid "Delete for good"
+msgstr "完全に削除"
+
+#: qml/FilesPane.qml:1186
+msgid "This can't be undone."
+msgstr "元に戻せません。"
+
+#: qml/FilesPane.qml:1205
+msgid "Remove from places"
+msgstr "場所のリストから外す"
+
+#: qml/FilesPane.qml:1221
+msgid "Add this folder"
+msgstr "このフォルダを追加"
+
+#: qml/FilesPane.qml:1226
+msgid "Add a folder…"
+msgstr "フォルダを追加…"
+
+#: qml/FilesPane.qml:1227 qml/FilesPane.qml:1258
+msgid "Show or hide places"
+msgstr "場所の表示と非表示"
+
+#: qml/FilesPane.qml:1231
+msgid "Add a folder to the places"
+msgstr "場所にフォルダを追加"
+
+#: qml/FilesPane.qml:1315
+msgid "Show %1"
+msgstr "%1を表示"
+
+#: qml/FilesPane.qml:1315
+msgid "Hide %1"
+msgstr "%1を隠す"
+
+#: qml/FilesPane.qml:1468
+msgid "Show the places"
+msgstr "場所を表示"
+
+#: qml/FilesPane.qml:1468 qml/FilesPane.qml:1501
+msgid "Fold"
+msgstr "たたむ"
+
+#: qml/FilesPane.qml:1469
+msgid "Fold the places"
+msgstr "場所をたたむ"
+
+#: qml/FilesPane.qml:1473
+msgid "Fold the places to a row of icons"
+msgstr "場所をアイコンの列にたたむ"
+
+#: qml/FilesPane.qml:1517
+msgid "Add a place"
+msgstr "場所を追加"
+
+#: qml/FilesPane.qml:1699
+msgid "Eject %1"
+msgstr "%1を取り出す"
+
+#: qml/FilesPane.qml:1724
+msgid "Places width"
+msgstr "場所の幅"
+
+#: qml/FilesPane.qml:1769
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+#: qml/FilesPane.qml:1820 qml/FilesPane.qml:2505 qml/NotesPane.qml:1547
+msgid "Back"
+msgstr "戻る"
+
+#: qml/FilesPane.qml:1821
+msgid "Forward"
+msgstr "進む"
+
+#: qml/FilesPane.qml:1843
+msgid "Folders above"
+msgstr "上の階層のフォルダ"
+
+#: qml/FilesPane.qml:1857
+msgid "Type a path"
+msgstr "パスを入力"
+
+#: qml/FilesPane.qml:1876
+msgid "Absolute folder path"
+msgstr "フォルダの絶対パス"
+
+#: qml/FilesPane.qml:1893
+msgid "Stop searching"
+msgstr "検索を中止"
+
+#: qml/FilesPane.qml:1894
+msgid "Search inside folders"
+msgstr "フォルダの中も検索"
+
+#: qml/FilesPane.qml:1896
+msgctxt "stop choosing several files"
+msgid "Done"
+msgstr "完了"
+
+#: qml/FilesPane.qml:1896
+msgid "Done selecting"
+msgstr "選択を完了"
+
+#: qml/FilesPane.qml:1940
+msgid "Paste"
+msgstr "貼り付け"
+
+#: qml/FilesPane.qml:1946
+msgid "More actions"
+msgstr "その他の操作"
+
+#: qml/FilesPane.qml:1971
+msgid "Paused · %1"
+msgstr "一時停止中 · %1"
+
+#: qml/FilesPane.qml:1972
+msgctxt "what is being done, as “Copying…”, then to what"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: qml/FilesPane.qml:2001
+msgid "Resume"
+msgstr "再開"
+
+#: qml/FilesPane.qml:2001
+msgid "Pause"
+msgstr "一時停止"
+
+#: qml/FilesPane.qml:2019
+msgid "Place name"
+msgstr "場所の名前"
+
+#: qml/FilesPane.qml:2019
+msgid "New name"
+msgstr "新しい名前"
+
+#: qml/FilesPane.qml:2019
+msgid "File name"
+msgstr "ファイル名"
+
+#: qml/FilesPane.qml:2022
+msgid "Create"
+msgstr "作成"
+
+#: qml/FilesPane.qml:2494
+msgid "Loading…"
+msgstr "読み込み中…"
+
+#: qml/FilesPane.qml:2495
+msgid "Nothing here matches “%1”"
+msgstr "ここには「%1」に一致するものがありません"
+
+#: qml/FilesPane.qml:2496
+msgid "Nothing found"
+msgstr "見つかりませんでした"
+
+#: qml/FilesPane.qml:2496
+msgid "Nothing used recently"
+msgstr "最近使ったものはありません"
+
+#: qml/FilesPane.qml:2497
+msgid "No folders here"
+msgstr "ここにフォルダはありません"
+
+#: qml/FilesPane.qml:2497
+msgid "No files here"
+msgstr "ここにファイルはありません"
+
+#: qml/FilesPane.qml:2542
+msgid "1 selected"
+msgid_plural "%1 selected"
+msgstr[0] "%1項目を選択中"
+
+#: qml/FilesPane.qml:2581
+msgid "All files"
+msgstr "すべてのファイル"
+
+#: qml/FilesPane.qml:2596
+msgid "1 chosen"
+msgid_plural "%1 chosen"
+msgstr[0] "%1項目を選択"
+
+#: qml/FilesPane.qml:2633
+msgid "Name"
+msgstr "名前"
+
+#: qml/FilesPane.qml:2654 qml/SearchResults.qml:178
+msgid "Save"
+msgstr "保存"
+
+#: qml/FilesPane.qml:2655
+msgid "Choose"
+msgstr "選択"
+
+#: qml/FilesPane.qml:2722
+msgid "Add to places"
+msgstr "場所に追加"
+
+#: qml/FilesPane.qml:2723
+msgid "Move 1 to Trash"
+msgid_plural "Move %1 to Trash"
+msgstr[0] "%1項目をゴミ箱に移動"
+
+#: qml/FilesPane.qml:2724
+msgid "Copy 1 · choose a folder"
+msgid_plural "Copy %1 · choose a folder"
+msgstr[0] "%1項目をコピー · フォルダを選択"
+
+#: qml/FilesPane.qml:2725
+msgid "1 item · choose a folder"
+msgid_plural "%1 items · choose a folder"
+msgstr[0] "%1項目 · フォルダを選択"
+
+#: qml/FilesPane.qml:2726
+msgid "Copy 1 to “%2”"
+msgid_plural "Copy %1 to “%2”"
+msgstr[0] "%1項目を「%2」にコピー"
+
+#: qml/FilesPane.qml:2727
+msgid "Move 1 to “%2”"
+msgid_plural "Move %1 to “%2”"
+msgstr[0] "%1項目を「%2」に移動"
+
+#: qml/FilesPane.qml:2728
+msgid "Link 1 in “%2”"
+msgid_plural "Link %1 in “%2”"
+msgstr[0] "%1項目のリンクを「%2」に作成"
+
+#: qml/FilesPane.qml:2729
+msgid "Move or copy 1 to “%2”"
+msgid_plural "Move or copy %1 to “%2”"
+msgstr[0] "%1項目を「%2」に移動またはコピー"
+
+#: qml/FilesWindow.qml:46
+msgid "%1 · Files"
+msgstr "%1 · ファイル"
+
+#: qml/FilesWindow.qml:108 qml/Launcher.qml:2021
+msgid "Files actions"
+msgstr "「ファイル」の操作"
+
+#: qml/FilesWindow.qml:185 qml/FilesWindow.qml:191 qml/SearchField.qml:256
+msgid "Find a file"
+msgstr "ファイルを検索"
+
+#: qml/FilesWindow.qml:206 qml/SearchField.qml:113 qml/SearchField.qml:116 qml/WindowField.qml:84
+msgid "Clear search"
+msgstr "検索をクリア"
+
+#: qml/HelpersRow.qml:218 qml/Launcher.qml:468 qml/ModeRow.qml:386
+msgid "Helpers"
+msgstr "ヘルパー"
+
+#: qml/HelpersRow.qml:244
+msgctxt "@action:button shows fewer Helpers"
+msgid "Less"
+msgstr "減らす"
+
+#: qml/HelpersRow.qml:245
+msgctxt "@action:button shows the other Helpers"
+msgid "More"
+msgstr "もっと表示"
+
+#: qml/Launcher.qml:239
+msgid "just now"
+msgstr "たった今"
+
+#: qml/Launcher.qml:240
+msgid "%1 min ago"
+msgid_plural "%1 min ago"
+msgstr[0] "%1分前"
+
+#: qml/Launcher.qml:243
+msgid "%1 h ago"
+msgid_plural "%1 h ago"
+msgstr[0] "%1時間前"
+
+#: qml/Launcher.qml:245
+msgid "yesterday"
+msgstr "昨日"
+
+#: qml/Launcher.qml:251
+msgctxt "a recent file's folder and when it was used"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: qml/Launcher.qml:348
+msgctxt "a time the next day"
+msgid "tomorrow %1"
+msgstr "明日 %1"
+
+#: qml/Launcher.qml:349 qml/Launcher.qml:355
+msgctxt "a date, then a time"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: qml/Launcher.qml:352
+msgid "Today %1"
+msgstr "今日 %1"
+
+#: qml/Launcher.qml:353
+msgid "This evening %1"
+msgstr "今日の夕方 %1"
+
+#: qml/Launcher.qml:354
+msgid "Tomorrow %1"
+msgstr "明日 %1"
+
+#: qml/Launcher.qml:418 qml/Launcher.qml:468 qml/ModeRow.qml:296 qml/SearchField.qml:176
+msgid "Search"
+msgstr "検索"
+
+#: qml/Launcher.qml:466 qml/ModeRow.qml:384 qml/NotesPane.qml:106 qml/NotesPane.qml:111 qml/NotesPane.qml:410
+msgid "Notes"
+msgstr "メモ"
+
+#: qml/Launcher.qml:1302
+msgid "Web search"
+msgstr "ウェブ検索"
+
+#: qml/Launcher.qml:2022
+msgid "Apps actions"
+msgstr "アプリの操作"
+
+#: qml/Launcher.qml:2053
+msgid "Actions"
+msgstr "操作"
+
+#: qml/Launcher.qml:2177
+msgid "Choose applications for the new folder"
+msgstr "新しいフォルダに入れるアプリケーションを選択"
+
+#: qml/Launcher.qml:2178
+msgid "%1 chosen"
+msgid_plural "%1 chosen"
+msgstr[0] "%1個を選択"
+
+#: qml/Launcher.qml:2197
+msgid "Make folder"
+msgstr "フォルダを作成"
+
+#: qml/Launcher.qml:2240 qml/Launcher.qml:2509
+msgid "A to Z"
+msgstr "名前順"
+
+#: qml/Launcher.qml:2241 qml/Launcher.qml:2510
+msgid "Most used"
+msgstr "よく使う順"
+
+#: qml/Launcher.qml:2241 qml/Launcher.qml:2511
+msgid "Newest installed"
+msgstr "インストールが新しい順"
+
+#: qml/Launcher.qml:2299
+msgid "Show hidden applications"
+msgstr "隠したアプリケーションを表示"
+
+#: qml/Launcher.qml:2564
+msgid "Opening"
+msgstr "開いています"
+
+#: qml/ModeRow.qml:277
+msgctxt "the application a file is chosen for"
+msgid "for %1"
+msgstr "%1用"
+
+#: qml/ModeRow.qml:410
+msgid "Open in Notes"
+msgstr "「メモ」で開く"
+
+#: qml/ModeRow.qml:411
+msgid "Open Files in its own window"
+msgstr "「ファイル」を別のウィンドウで開く"
+
+#: qml/ModeRow.qml:412
+msgid "Open Ask in its own window"
+msgstr "「質問する」を別のウィンドウで開く"
+
+#: qml/ModeRow.qml:413
+msgid "Open People in its own window"
+msgstr "「連絡先」を別のウィンドウで開く"
+
+#: qml/ModeRow.qml:414
+msgid "Open Apps in its own window"
+msgstr "「アプリ」を別のウィンドウで開く"
+
+#: qml/NotesPane.qml:343 qml/NotesPane.qml:408 qml/NotesPane.qml:562 qml/NotesPane.qml:1294
+msgid "Today"
+msgstr "今日"
+
+#: qml/NotesPane.qml:346
+msgid "Yesterday"
+msgstr "昨日"
+
+#: qml/NotesPane.qml:356 qml/NotesPane.qml:389 qml/NotesPane.qml:685
+msgid "Inbox"
+msgstr "インボックス"
+
+#: qml/NotesPane.qml:357 qml/NotesPane.qml:686 qml/NotesPane.qml:1377
+msgid "Stuck to %1"
+msgstr "%1に貼付済み"
+
+#: qml/NotesPane.qml:409 qml/NotesPane.qml:563
+msgid "On windows"
+msgstr "ウィンドウに貼ったメモ"
+
+#: qml/NotesPane.qml:425
+msgid "Folders"
+msgstr "フォルダ"
+
+#: qml/NotesPane.qml:511 qml/NotesPane.qml:513
+msgid "Find a note"
+msgstr "メモを検索"
+
+#: qml/NotesPane.qml:528
+msgid "Enter opens"
+msgstr "Enterで開く"
+
+#: qml/NotesPane.qml:561
+msgid "Everything"
+msgstr "すべて"
+
+#: qml/NotesPane.qml:572
+msgid "Tucked away"
+msgstr "しまったメモ"
+
+#: qml/NotesPane.qml:655
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1件のメモ"
+
+#: qml/NotesPane.qml:710
+msgid "No note says that. Enter starts one."
+msgstr "その言葉を含むメモはありません。Enterで新しく書き始めます。"
+
+#: qml/NotesPane.qml:711
+msgid "Nothing is tucked away."
+msgstr "しまったメモはありません。"
+
+#: qml/NotesPane.qml:712
+msgid "No notes yet. Type to start one."
+msgstr "まだメモはありません。入力すると書き始められます。"
+
+#: qml/NotesPane.qml:769
+msgid "New note"
+msgstr "新しいメモ"
+
+#: qml/NotesPane.qml:892
+msgid "Write it down…"
+msgstr "書き留める…"
+
+#: qml/NotesPane.qml:898
+msgid "Note"
+msgstr "メモ"
+
+#: qml/NotesPane.qml:999
+msgid "Line"
+msgstr "行"
+
+#: qml/NotesPane.qml:1059
+msgid "Colour"
+msgstr "色"
+
+#: qml/NotesPane.qml:1156
+msgid "%1 · this workspace"
+msgstr "%1 · このワークスペース"
+
+#: qml/NotesPane.qml:1224
+msgid "Don't stick to a window"
+msgstr "ウィンドウに貼らない"
+
+#: qml/NotesPane.qml:1268
+msgid "No reminder"
+msgstr "リマインダーなし"
+
+#: qml/NotesPane.qml:1294
+msgid "Tomorrow"
+msgstr "明日"
+
+#: qml/NotesPane.qml:1366
+msgid "Folder: %1"
+msgstr "フォルダ：%1"
+
+#: qml/NotesPane.qml:1376
+msgid "Not stuck"
+msgstr "貼っていません"
+
+#: qml/NotesPane.qml:1378
+msgid "Not stuck to a window"
+msgstr "ウィンドウに貼っていません"
+
+#: qml/NotesPane.qml:1393
+msgid "Saved as you go"
+msgstr "入力と同時に保存されます"
+
+#: qml/NotesPane.qml:1407
+msgid "Kept by a newer Gooseberry; not changed here"
+msgstr "新しいGooseberryのメモのため、ここでは変更しません"
+
+#: qml/NotesPane.qml:1408
+msgid "Not kept yet: %1"
+msgstr "まだ保存されていません：%1"
+
+#: qml/NotesPane.qml:1425
+msgid "Checklist"
+msgstr "チェックリスト"
+
+#: qml/NotesPane.qml:1439
+msgid "Remind"
+msgstr "リマインド"
+
+#: qml/NotesPane.qml:1448
+msgid "More"
+msgstr "その他"
+
+#: qml/NotesPane.qml:1477
+msgid "Copy all"
+msgstr "すべてコピー"
+
+#: qml/NotesPane.qml:1490
+msgid "Unpin"
+msgstr "ピン留めを外す"
+
+#: qml/NotesPane.qml:1490
+msgid "Pin"
+msgstr "ピン留め"
+
+#: qml/NotesPane.qml:1498
+msgid "Tuck away"
+msgstr "しまう"
+
+#: qml/NotesPane.qml:1513
+msgid "Remove"
+msgstr "削除"
+
+#: qml/PeoplePane.qml:81
+msgid "No one here yet"
+msgstr "まだ誰もいません"
+
+#: qml/PeoplePane.qml:82
+msgid "No one by that name"
+msgstr "その名前の人はいません"
+
+#: qml/PeoplePane.qml:83
+msgid "%1 person"
+msgid_plural "%1 people"
+msgstr[0] "%1人"
+
+#: qml/PeoplePane.qml:96
+msgid "People come from your phone's contacts. Pair the phone in KDE Connect and turn on Contacts there."
+msgstr "スマートフォンの連絡先が表示されます。KDE Connectでスマートフォンをペアリングし、そこで「連絡先」をオンにしてください。"
+
+#: qml/PeoplePane.qml:221
+msgid "%1 card, joined by you"
+msgid_plural "%1 cards, joined by you"
+msgstr[0] "自分でまとめた%1件の連絡先"
+
+#: qml/PeoplePane.qml:222
+msgid "%1 card with the same number or address"
+msgid_plural "%1 cards with the same number or address"
+msgstr[0] "番号またはアドレスが同じ%1件の連絡先"
+
+#: qml/PeoplePane.qml:267
+msgid "Mobile"
+msgstr "携帯電話"
+
+#: qml/PeoplePane.qml:268 qml/PeoplePane.qml:298
+msgid "Email"
+msgstr "メール"
+
+#: qml/PeoplePane.qml:269
+msgid "Phone"
+msgstr "電話"
+
+#: qml/PeoplePane.qml:270
+msgid "Home or work"
+msgstr "自宅または勤務先"
+
+#: qml/PeoplePane.qml:285
+msgid "Text"
+msgstr "メッセージ"
+
+#: qml/PeoplePane.qml:291
+msgid "Call"
+msgstr "電話をかける"
+
+#: qml/PeoplePane.qml:305
+msgid "Copied"
+msgstr "コピーしました"
+
+#: qml/PeoplePane.qml:343
+msgid "Is “%1” the same person?"
+msgstr "「%1」は同じ人ですか？"
+
+#: qml/PeoplePane.qml:351
+msgid "The same name, with %1"
+msgstr "名前が同じで、%1もあります"
+
+#: qml/PeoplePane.qml:365
+msgid "Not the same"
+msgstr "別の人"
+
+#: qml/PeoplePane.qml:371
+msgid "Join"
+msgstr "まとめる"
+
+#: qml/PeoplePane.qml:386
+msgid "Separate these cards"
+msgstr "まとめた連絡先を分ける"
+
+#: qml/PeopleWindow.qml:85 qml/SearchField.qml:259
+msgid "Find a person"
+msgstr "連絡先を検索"
+
+#: qml/QuickActionRow.qml:40
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: qml/QuickActionRow.qml:41
+msgid "Keep awake"
+msgstr "スリープしない"
+
+#: qml/QuickActionRow.qml:41
+msgid "Do not disturb"
+msgstr "マナーモード"
+
+#: qml/QuickActionRow.qml:45
+msgid "Remind me: %1"
+msgstr "リマインド：%1"
+
+#: qml/QuickActionRow.qml:46
+msgid "New note: %1"
+msgstr "新しいメモ：%1"
+
+#: qml/QuickActionRow.qml:48
+msgctxt "%1 is a switch's name"
+msgid "%1 is already on"
+msgstr "%1は既にオンです"
+
+#: qml/QuickActionRow.qml:49
+msgctxt "%1 is a switch's name"
+msgid "%1 is already off"
+msgstr "%1は既にオフです"
+
+#: qml/QuickActionRow.qml:50
+msgctxt "%1 is a switch's name"
+msgid "%1 is on"
+msgstr "%1をオンにしました"
+
+#: qml/QuickActionRow.qml:51
+msgctxt "%1 is a switch's name"
+msgid "%1 is off"
+msgstr "%1をオフにしました"
+
+#: qml/QuickActionRow.qml:52
+msgctxt "%1 is a switch's name"
+msgid "Turn off %1"
+msgstr "%1をオフにする"
+
+#: qml/QuickActionRow.qml:54
+msgctxt "%1 is a switch's name, %2 a time"
+msgid "Turn on %1 until %2"
+msgstr "%2まで%1をオンにする"
+
+#: qml/QuickActionRow.qml:56
+msgctxt "%1 is a switch's name"
+msgid "Turn on %1"
+msgstr "%1をオンにする"
+
+#: qml/QuickActionRow.qml:60
+msgid "Its settings page could not be opened this time"
+msgstr "今回は設定ページを開けませんでした"
+
+#: qml/QuickActionRow.qml:61
+msgid "That could not be changed this time"
+msgstr "今回は変更できませんでした"
+
+#: qml/QuickActionRow.qml:62
+msgid "Notes could not take it this time"
+msgstr "今回はメモに保存できませんでした"
+
+#: qml/QuickActionRow.qml:64
+msgid "Opens its settings page"
+msgstr "設定ページを開きます"
+
+#: qml/QuickActionRow.qml:65
+msgid "Nothing to change"
+msgstr "変更するものはありません"
+
+#: qml/QuickActionRow.qml:66
+msgid "Happens right here, nothing opens"
+msgstr "この場で実行し、何も開きません"
+
+#: qml/QuickActionRow.qml:67
+msgid "Changed right here"
+msgstr "この場で変更しました"
+
+#: qml/QuickActionRow.qml:68
+msgctxt "%1 is a time"
+msgid "Until %1"
+msgstr "%1まで"
+
+#: qml/QuickActionRow.qml:69
+msgid "Until you sign out"
+msgstr "ログアウトするまで"
+
+#: qml/QuickActionRow.qml:70
+msgid "Until you turn it off"
+msgstr "オフにするまで"
+
+#: qml/QuickActionRow.qml:72
+msgid "Notes · %1 · opens the note for you to look over"
+msgstr "メモ · %1 · 確認できるようにメモを開きます"
+
+#: qml/QuickActionRow.qml:73
+msgid "Notes · opens the note for you to look over"
+msgstr "メモ · 確認できるようにメモを開きます"
+
+#: qml/QuickActionRow.qml:92
+msgid "Quick action"
+msgstr "クイック操作"
+
+#: qml/QuickActionRow.qml:184
+msgid "Change the time"
+msgstr "時刻を変更"
+
+#: qml/QuickActionRow.qml:201
+msgctxt "the Tab key"
+msgid "Tab"
+msgstr "Tab"
+
+#: qml/QuickActionRow.qml:209
+msgctxt "after the Tab key: what it does"
+msgid "change"
+msgstr "変更"
+
+#: qml/QuickActionRow.qml:236
+msgctxt "the keys Ctrl and Z"
+msgid "Ctrl+Z"
+msgstr "Ctrl+Z"
+
+#: qml/QuickActionRow.qml:280
+msgctxt "a pill: take back what was just changed"
+msgid "Undo"
+msgstr "元に戻す"
+
+#: qml/QuickActionRow.qml:281
+msgctxt "a pill: open the note"
+msgid "Open"
+msgstr "開く"
+
+#: qml/QuickActionRow.qml:282
+msgctxt "a pill: open a switch's page"
+msgid "Open"
+msgstr "開く"
+
+#: qml/QuickActionRow.qml:283
+msgctxt "a pill: turn a switch on"
+msgid "Turn on"
+msgstr "オンにする"
+
+#: qml/QuickActionRow.qml:284
+msgctxt "a pill: turn a switch off"
+msgid "Turn off"
+msgstr "オフにする"
+
+#: qml/QuickActionRow.qml:347
+msgid "Left and Right choose · Enter opens the note · Esc goes back"
+msgstr "左右キーで選択 · Enterでメモを開く · Escで戻る"
+
+#: qml/QuickActionRow.qml:362
+msgid "Results"
+msgstr "結果"
+
+#: qml/RecentRow.qml:204
+msgid "See all"
+msgstr "すべて表示"
+
+#: qml/RecentRow.qml:239
+msgctxt "opens everything of a recent section's kind"
+msgid "See all %1"
+msgstr "%1をすべて表示"
+
+#: qml/RecentRow.qml:544
+msgid "Recent apps"
+msgstr "最近使ったアプリ"
+
+#: qml/RecentRow.qml:555
+msgid "Apps you used lately show up here when they aren't open or in the dock."
+msgstr "最近使ったアプリのうち、開いておらずDockにもないものがここに表示されます。"
+
+#: qml/RecentRow.qml:579
+msgid "Recent files"
+msgstr "最近使ったファイル"
+
+#: qml/RecentRow.qml:591
+msgid "The files you open show up here."
+msgstr "開いたファイルがここに表示されます。"
+
+#: qml/RecentRow.qml:617
+msgctxt "the web browser's favorite sites"
+msgid "Favorites"
+msgstr "お気に入り"
+
+#: qml/RecentRow.qml:620
+msgctxt "opens the web browser's page of every saved site"
+msgid "All saved sites"
+msgstr "保存したすべてのサイト"
+
+#: qml/SavedShelves.qml:199
+msgid "Shelves"
+msgstr "シェルフ"
+
+#: qml/SavedShelves.qml:213
+msgctxt "leaves an opened shelf of saved sites"
+msgid "Back"
+msgstr "戻る"
+
+#: qml/SavedShelves.qml:240
+msgctxt "opens every site of a shelf together in the browser"
+msgid "Open all as a group"
+msgstr "すべてをグループで開く"
+
+#: qml/SearchField.qml:260
+msgid "Just type"
+msgstr "入力して検索"
+
+#: qml/SearchResults.qml:61 qml/SearchResults.qml:586 qml/SearchResults.qml:610
+msgctxt "a setting, then its state"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: qml/SearchResults.qml:67
+msgctxt "a result, then what it is"
+msgid "%1, %2"
+msgstr "%1、%2"
+
+#: qml/SearchResults.qml:68
+msgctxt "a result, its place in the list, and how many there are"
+msgid "%1, %2 of %3"
+msgstr "%1、%3件中%2件目"
+
+#: qml/SearchResults.qml:120
+msgid "Search everyday files only"
+msgstr "普段使うファイルだけを検索"
+
+#: qml/SearchResults.qml:120
+msgid "Search all files"
+msgstr "すべてのファイルを検索"
+
+#: qml/SearchResults.qml:141
+msgid "Folders to skip…"
+msgstr "除外するフォルダ…"
+
+#: qml/SearchResults.qml:162
+msgid "Folders to skip"
+msgstr "除外するフォルダ"
+
+#: qml/SearchResults.qml:165
+msgid "One full folder path per line. All files includes these again."
+msgstr "1行に1つ、フォルダの完全なパスを書いてください。「すべてのファイルを検索」ではこれらも検索します。"
+
+#: qml/SearchResults.qml:314
+msgid "For a bigger fix, with your ChatGPT plan"
+msgstr "より大きな修正に。お使いのChatGPTプランで"
+
+#: qml/SearchResults.qml:337 qml/SearchResults.qml:697
+msgid "Search the web for “%1”"
+msgstr "「%1」をウェブで検索"
+
+#: qml/SearchResults.qml:495
+msgctxt "@info:status a mark on an app that is running"
+msgid "OPEN"
+msgstr "起動中"
+
+#: qml/SearchResults.qml:507
+msgid "Result"
+msgstr "結果"
+
+#: qml/SearchResults.qml:532
+msgctxt "a pill, then the result it acts on"
+msgid "%1: %2"
+msgstr "%1：%2"
+
+#: qml/SearchResults.qml:608
+msgctxt "an action, then why it did not happen"
+msgid "%1 · Couldn't do that—try again"
+msgstr "%1 · 実行できませんでした。もう一度お試しください"
+
+#: qml/SearchResults.qml:609
+msgctxt "a setting, then why it did not open"
+msgid "%1 · Couldn't open settings—try again"
+msgstr "%1 · 設定を開けませんでした。もう一度お試しください"
+
+#: qml/SizePill.qml:44
+msgid "Larger tiles"
+msgstr "タイルを大きく"
+
+#: qml/SizePill.qml:44
+msgid "Smaller tiles"
+msgstr "タイルを小さく"
+
+#: qml/WindowActions.qml:25
+msgid "Open in its own window"
+msgstr "別のウィンドウで開く"
+
+#: qml/WindowActions.qml:44
+msgid "Make smaller"
+msgstr "小さくする"
+
+#: qml/WindowActions.qml:44
+msgid "Expand"
+msgstr "展開"
+
+#: qml/WindowActions.qml:62
+msgid "Close Search"
+msgstr "検索を閉じる"
+
+#: qml/WindowBar.qml:25
+msgid "%1, window menu"
+msgstr "%1、ウィンドウのメニュー"
+
+#: qml/WindowBar.qml:26
+msgid "Minimize"
+msgstr "最小化"
+
+#: qml/WindowBar.qml:27
+msgid "Maximize"
+msgstr "最大化"
+
+#: qml/WindowBar.qml:28
+msgid "Restore size"
+msgstr "元のサイズに戻す"
