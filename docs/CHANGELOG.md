@@ -20,6 +20,15 @@ history carries the implementation detail.
   drive that has stopped answering, there or because an application asks for it,
   no longer holds Search still.
 - The places in Files fade at the foot of their list while more lie below.
+- Files opens with its side bar folded out, names showing, at every size. Fold
+  it and it stays folded the next time. Its Fold button is plain until the
+  pointer is on it.
+- Everything in Files' side bar can be put in any order: drag Recent, a folder,
+  Trash, a drive or a phone, or touch and hold it first. A drive keeps its spot
+  while it is unplugged.
+- Files' scroll handle stands in the margin at the window's edge, no longer over
+  the files, and the folder's name beside the arrows is no longer cut when a
+  file is chosen.
 - Apps shows what was just installed or removed even when Search was in use at
   the time, where it could keep the old list until Search next started.
 - Meta+N starts a quick note from anywhere, as the + on the panel does, and

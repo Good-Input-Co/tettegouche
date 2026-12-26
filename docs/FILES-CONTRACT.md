@@ -33,11 +33,19 @@ in [INPUT.md](INPUT.md).
 - The places are KDE's own list (`user-places.xbel`, read and written by
   `PlaceBook`), shared with Dolphin and every Open dialog: a place added,
   renamed, hidden or moved in Files is the same there, and the other way round.
-  Recent always comes first. Only local folders and Trash are places in Files;
+  Only local folders and Trash are places in Files;
   network and search places are left to Dolphin. Other media mounted under
   `/run/media`, `/media` or `/mnt` are found from mount metadata, read without
   `statvfs` or readiness probing.
-- Drives follow the places, built-in first: those KDE's file dialogs and Dolphin
+- The side bar is one list in the person's order: Recent, the places, Trash,
+  drives and phones, each anywhere. Until something is moved, Recent comes
+  first and the drives last, under a rule. KDE keeps no such order, so Files
+  keeps it in KDE's file beside the places, each drive by its file system's own
+  number and each phone by its name or KDE Connect's id. What is not plugged in
+  keeps its spot. A place moved in Dolphin moves among the places here; Recent
+  and the drives stay. A new place follows the last place, and a new drive the
+  last drive.
+- Drives come after the places at first, built-in first: those KDE's file dialogs and Dolphin
   list, by KDE's own rule read from Solid, less any hidden in Dolphin's places.
   They follow drives coming, going, mounting and unmounting. A mounted drive's
   free space is read off the GUI thread, at most every half minute; network
