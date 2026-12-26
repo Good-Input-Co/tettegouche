@@ -1,12 +1,33 @@
-# Known limits
+# What Tettegouche doesn't do
 
-What Tettegouche does not do yet, and what it will not do.
+Limits you may run into, and features we've decided against.
+
+## Limits now
+
+- **Desktop:** it needs KDE Plasma 6.7 or newer on Wayland. The install is tested
+  only on Arch Linux and CachyOS.
+- **Files:**
+  - Network folders open in Dolphin.
+  - Its search looks at names, not at the words inside files.
+  - Undo covers only files that Files moved to Trash.
+  - iPhones haven't been tested.
+- **Apps:** its own window has no Actions button, so you change the order, the
+  icon size and hidden applications from Apps in Search.
+- **Details under a setting:** see [RELATED-SETTINGS.md](RELATED-SETTINGS.md)
+  § What it doesn't show.
 
 ## Not planned
 
-- **Ambient:** camera or microphone in use, phone calls through KDE Connect, and
-  system updates installing.
-- **Files:** split view, a terminal panel, a folder tree and information panels,
-  list and details views, permanent delete outside Trash, acting as
-  administrator, tags and ratings, batch rename, version
-  control, and browsing inside archives.
+- **Ambient:**
+  - Camera or microphone in use
+  - Phone calls through KDE Connect
+  - System updates installing
+- **Files:**
+  - Split view, a terminal panel, a folder tree and information panels
+  - List and details views
+  - Permanent delete outside Trash
+  - Acting as administrator
+  - Tags and ratings
+  - Batch rename
+  - Version control
+  - Browsing inside archives
