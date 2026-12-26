@@ -200,7 +200,7 @@ than repeat it.
 | Touch and hold empty space | Opens the folder's action menu beside the finger. |
 | Tap or click "Done" | Stops choosing several and clears the selection. |
 | Tap or click Copy, Cut, Rename or Move to Trash in the row | Acts on the chosen files, as the keys and the action menu do. Rename shows for one file. |
-| Arrow keys, Home or End | Move the selection one file, one row, or to the first or last file. With nothing typed, an arrow in the search field goes into the files too. |
+| Arrow keys, Home or End | Move the selection one file, one row, or to the first or last file. From the search field, Down goes into the files; from a button beside them, any arrow does. |
 | Shift with an arrow, Home or End | Extends the selection. |
 | Ctrl with an arrow | Moves the focus outline without changing the selection. |
 | Ctrl+Shift with an arrow | Adds the range to the selection. |
