@@ -5,8 +5,15 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Saving a file, an ending typed along with the name counts once: "note.txt"
+  is no longer saved as "note.txt.txt".
 - Saving a file from an application takes the name typed every time. From the
   second time on, it went into the search field, and Save kept the old name.
+- Choosing a file with two displays opens over the application that asked, not
+  on the display the pointer happens to be on, and no longer off to one side.
+- Choosing a terminal, a browser or another application that can open more
+  windows, open only on another workspace, opens a new window here. Before,
+  nothing came, and what was typed next went to the window out of sight.
 - Choosing a file for an application opens a narrower window of one size on
   every display, whatever the folder holds, at that size from the start rather
   than growing into it. An application's long name or file type no longer

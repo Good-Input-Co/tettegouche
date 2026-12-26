@@ -15,6 +15,7 @@
 #include "OpenWindows.h"
 #include "RecentUse.h"
 #include "RunnerIdentity.h"
+#include "UseRecord.h"
 
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
@@ -25,6 +26,7 @@
 #include <KRunner/RunnerManager>
 #include <KService/KApplicationTrader>
 #include <KService/KService>
+#include <KService/KServiceAction>
 #include <KSharedConfig>
 #include <KShell>
 #include <KUrlMimeData>
@@ -424,14 +426,49 @@ int LauncherController::activateIfOpen(int row)
     const QModelIndex index = m_results->index(row, 0);
     if (!index.isValid()) return 0;
     if (searchTier(m_results->getQueryMatch(index)) != 0) return 0;
-    return bringForward(
+    return chooseOpen(
         runnerApplicationId(m_results->data(index, KRunner::ResultsModel::QueryMatchRole).value<KRunner::QueryMatch>()));
 }
 
 int LauncherController::activateCatalogIfOpen(int row)
 {
     if (!m_catalog) return 0;
-    return bringForward(m_catalog->applicationId(row));
+    return chooseOpen(m_catalog->applicationId(row));
+}
+
+int LauncherController::chooseOpen(const QString &applicationId)
+{
+    if (m_contextPending) refreshContextBlocking();
+    // Open on another workspace only, an application that opens more windows,
+    // such as a terminal or a browser, opens a new one here, as it does from
+    // the dock and as Settings says. Its window there stays in its layout, so
+    // Kadunce is not asked for it.
+    if (m_contextFromKadunce && openWindowFor(applicationId).isEmpty()
+        && !openWindowFor(applicationId, true).isEmpty() && openNewWindow(applicationId))
+        return 1;
+    return bringForward(applicationId);
+}
+
+// Starts the New window an application's desktop entry offers, the same one
+// the dock starts; false where it offers none.
+bool LauncherController::openNewWindow(QString applicationId)
+{
+    for (const auto &prefix : {QStringLiteral("services_"), QStringLiteral("applications:")})
+        if (applicationId.startsWith(prefix)) applicationId.remove(0, prefix.size());
+    const KService::Ptr service = QFileInfo(applicationId).isAbsolute()
+        ? KService::serviceByDesktopPath(applicationId)
+        : KService::serviceByStorageId(applicationId);
+    if (!service) return false;
+    static const QRegularExpression newWindow(QStringLiteral("^new[-_]?window$"), QRegularExpression::CaseInsensitiveOption);
+    const auto actions = service->actions();
+    for (const KServiceAction &action : actions) {
+        if (action.isSeparator() || !newWindow.match(action.name()).hasMatch()) continue;
+        auto *job = new KIO::ApplicationLauncherJob(action, this);
+        job->start();
+        noteApplicationUsed(service->storageId());
+        return true;
+    }
+    return false;
 }
 
 int LauncherController::bringForward(const QString &applicationId)
@@ -919,10 +956,17 @@ QRectF LauncherController::parentFrame(const QString &context, const QString &ap
     return own.isEmpty() ? focused : own;
 }
 
+QScreen *LauncherController::pickScreen() const
+{
+    return m_pick.isEmpty() || m_pickParent.isEmpty()
+        ? nullptr : QGuiApplication::screenAt(m_pickParent.center().toPoint());
+}
+
 QRectF LauncherController::pickParent() const
 {
-    if (m_pickParent.isEmpty() || !m_view) return {};
-    const QRectF here(m_view->geometry());
+    const QScreen *screen = m_view ? placedScreen() : nullptr;
+    if (m_pickParent.isEmpty() || !screen) return {};
+    const QRectF here(screen->geometry());
     if (!here.contains(m_pickParent.center())) return {};
     return m_pickParent.translated(-here.topLeft());
 }
@@ -1561,7 +1605,7 @@ int LauncherController::activateRecentIfOpen(int row)
     // Only a recent application: a recent file opens in its application,
     // even when that application is open.
     if (!m_recent || m_recent->kindFor(row) != QStringLiteral("application")) return 0;
-    return bringForward(m_recent->applicationFor(row));
+    return chooseOpen(m_recent->applicationFor(row));
 }
 
 bool LauncherController::beginGuestRecentLaunch(int row)
@@ -1794,6 +1838,8 @@ void LauncherController::placeOn(QScreen *screen)
     // The whole display, where it sits: a window left at the origin is taken
     // by Qt for whichever display is there.
     m_view->setGeometry(screen->geometry());
+    // Where the asking window stands is told from this display's corner.
+    if (!m_pick.isEmpty()) Q_EMIT pickChanged();
 }
 
 QScreen *LauncherController::placedScreen() const
@@ -1867,6 +1913,10 @@ void LauncherController::takeGuest(const QByteArray &answer)
     }
     if (!accepted || card.isEmpty()) {
         if (accepted) Kadunce::tell(QStringLiteral("endLauncherGuest"));
+        // The file chooser belongs to the window that asked, on whichever
+        // display that is, even with the pointer on another.
+        else if (QScreen *asking = pickScreen())
+            placeOn(asking);
         // Declined, Kadunce may name the display the person is working
         // on; the launcher floats there.
         else if (error.error == QJsonParseError::NoError)

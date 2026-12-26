@@ -178,7 +178,9 @@ yourself.
 Tettegouche works on its own. Choosing an application that is already open
 brings its window forward instead of opening another: through Kadunce, which
 shows the card that holds it, or through Plasma's own window list where
-Kadunce is not running. Expanded Apps and Files views can also use the space
+Kadunce is not running. A terminal, a browser or any other that offers New
+window, open only on another of Kadunce's workspaces, opens a new window on
+this one. Expanded Apps and Files views can also use the space
 Kadunce provides.
 
 Without Kadunce, or with a version it cannot use, Tettegouche opens in its own
