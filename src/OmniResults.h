@@ -89,13 +89,24 @@ inline bool settingIntent(const QString &id, const QString &query) {
 // here, so someone moving from Windows finds them by the words they know.
 // A name of two words counts once the second word is begun: "file" alone
 // still means files, "file e" means the file manager.
+// A name of one word counts once four letters of it are typed: Photos,
+// Word and Excel are what people type before they know an app's own name.
 inline const QHash<QString, QStringList> &windowsNames() {
+    static const QStringList officeNames = {QStringLiteral("word"), QStringLiteral("letter"),
+        QStringLiteral("write a letter"), QStringLiteral("excel"), QStringLiteral("spreadsheet"), QStringLiteral("powerpoint")};
     static const QHash<QString, QStringList> names = {
         {QStringLiteral("systemsettings"), {QStringLiteral("control panel")}},
         {QStringLiteral("org.kde.plasma-systemmonitor"), {QStringLiteral("task manager")}},
         {QStringLiteral("org.kde.dolphin"), {QStringLiteral("file explorer"), QStringLiteral("windows explorer"),
             QStringLiteral("this pc"), QStringLiteral("my computer")}},
-        {QStringLiteral("org.kde.kinfocenter"), {QStringLiteral("device manager")}}
+        {QStringLiteral("org.kde.kinfocenter"), {QStringLiteral("device manager")}},
+        {QStringLiteral("org.kde.gwenview"), {QStringLiteral("photos"), QStringLiteral("pictures")}},
+        {QStringLiteral("org.kde.kate"), {QStringLiteral("notepad")}},
+        {QStringLiteral("org.onlyoffice.desktopeditors"), officeNames},
+        {QStringLiteral("onlyoffice-desktopeditors"), officeNames},
+        {QStringLiteral("libreoffice-writer"), {QStringLiteral("word"), QStringLiteral("letter"), QStringLiteral("write a letter")}},
+        {QStringLiteral("libreoffice-calc"), {QStringLiteral("excel"), QStringLiteral("spreadsheet")}},
+        {QStringLiteral("libreoffice-impress"), {QStringLiteral("powerpoint")}}
     };
     return names;
 }
@@ -107,7 +118,8 @@ inline QStringList windowsWordsReached(const QString &application, const QString
     if (name.endsWith(QStringLiteral(".desktop"))) name.chop(8);
     for (const auto &words : windowsNames().value(name)) {
         const auto first = intentText(words.section(QLatin1Char(' '), 0, 0));
-        if (typed.size() > first.size() && intentText(words).startsWith(typed)) reached.append(words);
+        const bool begun = words.contains(QLatin1Char(' ')) ? typed.size() > first.size() : typed.size() >= 4;
+        if (begun && intentText(words).startsWith(typed)) reached.append(words);
     }
     return reached;
 }

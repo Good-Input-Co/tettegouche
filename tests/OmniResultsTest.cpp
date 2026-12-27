@@ -542,6 +542,14 @@ int main(int argc, char **argv)
             || !windowsWordsReached(QStringLiteral("org.kde.dolphin"), QStringLiteral("files")).isEmpty()
             || !windowsWordsReached(QStringLiteral("systemsettings"), QStringLiteral("control")).isEmpty()
             || !windowsWordsReached(QStringLiteral("org.kde.kate"), QStringLiteral("task manager")).isEmpty()) return 101;
+        // Photos, Word and Excel are typed by someone who doesn't know the
+        // app's own name yet; three letters still say too little.
+        if (windowsWordsReached(QStringLiteral("org.kde.gwenview"), QStringLiteral("photos")).isEmpty()
+            || windowsWordsReached(QStringLiteral("org.onlyoffice.desktopeditors.desktop"), QStringLiteral("Word")).isEmpty()
+            || windowsWordsReached(QStringLiteral("org.onlyoffice.desktopeditors"), QStringLiteral("write a letter")).isEmpty()
+            || windowsWordsReached(QStringLiteral("libreoffice-calc"), QStringLiteral("exce")).isEmpty()
+            || !windowsWordsReached(QStringLiteral("org.kde.gwenview"), QStringLiteral("pho")).isEmpty()
+            || !windowsWordsReached(QStringLiteral("libreoffice-calc"), QStringLiteral("word")).isEmpty()) return 105;
         Results windows;
         QStringList started;
         windows.setApplications([](const QString &name) {

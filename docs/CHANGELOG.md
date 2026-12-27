@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Search finds the app for "photos", "pictures", "notepad", "word", "letter",
+  "excel", "spreadsheet" and "powerpoint", for someone who doesn't know the
+  app's own name yet.
 - Choosing another icon theme changes the icons in Search, Apps and Files at
   once. They kept the old theme's until Search next started.
 - Choosing a file for an application, Delete no longer offers to move it to the
