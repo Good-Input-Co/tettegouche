@@ -237,6 +237,8 @@ Item {
     // Dragged to a width, the places keep it; otherwise they fit their names.
     readonly property real placesOpenWidth: {
         if (browser && browser.placesWidth > 0) return browser.placesWidth
+        // Asking for a width says nothing as the letters change; the fonts do.
+        placeFont.font; noteFont.font
         const places = browser ? browser.places : []
         let widest = 0, eject = false
         for (let i = 0; i < places.length; ++i) {
@@ -255,7 +257,7 @@ Item {
     // shown, and the status line gives up its room before any crumb does.
     readonly property var allCrumbs: browser ? browser.crumbs : []
     FontMetrics { id: crumbFont; font: crumbProbe.font }
-    function crumbWidth(label) { return Math.min(170, Math.max(42, Math.ceil(crumbFont.advanceWidth(label)) + 20)) }
+    function crumbWidth(label) { crumbFont.font; return Math.min(170, Math.max(42, Math.ceil(crumbFont.advanceWidth(label)) + 20)) }
     function crumbsWidth(list) {
         let width = 0
         for (let i = 0; i < list.length; ++i)
@@ -282,6 +284,7 @@ Item {
     // that begin alike are told apart by it.
     FontMetrics { id: nameFont; font.pointSize: 10 * Letters.scale }
     function nameLines(name, room) {
+        nameFont.font
         if (!pane.picking || room <= 0 || nameFont.advanceWidth(name) <= room) return [name, ""]
         let low = 1, high = name.length
         while (low < high) {
