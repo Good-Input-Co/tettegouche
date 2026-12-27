@@ -11,6 +11,9 @@ class RelatedInfo final : public QObject
 public:
     explicit RelatedInfo(QObject *parent = nullptr);
     QVariantList items(const QString &key);
+    // What was read is read again when next shown. The last answer stays in
+    // place until the new one is in.
+    void refresh();
     static QString keyForSetting(const QString &identity);
     static QVariantList audioRows(const QByteArray &json, const QString &kind);
     static QVariantList displayRows(const QByteArray &json);

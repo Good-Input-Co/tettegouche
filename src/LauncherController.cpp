@@ -762,6 +762,7 @@ void LauncherController::openFor(bool toType)
     m_guestRect = {};
     m_view->setMask(QRegion());
     refreshContext();
+    m_related.refresh();
     m_runnerManager->setupMatchSession();
     m_results->setQueryString(QString());
     if (m_catalog) m_catalog->refresh();

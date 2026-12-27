@@ -2,7 +2,7 @@
 Type=Application
 Name=Ask
 Comment=Helpers and questions in a window of their own, from Tettegouche's Search
-Exec=tettegouche --drawer helpers
+Exec=tettegouche --drawer helpers --window
 SingleMainWindow=true
 Icon=co.goodinput.tettegouche-ask
 Terminal=false

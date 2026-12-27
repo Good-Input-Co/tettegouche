@@ -2,7 +2,7 @@
 Type=Application
 Name=People
 Comment=People in a window of their own, from Tettegouche's Search
-Exec=tettegouche
+Exec=tettegouche --drawer people --window
 SingleMainWindow=true
 Icon=co.goodinput.tettegouche-people
 Terminal=false
