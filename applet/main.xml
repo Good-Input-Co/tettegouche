@@ -129,6 +129,10 @@
       <label>Which islands the widget shows: all; media alone; others, every island but media; live, what comes and goes and the notes that show there; or doors, Show desktop, Layouts and the quick note behind a chevron in the corner</label>
       <default>all</default>
     </entry>
+    <entry name="doorsOut" type="Bool">
+      <label>Whether the doors in the screen's corner stand there all the time, rather than behind their chevron</label>
+      <default>false</default>
+    </entry>
     <entry name="ambientAlign" type="String">
       <label>Where the islands gather in the widget's width: center, start or end; unset, against the launcher's dot, the widget then as wide as its islands</label>
       <default></default>

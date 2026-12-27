@@ -7,6 +7,10 @@ history carries the implementation detail.
 
 - Backup, Bring your things, Check this PC, Protector and Report a problem each
   have an icon of their own under Ask. They all wore the same wrench.
+- People: joining two people joins the two you picked. When they shared a home
+  or office number with someone, it could join that other person instead, or do
+  nothing. A person with no number or address can now be joined too, and a
+  suggested match for them turned down.
 - Choosing another icon theme changes the icons in Search, Apps and Files at
   once. They kept the old theme's until Search next started.
 - Choosing a file for an application, Delete no longer offers to move it to the

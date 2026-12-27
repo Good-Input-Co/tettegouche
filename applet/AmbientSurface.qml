@@ -56,6 +56,8 @@ Item {
     // The doors, Show desktop, Layouts and the quick note's +, stand tucked in
     // the screen's corner (CornerDoors.qml) rather than as islands.
     property bool cornered: false
+    // Those doors stay out, with no chevron to reach for first.
+    property bool doorsOut: false
     // Another widget holds the doors: of the quick note's island this one
     // keeps the pinned note and the notes on the window in use.
     property bool doorless: false

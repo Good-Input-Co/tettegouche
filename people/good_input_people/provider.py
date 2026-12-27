@@ -9,8 +9,9 @@
     start-over          forget every decision; people are as the cards say
 
 The contact cards are read from KDE Connect's folder each time, and what the
-user decided is kept beside them in decisions.json, by handle, so the people
-can always be rebuilt from the cards.
+user decided is kept beside them in decisions.json, by a handle only that person
+has, so the people can always be rebuilt from the cards. Someone with no such
+handle is kept by the card's own id.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import os
 import sys
 from pathlib import Path
 
-from .model import Decisions, Result, agree, resolve, tokens
+from .model import Decisions, Result, card_key, keys, resolve, tokens
 from .vcard import read_folder
 
 
@@ -42,7 +43,8 @@ def load() -> Decisions:
     except (OSError, ValueError):
         return Decisions()
     pairs = lambda k: [tuple(p) for p in d.get(k, []) if isinstance(p, list) and len(p) == 2]
-    return Decisions(pairs("joins"), pairs("splits"), pairs("apart"))
+    # A join of a number with itself joins nobody; earlier versions saved them.
+    return Decisions([p for p in pairs("joins") if p[0] != p[1]], pairs("splits"), pairs("apart"))
 
 
 def save(d: Decisions):
@@ -63,6 +65,23 @@ def find(res: Result, ident: str) -> int:
         if any(res.records[i].id == ident for i in p.records):
             return n
     return -1
+
+
+def own_key(res: Result, n: int) -> str:
+    """What a decision names this person by: the first handle nobody else has.
+    A home or office number can be on several people's cards, and would name
+    whichever card came first."""
+    p = res.people[n]
+    mine = set(p.records)
+    others = {h.key for i, r in enumerate(res.records) if i not in mine for h in r.handles}
+    for h in p.handles:
+        if h.key not in others:
+            return h.key
+    return card_key(res.records[p.records[0]])
+
+
+def person_keys(res: Result, n: int) -> set[str]:
+    return {k for i in res.people[n].records for k in keys(res.records[i])}
 
 
 def shown(value: str) -> str:
@@ -147,7 +166,7 @@ def decide(res: Result, d: Decisions, verb: str, ident: str, other: str = "") ->
         return {"error": "gone"}
     pa = res.people[a]
     if verb == "separate":
-        mine = {h.key for h in pa.handles}
+        mine = person_keys(res, a)
         d.joins = [j for j in d.joins if not (j[0] in mine and j[1] in mine)]
         ids = [res.records[i].id for i in pa.records]
         for i, x in enumerate(ids):
@@ -156,10 +175,10 @@ def decide(res: Result, d: Decisions, verb: str, ident: str, other: str = "") ->
                     d.apart.append((x, y))
     else:
         b = find(res, other)
-        if b < 0 or a == b or not pa.handles or not res.people[b].handles:
+        if b < 0 or a == b:
             return {"error": "gone"}
-        pair = (pa.handles[0].key, res.people[b].handles[0].key)
-        ha, hb = {h.key for h in pa.handles}, {h.key for h in res.people[b].handles}
+        pair = (own_key(res, a), own_key(res, b))
+        ha, hb = person_keys(res, a), person_keys(res, b)
         across = lambda p: (p[0] in ha and p[1] in hb) or (p[0] in hb and p[1] in ha)
         ia = {res.records[i].id for i in pa.records}
         ib = {res.records[i].id for i in res.people[b].records}
