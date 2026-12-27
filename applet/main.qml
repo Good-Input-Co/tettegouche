@@ -13,8 +13,11 @@ PlasmoidItem {
     function ms(base) { return Math.max(1, Math.round(base * Math.max(0, Kirigami.Units.longDuration) / 200)); }
 
     Plasmoid.icon: "co.goodinput.tettegouche-logo"
-    Plasmoid.status: root.hasLauncher && Plasmoid.launcherActive
-        ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus
+    // The panel takes the keys only from Search's key until Search has them,
+    // never once Search is shown: a panel that asks for the keys then takes
+    // them from Search mid-word.
+    property bool holdingKeys: false
+    Plasmoid.status: PlasmaCore.Types.ActiveStatus
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     activationTogglesExpanded: false
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
@@ -105,16 +108,38 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onInvocationRequested() {
-            // Use Plasma's panel focus lifecycle, not minimization/show-desktop.
-            // The launcher subsequently takes focus on its overlay surface.
+            // The panel is already on screen and Search may not be yet: it
+            // takes the keys at once, through Plasma's own panel focus, and
+            // passes on whatever is typed until Search takes them.
             if (!root.hasLauncher) return;
+            root.holdingKeys = true;
             Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus;
             launcherButton.forceActiveFocus(Qt.ShortcutFocusReason);
             if (root.Window.window) root.Window.window.requestActivate();
+            keysHeld.restart();
         }
         function onLauncherActiveChanged() {
-            Plasmoid.status = root.hasLauncher && Plasmoid.launcherActive
-                ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus;
+            if (!Plasmoid.launcherActive) root.releaseKeys();
+        }
+    }
+    function releaseKeys() {
+        keysHeld.stop();
+        if (!root.holdingKeys) return;
+        root.holdingKeys = false;
+        Plasmoid.status = PlasmaCore.Types.ActiveStatus;
+    }
+    // Search takes the keys as it shows, and the panel lets go as they leave
+    // it. Should Search never come, the panel lets go anyway.
+    Timer {
+        id: keysHeld
+        interval: 3000
+        onTriggered: root.releaseKeys()
+    }
+    Connections {
+        target: root.Window.window
+        enabled: root.holdingKeys
+        function onActiveChanged() {
+            if (root.Window.window && !root.Window.window.active) root.releaseKeys();
         }
     }
 
@@ -528,6 +553,19 @@ PlasmoidItem {
         Accessible.name: i18nc("@action:button %1 is the widget's name", "Open %1", Plasmoid.productName)
         Accessible.role: Accessible.Button
         Accessible.onPressAction: Plasmoid.launch(Plasmoid.configuration.useKadunce)
+        // Typed straight after Search's key, before Search has the keys: each
+        // letter goes on to Search's field, Space and Return too, so none
+        // closes the Search that is opening.
+        Keys.onPressed: event => {
+            if (!root.holdingKeys) return;
+            const plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+            if (plain && event.text.length > 0 && event.text.charCodeAt(0) >= 32) {
+                Plasmoid.carryTyped(event.text);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                event.accepted = true;
+            }
+        }
         Keys.onReturnPressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)
         Keys.onEnterPressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)
         Keys.onSpacePressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)

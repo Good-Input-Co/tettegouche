@@ -104,6 +104,9 @@ public:
     // Opens Search with these words in its field, as if typed there: what
     // the Quick actions island's Try asks for.
     Q_INVOKABLE void typeInSearch(const QString &words);
+    // A letter the panel caught after Search's key and before Search had the
+    // keys, carried over to Search's field in the order typed.
+    Q_INVOKABLE void carryTyped(const QString &text);
     bool keepsLayouts() const;
     QVariantList layouts() const;
     int layoutsAway() const;
@@ -181,6 +184,7 @@ private:
     bool m_launcherRunning = false;
     // Running from a start, until its name is on the bus or a while has passed.
     QTimer m_starting;
+    QString m_carried;
     // A launcher kept ready runs on hidden; it says when it shows or hides.
     bool m_launcherShown = false;
     QString m_launcherMode;
