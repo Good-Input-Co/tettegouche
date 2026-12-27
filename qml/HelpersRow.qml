@@ -92,6 +92,11 @@ Item {
         "tidy": "folder-down",
         "settings": "settings",
         "restore": "history",
+        "protector": "shield",
+        "report": "message-square-warning",
+        "backup": "archive",
+        "bring": "luggage",
+        "pc": "laptop-minimal-check",
         "community": "users",
         "layouts": "panels-top-left",
         "quickActions": "zap"

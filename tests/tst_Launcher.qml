@@ -7118,6 +7118,21 @@ TestCase {
         row.roomHeight = Qt.binding(() => sheet.mediumHeight - 2 * launcher.contentInset
             - launcher.modeRowReach - launcher.fieldHeight - row.gap)
     }
+    // Every Helper Split Rock's Core lists has a glyph of its own; the wrench
+    // stands only for one this Search does not know yet.
+    function test_everyHelperHasItsOwnGlyph() {
+        const row = findChild(launcher, "helpers-row")
+        const seen = []
+        for (const id of ["update", "appstore", "install", "apps", "space", "tidy", "health", "protector",
+                          "changes", "restore", "report", "backup", "bring", "pc", "layouts", "quickActions",
+                          "settings"]) {
+            const glyph = row.glyphFor(id)
+            verify(glyph !== "wrench", id)
+            verify(seen.indexOf(glyph) < 0, id)
+            seen.push(glyph)
+        }
+        compare(row.glyphFor("one-not-known"), "wrench")
+    }
     // With Split Rock's Ask installed the chip is named Ask: a question typed
     // there is handed to Ask, its answer shows above the Helpers it names,
     // and the first question without the model offers the download.

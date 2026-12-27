@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Backup, Bring your things, Check this PC, Protector and Report a problem each
+  have an icon of their own under Ask. They all wore the same wrench.
 - Choosing another icon theme changes the icons in Search, Apps and Files at
   once. They kept the old theme's until Search next started.
 - Choosing a file for an application, Delete no longer offers to move it to the
