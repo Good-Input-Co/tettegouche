@@ -66,7 +66,7 @@ Flickable {
                 width: parent.width - 12
                 text: tile.model.name
                 color: launcher.primaryText
-                naturalSize: 13
+                naturalSize: Letters.size(13)
             }
         }
         Rectangle {
@@ -158,7 +158,7 @@ Flickable {
                 textFormat: Text.PlainText
                 text: card.model.name
                 color: launcher.primaryText
-                font.pixelSize: 16
+                font.pixelSize: Letters.size(16)
             }
             Text {
                 id: cardWhere
@@ -169,7 +169,7 @@ Flickable {
                 textFormat: Text.PlainText
                 text: launcher.usedWhere(card.model.where || "", card.model.when)
                 color: launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
             }
         }
         Rectangle {
@@ -224,7 +224,7 @@ Flickable {
             textFormat: Text.PlainText
             text: head.title
             color: launcher.secondaryText
-            font.pixelSize: 14
+            font.pixelSize: Letters.size(14)
             font.weight: Font.DemiBold
         }
         Item {
@@ -260,7 +260,7 @@ Flickable {
                     textFormat: Text.PlainText
                     text: head.seeAllText
                     color: launcher.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                 }
                 SuiteIcon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -298,11 +298,11 @@ Flickable {
     // 24, cards by the standard 12.
     readonly property real gap: 24
     readonly property real headHeight: 40
-    readonly property real appHeight: 116
+    readonly property real appHeight: 82 + Letters.room(34)
     readonly property real cardGap: 12
     // The files' cards, two rows of them, when the files rest
     // alone; with the applications above, they share what is left.
-    readonly property real cardHeight: 150
+    readonly property real cardHeight: 106 + Letters.room(44)
     readonly property int offered: launcher.recentUse ? launcher.recentUse.count : 0
     readonly property int appsOffered: launcher.recentUse
         ? Math.max(0, Math.min(offered, launcher.recentUse.applicationCount || 0)) : 0
@@ -554,7 +554,7 @@ Flickable {
         textFormat: Text.PlainText
         text: words.i18n("Apps you used lately show up here when they aren't open or in the dock.")
         color: launcher.secondaryText
-        font.pixelSize: 14
+        font.pixelSize: Letters.size(14)
     }
     Repeater {
         model: firstRow.appsShown ? launcher.recentUse : null
@@ -590,7 +590,7 @@ Flickable {
         textFormat: Text.PlainText
         text: words.i18n("The files you open show up here.")
         color: launcher.secondaryText
-        font.pixelSize: 14
+        font.pixelSize: Letters.size(14)
     }
     Repeater {
         model: firstRow.filesShown ? launcher.recentUse : null

@@ -171,7 +171,7 @@ Item {
                     horizontalAlignment: TextInput.AlignHCenter
                     text: catalogDelegate.isFolder ? catalogDelegate.info.name : ""
                     color: launcher.primaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                     font.weight: Font.DemiBold
                     readOnly: !catalogDelegate.renaming
                     enabled: catalogDelegate.renaming
@@ -238,7 +238,7 @@ Item {
                     textFormat: Text.PlainText
                     text: catalogDelegate.info.source || ""
                     color: launcher.secondaryText
-                    font.pixelSize: 10
+                    font.pixelSize: Letters.size(10)
                     elide: Text.ElideRight
                 }
 
@@ -300,10 +300,10 @@ Item {
     // −, or Ctrl and the wheel; as many fit across as the width holds. Every
     // size keeps one rhythm: 10 above the icon, 6 to the name, 12 under it.
     readonly property var tileLevels: [
-        {cell: 96, height: 82, icon: 36},
-        {cell: 126, height: 98, icon: 52},
-        {cell: 156, height: 118, icon: 72},
-        {cell: 196, height: 142, icon: 96}
+        {cell: 96, height: 48 + Letters.room(34), icon: 36},
+        {cell: 126, height: 64 + Letters.room(34), icon: 52},
+        {cell: 156, height: 84 + Letters.room(34), icon: 72},
+        {cell: 196, height: 108 + Letters.room(34), icon: 96}
     ]
     readonly property var tile: tileLevels[Math.max(0, Math.min(3, launcher.applicationCatalog.tileSize || 0))]
     readonly property int columns: Math.max(3, Math.floor(width / tile.cell))
@@ -543,7 +543,7 @@ Item {
             required property int index
             readonly property string kind: modelData.kind
             width: ListView.view.width
-            height: kind === "section" ? 36
+            height: kind === "section" ? Letters.room(36)
                 : applicationGrid.cellHeight + (modelData.last ? 6 : 0)
 
             // A section's row: its time, over a line.
@@ -559,7 +559,7 @@ Item {
                     textFormat: Text.PlainText
                     text: line.kind === "section" ? launcher.applicationCatalog.item(line.modelData.row).name : ""
                     color: launcher.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                     font.weight: Font.DemiBold
                     Accessible.role: Accessible.Heading
                     Accessible.name: text

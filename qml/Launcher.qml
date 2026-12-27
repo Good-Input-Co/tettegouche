@@ -195,6 +195,14 @@ Item {
         id: tone
         theme: root.Kirigami.Theme
     }
+    // A new text size reaches the letters from here, inside a window.
+    Binding {
+        target: Letters
+        property: "points"
+        value: root.Kirigami.Theme.defaultFont.pointSize
+        when: value > 0
+        restoreMode: Binding.RestoreNone
+    }
     readonly property color primaryText: tone.primaryText
     readonly property color secondaryText: tone.secondaryText
     readonly property color edgeText: tone.edgeText
@@ -2177,7 +2185,7 @@ Item {
                         ? words.i18n("Choose applications for the new folder")
                         : words.i18np("%1 chosen", "%1 chosen", root.folderPicks.length)
                     color: root.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                     elide: Text.ElideRight
                 }
                 ModePill {
@@ -2273,7 +2281,7 @@ Item {
                             textFormat: Text.PlainText
                             text: words.i18n("Size")
                             color: root.primaryText
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                         }
                         SizePill {
                             id: appsSize
@@ -2468,7 +2476,7 @@ Item {
                 textFormat: Text.PlainText
                 text: words.i18n("No applications found")
                 color: root.secondaryText
-                font.pixelSize: 16
+                font.pixelSize: Letters.size(16)
                 z: 4
             }
 
@@ -2479,7 +2487,7 @@ Item {
                 // right edge level with the button's.
                 x: drawerHandle.x + actionsButton.x + actionsButton.width - width
                 y: drawerHandle.y + actionsButton.y + actionsButton.height + 4
-                width: 160
+                width: Letters.room(160)
                 height: sortChoices.implicitHeight + 12
                 radius: root.noteRadius
                 color: root.surfaceColor
@@ -2532,7 +2540,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: sortChoice.modelData.label
                                 color: root.primaryText
-                                font.pixelSize: 14
+                                font.pixelSize: Letters.size(14)
                             }
 
                             HoverHandler { id: choiceHover }
@@ -2563,7 +2571,7 @@ Item {
                     textFormat: Text.PlainText
                     text: words.i18n("Opening")
                     color: root.secondaryText
-                    font.pixelSize: 15
+                    font.pixelSize: Letters.size(15)
                     font.letterSpacing: 0.8
                 }
 
@@ -2574,7 +2582,7 @@ Item {
                     textFormat: Text.PlainText
                     text: root.launchingApplication
                     color: root.primaryText
-                    font.pixelSize: 24
+                    font.pixelSize: Letters.size(24)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }

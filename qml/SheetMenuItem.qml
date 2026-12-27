@@ -72,7 +72,7 @@ Item {
         textFormat: Text.PlainText
         text: line.text
         color: !line.enabled ? tone.disabledText : line.destructive ? tone.errorText : tone.text
-        font.pixelSize: 15
+        font.pixelSize: Letters.size(15)
         elide: Text.ElideMiddle
     }
     Text {
@@ -85,7 +85,7 @@ Item {
         textFormat: Text.PlainText
         text: line.detail
         color: tone.secondaryText
-        font.pixelSize: 13
+        font.pixelSize: Letters.size(13)
         elide: Text.ElideMiddle
     }
     SuiteIcon {
@@ -116,7 +116,7 @@ Item {
             textFormat: Text.PlainText
             text: line.value
             color: line.enabled ? tone.secondaryText : tone.disabledText
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
         }
         SuiteIcon {
             anchors.verticalCenter: parent.verticalCenter

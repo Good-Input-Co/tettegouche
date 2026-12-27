@@ -27,10 +27,10 @@ Item {
     // The Visual sheet's steps: the label 24 over the tiles, 20 under the
     // field; the tiles 96 by 88 and 12 apart, in rows 12 apart.
     readonly property real gap: 20
-    readonly property real labelHeight: 24
+    readonly property real labelHeight: Letters.room(24)
     readonly property real tileGap: 12
-    readonly property real tileHeight: 88
-    readonly property real narrowTile: 96
+    readonly property real tileHeight: 60 + Letters.room(28)
+    readonly property real narrowTile: Letters.room(96)
     // The width the tiles are laid out in: the row's own, never wider than
     // Search's floating sheet holds, so Expand keeps the same rows, centred.
     property real maxRowWidth: Infinity
@@ -177,12 +177,12 @@ Item {
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    lineHeight: 14
+                    lineHeight: Letters.size(14)
                     lineHeightMode: Text.FixedHeight
                     textFormat: Text.PlainText
                     text: tile.title
                     color: tile.host.launcher.primaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                 }
             }
         }
@@ -217,7 +217,7 @@ Item {
         textFormat: Text.PlainText
         text: words.i18n("Helpers")
         color: launcher.secondaryText
-        font.pixelSize: 13
+        font.pixelSize: Letters.size(13)
     }
 
     Row {
