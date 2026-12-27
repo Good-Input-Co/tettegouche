@@ -475,6 +475,8 @@ private Q_SLOTS:
         QVERIFY(bus.registerService(QStringLiteral("io.github.carlsonjm.Tettegouche")));
         QTest::qWait(100);
         const int before = launches().size();
+        // Keys a launch before this one held are let go first.
+        QTRY_COMPARE_WITH_TIMEOUT(m_applet->status(), Plasma::Types::ActiveStatus, 5000);
         QDBusMessage shown = QDBusMessage::createSignal(QStringLiteral("/Launcher"),
             QStringLiteral("io.github.carlsonjm.Tettegouche"), QStringLiteral("shown"));
         shown << true;
