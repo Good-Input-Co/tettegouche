@@ -5,7 +5,7 @@ history carries the implementation detail.
 
 ## Unreleased
 
-- Search finds the app for "photos", "pictures", "notepad", "word", "letter",
+- Search finds the app for "photos", "notepad", "word", "letter",
   "excel", "spreadsheet" and "powerpoint", for someone who doesn't know the
   app's own name yet.
 - Choosing another icon theme changes the icons in Search, Apps and Files at

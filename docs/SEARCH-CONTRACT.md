@@ -541,7 +541,7 @@ started with them:
    second word is begun ("file e"), so "file" still means files, and it lists
    the app even where KDE's own search would not, wherever the app is
    installed. The everyday words for a photo viewer, a text editor and an
-   office suite do the same from their fourth letter: photos and pictures for
+   office suite do the same from their fourth letter: photos for
    Gwenview, notepad for Kate, and word, letter, "write a letter", excel,
    spreadsheet and powerpoint for ONLYOFFICE or the LibreOffice app that does
    that job.

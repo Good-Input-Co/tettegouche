@@ -100,7 +100,7 @@ inline const QHash<QString, QStringList> &windowsNames() {
         {QStringLiteral("org.kde.dolphin"), {QStringLiteral("file explorer"), QStringLiteral("windows explorer"),
             QStringLiteral("this pc"), QStringLiteral("my computer")}},
         {QStringLiteral("org.kde.kinfocenter"), {QStringLiteral("device manager")}},
-        {QStringLiteral("org.kde.gwenview"), {QStringLiteral("photos"), QStringLiteral("pictures")}},
+        {QStringLiteral("org.kde.gwenview"), {QStringLiteral("photos")}},
         {QStringLiteral("org.kde.kate"), {QStringLiteral("notepad")}},
         {QStringLiteral("org.onlyoffice.desktopeditors"), officeNames},
         {QStringLiteral("onlyoffice-desktopeditors"), officeNames},
