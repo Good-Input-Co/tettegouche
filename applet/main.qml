@@ -115,6 +115,9 @@ PlasmoidItem {
             root.holdingKeys = true;
             Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus;
             launcherButton.forceActiveFocus(Qt.ShortcutFocusReason);
+            // Plasma gives the panel's first item focus as it takes the keys:
+            // the dot takes it back, so no letter lands on another widget.
+            Qt.callLater(() => { if (root.holdingKeys) launcherButton.forceActiveFocus(Qt.ShortcutFocusReason); });
             if (root.Window.window) root.Window.window.requestActivate();
             keysHeld.restart();
         }
@@ -139,7 +142,9 @@ PlasmoidItem {
         target: root.Window.window
         enabled: root.holdingKeys
         function onActiveChanged() {
-            if (root.Window.window && !root.Window.window.active) root.releaseKeys();
+            if (!root.Window.window) return;
+            if (root.Window.window.active) launcherButton.forceActiveFocus(Qt.ShortcutFocusReason);
+            else root.releaseKeys();
         }
     }
 

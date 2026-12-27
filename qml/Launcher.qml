@@ -597,7 +597,18 @@ Item {
                 Qt.inputMethod.update(Qt.ImQueryInput)
             }
             root.typingAwaitsWindow = false
+            root.markCarry()
         }
+    }
+    // Letters typed before Search had the keys, carried over by the panel or
+    // Spread, were typed before any Search hears itself: however late they
+    // arrive, they go in where the cursor was as Search took the keys, ahead
+    // of what it heard since. The panel holds the keys for 3 s at most.
+    property int carryAt: -1
+    property double carryUntil: 0
+    function markCarry() {
+        root.carryAt = query.cursorPosition
+        root.carryUntil = Date.now() + 3000
     }
     // Whether Notes filled the screen when its note went to the notes
     // application's card, so Back returns to that size.
@@ -683,6 +694,7 @@ Item {
         Qt.callLater(() => { root.sheetSettled = true })
         launchTimeout.stop()
         query.text = ""
+        root.carryAt = -1
         root.pendingLaunch = false
         root.applicationLaunchPending = false
         root.launchingApplication = ""
@@ -1433,13 +1445,22 @@ Item {
             placeSpeech.restart()
             if (root.searchEngaged) query.forceActiveFocus()
             root.typingAwaitsWindow = root.searchEngaged && !(root.Window.window && root.Window.window.active)
+            if (!root.typingAwaitsWindow) root.markCarry()
         }
         function onFilesRequested() { root.setDrawerOpen(true, "files") }
         // Typed in Spread while Search was already shown, before it had the
         // keys: it goes in where the cursor is, in the order typed.
         function onTypedAhead(text) {
-            if (query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
-            query.insert(query.cursorPosition, text)
+            if (root.carryAt >= 0 && Date.now() < root.carryUntil) {
+                const at = Math.min(root.carryAt, query.text.length)
+                const cursor = query.cursorPosition
+                query.insert(at, text)
+                root.carryAt = at + text.length
+                query.cursorPosition = cursor >= at ? cursor + text.length : cursor
+            } else {
+                if (query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
+                query.insert(query.cursorPosition, text)
+            }
             root.searchEngaged = true
             query.forceActiveFocus()
         }

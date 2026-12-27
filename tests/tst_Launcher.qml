@@ -1802,6 +1802,24 @@ TestCase {
         controller.opened()
         compare(query.text, "")
     }
+    // Letters carried over from before Search had the keys go in ahead of
+    // what Search heard itself, however late they arrive.
+    function test_lateCarryGoesFirst() {
+        const query = findChild(launcher, "search-query")
+        controller.toType = true
+        controller.typed = "g"
+        controller.aboutToOpen()
+        controller.opened()
+        verify(query.activeFocus)
+        keyClick("e")
+        controller.typedAhead("w")
+        compare(query.text, "gwe")
+        compare(query.cursorPosition, 3)
+        keyClick("n")
+        compare(query.text, "gwen")
+        controller.toType = false
+        controller.opened()
+    }
     // The pointer moving onto a result chooses it, so one row is lit; a
     // pointer resting still chooses nothing as results come in under it.
     function test_pointerChoosesItsRow() {
