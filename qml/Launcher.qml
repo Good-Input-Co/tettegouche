@@ -738,7 +738,11 @@ Item {
         // Typed in Spread before Search showed: the field starts with it,
         // the cursor after it.
         const typed = root.launcherController.takeTypedAhead()
-        if (typed.length > 0) query.text = typed
+        if (typed.length > 0) {
+            let words = ""
+            for (const letter of typed) words = letter === "\b" ? words.slice(0, -1) : words + letter
+            query.text = words
+        }
         root.guestDrag = 0
         root.guestExiting = false
         root.guestDragged = false
@@ -1454,16 +1458,26 @@ Item {
         // Typed in Spread while Search was already shown, before it had the
         // keys: it goes in where the cursor is, in the order typed.
         function onTypedAhead(text) {
-            if (root.carryAt >= 0 && Date.now() < root.carryUntil) {
-                const at = Math.min(root.carryAt, query.text.length)
-                const cursor = query.cursorPosition
-                query.insert(at, text)
-                root.carryAt = at + text.length
-                query.cursorPosition = cursor >= at ? cursor + text.length : cursor
-            } else {
-                if (query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
-                query.insert(query.cursorPosition, text)
+            const carrying = root.carryAt >= 0 && Date.now() < root.carryUntil
+            if (!carrying && query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
+            let at = carrying ? Math.min(root.carryAt, query.text.length) : query.cursorPosition
+            let cursor = query.cursorPosition
+            // Each letter in turn, a carried Backspace taking out the one
+            // before it.
+            for (const letter of text) {
+                if (letter === "\b") {
+                    if (at === 0) continue
+                    query.remove(at - 1, at)
+                    if (cursor >= at) --cursor
+                    --at
+                } else {
+                    query.insert(at, letter)
+                    if (cursor >= at) ++cursor
+                    ++at
+                }
             }
+            if (carrying) root.carryAt = at
+            query.cursorPosition = carrying ? cursor : at
             root.searchEngaged = true
             query.forceActiveFocus()
         }

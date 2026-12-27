@@ -563,13 +563,16 @@ PlasmoidItem {
         // closes the Search that is opening.
         Keys.onPressed: event => {
             if (!root.holdingKeys) return;
+            // Backspace goes too, as a typo is fixed mid-word. Esc is left to
+            // the panel; every other key is held back, so none moves focus
+            // about the panel while Search opens.
+            if (event.key === Qt.Key_Escape) return;
+            event.accepted = true;
             const plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
-            if (plain && event.text.length > 0 && event.text.charCodeAt(0) >= 32) {
+            if (!plain) return;
+            if (event.key === Qt.Key_Backspace) Plasmoid.carryTyped("\b");
+            else if (event.text.length > 0 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127)
                 Plasmoid.carryTyped(event.text);
-                event.accepted = true;
-            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                event.accepted = true;
-            }
         }
         Keys.onReturnPressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)
         Keys.onEnterPressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)

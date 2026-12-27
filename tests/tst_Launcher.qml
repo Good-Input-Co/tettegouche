@@ -1842,6 +1842,14 @@ TestCase {
         controller.opened()
         controller.typedAhead("w")
         compare(query.text, "gwe")
+        // A carried Backspace takes out the carried letter before it, not
+        // one Search heard itself.
+        controller.typedAhead("x\b")
+        compare(query.text, "gwe")
+        compare(query.cursorPosition, 3)
+        controller.typed = "gx\bw"
+        controller.aboutToOpen()
+        compare(query.text, "gw")
         controller.toType = false
         controller.opened()
     }
