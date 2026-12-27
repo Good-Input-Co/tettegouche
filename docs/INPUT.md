@@ -285,6 +285,7 @@ than repeat it.
 | Tap or click Layouts' disc beside the quick note's + | Opens the Layouts island in place, dropped out of that button. |
 | Tap or click the disc on Show desktop's island, or its disc before the quick note's + | Every window steps aside and the desktop shows; the disc is lit. Again, or bringing any window forward, puts the windows back where they were. |
 | Where a host keeps the doors in the screen's corner, point at the chevron there or push the pointer into the corner | Show desktop, Layouts and the quick note's + slide out, Show desktop in the very corner; the pointer gone, they slide back. The chevron is lit while the desktop shows. |
+| Setting `doorsOut` (Shuffle Settings, Panels, Corners: Tuck behind a chevron, off) | The doors in the corner stand there all the time, with no chevron; each opens at once with a tap or click. |
 | Tap the corner's chevron, or hold it a moment | The doors slide out and stay for a few seconds; a tap on one opens it. |
 | Press the corner's chevron and slide along the band | The door under the finger or pointer lights, its name above the band; let go opens it. A short slide is Show desktop, then Layouts, then the quick note. Slide up out of the band, or on past the last, and nothing opens. |
 | Click a door in the corner | Does what its disc on an island does; the doors stay while the pointer does. |
