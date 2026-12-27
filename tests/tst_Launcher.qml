@@ -1833,6 +1833,15 @@ TestCase {
         compare(query.cursorPosition, 3)
         keyClick("n")
         compare(query.text, "gwen")
+        // Heard as Search is still being shown, a letter stays after those
+        // carried later, though Search says it has opened after it.
+        controller.typed = "g"
+        controller.aboutToOpen()
+        launcher.markCarry()
+        keyClick("e")
+        controller.opened()
+        controller.typedAhead("w")
+        compare(query.text, "gwe")
         controller.toType = false
         controller.opened()
     }

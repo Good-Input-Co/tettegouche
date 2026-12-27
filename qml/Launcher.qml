@@ -606,7 +606,10 @@ Item {
     // of what it heard since. The panel holds the keys for 3 s at most.
     property int carryAt: -1
     property double carryUntil: 0
+    // Marked once an opening: Search can hear its first letters as it is
+    // still being shown, before it says it has opened.
     function markCarry() {
+        if (root.carryAt >= 0) return
         root.carryAt = query.cursorPosition
         root.carryUntil = Date.now() + 3000
     }
