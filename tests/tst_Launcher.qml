@@ -1802,6 +1802,22 @@ TestCase {
         controller.opened()
         compare(query.text, "")
     }
+    // Files used in Search and closed again narrows nothing: words typed in
+    // search afterwards stay out of Files, so a Files window opened later
+    // starts with every file shown.
+    function test_closedFilesTakesNoWords() {
+        launcher.fileBrowser = filesMock
+        controller.opened()
+        const query = findChild(launcher, "search-query")
+        launcher.setDrawerOpen(true, "files")
+        query.text = "re"
+        compare(filesMock.filter, "re")
+        launcher.setDrawerOpen(false)
+        compare(filesMock.filter, "")
+        query.text = "abc"
+        compare(filesMock.filter, "")
+        query.text = ""
+    }
     // Letters carried over from before Search had the keys go in ahead of
     // what Search heard itself, however late they arrive.
     function test_lateCarryGoesFirst() {

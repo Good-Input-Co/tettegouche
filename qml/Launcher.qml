@@ -761,7 +761,7 @@ Item {
             root.renamingFolder = ""
         }
         root.applicationCatalog.filterText = open && !root.filesMode ? query.text : ""
-        if (root.fileBrowser) root.fileBrowser.filter = root.filesMode ? query.text : ""
+        if (root.fileBrowser) root.fileBrowser.filter = open && root.filesMode ? query.text : ""
         root.searchResults.queryString = open ? "" : query.text
         drawerSettle.to = open ? 1 : 0
         drawerSettle.restart()
