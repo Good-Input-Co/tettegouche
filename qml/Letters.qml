@@ -9,11 +9,14 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 // The letters' sizes, grown or shrunk with the desktop's text size: Plasma's
-// own 10 points is as drawn. Outside a window the theme doesn't tell of a new
-// font, so the windows pass it on here as it changes.
+// own 10 points is as drawn. Plasma's theme reads the font once, and Qt's
+// own font says nothing as it changes; the size of icons beside labels does,
+// at each change, so it is read first.
 Item {
-    property real points: Kirigami.Theme.defaultFont.pointSize > 0
-        ? Kirigami.Theme.defaultFont.pointSize : 10
+    property real points: {
+        Kirigami.Units.iconSizes.sizeForLabels;
+        return Qt.application.font.pointSize > 0 ? Qt.application.font.pointSize : 10;
+    }
     readonly property real scale: Math.max(0.8, Math.min(1.8, points / 10))
     // Room grows with the letters and never shrinks: what is pressed keeps
     // its size.
@@ -23,4 +26,8 @@ Item {
     function size(pixels) { return Math.round(pixels * scale) }
     // The room for words: a row's height or a name's width.
     function room(pixels) { return Math.round(pixels * roomScale) }
+    // Letters on a line this tall, such as a panel's: grown as far as it holds.
+    function within(pixels, height) {
+        return Math.min(size(pixels), Math.max(pixels, Math.floor(height / 1.37)))
+    }
 }

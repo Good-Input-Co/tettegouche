@@ -195,14 +195,6 @@ Item {
         id: tone
         theme: root.Kirigami.Theme
     }
-    // A new text size reaches the letters from here, inside a window.
-    Binding {
-        target: Letters
-        property: "points"
-        value: root.Kirigami.Theme.defaultFont.pointSize
-        when: value > 0
-        restoreMode: Binding.RestoreNone
-    }
     readonly property color primaryText: tone.primaryText
     readonly property color secondaryText: tone.secondaryText
     readonly property color edgeText: tone.edgeText
