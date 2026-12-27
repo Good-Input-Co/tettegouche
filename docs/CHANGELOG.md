@@ -10,6 +10,8 @@ history carries the implementation detail.
   that needs you is named beside the button, and typing finds them all.
 - Backup, Bring your things, Check this PC, Protector and Report a problem each
   have an icon of their own under Ask. They all wore the same wrench.
+- Search closes when it brings forward an application that is already open,
+  also while the desktop is busy. It could stay open over the window.
 - People: joining two people joins the two you picked. When they shared a home
   or office number with someone, it could join that other person instead, or do
   nothing. A person with no number or address can now be joined too, and a

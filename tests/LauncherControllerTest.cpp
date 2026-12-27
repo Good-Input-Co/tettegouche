@@ -72,6 +72,8 @@ public:
     bool activates = true;
     // How long a guest's begin takes to answer, as a busy KWin takes.
     int delay = 0;
+    // How long bringing a window forward takes to answer.
+    int activateDelay = 0;
     QString output;
     QString context;
 
@@ -127,6 +129,12 @@ public Q_SLOTS:
     Q_SCRIPTABLE void cancelLauncherGuestLaunch() { note(QStringLiteral("cancelLauncherGuestLaunch"), 0); }
     Q_SCRIPTABLE bool activateApplicationWindow(const QString &window)
     {
+        int wait;
+        {
+            QMutexLocker locked(&m_lock);
+            wait = activateDelay;
+        }
+        if (wait > 0) QThread::msleep(wait);
         return note(QStringLiteral("activateApplicationWindow ") + window, activates);
     }
     Q_SCRIPTABLE QString workspaceContext()
@@ -403,7 +411,20 @@ private Q_SLOTS:
             kadunce.context = contextWith(QStringLiteral("zulu"), QStringLiteral("w2"));
         });
         QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 0);
-        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activates = true; kadunce.context.clear(); });
+
+        // Kadunce answering late, busy bringing the window, still brought it.
+        m_kadunce.set([](StandInKadunce &kadunce) {
+            kadunce.activates = true;
+            kadunce.activateDelay = 900;
+            kadunce.context = contextWith(QStringLiteral("alpha"), QStringLiteral("w6"));
+        });
+        m_controller->close();
+        m_controller->open();
+        QTRY_VERIFY(m_controller->contextAvailable());
+        QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 1);
+        QTRY_VERIFY(m_kadunce.calls().contains(QStringLiteral("activateApplicationWindow w6")));
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activateDelay = 0; kadunce.activates = true; kadunce.context.clear(); });
+        QTest::qWait(600);
         m_controller->close();
     }
 
