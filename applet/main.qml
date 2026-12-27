@@ -261,7 +261,7 @@ PlasmoidItem {
                     textFormat: Text.PlainText
                     text: ambient.corner.choiceName
                     color: tone.text
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.within(14, 30)
                     font.weight: Font.DemiBold
                 }
             }
@@ -302,23 +302,23 @@ PlasmoidItem {
                     id: movedHintWords
                     anchors.centerIn: parent
                     Text {
-                        width: Math.min(implicitWidth, 260)
+                        width: Math.min(implicitWidth, Letters.room(260))
                         textFormat: Text.PlainText
                         text: ambient.movedWhole
                         color: tone.text
                         elide: Text.ElideRight
-                        font.pixelSize: 12
+                        font.pixelSize: Letters.size(12)
                         font.weight: Font.DemiBold
                     }
                     Text {
-                        width: Math.min(implicitWidth, 260)
+                        width: Math.min(implicitWidth, Letters.room(260))
                         visible: text !== ""
                         textFormat: Text.PlainText
                         text: ambient.movedDetailWhole
                         color: tone.text
                         opacity: 0.66
                         elide: Text.ElideRight
-                        font.pixelSize: 12
+                        font.pixelSize: Letters.size(12)
                     }
                 }
             }
@@ -435,7 +435,7 @@ PlasmoidItem {
                             : doorItem.door === "helpers" ? (Plasmoid.askOffered ? i18n("Ask") : i18n("Helpers")) : i18n("Notes")
                         color: tone.text
                         opacity: doorItem.chosen ? 1 : 0.72
-                        font.pixelSize: 14
+                        font.pixelSize: Letters.within(14, 30)
                         font.weight: Font.DemiBold
                         Behavior on opacity {
                             enabled: root.animateIndicator

@@ -306,10 +306,11 @@ Item {
     }
     // Tiles in four sizes, from a pinch, Ctrl with + or −, or Ctrl and the wheel.
     // Every size keeps one rhythm: 12 above the icon, 4 to the name and to
-    // its kind, 12 under them, so zooming changes size, never the air.
+    // its kind, 12 under them, so zooming changes size, never the air. The
+    // smallest are still as wide as a name like Documents.
     readonly property var tileLevels: [
-        {cell: 104, height: 62 + Letters.room(38), icon: 36},
-        {cell: 140, height: 78 + Letters.room(38), icon: 52},
+        {cell: Math.max(104, Letters.room(80)), height: 62 + Letters.room(38), icon: 36},
+        {cell: Math.max(140, Letters.room(80)), height: 78 + Letters.room(38), icon: 52},
         {cell: 184, height: 110 + Letters.room(38), icon: 84},
         {cell: 240, height: 154 + Letters.room(38), icon: 128}
     ]

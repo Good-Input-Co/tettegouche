@@ -288,6 +288,7 @@ install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/good-input-people DESTINATION ${KDE
 install(FILES people/good_input_people/__init__.py people/good_input_people/model.py
               people/good_input_people/provider.py people/good_input_people/vcard.py
         DESTINATION ${KDE_INSTALL_DATADIR}/tettegouche/people/good_input_people)
+set_source_files_properties(applet/Letters.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 plasma_add_applet(co.goodinput.tettegouche
     CPP_SOURCES
         src/TettegoucheApplet.cpp
@@ -312,6 +313,7 @@ plasma_add_applet(co.goodinput.tettegouche
         applet/DotMark.qml
         applet/AmbientColors.qml
         applet/KeyFace.qml
+        applet/Letters.qml
         applet/AmbientIsland.qml
         applet/ConfigGeneral.qml
         applet/config.qml

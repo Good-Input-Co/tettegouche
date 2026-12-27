@@ -309,9 +309,9 @@ Flickable {
     readonly property int filesOffered: offered - appsOffered
     // Eight applications where they fit at 72 each, fewer on a
     // narrow sheet; four columns of files, at least two.
-    readonly property int appColumns: Math.max(1, Math.min(8, Math.floor(width / 72)))
+    readonly property int appColumns: Math.max(1, Math.min(8, Math.floor(width / Letters.room(72))))
     readonly property real appWidth: width / appColumns
-    readonly property int fileColumns: Math.max(2, Math.min(4, Math.floor((width + cardGap) / (136 + cardGap))))
+    readonly property int fileColumns: Math.max(2, Math.min(4, Math.floor((width + cardGap) / (Letters.room(136) + cardGap))))
     readonly property real fileWidth: (width - cardGap * (fileColumns - 1)) / fileColumns
     readonly property real appsReach: appsShown ? headHeight + appHeight : 0
     // Floating, each section takes only the rows it fills, within its
@@ -555,6 +555,8 @@ Flickable {
         text: words.i18n("Apps you used lately show up here when they aren't open or in the dock.")
         color: launcher.secondaryText
         font.pixelSize: Letters.size(14)
+        width: parent.width - 24
+        wrapMode: Text.Wrap
     }
     Repeater {
         model: firstRow.appsShown ? launcher.recentUse : null
@@ -591,6 +593,8 @@ Flickable {
         text: words.i18n("The files you open show up here.")
         color: launcher.secondaryText
         font.pixelSize: Letters.size(14)
+        width: parent.width - 24
+        wrapMode: Text.Wrap
     }
     Repeater {
         model: firstRow.filesShown ? launcher.recentUse : null
