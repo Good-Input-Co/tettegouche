@@ -171,12 +171,12 @@ Item {
             QQC2.ScrollView {
                 width: parent.width
                 height: 110
-                QQC2.TextArea { id: quietPaths; color: launcher.primaryText; wrapMode: TextEdit.NoWrap }
+                QQC2.TextArea { id: quietPaths; font.pointSize: 10 * Letters.scale; color: launcher.primaryText; wrapMode: TextEdit.NoWrap }
             }
             Row {
                 spacing: 16
-                QQC2.Button { text: words.i18n("Save"); onClicked: { launcher.searchResults.quietFolders = quietPaths.text; quietPopup.close() } }
-                QQC2.Button { text: words.i18n("Cancel"); onClicked: quietPopup.close() }
+                QQC2.Button { font.pointSize: 10 * Letters.scale; text: words.i18n("Save"); onClicked: { launcher.searchResults.quietFolders = quietPaths.text; quietPopup.close() } }
+                QQC2.Button { font.pointSize: 10 * Letters.scale; text: words.i18n("Cancel"); onClicked: quietPopup.close() }
             }
         }
     }
