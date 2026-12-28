@@ -87,7 +87,14 @@ C.Popup {
     property int current: -1
     onCurrentChanged: {
         const line = lines.children[current]
-        if (line) scroller.contentY = Math.max(0, Math.min(Math.max(line.y + line.height - scroller.height, scroller.contentY), line.y))
+        if (!line) return
+        // The line comes clear of the fades, whose taps scroll, unless it
+        // is the first or last there is.
+        const fade = 36
+        const most = Math.max(0, scroller.contentHeight - scroller.height)
+        const low = line.y + line.height + fade - scroller.height
+        const high = line.y - fade
+        scroller.contentY = Math.max(0, Math.min(most, Math.min(Math.max(low, scroller.contentY), high)))
     }
     function chosenLines() {
         const out = []
