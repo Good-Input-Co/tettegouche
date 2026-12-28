@@ -141,6 +141,31 @@ class FileBrowser : public QObject
     // instead, and only what the application accepts is listed.
     Q_PROPERTY(bool picking READ picking NOTIFY pickingChanged)
 public:
+    // What an operation was doing, for what it says when it is refused.
+    enum class Act { Other, Copy, Move, Trash, Delete, Rename };
+    // A refusal in plain words: what could not be done, whose the item or
+    // its folder is, and what was left as it was. Owners are user ids;
+    // touched says whether anything may already have changed, so nothing
+    // is said to be unchanged unless the job did nothing at all.
+    static QString refusal(Act act, const QString &name, uint owner, uint folderOwner, uint me, bool touched) {
+        const auto whose=[me](uint uid) { return uid==0 ? i18n("the administrator") : uid==me ? QString() : i18n("another account"); };
+        const QString itemOwner=whose(owner), placeOwner=whose(folderOwner);
+        const QString what=act==Act::Copy ? i18n("Couldn’t copy “%1”.",name)
+            : act==Act::Move ? i18n("Couldn’t move “%1”.",name)
+            : act==Act::Trash || act==Act::Delete ? i18n("Couldn’t delete “%1”.",name)
+            : act==Act::Rename ? i18n("Couldn’t rename “%1”.",name)
+            : i18n("Couldn’t change “%1”.",name);
+        const QString why=!itemOwner.isEmpty() ? i18n("It belongs to %1, not to your account.",itemOwner)
+            : !placeOwner.isEmpty() ? i18n("The folder it is in belongs to %1, not to your account.",placeOwner)
+            : i18n("Your account isn’t allowed to change it.");
+        const QString left=act==Act::Copy || act==Act::Move
+            ? (touched ? i18n("What was done before this stays where it went.") : i18n("Nothing was copied or moved."))
+            : touched ? i18n("Some of what is inside may already be gone.") : i18n("Nothing was changed.");
+        // Only where the account itself could change it is there a step to
+        // name; most computers have one person, with nothing else to ask.
+        if(!itemOwner.isEmpty() || !placeOwner.isEmpty()) return what+QLatin1Char(' ')+why+QLatin1Char(' ')+left;
+        return what+QLatin1Char(' ')+why+QLatin1Char(' ')+left+QLatin1Char(' ')+i18n("Its permissions can be changed in its Properties.");
+    }
     // The image a tile shows for a file, or none; set by the launcher, which
     // owns the thumbnails.
     using ThumbnailSource = std::function<QString(const QString &path, const QString &mimeType, qint64 modified)>;
@@ -733,7 +758,7 @@ public:
                                                                                  : KIO::copy(sources,url,KIO::HideProgressInfo);
         askAboutNames(job); job->setUiDelegateExtension(nullptr);
         FileUndo::shared()->follow(moving ? FileUndoCommand::Move : linking ? FileUndoCommand::Link : FileUndoCommand::Copy,job);
-        watchOperation(job,moving ? i18n("Moving…") : linking ? i18n("Linking…") : i18n("Copying…"),true);
+        watchOperation(job,moving ? i18n("Moving…") : linking ? i18n("Linking…") : i18n("Copying…"),true,moving ? Act::Move : Act::Copy);
     }
     bool canUndo() const { return FileUndo::shared()->available(); }
     QString undoText() const { return FileUndo::shared()->text(); }
@@ -779,7 +804,7 @@ public:
             if(!j->error()) forgetTrashRecords([&urls](const QUrl &url){ return urls.contains(url); });
             checkTrash();
         });
-        watchOperation(job,i18n("Deleting…"));
+        watchOperation(job,i18n("Deleting…"),false,Act::Delete);
     }
     // The standard places, then folders mounted where removable media go.
     static QVariantList localPlaces(const QByteArray &mounts) {
@@ -1073,7 +1098,7 @@ public:
             Q_EMIT FileUndo::shared()->moved(source,destination);
         });
         connect(job,&KJob::result,this,[this,destination,originalPath](KJob *j){ if(!j->error() && path()==originalPath)chooseMade(destination.toLocalFile()); });
-        watchOperation(job,i18n("Renaming…"));
+        watchOperation(job,i18n("Renaming…"),false,Act::Rename);
     }
     bool canRestoreTrash() const { return !QSettings().value(QStringLiteral("Files/restoreTrash")).toStringList().isEmpty(); }
     Q_INVOKABLE void trashSelected() {
@@ -1101,7 +1126,7 @@ public:
         });
         connect(job,&KJob::result,this,[this]{ checkTrash(); });
         FileUndo::shared()->follow(FileUndoCommand::Trash,job);
-        watchOperation(job,i18n("Moving to Trash…"),true);
+        watchOperation(job,i18n("Moving to Trash…"),true,Act::Trash);
     }
     Q_INVOKABLE void restoreTrash() {
         if(m_restoring || m_busy || m_opening)return;
@@ -1183,7 +1208,7 @@ public:
         auto *job=KIO::copy(sources,QUrl::fromLocalFile(destination),KIO::HideProgressInfo);
         askAboutNames(job); job->setUiDelegateExtension(nullptr);
         FileUndo::shared()->follow(FileUndoCommand::Copy,job);
-        watchOperation(job,i18n("Copying…"),true);
+        watchOperation(job,i18n("Copying…"),true,Act::Copy);
     }
     Q_INVOKABLE void pasteInto(const QString &destination) {
         if (m_busy || m_opening || !canPaste()) return;
@@ -1205,7 +1230,7 @@ public:
             if(!j->error() && mime && mime->urls()==sources && mime->data(QStringLiteral("application/x-kde-cutselection"))==QByteArray("1"))QGuiApplication::clipboard()->clear();
         });
         FileUndo::shared()->follow(moving ? FileUndoCommand::Move : FileUndoCommand::Copy,job);
-        watchOperation(job,moving ? i18n("Moving…") : i18n("Copying…"),true);
+        watchOperation(job,moving ? i18n("Moving…") : i18n("Copying…"),true,moving ? Act::Move : Act::Copy);
     }
     Q_INVOKABLE void newFolder(const QString &name) { make(name,true); }
     // An empty text file, by the name given, which may lack its ending.
@@ -1222,7 +1247,7 @@ public:
         job->setAutoRename(true);
         askAboutNames(job); job->setUiDelegateExtension(nullptr);
         FileUndo::shared()->follow(FileUndoCommand::Copy,job);
-        watchOperation(job,i18n("Copying…"),true);
+        watchOperation(job,i18n("Copying…"),true,Act::Copy);
     }
     // Where the chosen files are, or the folder shown, as text to paste: one
     // line each.
@@ -1932,7 +1957,7 @@ private:
     QString m_driveOpening;
     QSet<QString> m_ejectAfter;
     // Operations run side by side; each keeps its own job and identity.
-    struct Operation { QPointer<KJob> job; QString id; QString label; bool copying=false; bool percentKnown=false; QUrl destination; QUrl from={}, writing={};
+    struct Operation { QPointer<KJob> job; QString id; QString label; bool copying=false; Act act=Act::Other; int done=0; bool percentKnown=false; QUrl destination; QUrl from={}, writing={};
         QDateTime started=QDateTime::currentDateTimeUtc(); bool leftBehind=false; };
     struct Failure { QString id, title, why; qint64 until=0; bool partial=false; };
     QList<Failure> m_failures;
@@ -2201,8 +2226,8 @@ private:
         if(there.st_dev!=is.st_dev || there.st_ino!=is.st_ino)return true;
         return QFile::exists(from) && QFile::remove(to);
     }
-    void watchOperation(KJob *job,const QString &label,bool copying=false) {
-        m_operations.append(Operation{job, QUuid::createUuid().toString(QUuid::WithoutBraces), label, copying});
+    void watchOperation(KJob *job,const QString &label,bool copying=false,Act act=Act::Other) {
+        m_operations.append(Operation{job, QUuid::createUuid().toString(QUuid::WithoutBraces), label, copying, act});
         connect(job, &KJob::percentChanged, this, [this,job] {
             if (auto *op = operation(job)) { op->percentKnown = true; Q_EMIT operationChanged(); }
         });
@@ -2239,15 +2264,29 @@ private:
             // copy ends saying what was left behind, as a failure does.
             const QStringList skipped=asker && !finished->error() ? asker->skipped() : QStringList();
             const int error=finished->error();
+            // Refused by whose an item or its folder is: said in plain words,
+            // once, with the name and not the path.
+            const Act act=operation(finished) ? operation(finished)->act : Act::Other;
+            bool refused=false;
+            if(error==KIO::ERR_ACCESS_DENIED || error==KIO::ERR_WRITE_ACCESS_DENIED) {
+                QString where=finished->errorText();
+                if(where.startsWith(QStringLiteral("file:"))) where=QUrl(where).toLocalFile();
+                const QFileInfo info(where);
+                struct stat item{}, folder{};
+                const bool known=!where.isEmpty() && ::lstat(QFile::encodeName(where).constData(),&item)==0;
+                ::lstat(QFile::encodeName(info.absolutePath()).constData(),&folder);
+                const bool touched=finished->processedAmount(KJob::Files)>0 || finished->processedAmount(KJob::Directories)>0;
+                if(known) { why=refusal(act,info.fileName(),item.st_uid,folder.st_uid,getuid(),touched); refused=true; }
+            }
             const auto left=std::make_shared<QString>();
-            const auto end=[this,copying,endedId,endedTitle,error,why,skipped,replacing,left] {
+            const auto end=[this,copying,act,refused,endedId,endedTitle,error,why,skipped,replacing,left] {
                 m_operations.removeIf([&endedId](const Operation &op) { return op.id == endedId; });
                 m_operationStatus=!error
                     ? (skipped.isEmpty() ? i18n("Done")
                         : i18np("Done, except one item: %2","Done, except %1 items: %2",
                             skipped.size(),skipped.first()))
-                    : why.isEmpty() ? i18n("Stopped.") : i18n("Stopped: %1", why);
-                if (error && copying) m_operationStatus += i18n(" Some items may already have transferred.");
+                    : why.isEmpty() ? i18n("Stopped.") : refused ? why : i18n("Stopped: %1", why);
+                if (error && !refused && (act==Act::Copy || act==Act::Move)) m_operationStatus += i18n(" Some items may already have been copied or moved.");
                 QStringList stayed=replacing ? replacing->stayed : QStringList();
                 if(!left->isEmpty()) stayed.prepend(i18n("“%1” is still there, and may not be whole.",*left));
                 if(!stayed.isEmpty()) m_operationStatus=error || !skipped.isEmpty() ? QString(m_operationStatus+QLatin1Char(' ')+stayed.first()) : stayed.first();

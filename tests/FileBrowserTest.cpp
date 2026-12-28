@@ -116,6 +116,25 @@ private Q_SLOTS:
         // that made a data folder for the test keeps it.
         if(!qgetenv("XDG_DATA_HOME").contains("tette"))qputenv("XDG_DATA_HOME", m_cache.filePath(QStringLiteral("data")).toUtf8());
     }
+    // A refusal says what could not be done to which item, whose it is and
+    // what was left as it was, with no path and no word of
+    // anything having moved where nothing did.
+    void refusalSaysWhoseAndWhatToDo() {
+        using Act = FileBrowser::Act;
+        const QString del = FileBrowser::refusal(Act::Trash, QStringLiteral("z13-backup"), 0, 0, 1000, false);
+        QCOMPARE(del, QStringLiteral("Couldn’t delete “z13-backup”. It belongs to the administrator, not to your account. "
+                                     "Nothing was changed."));
+        QVERIFY(!del.contains(QLatin1Char('/')));
+        const QString part = FileBrowser::refusal(Act::Delete, QStringLiteral("a"), 0, 0, 1000, true);
+        QVERIFY(part.contains(QStringLiteral("may already be gone")));
+        QVERIFY(!part.contains(QStringLiteral("Nothing was changed")));
+        QVERIFY(FileBrowser::refusal(Act::Rename, QStringLiteral("a"), 1000, 0, 1000, false)
+                    .startsWith(QStringLiteral("Couldn’t rename “a”. The folder it is in belongs to the administrator")));
+        QVERIFY(FileBrowser::refusal(Act::Copy, QStringLiteral("a"), 1001, 1000, 1000, true)
+                    .contains(QStringLiteral("It belongs to another account, not to your account. What was done before this stays where it went.")));
+        QVERIFY(FileBrowser::refusal(Act::Move, QStringLiteral("a"), 1000, 1000, 1000, false)
+                    .contains(QStringLiteral("Your account isn’t allowed to change it. Nothing was copied or moved.")));
+    }
     // Inside the home folder the path starts at Home; elsewhere at the root.
     void crumbsStartAtHome() {
         QTemporaryDir dir; QVERIFY(dir.isValid());

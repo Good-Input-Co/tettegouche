@@ -221,7 +221,10 @@ in [INPUT.md](INPUT.md).
   that cannot be read is skipped and the rest go on; the job ends saying what
   was left behind, to Files and to Ambient. Any other error, or an unreadable
   file alone, stops the job with its message; items already done stay, and
-  the job says it finished only in part.
+  the job says it finished only in part. A job refused because an item or its
+  folder belongs to the administrator or another account says so once, by the
+  item's name: what could not be done, whose it is, and whether anything
+  changed, saying nothing changed only when the job did nothing at all.
 - Nothing out of sight stays chosen: a file the typed text leaves out, one that
   has gone, or one hidden again is no longer chosen, so no action meets a file
   the person can't see. A question about files that have all gone closes.

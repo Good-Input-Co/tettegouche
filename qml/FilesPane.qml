@@ -302,6 +302,8 @@ Item {
         if (browser && browser.working) return "";
         // Results keep arriving while a search runs.
         if (browser && browser.searching && browser.entries.length > 0) return words.i18n("Searching…");
+        // A failure is said once, whole, under the path.
+        if (browser && browser.error.length > 0 && rawOperationStatus === browser.error) return "";
         return rawOperationStatus === words.i18n("Done") ? "" : rawOperationStatus;
     }
     // Tiles in four sizes, from a pinch, Ctrl with + or −, or Ctrl and the wheel.
