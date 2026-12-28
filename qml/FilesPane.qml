@@ -53,8 +53,10 @@ Item {
     }
     function finishAddingPlace(add) {
         if (!pane.addingPlace) return
+        // Read before the mode ends: the folder to add only exists in it.
+        const chosen = pane.placeToAdd
         pane.addingPlace = false
-        if (add && pane.placeToAdd.length) pane.browser.addPlace(pane.placeToAdd)
+        if (add) { if (chosen.length) pane.browser.addPlace(chosen) }
         else if (pane.addingFrom.length && pane.browser.folder !== pane.addingFrom) pane.browser.navigate(pane.addingFrom)
     }
     // The folder chosen in the listing, else the one shown.

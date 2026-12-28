@@ -4810,7 +4810,12 @@ TestCase {
         mouseClick(line("context-duplicate")); compare(filesMock.duplicates,1); tryCompare(menu,"visible",false)
         at(folder()); tryCompare(menu,"opened",true)
         verify(menu.y>=0 && menu.y+menu.height<=pane.height)
-        mouseClick(line("context-terminal")); compare(filesMock.terminalIn,"/home/test/Projects")
+        // A folder that isn't a place offers to become one.
+        compare(line("context-add-place").visible,!filesMock.isPlace("/home/test/Projects"))
+        // The folder's menu is long enough to scroll here: bring Terminal into view.
+        const terminal=line("context-terminal")
+        for(let i=0;i<menu.lineItems.length;++i)if(menu.lineItems[i]===terminal)menu.current=i
+        mouseClick(terminal); compare(filesMock.terminalIn,"/home/test/Projects")
         tryCompare(menu,"visible",false)
         // Above the on-screen keys a long menu scrolls to its last line.
         launcher.keysRect=Qt.rect(0,launcher.height-300,launcher.width,300)
