@@ -104,12 +104,10 @@ Item {
                 // The whole icon and name, with the room under the name a
                 // one-line name has: a second line, the copy's source under
                 // it or larger type reach below the cell, never moving it.
-                readonly property real lastLine: applicationName.lineCount > 0
-                    ? applicationName.height / applicationName.lineCount : applicationName.height
                 readonly property real contentBottom: catalogDelegate.isFolder ? 0
                     : applicationSource.visible ? applicationSource.y + applicationSource.height
                     : applicationName.y + applicationName.height
-                readonly property real oneLineBottom: applicationName.y + lastLine
+                readonly property real oneLineBottom: applicationName.y + oneLineName.height
                 readonly property real reaches: catalogDelegate.isFolder ? 0
                     : Math.max(0, contentBottom - oneLineBottom)
                 height: parent.height - 10 + reaches
@@ -323,6 +321,13 @@ Item {
     readonly property int columns: Math.max(3, Math.floor(width / tile.cell))
     readonly property real cellWidth: width / columns
     readonly property real cellHeight: tile.height
+    // A name of one line, as a tile sets it, for the room under it.
+    AppName {
+        id: oneLineName
+        visible: false
+        width: 200
+        text: "Ag"
+    }
     function resizeTiles(step) {
         launcher.applicationCatalog.tileSize = Math.max(0, Math.min(3, launcher.applicationCatalog.tileSize + step))
     }
