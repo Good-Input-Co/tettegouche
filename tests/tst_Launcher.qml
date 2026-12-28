@@ -4617,6 +4617,8 @@ TestCase {
         const placeRow=findChild(launcher,"files-add-place-row")
         tryCompare(placeRow,"visible",true)
         verify(!findChild(launcher,"files-add-place-accept").enabled)
+        // It names the place as the places show it, not the folder's own name.
+        compare(findChild(launcher,"files-add-place-name").text,"“Home” is in places already")
         // Esc puts it away and leaves Files as it was.
         keyClick(Qt.Key_Escape)
         verify(!pane.addingPlace)
@@ -4813,6 +4815,25 @@ TestCase {
         verify(menu.y>=0 && menu.y+menu.height<=pane.height)
         // A folder that isn't a place offers to become one.
         compare(line("context-add-place").visible,!filesMock.isPlace("/home/test/Projects"))
+        // The menu runs past its room: a tap on the arrow scrolls it, and
+        // never reaches the line under the arrow, whichever that is.
+        filesMock.canHide=true
+        const scroller=menu.contentItem
+        verify(scroller.interactive)
+        const goesOn=findChild(scroller,"menu-goes-on-tap")
+        tryCompare(goesOn.parent,"visible",true)
+        const hidesBefore=filesMock.hides, termBefore=filesMock.terminalIn
+        mouseClick(goesOn,goesOn.width/2,goesOn.height-4)
+        verify(scroller.contentY>0)
+        compare(filesMock.hides,hidesBefore); compare(filesMock.terminalIn,termBefore)
+        verify(menu.opened)
+        // The arrow at the top scrolls back the same way.
+        const goesBack=findChild(scroller,"menu-goes-back-tap")
+        tryCompare(goesBack.parent,"visible",true)
+        for(let i=0;i<10 && scroller.contentY>0;++i) mouseClick(goesBack,goesBack.width/2,4)
+        compare(scroller.contentY,0)
+        compare(filesMock.hides,hidesBefore)
+        filesMock.canHide=false
         // The folder's menu is long enough to scroll here: bring Terminal into view.
         const terminal=line("context-terminal")
         for(let i=0;i<menu.lineItems.length;++i)if(menu.lineItems[i]===terminal)menu.current=i
