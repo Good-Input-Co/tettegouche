@@ -46,8 +46,6 @@ Item {
     // adds it; Cancel or Esc returns to the folder Files was showing.
     property bool addingPlace: false
     property string addingFrom: ""
-    // Search closing while adding puts it away, so nothing waits unseen.
-    onVisibleChanged: if (!visible) pane.finishAddingPlace(false)
     function startAddingPlace() {
         if (!pane.browser) return
         pane.addingFrom = pane.browser.inFolder ? pane.browser.folder : ""
@@ -593,7 +591,8 @@ Item {
         SheetMenuItem { objectName: "drop-copy"; text: words.i18n("Copy here"); visible: !dropSheet.otherDrive; onTriggered: dropSheet.carry("copy") }
         SheetMenuItem { objectName: "drop-link"; text: words.i18n("Link here"); onTriggered: dropSheet.carry("link") }
     }
-    onVisibleChanged: if(!visible) { cancelFileDrag(); endIncoming(); cancelPlaceMove() }
+    // Search closing also puts away adding a place, so nothing waits unseen.
+    onVisibleChanged: if(!visible) { cancelFileDrag(); endIncoming(); cancelPlaceMove(); finishAddingPlace(false) }
     DropArea {
         objectName: "files-drop"
         anchors.fill: parent
