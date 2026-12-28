@@ -16,6 +16,10 @@ TestCase {
         results.helpers = []
         results.helpersOnly = false
         results.helpersOpened = []
+        results.helpersUpFront = []
+        results.helpersBelow = []
+        results.helpersKnown = []
+        results.helperNeeds = ({})
         launcher.helpersPillShown = true
         catalog.tileSize = 1
         launcher.fileBrowser = null
@@ -211,6 +215,16 @@ TestCase {
         property var helpers: []
         property bool helpersOnly: false
         property var helpersOpened: []
+        // The person's order, kept as Search keeps it.
+        property var helpersUpFront: []
+        property var helpersBelow: []
+        property var helpersKnown: []
+        property var helperNeeds: ({})
+        function keepHelperOrder(upFront, below) {
+            helpersUpFront = upFront
+            helpersBelow = upFront.length > 0 ? below : []
+        }
+        function knowHelpers(ids) { helpersKnown = helpersKnown.concat(ids.filter(id => helpersKnown.indexOf(id) < 0)) }
         function openHelper(id) { helpersOpened = helpersOpened.concat([id]); return true }
         // What Ask's answer names, first among the Helpers.
         property var askedHelpers: []
@@ -7003,9 +7017,11 @@ TestCase {
         const update = findChild(launcher, "helper-update")
         const space = findChild(launcher, "helper-space")
         verify(update.visible && space.visible && findChild(launcher, "helper-restore").visible)
-        compare(update.width, 96)
+        // Seven share the width, edge to edge, whatever stands there.
+        compare(row.perRow, 7)
+        verify(Math.abs(7 * update.width + 6 * 12 - row.width) < 7)
         compare(update.height, 88)
-        compare(left(space) - left(update), 96 + 12)
+        compare(left(space) - left(update), update.width + 12)
         // At rest the sheet is Search's Medium, as the other first screens
         // are, at its full width.
         const sheet = findChild(launcher, "launcher-sheet")
@@ -7047,115 +7063,402 @@ TestCase {
         verify(!launcher.helpersShown)
         tryCompare(pill, "visible", false)
     }
-    // Six Helpers show at full size, then More, which adds rows of the same
-    // tiles under the first for the rest; each tile wears Lucide's glyph for
-    // its Helper, all drawn alike.
-    function test_helpersMoreAddsRowsOfTiles() {
+    readonly property var manyHelpers: ["update", "install", "apps", "space", "tidy", "health", "layouts",
+        "protector", "changes", "restore", "bring", "pc", "quickActions", "settings"]
+    function listHelpers(ids) {
+        results.helpers = ids.map(id => ({id: id, title: "Helper " + id, sub: "What " + id + " does", icon: ""}))
+    }
+    function showHelpersRow() {
         controller.opened()
         waitForOpen()
-        const tile = (id, title, more) => ({id: id, title: title, sub: "", icon: "preferences-system", more: more})
-        results.helpers = [
-            tile("install", "Install an app", false), tile("apps", "Your apps", false),
-            tile("update", "Check for updates", false), tile("space", "Free up space", false),
-            tile("health", "Health check", false), tile("changes", "What changed", false),
-            tile("tidy", "Tidy up Downloads", true), tile("restore", "Restore points", true),
-            tile("community", "Community apps", true), tile("layouts", "Layouts", true),
-            tile("quickActions", "Quick actions", true)
-        ]
-        const pill = findChild(launcher, "helpers-pill")
-        tryCompare(pill, "visible", true)
-        const left = item => item.mapToItem(launcher, 0, 0).x
-        // The row places the pill once it shows, and makes room for it.
-        tryVerify(() => left(findChild(launcher, "apps-pill")) < left(pill))
-        tryVerify(() => pill.x + pill.width <= pill.parent.width)
-        mouseClick(pill, pill.width / 2, pill.height / 2)
-        verify(launcher.helpersShown)
+        listHelpers(manyHelpers)
+        launcher.showHelpers(true)
         const row = findChild(launcher, "helpers-row")
         tryCompare(row, "opacity", 1)
+        wait(300)
+        return row
+    }
+    function helperTile(id) { return findChild(launcher, "helper-" + id) }
+    function tapItem(item) { mouseClick(item, item.width / 2, item.height / 2) }
+    // Seven Helpers up front, and the rest one click below a pill that says
+    // how many; each time the Helpers show, the rest start tucked away.
+    function test_helpersSevenUpFrontAndTheRestBelow() {
+        const row = showHelpersRow()
         const sheet = findChild(launcher, "launcher-sheet")
-        // Search's Medium has room for every Helper: they rest at its height,
-        // all shown in full rows, with no More.
-        tryCompare(sheet, "height", sheet.mediumHeight)
-        verify(row.allShown)
-        // Eleven share two rows, six and five, widened edge to edge.
-        verify(row.twoRows)
-        compare(row.perRow, 6)
-        verify(Math.abs(6 * row.tileWidth + 5 * 12 - row.width) < 6)
-        verify(!findChild(launcher, "helper-more").visible)
-        tryCompare(findChild(launcher, "helpers-more-rows"), "visible", true)
-        verify(findChild(launcher, "helper-layouts").visible)
-        // Where it has no room for them, the first row and More.
-        row.roomHeight = 0
-        tryVerify(() => !row.allShown)
-        const install = findChild(launcher, "helper-install")
-        const changes = findChild(launcher, "helper-changes")
-        const more = findChild(launcher, "helper-more")
-        verify(install.visible && changes.visible && more.visible)
-        compare(install.width, 96)
-        tryVerify(() => left(more) - left(changes) === 96 + 12)
-        // The block of tiles stands centred under the field, and each glyph
-        // and its name centred in their tile.
-        const first = findChild(launcher, "helpers-first-row")
-        const spare = row.width - (7 * 96 + 6 * 12)
-        verify(Math.abs(first.x - spare / 2) <= 1)
-        compare(findChild(launcher, "helpers-label").x, first.x)
-        for (const id of ["install", "update", "more"]) {
-            const face = findChild(launcher, "helper-" + id + "-face")
-            const tileOf = findChild(launcher, "helper-" + id)
-            verify(Math.abs(face.y + face.height / 2 - tileOf.height / 2) <= 0.5)
-            const glyphOf = findChild(launcher, "helper-" + id + "-glyph")
-            verify(Math.abs(glyphOf.mapToItem(tileOf, 0, 0).x + 12 - tileOf.width / 2) <= 0.5)
+        const more = findChild(launcher, "helpers-more")
+        compare(row.row, manyHelpers.slice(0, 7))
+        compare(row.below, manyHelpers.slice(7))
+        compare(more.text, "7 more")
+        for (const id of row.row) {
+            verify(helperTile(id).visible)
+            compare(helperTile(id).y, row.labelHeight)
         }
-        compare(findChild(launcher, "helper-install-glyph").glyph, "download")
-        compare(findChild(launcher, "helper-more-glyph").glyph, "chevron-down")
-        verify(!findChild(launcher, "helpers-more-rows").visible)
-        const resting = 2 * launcher.contentInset + launcher.modeRowReach + launcher.fieldHeight + row.gap + row.labelHeight + 88
+        for (const id of row.below) verify(!helperTile(id).visible)
+        // The sheet ends under the line, and grows to hold the rest.
         tryCompare(sheet, "height", sheet.mediumHeight)
-        mouseClick(more, more.width / 2, more.height / 2)
+        const resting = sheet.height
+        tapItem(more)
         verify(row.expanded)
-        tryCompare(findChild(launcher, "helpers-more-rows"), "visible", true)
-        compare(findChild(launcher, "helper-more-glyph").glyph, "chevron-up")
-        const layouts = findChild(launcher, "helper-layouts")
-        verify(layouts.visible)
-        compare(findChild(launcher, "helper-layouts-glyph").glyph, "panels-top-left")
-        // One more row, the same tiles 12 under the first.
-        tryCompare(sheet, "height", resting + 12 + 88)
-        compare(layouts.mapToItem(row, 0, 0).y, row.labelHeight + 88 + 12)
-        compare(findChild(launcher, "helpers-more-rows").x, first.x)
-        mouseClick(layouts, layouts.width / 2, layouts.height / 2)
-        compare(results.helpersOpened[results.helpersOpened.length - 1], "layouts")
-        // Quick actions is the last tile, after Layouts, with its own glyph,
-        // and opens as Layouts does: its island in the band, Search closed.
-        controller.opened()
-        launcher.showHelpers(true)
-        mouseClick(more, more.width / 2, more.height / 2)
-        const quick = findChild(launcher, "helper-quickActions")
-        tryVerify(() => quick.visible)
-        compare(findChild(launcher, "helper-quickActions-glyph").glyph, "zap")
-        verify(quick.mapToItem(row, 0, 0).y > layouts.mapToItem(row, 0, 0).y
-               || quick.mapToItem(row, 0, 0).x > layouts.mapToItem(row, 0, 0).x)
-        mouseClick(quick, quick.width / 2, quick.height / 2)
-        compare(results.helpersOpened[results.helpersOpened.length - 1], "quickActions")
-        // With quick actions off there is no such tile.
-        controller.opened()
-        launcher.quickActionsOffered = false
-        launcher.showHelpers(true)
-        mouseClick(more, more.width / 2, more.height / 2)
-        tryCompare(findChild(launcher, "helpers-more-rows"), "visible", true)
-        tryVerify(() => !findChild(launcher, "helper-quickActions"))
-        verify(findChild(launcher, "helper-layouts").visible)
-        launcher.quickActionsOffered = true
-        tryVerify(() => findChild(launcher, "helper-quickActions") !== null)
-        // Shown again, More starts closed.
+        compare(more.text, "Less")
+        tryVerify(() => row.below.every(id => helperTile(id).visible && helperTile(id).opacity === 1))
+        tryCompare(sheet, "height", resting + 4 + 88 + 5)
+        const last = helperTile("settings")
+        verify(last.mapToItem(sheet, 0, last.height).y <= sheet.height - launcher.contentInset + 1)
+        // A tap on one opens it, and shown again the rest are tucked away.
+        tapItem(helperTile("pc"))
+        compare(results.helpersOpened, ["pc"])
         launcher.showHelpers(false)
-        verify(!row.expanded)
         launcher.showHelpers(true)
+        verify(!row.expanded)
+        // With quick actions off there is no such tile.
+        launcher.quickActionsOffered = false
+        verify(!helperTile("quickActions"))
+        compare(more.text, "6 more")
+        launcher.quickActionsOffered = true
+        // A computer with no app store is offered one up front, and seven
+        // or fewer need no pill.
+        listHelpers(["update", "appstore", "install", "apps", "space", "tidy", "health", "layouts", "changes"])
+        compare(row.row, ["update", "appstore", "install", "apps", "space", "tidy", "health"])
+        listHelpers(["update", "health", "changes"])
+        compare(row.row, ["update", "health", "changes"])
+        verify(!more.visible)
+        // Where there is no room for them all, they scroll.
+        listHelpers(manyHelpers)
+        row.roomHeight = 200
+        row.expanded = true
+        verify(row.scrolls)
+        compare(row.height, 200)
+        verify(findChild(row, "helpers-view").interactive)
+        row.roomHeight = Qt.binding(() => Math.min(sheet.universalHeight, controller.availableArea.height - 40)
+            - 2 * launcher.contentInset - launcher.modeRowReach - launcher.fieldHeight - row.gap)
+    }
+    // Edit: a tap moves a Helper between the two, each change kept as it is
+    // made; one always stays, and Put back is Search's own order again.
+    function test_helpersEditMovesThem() {
+        const row = showHelpersRow()
+        const edit = findChild(launcher, "helpers-edit"), back = findChild(launcher, "helpers-put-back")
+        tapItem(edit)
+        verify(row.editing)
+        compare(edit.text, "Done")
+        verify(!back.visible)
+        verify(!findChild(launcher, "helpers-more").visible)
+        tryVerify(() => helperTile("protector").opacity === 1)
+        tapItem(helperTile("layouts"))
+        compare(results.helpersOpened, [])
+        compare(row.row, ["update", "install", "apps", "space", "tidy", "health"])
+        compare(row.below[0], "layouts")
+        compare(results.helpersUpFront, row.row)
+        compare(results.helpersBelow, row.below)
+        wait(300)
+        tapItem(helperTile("protector"))
+        compare(row.row[6], "protector")
+        verify(back.visible)
+        // One the person never placed comes in below, and the row stays.
+        listHelpers(manyHelpers.concat(["backup"]))
+        compare(row.row[6], "protector")
+        compare(row.below[row.below.length - 1], "backup")
+        // One that goes and comes back keeps its side.
+        listHelpers(manyHelpers.filter(id => id !== "health" && id !== "layouts"))
+        verify(row.row.indexOf("health") < 0)
+        wait(300)
+        tapItem(helperTile("tidy"))
+        listHelpers(manyHelpers)
+        verify(row.row.indexOf("health") >= 0)
+        verify(row.below.indexOf("layouts") >= 0)
+        tapItem(back)
+        compare(results.helpersUpFront, [])
+        compare(row.row, manyHelpers.slice(0, 7))
+        verify(!back.visible)
+        // The last one up front can't be tucked away.
+        results.keepHelperOrder(["space"], [])
+        compare(row.row, ["space"])
+        wait(300)
+        verify(!findChild(launcher, "helper-space-badge").visible)
+        tapItem(helperTile("space"))
+        compare(row.row, ["space"])
+        // Everything up front: the space below says what it is for.
+        results.keepHelperOrder(manyHelpers, [])
+        verify(findChild(launcher, "helpers-below-empty").visible)
+        tapItem(edit)
+        verify(!row.editing)
+        verify(!findChild(launcher, "helpers-more").visible)
+        // Typing ends an edit too.
+        row.editing = true
+        launcher.query.text = "wifi"
+        verify(!row.editing)
+        launcher.query.text = ""
+    }
+    // Carried by the mouse, a tile goes where it is let go, and the others
+    // make room; Escape puts it back.
+    function test_helpersCarriedByTheMouse() {
+        const row = showHelpersRow()
+        const from = helperTile("health"), to = helperTile("install")
+        const start = from.mapToItem(launcher, 50, 44), end = to.mapToItem(launcher, 50, 44)
+        // A press that slips a little moves nothing and starts no edit.
+        mousePress(launcher, start.x, start.y)
+        mouseMove(launcher, start.x - 12, start.y)
+        mouseMove(launcher, start.x - 24, start.y)
+        tryCompare(row, "carried", "health")
+        mouseMove(launcher, start.x - 4, start.y)
+        mouseRelease(launcher, start.x - 4, start.y)
+        compare(row.carried, "")
+        verify(!row.editing)
+        compare(results.helpersUpFront, [])
+        wait(300)
+        mousePress(launcher, start.x, start.y)
+        mouseMove(launcher, start.x - 20, start.y)
+        mouseMove(launcher, start.x - 40, start.y)
+        tryCompare(row, "carried", "health")
+        verify(row.editing)
+        mouseMove(launcher, end.x, end.y)
+        compare(row.row, ["update", "health", "install", "apps", "space", "tidy", "layouts"])
+        compare(results.helpersUpFront, [])
+        mouseRelease(launcher, end.x, end.y)
+        compare(row.carried, "")
+        compare(results.helpersUpFront, ["update", "health", "install", "apps", "space", "tidy", "layouts"])
+        compare(results.helpersOpened, [])
+        // Down over the line, it is tucked away.
+        wait(300)
+        const under = helperTile("changes").mapToItem(launcher, 50, 44), up = helperTile("update").mapToItem(launcher, 50, 44)
+        mousePress(launcher, up.x, up.y)
+        mouseMove(launcher, up.x, up.y + 20)
+        mouseMove(launcher, up.x, up.y + 40)
+        mouseMove(launcher, under.x, under.y)
+        compare(row.below.slice(0, 3), ["protector", "update", "changes"])
+        // Escape lets go of it where it was.
+        launcher.forceActiveFocus()
+        keyClick(Qt.Key_Escape)
+        compare(row.carried, "")
+        compare(row.row[0], "update")
+        mouseRelease(launcher, under.x, under.y)
+        compare(row.row[0], "update")
         verify(launcher.helpersShown)
-        // Nothing behind More, no More.
-        results.helpers = [tile("install", "Install an app", false), tile("health", "Health check", false)]
-        tryCompare(findChild(launcher, "helper-more"), "visible", false)
-        row.roomHeight = Qt.binding(() => sheet.mediumHeight - 2 * launcher.contentInset
-            - launcher.modeRowReach - launcher.fieldHeight - row.gap)
+    }
+    // The on-screen keys leave the pills and Done within reach: Search lifts
+    // as far as they need, and the rest scrolls.
+    function test_helpersAboveTheKeys() {
+        const row = showHelpersRow()
+        const sheet = findChild(launcher, "launcher-sheet"), view = findChild(launcher, "helpers-view")
+        const more = findChild(launcher, "helpers-more"), edit = findChild(launcher, "helpers-edit")
+        const hint = findChild(launcher, "helpers-hint")
+        const restHeight = sheet.height, restY = sheet.y
+        launcher.keysRect = Qt.rect(0, 366, 1000, 434)
+        tryVerify(() => bottomOf(sheet) <= 342.5)
+        tryCompare(sheet, "height", restHeight)
+        verify(sheet.y < restY)
+        verify(bottomOf(more) <= bottomOf(sheet) && !row.scrolls)
+        const lifted = sheet.y
+        // Opened, it keeps its place and scrolls to the last.
+        tapItem(more)
+        tryVerify(() => row.scrolls)
+        compare(sheet.y, lifted)
+        tryVerify(() => bottomOf(helperTile("protector")) <= bottomOf(sheet))
+        verify(more.mapToItem(row, 0, 0).y >= 0)
+        view.contentY = view.contentHeight - view.height
+        verify(bottomOf(helperTile("settings")) <= bottomOf(sheet))
+        view.contentY = 0
+        tapItem(edit)
+        verify(row.editing && bottomOf(edit) <= bottomOf(sheet))
+        compare(hint.text, "Tap to move one, hold, then drag to arrange")
+        tapItem(edit)
+        verify(!row.editing)
+        // Keys that leave less than that: the line is a scroll away.
+        launcher.keysRect = Qt.rect(0, 266, 1000, 534)
+        tryVerify(() => bottomOf(sheet) <= 242.5 && row.scrolls)
+        view.contentY = view.contentHeight - view.height
+        verify(bottomOf(more) <= bottomOf(sheet))
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        tryCompare(sheet, "height", restHeight)
+        tryCompare(sheet, "y", restY)
+        compare(view.contentY, 0)
+    }
+    // Let go of outside Search, a tile stays where it was.
+    function test_helpersLetGoOutside() {
+        const row = showHelpersRow()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const start = helperTile("health").mapToItem(launcher, 50, 44)
+        mousePress(launcher, start.x, start.y)
+        mouseMove(launcher, start.x, start.y + 20)
+        mouseMove(launcher, start.x, start.y + 40)
+        tryCompare(row, "carried", "health")
+        wait(300)
+        mouseMove(launcher, start.x, bottomOf(sheet) + 60)
+        compare(row.row, manyHelpers.slice(0, 7))
+        mouseRelease(launcher, start.x, bottomOf(sheet) + 60)
+        compare(row.carried, "")
+        compare(results.helpersUpFront, [])
+        verify(!row.editing)
+    }
+    // One that is away while the others are moved comes back to its place.
+    function test_helpersBackInTheirPlace() {
+        const row = showHelpersRow()
+        row.flip("update")
+        row.flip("update")
+        compare(row.row, ["install", "apps", "space", "tidy", "health", "layouts", "update"])
+        listHelpers(manyHelpers.filter(id => id !== "layouts" && id !== "changes"))
+        row.flip("update")
+        listHelpers(manyHelpers)
+        compare(row.row, ["install", "apps", "space", "tidy", "health", "layouts"])
+        compare(row.below.slice(0, 3), ["update", "changes", "protector"])
+    }
+    // A finger carries at once while editing, and after a hold otherwise;
+    // a hold let go opens the tile's menu, and a right click does too.
+    function test_helpersByFinger() {
+        const row = showHelpersRow()
+        const menu = findChild(launcher, "helper-menu")
+        const touch = touchEvent(launcher)
+        const at = helperTile("space").mapToItem(launcher, 50, 44)
+        touch.press(0, launcher, at.x, at.y).commit()
+        wait(650)
+        touch.release(0, launcher, at.x, at.y).commit()
+        tryVerify(() => menu.opened)
+        compare(results.helpersOpened, [])
+        tapItem(findChild(menu.contentItem, "helper-menu-move"))
+        compare(row.row.indexOf("space"), -1)
+        compare(row.below[0], "space")
+        tryVerify(() => !menu.opened)
+        // Held, then moved: carried.
+        wait(300)
+        const tidy = helperTile("tidy").mapToItem(launcher, 50, 44)
+        touch.press(0, launcher, tidy.x, tidy.y).commit()
+        wait(650)
+        for (const by of [10, 30, 60, 120]) touch.move(0, launcher, tidy.x - by, tidy.y).commit(), wait(20)
+        compare(row.carried, "tidy")
+        touch.release(0, launcher, tidy.x - 120, tidy.y).commit()
+        compare(row.carried, "")
+        compare(row.row.slice(2, 4), ["tidy", "apps"])
+        verify(row.editing)
+        verify(!menu.opened)
+        // Editing, no hold is needed.
+        wait(300)
+        const health = helperTile("health").mapToItem(launcher, 50, 44)
+        touch.press(0, launcher, health.x, health.y).commit()
+        for (const by of [10, 30, 60, 120]) touch.move(0, launcher, health.x - by, health.y).commit(), wait(20)
+        compare(row.carried, "health")
+        touch.release(0, launcher, health.x - 120, health.y).commit()
+        compare(row.row.slice(2, 5), ["tidy", "health", "apps"])
+        row.stopEditing()
+        wait(300)
+        mouseClick(helperTile("update"), 40, 40, Qt.RightButton)
+        tryVerify(() => menu.opened)
+        tapItem(findChild(menu.contentItem, "helper-menu-edit"))
+        verify(row.editing)
+    }
+    // By the keys: Tab meets what is seen in the order it is seen, arrows
+    // walk the tiles, Shift takes one along, Enter moves it while editing,
+    // and Escape steps back once at a time.
+    function test_helpersByKeys() {
+        const row = showHelpersRow()
+        const more = findChild(launcher, "helpers-more"), edit = findChild(launcher, "helpers-edit")
+        helperTile("update").forceActiveFocus()
+        keyClick(Qt.Key_Right)
+        verify(helperTile("install").activeFocus)
+        keyClick(Qt.Key_Tab)
+        verify(more.activeFocus)
+        keyClick(Qt.Key_Tab)
+        verify(edit.activeFocus)
+        keyClick(Qt.Key_Backtab)
+        keyClick(Qt.Key_Backtab)
+        verify(helperTile("update").activeFocus)
+        // Out at the front, and in again at the first tile.
+        keyClick(Qt.Key_Backtab)
+        verify(!row.focusInside())
+        keyClick(Qt.Key_Tab)
+        verify(helperTile("update").activeFocus)
+        edit.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        verify(row.editing)
+        keyClick(Qt.Key_Tab)
+        verify(helperTile("protector").activeFocus)
+        keyClick(Qt.Key_Up)
+        verify(helperTile("update").activeFocus)
+        keyClick(Qt.Key_Right, Qt.ShiftModifier)
+        compare(row.row.slice(0, 2), ["install", "update"])
+        verify(helperTile("update").activeFocus)
+        keyClick(Qt.Key_Down, Qt.ShiftModifier)
+        compare(row.below.slice(0, 2), ["protector", "update"])
+        keyClick(Qt.Key_Up, Qt.ShiftModifier)
+        compare(row.row.slice(0, 2), ["install", "update"])
+        keyClick(Qt.Key_Return)
+        compare(row.below[0], "update")
+        verify(helperTile("update").activeFocus)
+        keyClick(Qt.Key_Escape)
+        verify(!row.editing && launcher.helpersShown)
+        verify(edit.activeFocus)
+        more.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        verify(row.expanded)
+        keyClick(Qt.Key_Escape)
+        verify(!row.expanded && launcher.helpersShown)
+        // Enter with nothing typed opens the first of the person's own.
+        launcher.submit()
+        compare(results.helpersOpened, ["install"])
+        controller.opened()
+        launcher.showHelpers(true)
+        launcher.forceActiveFocus()
+        keyClick(Qt.Key_Escape)
+        verify(!launcher.helpersShown)
+    }
+    // One below that Core has something serious to say about is named beside
+    // the pill, one up front wears the mark, and the row never moves; one
+    // that came with an update is named once.
+    function test_helpersSayWhatNeedsYou() {
+        const row = showHelpersRow()
+        results.helperNeeds = {protector: "2 things to look at", space: "95% full"}
+        const need = findChild(launcher, "helpers-need-protector")
+        verify(need && need.visible)
+        compare(need.aside, "2 things to look at")
+        // Its words are whole, and it is no wider than they are.
+        const words = findChild(need, "helpers-need-protector-words")
+        compare(words.width, words.implicitWidth)
+        verify(need.width > words.implicitWidth + 28 + 22 && need.width < 400)
+        verify(!findChild(launcher, "helpers-need-space"))
+        verify(findChild(launcher, "helper-space-needs").visible)
+        verify(!findChild(launcher, "helper-apps-needs").visible)
+        compare(row.row, manyHelpers.slice(0, 7))
+        verify(need.x + need.width <= findChild(launcher, "helpers-edit").parent.x)
+        tapItem(need)
+        compare(results.helpersOpened, ["protector"])
+        results.helperNeeds = ({})
+        verify(!findChild(launcher, "helpers-need-protector"))
+        // The line names three; for a fourth the pill wears the triangle.
+        const more = findChild(launcher, "helpers-more")
+        results.helperNeeds = {protector: "a", changes: "b", restore: "c"}
+        compare(more.glyph, "")
+        results.helperNeeds = {protector: "a", changes: "b", restore: "c", bring: "d"}
+        compare(more.glyph, "triangle-alert")
+        verify(findChild(launcher, "helpers-need-restore") && !findChild(launcher, "helpers-need-bring"))
+        verify(findChild(launcher, "helpers-need-restore").mapToItem(row, 0, 0).x
+            + findChild(launcher, "helpers-need-restore").width <= findChild(launcher, "helpers-edit").mapToItem(row, 0, 0).x)
+        results.helperNeeds = ({})
+        // The first list is all known; what joins it later is new until seen.
+        compare(more.aside, "")
+        controller.opened()
+        launcher.showHelpers(true)
+        listHelpers(manyHelpers.concat(["report"]))
+        compare(more.aside, "")
+        listHelpers(manyHelpers.concat(["report", "a-later-one"]))
+        compare(more.aside, "Helper a-later-one is new")
+        tapItem(more)
+        tryVerify(() => findChild(launcher, "helper-a-later-one-new").visible)
+        tapItem(more)
+        compare(more.aside, "")
+        verify(results.helpersKnown.indexOf("a-later-one") >= 0)
+    }
+    // Every Helper Split Rock's Core lists has a glyph of its own; the wrench
+    // stands only for one this Search does not know yet.
+    function test_everyHelperHasItsOwnGlyph() {
+        const row = findChild(launcher, "helpers-row")
+        const seen = []
+        for (const id of ["update", "appstore", "install", "apps", "space", "tidy", "health", "protector",
+                          "changes", "restore", "report", "backup", "bring", "pc", "layouts", "quickActions",
+                          "settings"]) {
+            const glyph = row.glyphFor(id)
+            verify(glyph !== "wrench", id)
+            verify(seen.indexOf(glyph) < 0, id)
+            seen.push(glyph)
+        }
+        compare(row.glyphFor("one-not-known"), "wrench")
     }
     // With Split Rock's Ask installed the chip is named Ask: a question typed
     // there is handed to Ask, its answer shows above the Helpers it names,

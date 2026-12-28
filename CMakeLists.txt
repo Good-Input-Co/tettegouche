@@ -213,6 +213,11 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/hard-drive.svg
         assets/icons/lucide/heart-pulse.svg
         assets/icons/lucide/undo-2.svg
+        assets/icons/lucide/archive.svg
+        assets/icons/lucide/luggage.svg
+        assets/icons/lucide/laptop-minimal-check.svg
+        assets/icons/lucide/shield.svg
+        assets/icons/lucide/message-square-warning.svg
         assets/icons/lucide/folder-down.svg
         assets/icons/lucide/history.svg
         assets/icons/lucide/users.svg

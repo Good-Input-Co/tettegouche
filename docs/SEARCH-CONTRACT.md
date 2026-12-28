@@ -158,23 +158,46 @@ Opened shelves and folders close again whenever Search opens.
 
 The Helpers pill opens this first screen with only Split Rock's Helpers on it,
 so nobody has to remember a Helper's name to find it. Under the field, labelled
-Helpers, every upkeep card Core lists is a tile in Core's own order: Lucide's
-glyph for that Helper, the same white line for each, and its name on the
-subtle paper, 96 by 88 and 12 apart, glyph and name centred together in the
-tile. The tiles stand as one block centred under the field, the label over
-its left edge. The first row holds what fits at that
-size; those Core marks for later, any the row has no room for and Layouts,
-where Core keeps layouts, wait behind a last tile, More. Layouts stands right
-after Health check, and Settings, a door to Shuffle Settings where it is
-installed and System Settings otherwise, comes last; where every tile fits,
-each stands in that order. More adds rows of
-the same tiles under the first, from the block's left edge and 12 apart, as
-many as they take, and turns into Less; the sheet grows to hold them, and each time the
-Helpers show More starts closed. Layouts' tile opens its island in the band,
-as Layouts found by its words does. Quick actions comes after
-Layouts and behind More, while quick actions are offered, and opens as
-Layouts does: Search closes and the Quick actions island grows from the
-band's end, titled "Quick actions · what to type in Search". Each action
+Helpers, every upkeep card Core lists is a tile: Lucide's glyph for that
+Helper, the same white line for each, and its name on a raised key 88 high,
+glyph and name centred together. Seven stand to a row, 12 apart and edge to
+edge; a window too narrow for that holds fewer to a row.
+
+One row stands up front and the rest one click below, behind a pill on the
+line under it that says how many: "7 more". It opens them in place, turns into
+Less, and the sheet grows to hold them; each time the Helpers show they start
+tucked away. Where there is no room for them all, the tiles scroll. The
+on-screen keys lift Search as far as the first group and that line need, and
+what is under them scrolls. Up front
+are, until the person changes it, Check for updates, Add the app store while
+the computer has none, Install an app, Your apps, Free up space, Tidy up
+Downloads, Health check and Layouts, the first seven of those that are here;
+the rest follow in Core's order, then Quick actions, then Settings, a door to
+Shuffle Settings where it is installed and System Settings otherwise.
+
+Edit, at the end of that line, names the two groups, Shown and One click
+below, and marks each tile with a minus or a plus. A tap moves a tile to the
+other group, a drag puts it anywhere in either, and Done or Escape ends it.
+Each change is kept as it is made, in Search's own settings file
+(`helpersUpFront`, `helpersBelow`), and Ask in a window of its own follows. One
+tile always stays up front. Put back, there once anything has changed, forgets
+the person's order. A Helper the person never placed joins the end below, so
+an update never changes the row they made; one that leaves for a while, as
+Layouts does without Core, keeps its side and its place.
+
+A Helper below that Core holds something serious to say about, serious enough
+to interrupt for (its fact's level is `island`), is named on the line with
+Core's words for it and a triangle in the waiting color: "Free up space 95%
+full". A tap opens it. The line names up to three, fewer where it is
+narrow, and the pill wears the triangle while there are more. A tile wears it
+wherever it stands, and the row is never rearranged for it. A Helper that came with an update is named
+once in the pill, "Backup is new", and wears a dot until the rest have been
+opened and folded away again (`helpersKnown`).
+
+Layouts' tile opens its island in the band, as Layouts found by its words does.
+Quick actions, while quick actions are offered, opens as Layouts does: Search
+closes and the Quick actions island grows from the band's end, titled
+"Quick actions · what to type in Search". Each action
 Search offers is a row with its name, its example beneath, such as Keep
 awake and "keep awake 1h", and a Try pill, leaving out those the settings
 leave out; the island is no taller than the room above the band, and what
@@ -189,7 +212,7 @@ when the app store comes or goes, and the row follows. The field reads "Look ove
 space…"; what is typed lists only Helpers, by the same words that find them
 on the first screen, best first, and never searches the web. A tap or Enter
 opens a Helper on its own, as its row does, and Search closes; Enter with
-nothing typed opens the first. Escape or the dot comes back to the first
+nothing typed opens the first up front. Escape or the dot comes back to the first
 screen, and any other mode closes the Helpers. Without Core, or while Core
 lists none, there is no pill. Helpers still answer a search from the first
 screen.
