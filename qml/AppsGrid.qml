@@ -76,11 +76,11 @@ Item {
             width: applicationGrid.cellWidth
             height: applicationGrid.cellHeight
             // Lit and reaching below its cell: its line draws over the next.
-            readonly property bool overlaps: catalogTile.reaches > 0 && catalogTile.color !== "transparent"
-            onOverlapsChanged: if (parent && parent.parent && parent.parent.overlapping !== undefined)
-                parent.parent.overlapping += overlaps ? 1 : -1
-            Component.onDestruction: if (overlaps && parent && parent.parent && parent.parent.overlapping !== undefined)
-                parent.parent.overlapping -= 1
+            readonly property bool lit: picked || catalogHover.hovered || chosen || gatherDrop.containsDrag
+            readonly property bool overlaps: lit && catalogTile.reaches > 0
+            onOverlapsChanged: applicationGrid.lift(row, overlaps)
+            Component.onCompleted: if (overlaps) applicationGrid.lift(row, true)
+            Component.onDestruction: if (overlaps) applicationGrid.lift(row, false)
 
             // An application carried onto another makes a folder of
             // the two; onto a folder or one in an open folder, it goes in.
@@ -327,6 +327,15 @@ Item {
     readonly property int columns: Math.max(3, Math.floor(width / tile.cell))
     readonly property real cellWidth: width / columns
     readonly property real cellHeight: tile.height
+    // The rows whose lit tile reaches below its cell.
+    property var lifted: ({})
+    function lift(row, on) {
+        if (!!lifted[row] === on) return
+        const next = Object.assign({}, lifted)
+        if (on) next[row] = true
+        else delete next[row]
+        lifted = next
+    }
     // A name of one line, as a tile sets it, for the room under it.
     AppName {
         id: oneLineName
@@ -573,8 +582,7 @@ Item {
             height: kind === "section" ? 36
                 : applicationGrid.cellHeight + (modelData.last ? 6 : 0)
             // A line whose lit tile reaches below it draws over the next.
-            property int overlapping: 0
-            z: overlapping > 0 ? 1 : 0
+            z: kind === "tiles" && (modelData.rows || []).some(row => !!applicationGrid.lifted[row]) ? 1 : 0
 
             // A section's row: its time, over a line.
             Item {
