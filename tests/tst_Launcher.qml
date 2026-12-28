@@ -4648,8 +4648,9 @@ TestCase {
         const shownList=findChild(launcher,"places-shown-list")
         verify(shownList)
         tryCompare(shownList,"count",3)
+        // The list makes its rows a moment after it opens.
+        tryVerify(() => !!shownList.itemAtIndex(2) && !!findChild(shownList.itemAtIndex(2),"places-shown-eye-Music"))
         const eye=findChild(shownList.itemAtIndex(2),"places-shown-eye-Music")
-        verify(eye)
         compare(eye.glyph,"eye-off")
         mouseClick(eye,eye.width/2,eye.height/2)
         compare(filesMock.placeCalls,["hide /2 false"])
