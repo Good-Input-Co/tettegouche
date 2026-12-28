@@ -61,6 +61,8 @@ QVariantList RelatedInfo::items(const QString &key) {
     return m_rows.value(key);
 }
 
+void RelatedInfo::refresh() { m_requested.clear(); }
+
 void RelatedInfo::publish(const QString &key, QVariantList rows) {
     // Never let one context group monopolize the search surface.
     if (rows.size() > 4) {

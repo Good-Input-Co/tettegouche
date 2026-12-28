@@ -468,6 +468,7 @@ bundles them.
 | --- | --- |
 | Point at the chevron in the corner, or push the pointer into the corner | Slides out Show desktop, Layouts and the quick note's +. They slide back when the pointer leaves. A desktop such as Shuffle can put them there instead of beside the dot. |
 | Tap the chevron, or hold it a moment | Slides the buttons out for a few seconds. |
+| Set the buttons to stay out (setting `doorsOut`; in Shuffle Settings, Panels, Corners) | They're always in the corner, with no chevron, and each opens at once. This is off at first. |
 | Press the chevron and slide along the panel | Lights the button under your finger and shows its name. Let go to use it. Slide off the panel, or past the last button, to cancel. |
 | Tap or click a button in the corner | Does what it does on an island. |
 | With the chevron focused, Enter or Space | Shows the buttons. Left and Right move along them, Enter or Space uses one, and Esc hides them. |

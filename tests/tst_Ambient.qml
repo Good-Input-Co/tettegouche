@@ -2456,6 +2456,28 @@ TestCase {
         tryCompare(surface.corner, "open", false, 2000);
     }
 
+    // Kept out, they have no chevron, and one tap opens what it lands on.
+    function test_the_corner_kept_out() {
+        const surface = createCorner();
+        surface.doorsOut = true;
+        verify(surface.corner.open);
+        tryCompare(findChild(surface, "ambient-corner-hint"), "opacity", 0);
+        mouseMove(surface, 380, 26);
+        mouseMove(surface, 100, 26);
+        wait(700);
+        verify(surface.corner.open);
+        const opened = spyOn(surface, "openRequested");
+        const invoked = spyOn(surface, "invokeRequested");
+        const touch = touchEvent(surface);
+        touch.press(0, surface, 385, 26).commit();
+        wait(60);
+        touch.release(0, surface, 385, 26).commit();
+        compare(invoked.count + opened.count, 1);
+        verify(surface.corner.open);
+        surface.doorsOut = false;
+        verify(!surface.corner.open);
+    }
+
     // The mouse taking over from a finger is a pointer again.
     function test_the_mouse_after_a_tap_in_the_corner() {
         const surface = createCorner();

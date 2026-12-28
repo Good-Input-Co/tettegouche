@@ -96,6 +96,16 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   pointer into the corner, tap the chevron, or press it, slide and let go on
   the one you want. Music, downloads and the rest then share the other side,
   music nearest the dock.
+- Those buttons can stay in the corner all the time, with no chevron. That's off at
+  first.
+- People and Ask open windows of their own when you open them from a pin.
+
+**People**
+
+- Joining two people joins the two you picked. If they shared a home or office
+  number with someone, it could join that other person instead, or do nothing.
+- You can join a person who has no number or address, and turn down a match
+  suggested for them.
 
 ## 1.1.33 to 1.1.46, December 16 to 22, 2026
 

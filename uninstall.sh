@@ -61,11 +61,17 @@ else
         /usr/share/applications/io.github.carlsonjm.Tettegouche.desktop
         /usr/share/applications/io.github.carlsonjm.Tettegouche.Files.desktop
         /usr/share/applications/io.github.carlsonjm.Tettegouche.Apps.desktop
+        /usr/share/applications/io.github.carlsonjm.Tettegouche.Ask.desktop
+        /usr/share/applications/io.github.carlsonjm.Tettegouche.People.desktop
         /usr/share/tettegouche/org.freedesktop.FileManager1.service
+        /usr/share/tettegouche/org.freedesktop.impl.portal.desktop.tettegouche.service
+        /usr/share/tettegouche/tettegouche.portal
         /usr/share/icons/hicolor/512x512/apps/co.goodinput.tettegouche.png
         /usr/share/icons/hicolor/512x512/apps/co.goodinput.tettegouche-logo.png
         /usr/share/icons/hicolor/scalable/apps/co.goodinput.tettegouche-apps.svg
+        /usr/share/icons/hicolor/scalable/apps/co.goodinput.tettegouche-ask.svg
         /usr/share/icons/hicolor/scalable/apps/co.goodinput.tettegouche-files.svg
+        /usr/share/icons/hicolor/scalable/apps/co.goodinput.tettegouche-people.svg
         /usr/share/icons/hicolor/scalable/apps/co.goodinput.tettegouche.svg
         /usr/lib/qt6/plugins/plasma/applets/co.goodinput.tettegouche.so
         /usr/share/tettegouche/people/good_input_people/__init__.py

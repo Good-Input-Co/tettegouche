@@ -215,6 +215,7 @@ PlasmoidItem {
         onOccupiedWidthChanged: if (root.besideDot) Qt.callLater(root.refreshResponsiveWidth)
         outlined: Plasmoid.configuration.islandOutline !== false
         cornered: root.standsInCorner
+        doorsOut: Plasmoid.configuration.doorsOut === true
         doorless: root.ambientShows === "live"
         outward: root.ambientShows === "live" && root.ambientAlign === "end"
         doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"
