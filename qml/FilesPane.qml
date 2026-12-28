@@ -1,7 +1,6 @@
 import QtQuick
 import org.kde.ki18n
 import QtQuick.Controls as C
-import QtQuick.Dialogs as D
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -42,6 +41,32 @@ Item {
     // Cancel with Open or Save; opening a file picks it.
     property var pick: null
     readonly property bool picking: !!pick && !!pick.handle
+    // Adding a place: Files itself is the chooser, with no window of its
+    // own that could open behind Search. The person goes to the folder and
+    // adds it; Cancel or Esc returns to the folder Files was showing.
+    property bool addingPlace: false
+    property string addingFrom: ""
+    // Search closing while adding puts it away, so nothing waits unseen.
+    onVisibleChanged: if (!visible) pane.finishAddingPlace(false)
+    function startAddingPlace() {
+        if (!pane.browser) return
+        pane.addingFrom = pane.browser.inFolder ? pane.browser.folder : ""
+        pane.addingPlace = true
+    }
+    function finishAddingPlace(add) {
+        if (!pane.addingPlace) return
+        pane.addingPlace = false
+        if (add && pane.placeToAdd.length) pane.browser.addPlace(pane.placeToAdd)
+        else if (pane.addingFrom.length && pane.browser.folder !== pane.addingFrom) pane.browser.navigate(pane.addingFrom)
+    }
+    // The folder chosen in the listing, else the one shown.
+    readonly property string placeToAdd: {
+        if (!pane.addingPlace || !pane.browser) return ""
+        const e = pane.entryFor(pane.selectedPath)
+        return e && e.directory ? e.path : pane.browser.inFolder ? pane.browser.folder : ""
+    }
+    readonly property bool placeAlreadyThere: !!pane.browser && pane.placeToAdd.length > 0
+        && pane.browser.everyPlace.some(place => place.path === pane.placeToAdd)
     readonly property bool saving: picking && pick.kind === "save"
     readonly property bool choosingFolder: picking && !!pick.directory
     // The application takes one answer, so choosing several never starts.
@@ -652,6 +677,7 @@ Item {
         SheetMenuItem { text: words.i18n("Open"); visible: actions.targetPath.length>0; enabled: pane.selectedPaths.length===1; onTriggered: pane.browser.openSelected() }
         SheetMenuItem { objectName: "context-restore"; text: words.i18n("Restore"); visible: actions.targetPath.length>0 && pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: pane.browser.restoreSelected() }
         SheetMenuItem { objectName: "context-delete"; text: words.i18n("Delete for good…"); destructive: true; visible: actions.targetPath.length>0 && pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: deleteConfirm.open() }
+        SheetMenuItem { objectName: "context-add-place"; text: words.i18n("Add to places"); visible: actions.targetPath.length>0 && actions.targetDirectory && !pane.inTrash && !!pane.browser && !pane.browser.everyPlace.some(place => place.path === actions.targetPath); onTriggered: pane.browser.addPlace(actions.targetPath) }
         SheetMenuItem { objectName: "context-new-tab"; text: words.i18n("Open in new tab"); visible: actions.targetPath.length>0 && actions.targetDirectory && !pane.inTrash; onTriggered: pane.browser.openTab(actions.targetPath) }
         SheetMenuItem {
             objectName: "context-show-in-folder"
@@ -1223,14 +1249,8 @@ Item {
             enabled: !!pane.browser && pane.browser.inFolder && !pane.browser.everyPlace.some(place => place.path === addPlaceSheet.folder)
             onTriggered: pane.browser.addPlace(addPlaceSheet.folder)
         }
-        SheetMenuItem { objectName: "places-add-other"; text: words.i18n("Add a folder…"); onTriggered: placeFolderDialog.open() }
+        SheetMenuItem { objectName: "places-add-other"; text: words.i18n("Add a folder…"); onTriggered: pane.startAddingPlace() }
         SheetMenuItem { objectName: "places-show-hide"; text: words.i18n("Show or hide places"); onTriggered: placesShown.open() }
-    }
-    D.FolderDialog {
-        id: placeFolderDialog
-        title: words.i18n("Add a folder to the places")
-        currentFolder: pane.browser && pane.browser.inFolder ? "file://" + pane.browser.folder : "file://" + (pane.browser ? pane.browser.homePath : "")
-        onAccepted: pane.browser.addPlace(selectedFolder.toString())
     }
     // Every place, with an eye to show or hide it and a handle to move it.
     C.Popup {
@@ -2105,6 +2125,7 @@ Item {
                         if(event.key===Qt.Key_Escape)pane.cancelFileDrag()
                         event.accepted=true; return
                     }
+                    if (event.key===Qt.Key_Escape && pane.addingPlace) { pane.finishAddingPlace(false); event.accepted=true; return }
                     if (event.key===Qt.Key_Escape && (pane.selectedPaths.length || pane.browser.selecting)) { pane.clearSelection(); event.accepted=true; return }
                     // Choosing for an application, a file here is chosen, never
                     // renamed, moved or deleted, as its buttons aren't offered.
@@ -2549,6 +2570,41 @@ Item {
                     onClicked: pane.browser.openSelected()
                 }
             }
+            }
+            // Adding a place: which folder will be added, then Cancel and Add.
+            RowLayout {
+                id: placeRow
+                objectName: "files-add-place-row"
+                Layout.fillWidth: true; Layout.minimumWidth: 0
+                Layout.preferredHeight: 40
+                Layout.topMargin: 4
+                visible: pane.addingPlace && !pane.picking
+                spacing: 8
+                Text {
+                    objectName: "files-add-place-name"
+                    Layout.fillWidth: true
+                    textFormat: Text.PlainText
+                    text: !pane.placeToAdd.length ? words.i18n("Go to the folder to add")
+                        : pane.placeAlreadyThere ? words.i18n("“%1” is in places already", pane.placeToAdd.split("/").pop() || "/")
+                        : words.i18n("Add “%1” to places", pane.placeToAdd.split("/").pop() || "/")
+                    elide: Text.ElideMiddle
+                    color: tone.secondaryText
+                    font.pixelSize: 14
+                }
+                PickButton {
+                    objectName: "files-add-place-cancel"
+                    most: Math.min(168, filesSide.width * 0.4)
+                    label: words.i18n("Cancel")
+                    onActivated: pane.finishAddingPlace(false)
+                }
+                PickButton {
+                    objectName: "files-add-place-accept"
+                    most: Math.min(168, filesSide.width * 0.35)
+                    label: words.i18n("Add")
+                    main: true
+                    enabled: pane.placeToAdd.length > 0 && !pane.placeAlreadyThere
+                    onActivated: pane.finishAddingPlace(true)
+                }
             }
             // Choosing for an application: the types it takes and the file
             // picked, or the name to save as, then Cancel and Open or Save.

@@ -4609,6 +4609,35 @@ TestCase {
         const addSheet=findChild(launcher,"places-add-sheet")
         tryCompare(addSheet,"opened",true)
         verify(!findChild(launcher,"places-add-this").enabled)
+        // Add a folder… makes Files itself the chooser, with no window of
+        // its own: the folder shown is a place already, so Add waits.
+        const pane=findChild(launcher,"files-pane")
+        findChild(launcher,"places-add-other").choose()
+        verify(pane.addingPlace)
+        const placeRow=findChild(launcher,"files-add-place-row")
+        tryCompare(placeRow,"visible",true)
+        verify(!findChild(launcher,"files-add-place-accept").enabled)
+        // Esc puts it away and leaves Files as it was.
+        keyClick(Qt.Key_Escape)
+        verify(!pane.addingPlace)
+        tryCompare(placeRow,"visible",false)
+        compare(launcher.drawerProgress,1)
+        // A folder chosen in the listing is the one added.
+        const entries=filesMock.entries
+        filesMock.entries=entries.concat([{name:"Videos",path:"/home/test/Videos",directory:true,icon:"folder",detail:"Folder"}])
+        pane.startAddingPlace()
+        filesMock.selectedPath="/home/test/Videos"
+        compare(findChild(launcher,"files-add-place-name").text,"Add “Videos” to places")
+        const accept=findChild(launcher,"files-add-place-accept")
+        tryCompare(accept,"enabled",true)
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(filesMock.placeCalls,["add /home/test/Videos"])
+        verify(!pane.addingPlace)
+        filesMock.selectedPath=""
+        filesMock.entries=entries
+        filesMock.placeCalls=[]
+        mouseClick(add,add.width/2,add.height/2)
+        tryCompare(addSheet,"opened",true)
         findChild(launcher,"places-show-hide").choose()
         const shown=findChild(launcher,"places-shown-sheet")
         tryCompare(shown,"opened",true)
