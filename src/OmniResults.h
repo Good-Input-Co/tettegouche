@@ -866,7 +866,8 @@ public:
             if (id.isEmpty() || title.isEmpty() || id == QLatin1String("layouts")) continue;
             listed.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("title"), title},
                                       {QStringLiteral("sub"), action.value(QStringLiteral("sub")).toString()},
-                                      {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()}});
+                                      {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()},
+                                      {QStringLiteral("aside"), action.value(QStringLiteral("aside")).toBool()}});
         }
         // Layouts right after Health check, or after them all.
         const auto after = [&listed](const QString &id) {

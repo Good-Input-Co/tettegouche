@@ -387,6 +387,19 @@ int main(int argc, char **argv)
         if (tile.value(QStringLiteral("id")).toString() != QStringLiteral("install")
             || tile.value(QStringLiteral("title")).toString() != QStringLiteral("Install an app")
             || tile.value(QStringLiteral("icon")).toString() != QStringLiteral("system-software-install")) return 108;
+        if (tile.value(QStringLiteral("aside")).toBool()) return 424;
+        {
+            Results moved;
+            moved.setCoreActions([] {
+                return QList<QVariantMap>{{{QStringLiteral("id"), QStringLiteral("bring")}, {QStringLiteral("title"), QStringLiteral("Bring your things")},
+                    {QStringLiteral("aside"), true}, {QStringLiteral("keywords"), QStringList{QStringLiteral("bring")}}}};
+            }, [](const QString &, const QString &) {});
+            if (!moved.helpers().first().toMap().value(QStringLiteral("aside")).toBool()) return 425;
+            // Its words find it all the same.
+            moved.testQuery = QStringLiteral("bring");
+            moved.showCore(moved.testQuery);
+            if (moved.rowCount() < 1 || moved.getQueryMatch(moved.index(0, 0)).text() != QStringLiteral("Bring your things")) return 426;
+        }
         if (!core.openHelper(QStringLiteral("install")) || actionsOpened.last() != QStringLiteral("install: ")) return 109;
         if (core.openHelper(QString())) return 110;
         core.testQuery = QStringLiteral("storage install");

@@ -24,12 +24,16 @@ Item {
 
     readonly property var helpers: launcher.helpers
     readonly property var results: launcher.searchResults
-    // The Visual sheet's steps: the label 24 over the tiles, 20 under the
-    // field; the tiles 88 high and 12 apart both ways.
-    readonly property real gap: 20
-    readonly property real labelHeight: 24
+    // The heading stands where Home's does, 24 under the field in a row 40
+    // high and 12 in, and one row of tiles with its line takes what Recent
+    // apps take, so Search keeps its height between the two tabs. The tiles
+    // are 80 high and 12 apart both ways.
+    readonly property real gap: 24
+    readonly property real headHeight: 40
+    readonly property real headInset: 12
+    readonly property real tilesY: 34
     readonly property real tileGap: 12
-    readonly property real tileHeight: 88
+    readonly property real tileHeight: 80
     readonly property real narrowTile: 96
     // One full row up front until the person says otherwise.
     readonly property int upFront: 7
@@ -42,6 +46,7 @@ Item {
     readonly property real tileWidth: Math.max(1, Math.floor((rowWidth - (perRow - 1) * tileGap) / perRow))
     readonly property real blockWidth: perRow * (tileWidth + tileGap) - tileGap
     readonly property real blockX: Math.max(0, Math.round((width - blockWidth) / 2))
+    readonly property real headX: Math.max(0, Math.round((width - rowWidth) / 2)) + headInset
     // The height there is for them; past it they scroll.
     property real roomHeight: Infinity
     // What shows of that now: less while the keys stand over the sheet.
@@ -53,21 +58,27 @@ Item {
     // Which Helpers are up front and which below, by id, in order. A Helper
     // the person has not placed joins the end below, so an update never
     // changes the row they made.
+    // One Core sets aside, as Bring your things where nothing is left to
+    // bring, has a tile only while editing, or once the person put it up
+    // front; its words find it either way.
+    readonly property var asides: helpersRow.helpers.filter(h => h.aside === true).map(h => h.id)
     readonly property var settled: {
-        const ids = helpersRow.helpers.map(h => h.id)
+        const hidden = helpersRow.editing ? [] : helpersRow.asides
+        const ids = helpersRow.helpers.map(h => h.id).filter(id => helpersRow.asides.indexOf(id) < 0)
+            .concat(helpersRow.asides)
         const kept = helpersRow.results.helpersUpFront || []
         const here = id => ids.indexOf(id) >= 0
         let row = (kept.length > 0 ? kept : helpersRow.usual).filter(here)
         if (kept.length === 0) {
             row = row.slice(0, helpersRow.upFront)
             for (const id of ids)
-                if (row.length < helpersRow.upFront && row.indexOf(id) < 0) row.push(id)
+                if (row.length < helpersRow.upFront && row.indexOf(id) < 0 && helpersRow.asides.indexOf(id) < 0) row.push(id)
         }
         const below = (helpersRow.results.helpersBelow || []).filter(id => here(id) && row.indexOf(id) < 0)
         for (const id of ids)
             if (row.indexOf(id) < 0 && below.indexOf(id) < 0) below.push(id)
         if (row.length === 0 && below.length > 0) row.push(below.shift())
-        return {row: row, below: below}
+        return {row: row, below: below.filter(id => hidden.indexOf(id) < 0)}
     }
     // While a tile is carried, the order it would leave.
     property var draft: null
@@ -87,7 +98,7 @@ Item {
     // The Helpers that came with an update and have not been looked at.
     readonly property var fresh: {
         const known = helpersRow.results.helpersKnown || []
-        return known.length === 0 ? [] : helpersRow.below.filter(id => known.indexOf(id) < 0)
+        return known.length === 0 ? [] : helpersRow.below.filter(id => known.indexOf(id) < 0 && helpersRow.asides.indexOf(id) < 0)
     }
 
     // What the tiles lie on, whose coordinates a carry is told in.
@@ -96,9 +107,9 @@ Item {
     function rowsOf(count) { return Math.ceil(count / helpersRow.perRow) }
     readonly property real pitch: tileHeight + tileGap
     // The line under the row: its pills 34 high inside a 44 touch.
-    readonly property real lineY: labelHeight + rowsOf(row.length) * pitch - 6
+    readonly property real lineY: tilesY + rowsOf(row.length) * pitch - 9
     readonly property real lineHeight: 44
-    readonly property real belowY: lineY + lineHeight + 4
+    readonly property real belowY: lineY + lineHeight + 3
     readonly property int belowRows: open ? Math.max(1, rowsOf(below.length)) : 0
     // How tall it is, which sizes the sheet at rest.
     readonly property real naturalHeight: open ? belowY + belowRows * pitch - tileGap : leadHeight
@@ -167,7 +178,7 @@ Item {
 
     // The first list counts as seen, and so do those that come and go with
     // what the computer has: only one an update brings later is new.
-    readonly property var comeAndGo: ["appstore", "protector", "report", "layouts", "quickActions", "settings"]
+    readonly property var comeAndGo: ["appstore", "protector", "report", "bring", "layouts", "quickActions", "settings"]
     function learn() {
         if (helpersRow.helpers.length > 0 && (helpersRow.results.helpersKnown || []).length === 0)
             helpersRow.results.knowHelpers(helpersRow.helpers.map(h => h.id).concat(helpersRow.comeAndGo))
@@ -217,7 +228,7 @@ Item {
         const withGone = (now, kept) => {
             const all = now.slice();
             (kept || []).forEach((id, at) => {
-                if (!helpersRow.helpers.some(h => h.id === id)) all.splice(Math.min(at, all.length), 0, id)
+                if (row.indexOf(id) < 0 && below.indexOf(id) < 0) all.splice(Math.min(at, all.length), 0, id)
             })
             return all
         }
@@ -272,10 +283,10 @@ Item {
         tileMenu.close()
         grip = Qt.point(at.x - tile.x, at.y - tile.y)
         hand = at
-        draft = {row: settled.row, below: settled.below}
-        carried = id
         carryBegan = !editing
         editing = true
+        draft = {row: settled.row, below: settled.below}
+        carried = id
     }
     function carryTo(at) {
         if (carried === "") return
@@ -290,7 +301,7 @@ Item {
         const middleX = at.x - grip.x + tileWidth / 2, middleY = at.y - grip.y + tileHeight / 2
         const up = middleY < lineY + lineHeight / 2
         const column = Math.max(0, Math.min(perRow - 1, Math.floor((middleX - blockX) / (tileWidth + tileGap))))
-        const line = Math.max(0, Math.floor((middleY - (up ? labelHeight : belowY)) / pitch))
+        const line = Math.max(0, Math.floor((middleY - (up ? tilesY : belowY)) / pitch))
         const next = placed(draft, carried, up, line * perRow + column)
         if (next && (next.row.join() !== draft.row.join() || next.below.join() !== draft.below.join())) draft = next
     }
@@ -422,7 +433,7 @@ Item {
         readonly property bool up: tile.host.row.indexOf(tile.tileId) >= 0
         readonly property int place: (up ? tile.host.row : tile.host.below).indexOf(tile.tileId)
         readonly property bool inHand: tile.host.carried === tile.tileId
-        readonly property bool shown: up || tile.host.open
+        readonly property bool shown: up || (tile.host.open && place >= 0)
         readonly property bool needsLook: tile.host.needs[tile.tileId] !== undefined
         readonly property bool isNew: tile.host.fresh.indexOf(tile.tileId) >= 0
         readonly property bool busy: tile.host.launcher.guestDragged || tile.host.launcher.applicationLaunchPending
@@ -432,7 +443,7 @@ Item {
         x: inHand ? tile.host.hand.x - tile.host.grip.x
             : tile.host.blockX + (Math.max(0, place) % tile.host.perRow) * (tile.host.tileWidth + tile.host.tileGap)
         y: inHand ? tile.host.hand.y - tile.host.grip.y
-            : (up ? tile.host.labelHeight : tile.host.belowY) + Math.floor(Math.max(0, place) / tile.host.perRow) * tile.host.pitch
+            : (up ? tile.host.tilesY : tile.host.belowY) + Math.floor(Math.max(0, place) / tile.host.perRow) * tile.host.pitch
         z: inHand ? 2 : 0
         Behavior on x {
             enabled: tile.host.glides && !tile.inHand
@@ -774,21 +785,22 @@ Item {
             Text {
                 id: label
                 objectName: "helpers-label"
-                x: helpersRow.blockX
-                height: helpersRow.labelHeight
-                verticalAlignment: Text.AlignTop
+                x: helpersRow.headX
+                height: helpersRow.headHeight
+                verticalAlignment: Text.AlignVCenter
                 textFormat: Text.PlainText
                 text: helpersRow.editing ? helpersRow.words.i18nc("@title the Helpers shown first", "Shown") : helpersRow.words.i18n("Helpers")
                 color: helpersRow.launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
             }
             Text {
                 objectName: "helpers-hint"
                 anchors.right: parent.right
-                anchors.rightMargin: helpersRow.width - helpersRow.blockX - helpersRow.blockWidth
-                height: helpersRow.labelHeight
-                visible: helpersRow.editing && implicitWidth + label.width + 24 <= helpersRow.blockWidth
-                verticalAlignment: Text.AlignTop
+                anchors.rightMargin: helpersRow.headX
+                height: helpersRow.headHeight
+                visible: helpersRow.editing && label.x + label.width + 24 + implicitWidth <= parent.width - helpersRow.headX
+                verticalAlignment: Text.AlignVCenter
                 textFormat: Text.PlainText
                 // Where the tiles scroll, a finger's drag is the scrolling's.
                 text: helpersRow.scrolls ? helpersRow.words.i18n("Tap to move one, hold, then drag to arrange")
@@ -824,12 +836,14 @@ Item {
                 Text {
                     objectName: "helpers-below-label"
                     visible: helpersRow.editing
+                    x: helpersRow.headX - line.x
                     height: parent.height
                     verticalAlignment: Text.AlignVCenter
                     textFormat: Text.PlainText
                     text: helpersRow.words.i18nc("@title the Helpers behind the pill", "One click below")
                     color: helpersRow.launcher.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
                 }
                 Row {
                     id: leading

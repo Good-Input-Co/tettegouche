@@ -6981,7 +6981,7 @@ TestCase {
         // Seven share the width, edge to edge, whatever stands there.
         compare(row.perRow, 7)
         verify(Math.abs(7 * update.width + 6 * 12 - row.width) < 7)
-        compare(update.height, 88)
+        compare(update.height, 80)
         compare(left(space) - left(update), update.width + 12)
         // At rest the sheet is Search's Medium, as the other first screens
         // are, at its full width.
@@ -7040,6 +7040,33 @@ TestCase {
         return row
     }
     function helperTile(id) { return findChild(launcher, "helper-" + id) }
+    // Home with Recent apps and the Helpers' one row rest at one height, and
+    // their headings stand in one place, in one weight.
+    function test_helpersRestAsHomeDoes() {
+        fillRecent(20)
+        controller.opened()
+        waitForOpen()
+        launcher.recentFiles = false
+        const sheet = findChild(launcher, "launcher-sheet")
+        const home = findChild(launcher, "recent-apps")
+        tryCompare(sheet, "height", 328)
+        const heading = home.children.find(item => item.text === "Recent apps")
+        const at = heading.mapToItem(sheet, 0, heading.height / 2)
+        const row = showHelpersRow()
+        const label = findChild(launcher, "helpers-label")
+        tryCompare(sheet, "height", 328)
+        const own = label.mapToItem(sheet, 0, label.height / 2)
+        compare(own.x, at.x)
+        fuzzyCompare(own.y, at.y, 0.5)
+        compare(label.font.pixelSize, heading.font.pixelSize)
+        compare(label.font.weight, heading.font.weight)
+        // The headings of Edit's two groups share an edge.
+        tapItem(findChild(launcher, "helpers-edit"))
+        const below = findChild(launcher, "helpers-below-label")
+        tryVerify(() => below.visible)
+        compare(below.mapToItem(sheet, 0, 0).x, label.mapToItem(sheet, 0, 0).x)
+        launcher.recentFiles = true
+    }
     function tapItem(item) { mouseClick(item, item.width / 2, item.height / 2) }
     // Seven Helpers up front, and the rest one click below a pill that says
     // how many; each time the Helpers show, the rest start tucked away.
@@ -7052,7 +7079,7 @@ TestCase {
         compare(more.text, "7 more")
         for (const id of row.row) {
             verify(helperTile(id).visible)
-            compare(helperTile(id).y, row.labelHeight)
+            compare(helperTile(id).y, row.tilesY)
         }
         for (const id of row.below) verify(!helperTile(id).visible)
         // The sheet ends under the line, and grows to hold the rest.
@@ -7062,7 +7089,7 @@ TestCase {
         verify(row.expanded)
         compare(more.text, "Less")
         tryVerify(() => row.below.every(id => helperTile(id).visible && helperTile(id).opacity === 1))
-        tryCompare(sheet, "height", resting + 4 + 88 + 5)
+        tryCompare(sheet, "height", resting + 8 + 80)
         const last = helperTile("settings")
         verify(last.mapToItem(sheet, 0, last.height).y <= sheet.height - launcher.contentInset + 1)
         // A tap on one opens it, and shown again the rest are tucked away.
@@ -7249,6 +7276,52 @@ TestCase {
         compare(row.carried, "")
         compare(results.helpersUpFront, [])
         verify(!row.editing)
+    }
+    // One Core sets aside has no tile, isn't counted or called new, and
+    // stands below while editing, from where it can be put up front to stay.
+    function test_helpersSetAside() {
+        const row = showHelpersRow()
+        const more = findChild(launcher, "helpers-more"), edit = findChild(launcher, "helpers-edit")
+        const listed = aside => results.helpers = manyHelpers.concat(["later"]).map(id =>
+            ({id: id, title: "Helper " + id, sub: "", icon: "", aside: aside.indexOf(id) >= 0}))
+        listed(["bring", "later"])
+        compare(more.text, "6 more")
+        compare(more.aside, "")
+        verify(!helperTile("bring").visible)
+        tapItem(more)
+        verify(row.expanded && !helperTile("bring").visible)
+        // It leaves the last places below, whatever Core's order.
+        tapItem(edit)
+        compare(row.below.slice(-2), ["bring", "later"])
+        tryVerify(() => helperTile("bring").visible && helperTile("bring").opacity === 1)
+        // One moved while it is out keeps out of the way.
+        row.flip("bring")
+        compare(row.row[row.row.length - 1], "bring")
+        tapItem(edit)
+        verify(!row.editing && helperTile("bring").visible)
+        compare(more.text, "6 more")
+        // Tucked away again from its menu, it goes; Edit still has it.
+        row.flip("bring")
+        verify(row.row.indexOf("bring") < 0 && row.below.indexOf("bring") < 0)
+        // Moving another keeps the place it has below.
+        row.flip("update")
+        verify(results.helpersBelow.indexOf("bring") >= 0)
+        row.flip("update")
+        // A carry that begins the edit finds it below too.
+        wait(300)
+        const start = helperTile("health").mapToItem(launcher, 50, 44)
+        mousePress(launcher, start.x, start.y)
+        mouseMove(launcher, start.x, start.y + 12)
+        mouseMove(launcher, start.x, start.y + 24)
+        tryCompare(row, "carried", "health")
+        verify(row.below.indexOf("bring") >= 0)
+        mouseRelease(launcher, start.x, start.y + 24)
+        compare(row.carried, "")
+        row.stopEditing()
+        // Wanted again, it has its tile without being called new.
+        listed(["later"])
+        compare(more.text, "7 more")
+        compare(more.aside, "")
     }
     // One that is away while the others are moved comes back to its place.
     function test_helpersBackInTheirPlace() {

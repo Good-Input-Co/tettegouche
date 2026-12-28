@@ -159,9 +159,11 @@ Opened shelves and folders close again whenever Search opens.
 The Helpers pill opens this first screen with only Split Rock's Helpers on it,
 so nobody has to remember a Helper's name to find it. Under the field, labelled
 Helpers, every upkeep card Core lists is a tile: Lucide's glyph for that
-Helper, the same white line for each, and its name on a raised key 88 high,
+Helper, the same white line for each, and its name on a raised key 80 high,
 glyph and name centred together. Seven stand to a row, 12 apart and edge to
-edge; a window too narrow for that holds fewer to a row.
+edge; a window too narrow for that holds fewer to a row. The heading stands
+where Recent apps' does, and one row with its line takes the same height, so
+Search neither moves nor changes size between Home and Ask.
 
 One row stands up front and the rest one click below, behind a pill on the
 line under it that says how many: "7 more". It opens them in place, turns into
@@ -184,6 +186,11 @@ tile always stays up front. Put back, there once anything has changed, forgets
 the person's order. A Helper the person never placed joins the end below, so
 an update never changes the row they made; one that leaves for a while, as
 Layouts does without Core, keeps its side and its place.
+
+A Helper Core marks `aside`, as Bring your things where nothing is left to
+bring, has no tile and is not counted or named as new. Its words find it as
+before, and Edit lists it last under One click below, where a tap or a drag
+gives it a place that lasts.
 
 A Helper below that Core holds something serious to say about, serious enough
 to interrupt for (its fact's level is `island`), is named on the line with
