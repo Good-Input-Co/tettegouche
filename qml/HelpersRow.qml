@@ -199,12 +199,18 @@ Item {
     function say(what) { helpersRow.Accessible.announce(what, Accessible.Polite) }
 
     // Keeps an order as the person's. A Helper not listed now, such as
-    // Layouts while Core is away, keeps the side it was on.
+    // Layouts while Core is away, keeps the side and the place it was at.
     function keep(row, below) {
         moving.restart()
-        const gone = kept => (kept || []).filter(id => !helpersRow.helpers.some(h => h.id === id))
-        helpersRow.results.keepHelperOrder(row.concat(gone(helpersRow.results.helpersUpFront)),
-                                           below.concat(gone(helpersRow.results.helpersBelow)))
+        const withGone = (now, kept) => {
+            const all = now.slice();
+            (kept || []).forEach((id, at) => {
+                if (!helpersRow.helpers.some(h => h.id === id)) all.splice(Math.min(at, all.length), 0, id)
+            })
+            return all
+        }
+        helpersRow.results.keepHelperOrder(withGone(row, helpersRow.results.helpersUpFront),
+                                           withGone(below, helpersRow.results.helpersBelow))
     }
     function putBack() {
         moving.restart()
@@ -244,6 +250,8 @@ Item {
 
     // One tile in the hand: it follows, and the others make room.
     property string carried: ""
+    // The carry began the edit, so one that moves nothing ends it again.
+    property bool carryBegan: false
     property point hand
     property point grip
     function pickUp(id, at) {
@@ -254,6 +262,7 @@ Item {
         hand = at
         draft = {row: settled.row, below: settled.below}
         carried = id
+        carryBegan = !editing
         editing = true
     }
     function carryTo(at) {
@@ -274,7 +283,7 @@ Item {
         if (kept && (next.row.join() !== settled.row.join() || next.below.join() !== settled.below.join())) {
             keep(next.row, next.below)
             say(whereIs(id))
-        }
+        } else if (carryBegan) editing = false
         draft = null
     }
     function whereIs(id) {
@@ -794,13 +803,16 @@ Item {
                     visible: !helpersRow.editing
                     // As many as the line has room for, by name.
                     readonly property real room: Math.max(0, trailing.x - 8 - (morePill.visible ? morePill.width + spacing : 0))
-                    readonly property int most: Math.max(1, Math.min(3, Math.floor(room / 170)))
+                    readonly property int most: Math.max(1, Math.min(3, Math.floor((helpersRow.blockWidth - 170) / 170)))
                     LinePill {
                         id: morePill
                         objectName: "helpers-more"
                         host: helpersRow
                         visible: helpersRow.below.length > 0
                         folds: true
+                        // More need the person than the line names.
+                        glyph: helpersRow.needing.length > leading.most ? "triangle-alert" : ""
+                        warns: true
                         unfolded: helpersRow.expanded
                         text: helpersRow.expanded ? helpersRow.words.i18nc("@action:button shows fewer Helpers", "Less")
                             : helpersRow.words.i18ncp("@action:button shows the other Helpers", "%1 more", "%1 more", helpersRow.below.length)

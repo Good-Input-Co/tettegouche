@@ -7155,6 +7155,17 @@ TestCase {
         const row = showHelpersRow()
         const from = helperTile("health"), to = helperTile("install")
         const start = from.mapToItem(launcher, 50, 44), end = to.mapToItem(launcher, 50, 44)
+        // A press that slips a little moves nothing and starts no edit.
+        mousePress(launcher, start.x, start.y)
+        mouseMove(launcher, start.x - 12, start.y)
+        mouseMove(launcher, start.x - 24, start.y)
+        tryCompare(row, "carried", "health")
+        mouseMove(launcher, start.x - 4, start.y)
+        mouseRelease(launcher, start.x - 4, start.y)
+        compare(row.carried, "")
+        verify(!row.editing)
+        compare(results.helpersUpFront, [])
+        wait(300)
         mousePress(launcher, start.x, start.y)
         mouseMove(launcher, start.x - 20, start.y)
         mouseMove(launcher, start.x - 40, start.y)
@@ -7183,6 +7194,18 @@ TestCase {
         mouseRelease(launcher, under.x, under.y)
         compare(row.row[0], "update")
         verify(launcher.helpersShown)
+    }
+    // One that is away while the others are moved comes back to its place.
+    function test_helpersBackInTheirPlace() {
+        const row = showHelpersRow()
+        row.flip("update")
+        row.flip("update")
+        compare(row.row, ["install", "apps", "space", "tidy", "health", "layouts", "update"])
+        listHelpers(manyHelpers.filter(id => id !== "layouts" && id !== "changes"))
+        row.flip("update")
+        listHelpers(manyHelpers)
+        compare(row.row, ["install", "apps", "space", "tidy", "health", "layouts"])
+        compare(row.below.slice(0, 3), ["update", "changes", "protector"])
     }
     // A finger carries at once while editing, and after a hold otherwise;
     // a hold let go opens the tile's menu, and a right click does too.
@@ -7304,8 +7327,17 @@ TestCase {
         compare(results.helpersOpened, ["protector"])
         results.helperNeeds = ({})
         verify(!findChild(launcher, "helpers-need-protector"))
-        // The first list is all known; what joins it later is new until seen.
+        // The line names three; for a fourth the pill wears the triangle.
         const more = findChild(launcher, "helpers-more")
+        results.helperNeeds = {protector: "a", changes: "b", restore: "c"}
+        compare(more.glyph, "")
+        results.helperNeeds = {protector: "a", changes: "b", restore: "c", bring: "d"}
+        compare(more.glyph, "triangle-alert")
+        verify(findChild(launcher, "helpers-need-restore") && !findChild(launcher, "helpers-need-bring"))
+        verify(findChild(launcher, "helpers-need-restore").mapToItem(row, 0, 0).x
+            + findChild(launcher, "helpers-need-restore").width <= findChild(launcher, "helpers-edit").mapToItem(row, 0, 0).x)
+        results.helperNeeds = ({})
+        // The first list is all known; what joins it later is new until seen.
         compare(more.aside, "")
         controller.opened()
         launcher.showHelpers(true)

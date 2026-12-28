@@ -181,13 +181,14 @@ Each change is kept as it is made, in Search's own settings file
 tile always stays up front. Put back, there once anything has changed, forgets
 the person's order. A Helper the person never placed joins the end below, so
 an update never changes the row they made; one that leaves for a while, as
-Layouts does without Core, keeps its side.
+Layouts does without Core, keeps its side and its place.
 
 A Helper below that Core holds something serious to say about, serious enough
 to interrupt for (its fact's level is `island`), is named on the line with
 Core's words for it and a triangle in the waiting color: "Free up space 95%
-full". A tap opens it. A tile wears the same triangle wherever it stands, and
-the row is never rearranged for it. A Helper that came with an update is named
+full". A tap opens it. The line names up to three, fewer where it is
+narrow, and the pill wears the triangle while there are more. A tile wears it
+wherever it stands, and the row is never rearranged for it. A Helper that came with an update is named
 once in the pill, "Backup is new", and wears a dot until the rest have been
 opened and folded away again (`helpersKnown`).
 
