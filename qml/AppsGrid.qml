@@ -75,6 +75,12 @@ Item {
                 && applicationGrid.currentIndex === row
             width: applicationGrid.cellWidth
             height: applicationGrid.cellHeight
+            // Lit and reaching below its cell: its line draws over the next.
+            readonly property bool overlaps: catalogTile.reaches > 0 && catalogTile.color !== "transparent"
+            onOverlapsChanged: if (parent && parent.parent && parent.parent.overlapping !== undefined)
+                parent.parent.overlapping += overlaps ? 1 : -1
+            Component.onDestruction: if (overlaps && parent && parent.parent && parent.parent.overlapping !== undefined)
+                parent.parent.overlapping -= 1
 
             // An application carried onto another makes a folder of
             // the two; onto a folder or one in an open folder, it goes in.
@@ -525,6 +531,8 @@ Item {
         width: parent.width
         height: parent.height
         model: applicationGrid.lines
+        // Room past the last line for a highlighted name of two lines there.
+        bottomMargin: oneLineName.height
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
@@ -564,11 +572,9 @@ Item {
             width: ListView.view.width
             height: kind === "section" ? 36
                 : applicationGrid.cellHeight + (modelData.last ? 6 : 0)
-            // The line with the pointer or the chosen tile draws over the
-            // next, where a highlighted name of two lines reaches.
-            z: kind === "tiles" && (lineHover.hovered || (applicationGrid.keyChosen
-                && (modelData.rows || []).indexOf(applicationGrid.currentIndex) >= 0)) ? 1 : 0
-            HoverHandler { id: lineHover }
+            // A line whose lit tile reaches below it draws over the next.
+            property int overlapping: 0
+            z: overlapping > 0 ? 1 : 0
 
             // A section's row: its time, over a line.
             Item {
