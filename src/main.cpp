@@ -481,7 +481,8 @@ int main(int argc, char **argv)
     results.setCoreActions([&core] { return core.actions(); },
                            [&core](const QString &id, const QString &query) { core.openAction(id, query); });
     QObject::connect(&core, &CoreFactProvider::actionsChanged, &results, &OmniResults::helpersChanged);
-    // Layouts joins the Helpers behind More while Core keeps layouts.
+    QObject::connect(&core, &CoreFactProvider::changed, &results, &OmniResults::helperNeedsChanged);
+    // Layouts joins the Helpers while Core keeps layouts.
     QObject::connect(&core, &CoreFactProvider::layoutsChanged, &results, &OmniResults::helpersChanged);
     // The Helpers' own entry stands in Apps only while their pill doesn't show.
     const bool helpersPill = !application.arguments().contains(QStringLiteral("--no-helpers-pill"));

@@ -1229,7 +1229,7 @@ Item {
             return
         }
         if (root.helpersShown && !root.drawerOpen && query.text.trim().length === 0) {
-            if (root.helpers.length > 0) root.openHelper(root.helpers[0].id)
+            helpersRow.submit()
             return
         }
         if (root.quickActionLeads) {
@@ -1325,6 +1325,11 @@ Item {
             }
             if (root.choosingFolder) {
                 root.cancelFolder()
+                event.accepted = true
+                return
+            }
+            // An edit of the Helpers ends first, and the rest fold away.
+            if (root.helpersShown && !root.drawerOpen && query.text.length === 0 && helpersRow.stepBack()) {
                 event.accepted = true
                 return
             }
@@ -1606,7 +1611,7 @@ Item {
         // stays where it is as the sheet grows downward.
         readonly property real restingHeight: Math.min(root.launcherController.availableArea.height - 40,
             2 * root.contentInset + root.modeRowReach + root.fieldHeight
-                + (root.helpersShown ? helpersRow.gap + helpersRow.naturalHeight
+                + (root.helpersShown ? helpersRow.gap + helpersRow.height
                     : firstRow.sections > 0 ? firstRow.gap + firstRow.naturalHeight : 0))
         // Working: typing, Apps, Files and Notes, one size whatever the
         // first screen shows, Search's largest, so its tabs never borrow the
@@ -1631,12 +1636,11 @@ Item {
         // Medium: in Spread the middle card's own height, which Search meets
         // top and bottom, with the sections scrolling inside; floating, 416,
         // where the sections need more than the largest size and Settings
-        // keeps Search compact. The Helpers rest at Medium too, all of them
-        // shown where it has room, and end under the last row of them; the
+        // keeps Search compact. The Helpers rest at Medium too, ending under
+        // what they show, and scroll where that needs more room; the
         // field alone keeps the height of what it holds. Only a screen too
         // small for it trims it.
         readonly property bool medium: resting && !small
-            && !(root.helpersShown && helpersRow.expanded && !helpersRow.allShown)
             && (root.helpersShown || root.launcherController.guestSizesItself
                 || (sectionsOver && root.whenFull !== "tall"))
         readonly property real mediumHeight: root.launcherController.guestSizesItself
@@ -1648,7 +1652,7 @@ Item {
         readonly property real peopleHeight: Math.min(fullHeight, Math.max(fieldOnlyHeight,
             2 * root.contentInset + root.modeRowReach + root.fieldHeight + 16 + peoplePane.naturalHeight))
         readonly property real helpersMedium: Math.min(universalHeight, 2 * root.contentInset + root.modeRowReach
-            + root.fieldHeight + helpersRow.gap + helpersRow.naturalHeight)
+            + root.fieldHeight + helpersRow.gap + helpersRow.height)
         // Floating, what stands above the sections; Medium grows past 416 to
         // end under the last section it starts, never cutting one through.
         readonly property real mediumChrome: 2 * root.contentInset + root.modeRowReach + root.fieldHeight + firstRow.gap

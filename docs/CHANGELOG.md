@@ -5,6 +5,9 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- Ask shows seven Helpers up front, and the rest one click below. Edit chooses
+  which are where and in what order, by touch, mouse or keys. A hidden Helper
+  that needs you is named beside the button, and typing finds them all.
 - Backup, Bring your things, Check this PC, Protector and Report a problem each
   have an icon of their own under Ask. They all wore the same wrench.
 - People: joining two people joins the two you picked. When they shared a home
