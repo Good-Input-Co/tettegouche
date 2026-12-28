@@ -1335,7 +1335,8 @@ private Q_SLOTS:
         const auto job=ends.first().first().toMap();
         QVERIFY(job.value(QStringLiteral("id")).toString().startsWith(QStringLiteral("tette:")));
         QVERIFY(job.value(QStringLiteral("error")).toInt()>1);
-        QVERIFY(job.value(QStringLiteral("errorText")).toString().startsWith(QStringLiteral("Stopped")));
+        // Refused by the folder's permissions, it says so plainly, by name.
+        QVERIFY(job.value(QStringLiteral("errorText")).toString().startsWith(QStringLiteral("Couldn’t copy into “locked”. Your account isn’t allowed to change it.")));
         QVERIFY(!job.value(QStringLiteral("partial")).toBool());
         QVERIFY(provider.activities().isEmpty());
         // Heard once, however many snapshots still carry it.

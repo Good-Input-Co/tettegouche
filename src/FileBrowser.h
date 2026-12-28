@@ -147,11 +147,12 @@ public:
     // its folder is, and what was left as it was. Owners are user ids;
     // touched says whether anything may already have changed, so nothing
     // is said to be unchanged unless the job did nothing at all.
-    static QString refusal(Act act, const QString &name, uint owner, uint folderOwner, uint me, bool touched) {
+    static QString refusal(Act act, const QString &name, uint owner, uint folderOwner, uint me, bool touched, bool into=false) {
         const auto whose=[me](uint uid) { return uid==0 ? i18n("the administrator") : uid==me ? QString() : i18n("another account"); };
         const QString itemOwner=whose(owner), placeOwner=whose(folderOwner);
-        const QString what=act==Act::Copy ? i18n("Couldn’t copy “%1”.",name)
-            : act==Act::Move ? i18n("Couldn’t move “%1”.",name)
+        // A copy or move refused where it was going names the folder.
+        const QString what=act==Act::Copy ? (into ? i18n("Couldn’t copy into “%1”.",name) : i18n("Couldn’t copy “%1”.",name))
+            : act==Act::Move ? (into ? i18n("Couldn’t move into “%1”.",name) : i18n("Couldn’t move “%1”.",name))
             : act==Act::Trash || act==Act::Delete ? i18n("Couldn’t delete “%1”.",name)
             : act==Act::Rename ? i18n("Couldn’t rename “%1”.",name)
             : i18n("Couldn’t change “%1”.",name);
@@ -2271,12 +2272,21 @@ private:
             if(error==KIO::ERR_ACCESS_DENIED || error==KIO::ERR_WRITE_ACCESS_DENIED) {
                 QString where=finished->errorText();
                 if(where.startsWith(QStringLiteral("file:"))) where=QUrl(where).toLocalFile();
+                // A copy or move refused where it was going names the folder
+                // it was going into, the place that said no.
+                bool into=false;
+                if(act==Act::Copy || act==Act::Move) {
+                    const auto *copy=qobject_cast<KIO::CopyJob *>(finished);
+                    const QList<QUrl> sources=copy ? copy->srcUrls() : QList<QUrl>{};
+                    into=!where.isEmpty() && std::none_of(sources.cbegin(),sources.cend(),[&where](const QUrl &u) { return u.toLocalFile()==where; });
+                    if(into && !QFileInfo(where).isDir()) where=QFileInfo(where).absolutePath();
+                }
                 const QFileInfo info(where);
                 struct stat item{}, folder{};
                 const bool known=!where.isEmpty() && ::lstat(QFile::encodeName(where).constData(),&item)==0;
                 ::lstat(QFile::encodeName(info.absolutePath()).constData(),&folder);
                 const bool touched=finished->processedAmount(KJob::Files)>0 || finished->processedAmount(KJob::Directories)>0;
-                if(known) { why=refusal(act,info.fileName(),item.st_uid,folder.st_uid,getuid(),touched); refused=true; }
+                if(known) { why=refusal(act,info.fileName(),item.st_uid,folder.st_uid,getuid(),touched,into); refused=true; }
             }
             const auto left=std::make_shared<QString>();
             const auto end=[this,copying,act,refused,endedId,endedTitle,error,why,skipped,replacing,left] {

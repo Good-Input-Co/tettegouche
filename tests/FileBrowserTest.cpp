@@ -132,6 +132,8 @@ private Q_SLOTS:
                     .startsWith(QStringLiteral("Couldn’t rename “a”. The folder it is in belongs to the administrator")));
         QVERIFY(FileBrowser::refusal(Act::Copy, QStringLiteral("a"), 1001, 1000, 1000, true)
                     .contains(QStringLiteral("It belongs to another account, not to your account. What was done before this stays where it went.")));
+        QVERIFY(FileBrowser::refusal(Act::Copy, QStringLiteral("Shared"), 0, 0, 1000, false, true)
+                    .startsWith(QStringLiteral("Couldn’t copy into “Shared”. It belongs to the administrator")));
         QVERIFY(FileBrowser::refusal(Act::Move, QStringLiteral("a"), 1000, 1000, 1000, false)
                     .contains(QStringLiteral("Your account isn’t allowed to change it. Nothing was copied or moved.")));
     }
