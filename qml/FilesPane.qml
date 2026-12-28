@@ -56,7 +56,7 @@ Item {
         // Read before the mode ends: the folder to add only exists in it.
         const chosen = pane.placeToAdd
         pane.addingPlace = false
-        if (add) { if (chosen.length) pane.browser.addPlace(chosen) }
+        if (add) { if (chosen.length) pane.addOrShowPlace(chosen) }
         else if (pane.addingFrom.length && pane.browser.folder !== pane.addingFrom) pane.browser.navigate(pane.addingFrom)
     }
     // The folder chosen in the listing, else the one shown.
@@ -65,8 +65,18 @@ Item {
         const e = pane.entryFor(pane.selectedPath)
         return e && e.directory ? e.path : pane.browser.inFolder ? pane.browser.folder : ""
     }
-    readonly property var placeThere: !pane.browser || !pane.placeToAdd.length ? null
-        : (pane.browser.everyPlace.find(place => place.path === pane.placeToAdd) || null)
+    // Only a place the side bar shows is "in places already". One KDE keeps
+    // hidden comes back when it is added again.
+    function placeFor(path, hidden) {
+        if (!pane.browser || !path.length) return null
+        return pane.browser.everyPlace.find(place => place.path === path && !!place.hidden === hidden) || null
+    }
+    function addOrShowPlace(path) {
+        const kept = pane.placeFor(path, true)
+        if (kept && !pane.placeFor(path, false)) pane.browser.setPlaceHidden(kept.id, false)
+        else if (!pane.placeFor(path, false)) pane.browser.addPlace(path)
+    }
+    readonly property var placeThere: pane.placeFor(pane.placeToAdd, false)
     readonly property bool placeAlreadyThere: !!pane.placeThere
     readonly property bool saving: picking && pick.kind === "save"
     readonly property bool choosingFolder: picking && !!pick.directory
@@ -571,7 +581,7 @@ Item {
         const paths=dragPaths.slice(), place=dropPlace, destination=place.length ? place : dropFolder, at=dragPosition
         const label=place.length ? dropPlaceLabel : destination.split("/").pop()
         cancelFileDrag()
-        if(place==="add") { for(const p of paths)browser.addPlace(p); return }
+        if(place==="add") { for(const p of paths)pane.addOrShowPlace(p); return }
         if(!destination.length)return
         const choice=browser.dropChoice(paths,destination)
         if(choice.action!=="ask") { browser.dropFiles(paths,destination,choice.action); return }
@@ -681,7 +691,7 @@ Item {
         SheetMenuItem { text: words.i18n("Open"); visible: actions.targetPath.length>0; enabled: pane.selectedPaths.length===1; onTriggered: pane.browser.openSelected() }
         SheetMenuItem { objectName: "context-restore"; text: words.i18n("Restore"); visible: actions.targetPath.length>0 && pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: pane.browser.restoreSelected() }
         SheetMenuItem { objectName: "context-delete"; text: words.i18n("Delete for good…"); destructive: true; visible: actions.targetPath.length>0 && pane.inTrash; enabled: pane.selectedPaths.length>0; onTriggered: deleteConfirm.open() }
-        SheetMenuItem { objectName: "context-add-place"; text: words.i18n("Add to places"); visible: actions.targetPath.length>0 && actions.targetDirectory && !pane.inTrash && !!pane.browser && !pane.browser.everyPlace.some(place => place.path === actions.targetPath); onTriggered: pane.browser.addPlace(actions.targetPath) }
+        SheetMenuItem { objectName: "context-add-place"; text: words.i18n("Add to places"); visible: actions.targetPath.length>0 && actions.targetDirectory && !pane.inTrash && !!pane.browser && !pane.placeFor(actions.targetPath, false); onTriggered: pane.addOrShowPlace(actions.targetPath) }
         SheetMenuItem { objectName: "context-new-tab"; text: words.i18n("Open in new tab"); visible: actions.targetPath.length>0 && actions.targetDirectory && !pane.inTrash; onTriggered: pane.browser.openTab(actions.targetPath) }
         SheetMenuItem {
             objectName: "context-show-in-folder"
@@ -1250,8 +1260,8 @@ Item {
             objectName: "places-add-this"
             text: words.i18n("Add this folder")
             detail: pane.browser && pane.browser.inFolder ? pane.browser.crumbs.map(c => c.label).join(" › ") : ""
-            enabled: !!pane.browser && pane.browser.inFolder && !pane.browser.everyPlace.some(place => place.path === addPlaceSheet.folder)
-            onTriggered: pane.browser.addPlace(addPlaceSheet.folder)
+            enabled: !!pane.browser && pane.browser.inFolder && !pane.placeFor(addPlaceSheet.folder, false)
+            onTriggered: pane.addOrShowPlace(addPlaceSheet.folder)
         }
         SheetMenuItem { objectName: "places-add-other"; text: words.i18n("Add a folder…"); onTriggered: pane.startAddingPlace() }
         SheetMenuItem { objectName: "places-show-hide"; text: words.i18n("Show or hide places"); onTriggered: placesShown.open() }
@@ -2555,7 +2565,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 0
                 z: 2
-                visible: !pane.compact && !pane.picking
+                visible: !pane.compact && !pane.picking && !pane.addingPlace
                 RowLayout {
                 id: openRow
                 objectName: "files-open-row"

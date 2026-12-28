@@ -4639,6 +4639,19 @@ TestCase {
         mouseClick(accept,accept.width/2,accept.height/2)
         compare(filesMock.placeCalls,["add /home/test/Videos"])
         verify(!pane.addingPlace)
+        // A place KDE keeps hidden is not "in places already": Add shows it
+        // again, and never adds it twice.
+        filesMock.placeCalls=[]
+        filesMock.entries=entries.concat([{name:"Music",path:"/home/test/Music",directory:true,icon:"folder",detail:"Folder"}])
+        pane.startAddingPlace()
+        filesMock.selectedPath="/home/test/Music"
+        compare(findChild(launcher,"files-add-place-name").text,"Add “Music” to places")
+        tryCompare(accept,"enabled",true)
+        // The chosen file's own row steps aside while adding.
+        verify(!findChild(launcher,"files-open-row").parent.visible)
+        mouseClick(accept,accept.width/2,accept.height/2)
+        compare(filesMock.placeCalls,["hide /2 false"])
+        verify(!pane.addingPlace)
         filesMock.selectedPath=""
         filesMock.entries=entries
         filesMock.placeCalls=[]
