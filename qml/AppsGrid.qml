@@ -65,7 +65,10 @@ Item {
                 folderName.selectAll()
             }
             onRenamingChanged: if (renaming) Qt.callLater(catalogDelegate.startRename)
-            Component.onCompleted: if (renaming) Qt.callLater(catalogDelegate.startRename)
+            Component.onCompleted: {
+                if (renaming) Qt.callLater(catalogDelegate.startRename)
+                if (overlaps) applicationGrid.lift(row, true)
+            }
             Accessible.onPressAction: launcher.runCatalogApplication(row, info.name)
             Accessible.checkable: launcher.choosingFolder && !isFolder
             Accessible.checked: picked
@@ -79,7 +82,6 @@ Item {
             readonly property bool lit: picked || catalogHover.hovered || chosen || gatherDrop.containsDrag
             readonly property bool overlaps: lit && catalogTile.reaches > 0
             onOverlapsChanged: applicationGrid.lift(row, overlaps)
-            Component.onCompleted: if (overlaps) applicationGrid.lift(row, true)
             Component.onDestruction: if (overlaps) applicationGrid.lift(row, false)
 
             // An application carried onto another makes a folder of
