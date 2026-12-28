@@ -247,7 +247,7 @@ than repeat it.
 | Meta+E | Opens Search on Files, filling the screen; pressed there again, closes it. It is listed and changed as Meta+G is. Dolphin holds Meta+E from its own install, so it opens Dolphin until Meta+E is taken from Dolphin in System Settings. |
 | With the on-screen keys up | The current folder, its path and its actions stay above them, and the tabs and the Open row step aside until the keys go down. Menus open above the keys. |
 | Drag the places' edge, the gap beside the rule, by finger or pointer | Sizes the places from their rail of icons up to 240; let go under 120 and they fold. The width is kept, apart from each window's own. |
-| Tap or click + beside Fold | Add this folder, Add a folder…, or Show or hide places. Places are KDE's own, shared with Dolphin and every Open dialog. |
+| Tap or click + beside Fold | Add this folder, Add a folder…, or Show or hide places. Add a folder… stays in Files: go to the folder, or choose one, and tap Add; Cancel or Esc returns to the folder shown before. A folder's own menu has Add to places too. Places are KDE's own, shared with Dolphin and every Open dialog. |
 | Touch and hold a place and let go, or right-click it | Its sheet: Open in new tab, Rename, Hide, and Remove from places for a place you added; Trash adds Empty Trash. |
 | Drag anything beside the files with the mouse, or touch and hold it and then drag: Recent, a place, Trash, a drive or a phone | Moves it anywhere in the list; the others make way, and near the top or bottom edge the list scrolls. A drive keeps its spot for the next time it is plugged in, and a place moves in Dolphin's list too. |
 | Drag a place by its handle in Show or hide places | Moves it among the places. |
