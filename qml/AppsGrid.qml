@@ -326,7 +326,7 @@ Item {
         id: oneLineName
         visible: false
         width: 200
-        text: "Ag"
+        text: "x"
     }
     function resizeTiles(step) {
         launcher.applicationCatalog.tileSize = Math.max(0, Math.min(3, launcher.applicationCatalog.tileSize + step))
