@@ -68,8 +68,6 @@ Item {
     readonly property var placeThere: !pane.browser || !pane.placeToAdd.length ? null
         : (pane.browser.everyPlace.find(place => place.path === pane.placeToAdd) || null)
     readonly property bool placeAlreadyThere: !!pane.placeThere
-    // P1: a program's pick takes the listing over, so adding ends quietly.
-    onPickingChanged: if (pane.picking) pane.addingPlace = false
     readonly property bool saving: picking && pick.kind === "save"
     readonly property bool choosingFolder: picking && !!pick.directory
     // The application takes one answer, so choosing several never starts.
@@ -230,6 +228,8 @@ Item {
         if (!picking) return
         // A name half typed or a question left open in Files stays with Files.
         creatingFolder = false; creatingFile = false; renamePath = ""; renamePlaceId = ""
+        // A program's pick takes the listing over, so adding a place ends quietly.
+        addingPlace = false
         for (const asked of [emptyTrashConfirm, trashConfirm, deleteConfirm, runConfirm]) asked.close()
     }
     onPlacesFoldedByPersonChanged: settlePlaces()
