@@ -61,12 +61,15 @@ Item {
     }
     // The folder chosen in the listing, else the one shown.
     readonly property string placeToAdd: {
-        if (!pane.addingPlace || !pane.browser) return ""
+        if (!pane.addingPlace || !pane.browser || pane.inTrash) return ""
         const e = pane.entryFor(pane.selectedPath)
         return e && e.directory ? e.path : pane.browser.inFolder ? pane.browser.folder : ""
     }
-    readonly property bool placeAlreadyThere: !!pane.browser && pane.placeToAdd.length > 0
-        && pane.browser.everyPlace.some(place => place.path === pane.placeToAdd)
+    readonly property var placeThere: !pane.browser || !pane.placeToAdd.length ? null
+        : (pane.browser.everyPlace.find(place => place.path === pane.placeToAdd) || null)
+    readonly property bool placeAlreadyThere: !!pane.placeThere
+    // P1: a program's pick takes the listing over, so adding ends quietly.
+    onPickingChanged: if (pane.picking) pane.addingPlace = false
     readonly property bool saving: picking && pick.kind === "save"
     readonly property bool choosingFolder: picking && !!pick.directory
     // The application takes one answer, so choosing several never starts.
@@ -2586,7 +2589,7 @@ Item {
                     Layout.fillWidth: true
                     textFormat: Text.PlainText
                     text: !pane.placeToAdd.length ? words.i18n("Go to the folder to add")
-                        : pane.placeAlreadyThere ? words.i18n("“%1” is in places already", pane.placeToAdd.split("/").pop() || "/")
+                        : pane.placeAlreadyThere ? words.i18n("“%1” is in places already", pane.placeThere.label || pane.placeToAdd.split("/").pop() || "/")
                         : words.i18n("Add “%1” to places", pane.placeToAdd.split("/").pop() || "/")
                     elide: Text.ElideMiddle
                     color: tone.secondaryText
