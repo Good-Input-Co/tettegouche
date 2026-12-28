@@ -97,8 +97,22 @@ Item {
 
             Rectangle {
                 id: catalogTile
-                anchors.fill: parent
-                anchors.margins: 5
+                objectName: "application-face"
+                x: 5
+                y: 5
+                width: parent.width - 10
+                // The whole icon and name, with the room under the name a
+                // one-line name has: a second line, the copy's source under
+                // it or larger type reach below the cell, never moving it.
+                readonly property real lastLine: applicationName.lineCount > 0
+                    ? applicationName.height / applicationName.lineCount : applicationName.height
+                readonly property real contentBottom: catalogDelegate.isFolder ? 0
+                    : applicationSource.visible ? applicationSource.y + applicationSource.height
+                    : applicationName.y + applicationName.height
+                readonly property real oneLineBottom: applicationName.y + lastLine
+                readonly property real reaches: catalogDelegate.isFolder ? 0
+                    : Math.max(0, contentBottom - oneLineBottom)
+                height: parent.height - 10 + reaches
                 radius: launcher.paperRadius
                 color: catalogDelegate.picked ? tone.controlPressed
                     : catalogHover.hovered || catalogDelegate.chosen || gatherDrop.containsDrag
@@ -545,6 +559,11 @@ Item {
             width: ListView.view.width
             height: kind === "section" ? 36
                 : applicationGrid.cellHeight + (modelData.last ? 6 : 0)
+            // The line with the pointer or the chosen tile draws over the
+            // next, where a highlighted name of two lines reaches.
+            z: kind === "tiles" && (lineHover.hovered || (applicationGrid.keyChosen
+                && (modelData.rows || []).indexOf(applicationGrid.currentIndex) >= 0)) ? 1 : 0
+            HoverHandler { id: lineHover }
 
             // A section's row: its time, over a line.
             Item {
