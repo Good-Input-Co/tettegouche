@@ -24,16 +24,17 @@ Item {
 
     readonly property var helpers: launcher.helpers
     readonly property var results: launcher.searchResults
-    // The heading stands where Home's does, 24 under the field in a row 40
-    // high and 12 in, and one row of tiles with its line takes what Recent
-    // apps take, so Search keeps its height between the two tabs. The tiles
-    // are 80 high and 12 apart both ways.
-    readonly property real gap: 24
-    readonly property real headHeight: 40
+    // The heading stands where Home's does, and one row of tiles with its
+    // line takes exactly what Home's Recent apps take: in Search these three
+    // are Home's own, so the two tabs can only have one height. The tiles take
+    // what the heading and the line leave, 80, and stand 12 apart both ways.
+    property real gap: 24
+    property real headHeight: 40
+    property real rowReach: 156
     readonly property real headInset: 12
     readonly property real tilesY: 34
     readonly property real tileGap: 12
-    readonly property real tileHeight: 80
+    readonly property real tileHeight: rowReach - tilesY - 8 - 34
     readonly property real narrowTile: 96
     // One full row up front until the person says otherwise.
     readonly property int upFront: 7

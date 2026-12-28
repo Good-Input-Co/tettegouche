@@ -1935,6 +1935,10 @@ Item {
             HelpersRow {
                 id: helpersRow
                 launcher: root
+                // Home's own measures, so both tabs rest at one height.
+                gap: firstRow.gap
+                headHeight: firstRow.headHeight
+                rowReach: firstRow.oneRow
                 // Expanded, the same rows as floating, centred in the room.
                 maxRowWidth: sheet.universalWidth - 2 * root.contentInset
                 // Under the field: what is left of Search's largest size, or

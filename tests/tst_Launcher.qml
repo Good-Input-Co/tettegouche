@@ -7060,6 +7060,21 @@ TestCase {
         fuzzyCompare(own.y, at.y, 0.5)
         compare(label.font.pixelSize, heading.font.pixelSize)
         compare(label.font.weight, heading.font.weight)
+        // Going from one to the other moves nothing, in any frame.
+        const field = findChild(launcher, "search-field")
+        const y = sheet.mapToItem(null, 0, 0).y, x = sheet.mapToItem(null, 0, 0).x, fieldY = field.mapToItem(null, 0, 0).y
+        for (const helpers of [false, true, false, true]) {
+            launcher.showHelpers(helpers)
+            for (let frame = 0; frame < 30; ++frame) {
+                wait(10)
+                compare(sheet.height, 328)
+                compare(sheet.width, sheet.universalWidth)
+                compare(sheet.mapToItem(null, 0, 0).x, x)
+                compare(sheet.mapToItem(null, 0, 0).y, y)
+                compare(field.mapToItem(null, 0, 0).y, fieldY)
+            }
+        }
+        compare(row.rowReach, findChild(launcher, "first-row").oneRow)
         // The headings of Edit's two groups share an edge.
         tapItem(findChild(launcher, "helpers-edit"))
         const below = findChild(launcher, "helpers-below-label")
