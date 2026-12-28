@@ -166,7 +166,9 @@ edge; a window too narrow for that holds fewer to a row.
 One row stands up front and the rest one click below, behind a pill on the
 line under it that says how many: "7 more". It opens them in place, turns into
 Less, and the sheet grows to hold them; each time the Helpers show they start
-tucked away. Where there is no room for them all, the tiles scroll. Up front
+tucked away. Where there is no room for them all, the tiles scroll. The
+on-screen keys lift Search as far as the first group and that line need, and
+what is under them scrolls. Up front
 are, until the person changes it, Check for updates, Add the app store while
 the computer has none, Install an app, Your apps, Free up space, Tidy up
 Downloads, Health check and Layouts, the first seven of those that are here;

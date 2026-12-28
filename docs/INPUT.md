@@ -77,7 +77,7 @@ than repeat it.
 | Tap or click a Helper named on that line with a triangle | Opens it: it is one click below, and has something serious to say. |
 | Tap or click Edit, at the end of that line, or Enter on it | Names the two groups, Shown and One click below. Done, or Esc, ends it. |
 | Tap or click a tile while editing, or Enter on it | Moves it to the other group. The last one shown stays. |
-| Drag a tile: with the mouse at any time, by finger while editing or after a hold | It goes where it is let go, in either group, and the others make room. Esc while it is carried puts it back. |
+| Drag a tile: with the mouse at any time, by finger while editing or after a hold, and always after a hold where the tiles scroll | It goes where it is let go, in either group, and the others make room. Esc while it is carried, or letting go outside Search, puts it back. |
 | Touch and hold a tile and let go, right-click it, or the Menu key on it | Opens its menu: Open, Tuck away or Show in the row, and Edit Helpers. |
 | Arrow keys on a tile | Walk the tiles; with Shift, they take the tile along, from one group into the other too. Tab goes on to the line under them. |
 | Tap or click Put back, while editing | Search's own order again. It shows once anything has changed. |

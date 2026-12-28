@@ -44,6 +44,8 @@ Item {
     readonly property real blockX: Math.max(0, Math.round((width - blockWidth) / 2))
     // The height there is for them; past it they scroll.
     property real roomHeight: Infinity
+    // What shows of that now: less while the keys stand over the sheet.
+    property real shownHeight: Infinity
 
     // The order Search starts with: the everyday ones, and Add the app store
     // while the computer has none.
@@ -99,7 +101,10 @@ Item {
     readonly property real belowY: lineY + lineHeight + 4
     readonly property int belowRows: open ? Math.max(1, rowsOf(below.length)) : 0
     // How tall it is, which sizes the sheet at rest.
-    readonly property real naturalHeight: open ? belowY + belowRows * pitch - tileGap : lineY + lineHeight - 5
+    readonly property real naturalHeight: open ? belowY + belowRows * pitch - tileGap : leadHeight
+    // The first group and the line under it, whose pills lead to all else.
+    readonly property real leadHeight: lineY + lineHeight - 5
+    readonly property real wantedHeight: Math.min(naturalHeight, Math.max(0, roomHeight))
     readonly property bool scrolls: naturalHeight > height + 0.5
 
     // Lucide's glyph for each Helper, all drawn alike; one Core lists that
@@ -135,7 +140,7 @@ Item {
     x: 0
     y: searchField.y + searchField.height + gap
     width: parent.width
-    height: Math.min(naturalHeight, Math.max(0, roomHeight))
+    height: Math.min(wantedHeight, Math.max(0, shownHeight))
     clip: scrolls
     opacity: launcher.helpersShown && launcher.query.text.length === 0
         && !launcher.drawerOpen && !launcher.modeOpen && !launcher.applicationLaunchPending ? 1 : 0
@@ -153,7 +158,7 @@ Item {
     }
     readonly property bool typed: launcher.query.text.length > 0
     onTypedChanged: if (typed) stopEditing()
-    onExpandedChanged: if (!expanded) seen()
+    onExpandedChanged: expanded ? Qt.callLater(reveal) : seen()
     onHelpersChanged: {
         letGo(false)
         learn()
@@ -166,6 +171,13 @@ Item {
     function learn() {
         if (helpersRow.helpers.length > 0 && (helpersRow.results.helpersKnown || []).length === 0)
             helpersRow.results.knowHelpers(helpersRow.helpers.map(h => h.id).concat(helpersRow.comeAndGo))
+    }
+    // Opened where there is no room for them all, the line goes up to the
+    // top at most, so the first of the rest show under it.
+    function reveal() {
+        if (!expanded || !scrolls) return
+        revealing.to = Math.max(view.contentY, Math.min(lineY, naturalHeight - height))
+        revealing.restart()
     }
     function seen() {
         if (helpersRow.fresh.length > 0) helpersRow.results.knowHelpers(helpersRow.fresh)
@@ -268,6 +280,13 @@ Item {
     function carryTo(at) {
         if (carried === "") return
         hand = at
+        // Outside Search it has no place to go to, and let go of there it
+        // stays where it was.
+        const held = helpersRow.parent.mapFromItem(sheet, at.x, at.y), edge = launcher.contentInset
+        if (held.x < -edge || held.x > helpersRow.parent.width + edge || held.y > helpersRow.parent.height + edge) {
+            draft = settled
+            return
+        }
         const middleX = at.x - grip.x + tileWidth / 2, middleY = at.y - grip.y + tileHeight / 2
         const up = middleY < lineY + lineHeight / 2
         const column = Math.max(0, Math.min(perRow - 1, Math.floor((middleX - blockX) / (tileWidth + tileGap))))
@@ -304,6 +323,7 @@ Item {
         return false
     }
     function show(item) {
+        revealing.stop()
         const top = item.mapToItem(sheet, 0, 0).y
         view.contentY = Math.max(0, Math.min(Math.max(view.contentY, top + item.height + 4 - view.height),
             Math.max(0, top - 4), Math.max(0, view.contentHeight - view.height)))
@@ -726,8 +746,20 @@ Item {
         anchors.fill: parent
         contentHeight: helpersRow.naturalHeight
         interactive: helpersRow.scrolls && helpersRow.carried === ""
+        onMovementStarted: revealing.stop()
         boundsBehavior: Flickable.StopAtBounds
-        onContentHeightChanged: if (!helpersRow.scrolls) contentY = 0
+        // Never left past the end as it, or the room for it, changes.
+        function settle() { revealing.stop(); contentY = Math.max(0, Math.min(contentY, contentHeight - height)) }
+        onContentHeightChanged: settle()
+        onHeightChanged: settle()
+
+        NumberAnimation {
+            id: revealing
+            target: view
+            property: "contentY"
+            duration: helpersRow.launcher.ms(220)
+            easing.type: Easing.OutCubic
+        }
 
         Item {
             id: sheet
@@ -758,7 +790,9 @@ Item {
                 visible: helpersRow.editing && implicitWidth + label.width + 24 <= helpersRow.blockWidth
                 verticalAlignment: Text.AlignTop
                 textFormat: Text.PlainText
-                text: helpersRow.words.i18n("Tap to move one, drag to arrange")
+                // Where the tiles scroll, a finger's drag is the scrolling's.
+                text: helpersRow.scrolls ? helpersRow.words.i18n("Tap to move one, hold, then drag to arrange")
+                    : helpersRow.words.i18n("Tap to move one, drag to arrange")
                 color: helpersRow.launcher.secondaryText
                 font.pixelSize: 13
             }

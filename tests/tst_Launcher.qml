@@ -7195,6 +7195,61 @@ TestCase {
         compare(row.row[0], "update")
         verify(launcher.helpersShown)
     }
+    // The on-screen keys leave the pills and Done within reach: Search lifts
+    // as far as they need, and the rest scrolls.
+    function test_helpersAboveTheKeys() {
+        const row = showHelpersRow()
+        const sheet = findChild(launcher, "launcher-sheet"), view = findChild(launcher, "helpers-view")
+        const more = findChild(launcher, "helpers-more"), edit = findChild(launcher, "helpers-edit")
+        const hint = findChild(launcher, "helpers-hint")
+        const restHeight = sheet.height, restY = sheet.y
+        launcher.keysRect = Qt.rect(0, 366, 1000, 434)
+        tryVerify(() => bottomOf(sheet) <= 342.5)
+        tryCompare(sheet, "height", restHeight)
+        verify(sheet.y < restY)
+        verify(bottomOf(more) <= bottomOf(sheet) && !row.scrolls)
+        const lifted = sheet.y
+        // Opened, it keeps its place and scrolls to the last.
+        tapItem(more)
+        tryVerify(() => row.scrolls)
+        compare(sheet.y, lifted)
+        tryVerify(() => bottomOf(helperTile("protector")) <= bottomOf(sheet))
+        verify(more.mapToItem(row, 0, 0).y >= 0)
+        view.contentY = view.contentHeight - view.height
+        verify(bottomOf(helperTile("settings")) <= bottomOf(sheet))
+        view.contentY = 0
+        tapItem(edit)
+        verify(row.editing && bottomOf(edit) <= bottomOf(sheet))
+        compare(hint.text, "Tap to move one, hold, then drag to arrange")
+        tapItem(edit)
+        verify(!row.editing)
+        // Keys that leave less than that: the line is a scroll away.
+        launcher.keysRect = Qt.rect(0, 266, 1000, 534)
+        tryVerify(() => bottomOf(sheet) <= 242.5 && row.scrolls)
+        view.contentY = view.contentHeight - view.height
+        verify(bottomOf(more) <= bottomOf(sheet))
+        launcher.keysRect = Qt.rect(0, 0, 0, 0)
+        tryCompare(sheet, "height", restHeight)
+        tryCompare(sheet, "y", restY)
+        compare(view.contentY, 0)
+    }
+    // Let go of outside Search, a tile stays where it was.
+    function test_helpersLetGoOutside() {
+        const row = showHelpersRow()
+        const sheet = findChild(launcher, "launcher-sheet")
+        const start = helperTile("health").mapToItem(launcher, 50, 44)
+        mousePress(launcher, start.x, start.y)
+        mouseMove(launcher, start.x, start.y + 20)
+        mouseMove(launcher, start.x, start.y + 40)
+        tryCompare(row, "carried", "health")
+        wait(300)
+        mouseMove(launcher, start.x, bottomOf(sheet) + 60)
+        compare(row.row, manyHelpers.slice(0, 7))
+        mouseRelease(launcher, start.x, bottomOf(sheet) + 60)
+        compare(row.carried, "")
+        compare(results.helpersUpFront, [])
+        verify(!row.editing)
+    }
     // One that is away while the others are moved comes back to its place.
     function test_helpersBackInTheirPlace() {
         const row = showHelpersRow()

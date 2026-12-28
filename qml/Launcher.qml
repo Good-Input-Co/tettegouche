@@ -1611,7 +1611,7 @@ Item {
         // stays where it is as the sheet grows downward.
         readonly property real restingHeight: Math.min(root.launcherController.availableArea.height - 40,
             2 * root.contentInset + root.modeRowReach + root.fieldHeight
-                + (root.helpersShown ? helpersRow.gap + helpersRow.height
+                + (root.helpersShown ? helpersRow.gap + helpersRow.wantedHeight
                     : firstRow.sections > 0 ? firstRow.gap + firstRow.naturalHeight : 0))
         // Working: typing, Apps, Files and Notes, one size whatever the
         // first screen shows, Search's largest, so its tabs never borrow the
@@ -1652,7 +1652,7 @@ Item {
         readonly property real peopleHeight: Math.min(fullHeight, Math.max(fieldOnlyHeight,
             2 * root.contentInset + root.modeRowReach + root.fieldHeight + 16 + peoplePane.naturalHeight))
         readonly property real helpersMedium: Math.min(universalHeight, 2 * root.contentInset + root.modeRowReach
-            + root.fieldHeight + helpersRow.gap + helpersRow.height)
+            + root.fieldHeight + helpersRow.gap + helpersRow.wantedHeight)
         // Floating, what stands above the sections; Medium grows past 416 to
         // end under the last section it starts, never cutting one through.
         readonly property real mediumChrome: 2 * root.contentInset + root.modeRowReach + root.fieldHeight + firstRow.gap
@@ -1756,10 +1756,14 @@ Item {
         // above them. Only keys that would leave less than the modes, the
         // field and a little under it lift it, by no more than that, as they
         // rise; with sections under the field, by as much as the first of
-        // them needs to show whole.
+        // them needs to show whole, and with the Helpers under it, by as much
+        // as the first group and the line under it need, where there is room.
+        // Typing keeps that.
         readonly property real holdHeight: Math.min(freeHeight,
             wholeSections ? Math.max(160, sectionsChrome + firstRow.firstReach)
-                : root.drawerOpen || root.modeShown !== "" ? modeHoldHeight : 160)
+                : root.drawerOpen || root.modeShown !== "" ? modeHoldHeight
+                : root.helpersShown ? Math.max(160, Math.min(keysLineTo - highest,
+                    fieldOnlyHeight + helpersRow.gap + helpersRow.leadHeight)) : 160)
         // With a mode open, enough for its own row under the field and a row
         // of what it holds: Files, its folder row and one whole row of tiles
         // at the size chosen.
@@ -1939,6 +1943,7 @@ Item {
                         ? root.launcherController.guestCardHeight
                         : Math.min(sheet.universalHeight, root.launcherController.availableArea.height - 40))
                     - 2 * root.contentInset - root.modeRowReach - root.fieldHeight - gap
+                shownHeight: content.height - y
                 tone: tone
                 words: words
                 searchField: searchField
