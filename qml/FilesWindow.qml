@@ -178,7 +178,7 @@ Rectangle {
                 color: tone.primaryText
                 selectionColor: tone.selection
                 selectedTextColor: tone.selectedText
-                font.pixelSize: 15
+                font.pixelSize: Letters.size(15)
                 font.weight: Font.Medium
                 clip: true
                 inputMethodHints: Qt.ImhNoPredictiveText
@@ -190,7 +190,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: words.i18n("Find a file")
                     color: tone.placeholderText
-                    font.pixelSize: 15
+                    font.pixelSize: Letters.size(15)
                     font.weight: Font.Medium
                 }
             }

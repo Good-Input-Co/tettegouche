@@ -77,6 +77,8 @@ Item {
         else launcher.runQuickAction()
     }
 
+    readonly property int rowHeight: Letters.room(64)
+
     visible: action !== null
     height: action !== null ? column.height : 0
 
@@ -86,19 +88,19 @@ Item {
 
         Text {
             x: 12
-            height: 24
+            height: Letters.room(24)
             verticalAlignment: Text.AlignVCenter
             textFormat: Text.PlainText
             text: quick.words.i18n("Quick action")
             color: quick.launcher.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: Letters.size(13)
         }
 
         Rectangle {
             id: row
             objectName: "quick-action"
             width: parent.width
-            height: 64 + (quick.editing ? choiceColumn.height + 14 : 0)
+            height: quick.rowHeight + (quick.editing ? choiceColumn.height + 14 : 0)
             radius: quick.launcher.paperRadius
             color: quick.launcher.quickActionLeads ? (quick.editing ? quick.tone.hover : "transparent")
                 : rowHover.hovered ? quick.tone.hover : quick.tone.subtle
@@ -106,7 +108,7 @@ Item {
             // result does.
             Rectangle {
                 width: parent.width
-                height: 64
+                height: quick.rowHeight
                 radius: quick.launcher.paperRadius
                 color: quick.tone.current
                 visible: quick.launcher.quickActionLeads && !quick.editing
@@ -120,7 +122,7 @@ Item {
             // that control's alone.
             Item {
                 width: parent.width
-                height: 64
+                height: quick.rowHeight
                 HoverHandler { id: rowHover }
                 TapHandler {
                     enabled: !quick.launcher.guestDragged && !quick.launcher.applicationLaunchPending && !quick.done
@@ -131,7 +133,7 @@ Item {
             Row {
                 x: 12
                 width: parent.width - 24
-                height: 64
+                height: quick.rowHeight
                 spacing: 12
 
                 Kirigami.Icon {
@@ -157,7 +159,7 @@ Item {
                         textFormat: Text.PlainText
                         text: quick.titleText()
                         color: quick.launcher.primaryText
-                        font.pixelSize: 17
+                        font.pixelSize: Letters.size(17)
                         elide: Text.ElideRight
                     }
                     Text {
@@ -167,7 +169,7 @@ Item {
                         textFormat: Text.PlainText
                         text: quick.subText()
                         color: quick.launcher.quickActionFailed ? quick.tone.troubleText : quick.launcher.secondaryText
-                        font.pixelSize: 13
+                        font.pixelSize: Letters.size(13)
                         elide: Text.ElideRight
                     }
                 }
@@ -200,7 +202,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: quick.words.i18nc("the Tab key", "Tab")
                                 color: quick.launcher.secondaryText
-                                font.pixelSize: 13
+                                font.pixelSize: Letters.size(13)
                             }
                         }
                         Text {
@@ -208,7 +210,7 @@ Item {
                             textFormat: Text.PlainText
                             text: quick.words.i18nc("after the Tab key: what it does", "change")
                             color: quick.launcher.secondaryText
-                            font.pixelSize: 13
+                            font.pixelSize: Letters.size(13)
                         }
                     }
                     MouseArea {
@@ -235,7 +237,7 @@ Item {
                             textFormat: Text.PlainText
                             text: quick.words.i18nc("the keys Ctrl and Z", "Ctrl+Z")
                             color: quick.launcher.secondaryText
-                            font.pixelSize: 13
+                            font.pixelSize: Letters.size(13)
                         }
                     }
                 }
@@ -269,7 +271,7 @@ Item {
                         visible: quick.launcher.quickActionLeads && !quick.editing && !quick.done
                         text: "\u21B5"
                         color: quick.launcher.secondaryText
-                        font.pixelSize: 13
+                        font.pixelSize: Letters.size(13)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -283,7 +285,7 @@ Item {
                             : quick.action !== null && quick.action.on ? quick.words.i18nc("a pill: turn a switch on", "Turn on")
                             : quick.words.i18nc("a pill: turn a switch off", "Turn off")
                         color: quick.launcher.primaryText
-                        font.pixelSize: 15
+                        font.pixelSize: Letters.size(15)
                         font.weight: Font.DemiBold
                     }
                     }
@@ -302,7 +304,7 @@ Item {
                 id: choiceColumn
                 visible: quick.editing
                 x: 56
-                y: 64
+                y: quick.rowHeight
                 width: parent.width - 68
                 spacing: 10
                 Flow {
@@ -331,7 +333,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: quick.launcher.quickWhenLabel(choice.modelData)
                                 color: quick.launcher.primaryText
-                                font.pixelSize: 15
+                                font.pixelSize: Letters.size(15)
                             }
                             HoverHandler { id: choiceHover }
                             MouseArea {
@@ -346,7 +348,7 @@ Item {
                     textFormat: Text.PlainText
                     text: quick.words.i18n("Left and Right choose · Enter opens the note · Esc goes back")
                     color: quick.launcher.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                     elide: Text.ElideRight
                 }
             }
@@ -361,7 +363,7 @@ Item {
             textFormat: Text.PlainText
             text: quick.words.i18n("Results")
             color: quick.launcher.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: Letters.size(13)
         }
     }
 }

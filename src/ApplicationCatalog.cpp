@@ -819,18 +819,31 @@ bool ApplicationCatalog::isHiddenApplication(const QString &applicationId) const
 
 void ApplicationCatalog::setHidden(int row, bool hidden)
 {
-    const Entry *entry = entryAt(row);
-    if (!entry || m_hidden.contains(entry->applicationId) == hidden) {
+    if (const Entry *entry = entryAt(row)) {
+        setApplicationHidden(entry->applicationId, hidden);
+    }
+}
+
+QStringList ApplicationCatalog::hiddenApplications() const
+{
+    QStringList ids(m_hidden.cbegin(), m_hidden.cend());
+    ids.sort();
+    return ids;
+}
+
+void ApplicationCatalog::setApplicationHidden(const QString &applicationId, bool hidden)
+{
+    // A copy: a caller's id can be the entry's own, which the rebuild moves.
+    const QString id = applicationId;
+    if (m_hidden.contains(id) == hidden || (hidden && entryIndex(id) < 0)) {
         return;
     }
     if (hidden) {
-        m_hidden.insert(entry->applicationId);
+        m_hidden.insert(id);
     } else {
-        m_hidden.remove(entry->applicationId);
+        m_hidden.remove(id);
     }
-    QStringList stored(m_hidden.cbegin(), m_hidden.cend());
-    stored.sort();
-    QSettings().setValue(HiddenKey, stored);
+    QSettings().setValue(HiddenKey, hiddenApplications());
     rebuildVisibleRows();
     Q_EMIT hiddenCountChanged();
 }

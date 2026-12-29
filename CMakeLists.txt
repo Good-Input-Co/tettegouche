@@ -165,7 +165,7 @@ qt_add_resources(tettegouche "tettegouche_qml"
         qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml qml/WindowBar.qml
         assets/co.goodinput.tettegouche-apps.svg assets/co.goodinput.tettegouche-ask.svg
         assets/co.goodinput.tettegouche-files.svg assets/co.goodinput.tettegouche-people.svg
-        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/AnswerHold.qml qml/SearchColors.qml qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
+        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/AnswerHold.qml qml/SearchColors.qml qml/Letters.qml qml/qmldir qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
         assets/icons/lucide/chevron-down.svg
         assets/icons/lucide/chevron-left.svg
         assets/icons/suite/shuffle-expand.svg
@@ -291,6 +291,7 @@ install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/good-input-people DESTINATION ${KDE
 install(FILES people/good_input_people/__init__.py people/good_input_people/model.py
               people/good_input_people/provider.py people/good_input_people/vcard.py
         DESTINATION ${KDE_INSTALL_DATADIR}/tettegouche/people/good_input_people)
+set_source_files_properties(applet/Letters.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 plasma_add_applet(co.goodinput.tettegouche
     CPP_SOURCES
         src/TettegoucheApplet.cpp
@@ -315,6 +316,7 @@ plasma_add_applet(co.goodinput.tettegouche
         applet/DotMark.qml
         applet/AmbientColors.qml
         applet/KeyFace.qml
+        applet/Letters.qml
         applet/AmbientIsland.qml
         applet/ConfigGeneral.qml
         applet/config.qml

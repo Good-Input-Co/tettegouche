@@ -138,7 +138,15 @@ Item {
     readonly property real pictureLead: outlined ? lead : pictureSize + Kirigami.Units.largeSpacing - 6
     // Tall enough for a second line of words.
     readonly property bool tall: pillHeight >= 40
-    readonly property int labelSize: tall ? 13 : 12
+    // How far the letters follow the text size: as far as two lines, or one in
+    // a low band, fit the island.
+    readonly property real letterScale: Math.min(Letters.scale, Math.max(1, pillHeight / (tall ? 33 : 17)))
+    readonly property int labelSize: Math.round((tall ? 13 : 12) * letterScale)
+    // Numbers in a ring or a badge, which keeps its size.
+    readonly property real markScale: Math.min(1.2, letterScale)
+    readonly property int detailSize: Math.round(11 * letterScale)
+    // Room for words, grown with them.
+    function wordRoom(pixels) { return Math.round(pixels * Math.max(1, letterScale)) }
 
     readonly property var transfers: activities.filter(activity => activity.kind === "transfer")
     readonly property var players: activities.filter(activity => activity.kind === "media")
@@ -479,7 +487,7 @@ Item {
     property var everything: activities
     readonly property var moves: everything.filter(activity => activity.kind === "moved")
     readonly property var movedShown: moves.length > 0 ? moves[moves.length - 1] : null
-    readonly property int movedMost: 220
+    readonly property int movedMost: wordRoom(220)
     function movedCount(count) {
         return words.i18ncp("@info windows a saved layout brought from other workspaces", "Moved 1 window here",
             "Moved %1 windows here", count);
@@ -556,8 +564,8 @@ Item {
 
     FontMetrics { id: strongMetrics; font.pixelSize: surface.labelSize; font.weight: Font.DemiBold }
     FontMetrics { id: plainMetrics; font.pixelSize: surface.labelSize }
-    FontMetrics { id: smallMetrics; font.pixelSize: 11 }
-    FontMetrics { id: neverMetrics; font.pixelSize: 13; font.weight: Font.Medium }
+    FontMetrics { id: smallMetrics; font.pixelSize: surface.detailSize }
+    FontMetrics { id: neverMetrics; font.pixelSize: Math.round(13 * surface.letterScale); font.weight: Font.Medium }
 
     // ---------------------------------------------------------------- sizes
 
@@ -567,7 +575,7 @@ Item {
     // One or two lines of words, as wide as the wider, with room either side.
     function column(top, bottom, most) {
         const widest = Math.max(top, bottom);
-        return widest > 0 ? 12 + Math.min(most, widest) : 0;
+        return widest > 0 ? 12 + Math.min(wordRoom(most), widest) : 0;
     }
     // A song's words, 80 at most until everything else has its room, then
     // whole, 160 at most.
@@ -611,7 +619,7 @@ Item {
     }
     function movedWords(name, detail) {
         return column(name ? textWidth(strongMetrics, movedName) : 0,
-            detail ? textWidth(smallMetrics, movedDetail) : 0, movedMost);
+            detail ? textWidth(smallMetrics, movedDetail) : 0, 220);
     }
     // "Don't tell me again": 12 after the words, then the pill, its words with
     // 14 either side.
@@ -621,11 +629,11 @@ Item {
     // The pinned note: its bead, then its first words, one line within a
     // finger's reach.
     function pinnedWidth() {
-        return Math.max(reach, 6 + beadSize + 6 + Math.min(150, textWidth(plainMetrics, pinnedTitle)) + 6);
+        return Math.max(reach, 6 + beadSize + 6 + Math.min(wordRoom(150), textWidth(plainMetrics, pinnedTitle)) + 6);
     }
     // Who receives the screen, on one line.
     function screenWords(who) {
-        return who ? 12 + Math.min(240, textWidth(plainMetrics, screenWho)) : 0;
+        return who ? 12 + Math.min(wordRoom(240), textWidth(plainMetrics, screenWho)) : 0;
     }
     // The struck-through bell and its words.
     function quietWidth() {
@@ -1207,7 +1215,7 @@ Item {
     component Detail: Label {
         textFormat: Text.PlainText
         opacity: 0.66
-        font.pixelSize: 11
+        font.pixelSize: surface.detailSize
     }
 
     // Album art, or the player's own icon when there is none.
@@ -1452,7 +1460,7 @@ Item {
                 text: surface.transferShown && surface.known(surface.transferShown.progress)
                     ? Math.round(Math.max(0, Math.min(1, Number(surface.transferShown.progress))) * 100) : ""
                 color: tone.text
-                font.pixelSize: surface.tall ? 10 : 9
+                font.pixelSize: Math.round((surface.tall ? 10 : 9) * surface.markScale)
                 font.weight: Font.DemiBold
                 font.features: ({ "tnum": 1 })
             }
@@ -1870,7 +1878,7 @@ Item {
                     anchors.centerIn: parent
                     textFormat: Text.PlainText
                     text: surface.neverLabel
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * surface.letterScale)
                     font.weight: Font.Medium
                 }
             }
@@ -2146,7 +2154,7 @@ Item {
                         textFormat: Text.PlainText
                         text: surface.windowNotes > 9 ? words.i18nc("more than nine notes", "9+") : surface.windowNotes
                         color: windowButton.light ? "#1A1A1A" : "#FFFFFF"
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * surface.markScale)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -2412,7 +2420,7 @@ Item {
                 textFormat: Text.PlainText
                 text: surface.bubbleCount
                 color: tone.textOnInk
-                font.pixelSize: parent.width > 16 ? 11 : 10
+                font.pixelSize: Math.round((parent.width > 16 ? 11 : 10) * surface.markScale)
                 font.weight: Font.Bold
             }
         }

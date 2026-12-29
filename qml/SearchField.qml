@@ -168,7 +168,7 @@ Rectangle {
         color: launcher.primaryText
         selectionColor: tone.selection
         selectedTextColor: tone.selectedText
-        font.pixelSize: 17
+        font.pixelSize: Letters.size(17)
         font.weight: Font.Medium
         clip: true
         inputMethodHints: Qt.ImhNoPredictiveText
@@ -261,7 +261,7 @@ Rectangle {
             // As large as what is typed, so typing changes nothing but
             // the words.
             color: tone.modeText
-            font.pixelSize: 17
+            font.pixelSize: Letters.size(17)
             font.weight: Font.Medium
             opacity: launcher.openingText
             transform: Translate { y: (1 - launcher.openingText) * 3 }

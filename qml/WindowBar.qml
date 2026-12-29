@@ -5,6 +5,7 @@
 
 import QtQuick
 import co.goodinput.topbar
+import org.kde.ki18n
 import "../topbar"
 
 // The bar along the top of a mode's own window, as every Good Input app has
@@ -12,6 +13,7 @@ import "../topbar"
 // nothing else on the desktop names the window, its name stands by the icon.
 TopBar {
     id: bar
+    readonly property KI18nContext phrases: KI18nContext { translationDomain: "tettegouche" }
     required property Item page
     required property SearchColors tone
     window: page.Window.window
@@ -22,11 +24,11 @@ TopBar {
     wash: tone.controlHover
     press: tone.controlPressed
     words: ({
-        menu: i18n("%1, window menu", name),
-        minimize: i18n("Minimize"),
-        maximize: i18n("Maximize"),
-        restore: i18n("Restore size"),
-        close: i18n("Close")
+        menu: phrases.i18n("%1, window menu", name),
+        minimize: phrases.i18n("Minimize"),
+        maximize: phrases.i18n("Maximize"),
+        restore: phrases.i18n("Restore size"),
+        close: phrases.i18n("Close")
     })
 
     // Search stands in the middle of a wide window and takes the room of a

@@ -73,7 +73,7 @@ Item {
                 textFormat: Text.PlainText
                 text: pill.label
                 color: pill.light ? tone.mainText : pill.primaryText
-                font.pixelSize: pill.tall ? 15 : 14
+                font.pixelSize: Letters.size(pill.tall ? 15 : 14)
                 font.weight: pill.light ? Font.Bold : Font.DemiBold
                 anchors.verticalCenter: parent.verticalCenter
             }

@@ -91,9 +91,9 @@ Item {
     readonly property alias resultList: resultList
     // The scope line, 8 above the first row; rows 56 tall, the 32 icon with
     // 12 above and below, and 4 apart.
-    readonly property int scopeHeight: 32
+    readonly property int scopeHeight: Letters.room(32)
     readonly property int listTop: 16 + scopeHeight + 8
-    readonly property int rowHeight: 56
+    readonly property int rowHeight: Letters.room(56)
     readonly property int rowGap: 4
 
     // How much of the first screen still shows as it leaves. The results
@@ -119,7 +119,7 @@ Item {
             textFormat: Text.PlainText
             text: launcher.searchResults.allFiles ? words.i18n("Search everyday files only") : words.i18n("Search all files")
             color: launcher.primaryText
-            font.pixelSize: 13
+            font.pixelSize: Letters.size(13)
             height: resultsArea.scopeHeight
             verticalAlignment: Text.AlignVCenter
             TapHandler {
@@ -140,7 +140,7 @@ Item {
             textFormat: Text.PlainText
             text: words.i18n("Folders to skip…")
             color: launcher.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: Letters.size(13)
             height: resultsArea.scopeHeight
             verticalAlignment: Text.AlignVCenter
             TapHandler { onTapped: { quietPaths.text = launcher.searchResults.quietFolders || ""; quietPopup.open() } }
@@ -159,24 +159,24 @@ Item {
         background: Rectangle { color: launcher.surfaceColor; radius: launcher.paperRadius; border.color: launcher.surfaceOutline }
         contentItem: Column {
             spacing: 10
-            Text { textFormat: Text.PlainText; text: words.i18n("Folders to skip"); color: launcher.primaryText; font.pixelSize: 17 }
+            Text { textFormat: Text.PlainText; text: words.i18n("Folders to skip"); color: launcher.primaryText; font.pixelSize: Letters.size(17) }
             Text {
                 textFormat: Text.PlainText
                 text: words.i18n("One full folder path per line. All files includes these again.")
                 color: launcher.secondaryText
                 width: parent.width
                 wrapMode: Text.WordWrap
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
             }
             QQC2.ScrollView {
                 width: parent.width
                 height: 110
-                QQC2.TextArea { id: quietPaths; color: launcher.primaryText; wrapMode: TextEdit.NoWrap }
+                QQC2.TextArea { id: quietPaths; font.pointSize: 10 * Letters.scale; color: launcher.primaryText; wrapMode: TextEdit.NoWrap }
             }
             Row {
                 spacing: 16
-                QQC2.Button { text: words.i18n("Save"); onClicked: { launcher.searchResults.quietFolders = quietPaths.text; quietPopup.close() } }
-                QQC2.Button { text: words.i18n("Cancel"); onClicked: quietPopup.close() }
+                QQC2.Button { font.pointSize: 10 * Letters.scale; text: words.i18n("Save"); onClicked: { launcher.searchResults.quietFolders = quietPaths.text; quietPopup.close() } }
+                QQC2.Button { font.pointSize: 10 * Letters.scale; text: words.i18n("Cancel"); onClicked: quietPopup.close() }
             }
         }
     }
@@ -304,7 +304,7 @@ Item {
                             textFormat: Text.PlainText
                             text: words.i18n("Ask Codex")
                             color: launcher.primaryText
-                            font.pixelSize: 17
+                            font.pixelSize: Letters.size(17)
                             elide: Text.ElideRight
                         }
                         Text {
@@ -313,7 +313,7 @@ Item {
                             textFormat: Text.PlainText
                             text: words.i18n("For a bigger fix, with your ChatGPT plan")
                             color: launcher.secondaryText
-                            font.pixelSize: 13
+                            font.pixelSize: Letters.size(13)
                             elide: Text.ElideRight
                         }
                     }
@@ -336,7 +336,7 @@ Item {
                 textFormat: Text.PlainText
                 text: words.i18n("Search the web for “%1”", query.text.trim())
                 color: webHover.hovered ? launcher.primaryText : launcher.secondaryText
-                font.pixelSize: 16
+                font.pixelSize: Letters.size(16)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
@@ -484,7 +484,7 @@ Item {
                             textFormat: Text.PlainText
                             text: resultDelegate.model.display
                             color: launcher.primaryText
-                            font.pixelSize: 17
+                            font.pixelSize: Letters.size(17)
                             elide: Text.ElideRight
                         }
 
@@ -495,7 +495,7 @@ Item {
                             text: words.i18n("OPEN")
                             visible: resultDelegate.alreadyOpen
                             color: tone.openTag
-                            font.pixelSize: 10
+                            font.pixelSize: Letters.size(10)
                             font.weight: Font.Bold
                         }
                     }
@@ -506,7 +506,7 @@ Item {
                         text: resultDelegate.model.subtext
                             || resultDelegate.model.category || words.i18n("Result")
                         color: launcher.secondaryText
-                        font.pixelSize: 13
+                        font.pixelSize: Letters.size(13)
                         elide: Text.ElideRight
                     }
                 }
@@ -537,7 +537,7 @@ Item {
                         textFormat: Text.PlainText
                         text: resultDelegate.pill
                         color: launcher.primaryText
-                        font.pixelSize: 15
+                        font.pixelSize: Letters.size(15)
                         font.weight: Font.DemiBold
                     }
                     // Taken here, so the row's own tap does not open it again.
@@ -609,7 +609,7 @@ Item {
                                     : words.i18nc("a setting, then why it did not open", "%1 · Couldn't open settings—try again", childRow.modelData.label))
                                 : childRow.modelData.status ? words.i18nc("a setting, then its state", "%1 · %2", childRow.modelData.label, childRow.modelData.status)
                                 : childRow.modelData.label
-                            font.pixelSize: childRow.action ? 16 : 13
+                            font.pixelSize: Letters.size(childRow.action ? 16 : 13)
                             color: childRow.action && !childRow.label ? launcher.primaryText : launcher.secondaryText
                             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                         }
@@ -696,7 +696,7 @@ Item {
         textFormat: Text.PlainText
         text: words.i18n("Search the web for “%1”", query.text)
         color: launcher.secondaryText
-        font.pixelSize: 16
+        font.pixelSize: Letters.size(16)
         width: parent.width - 28
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap

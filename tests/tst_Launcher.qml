@@ -12,6 +12,8 @@ TestCase {
     visible: true
     when: windowShown
     function init() {
+        // Plasma's own text size: here Qt's is smaller, with no desktop.
+        App.Letters.points = 10
         launcher.filesMode = false
         results.helpers = []
         results.helpersOnly = false
@@ -909,6 +911,22 @@ TestCase {
         compare(two.lineCount, 2)
         const short = createTemporaryObject(appName, test, {width: 60, text: "Kate"})
         compare(short.font.pixelSize, 12)
+    }
+
+    // The letters grow with the desktop's text size, and the rooms they stand
+    // in with them; a smaller size leaves the rooms as drawn.
+    function test_lettersFollowTheTextSize() {
+        controller.opened()
+        App.Letters.points = 13
+        compare(App.Letters.size(17), 22)
+        compare(App.Letters.room(56), 73)
+        compare(launcher.query.font.pixelSize, 22)
+        App.Letters.points = 8
+        compare(App.Letters.size(20), 16)
+        compare(App.Letters.room(56), 56)
+        App.Letters.points = 40
+        compare(App.Letters.size(10), 18)
+        App.Letters.points = 10
     }
 
     // A long name takes a second line before it is cut, and every name

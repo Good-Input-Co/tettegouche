@@ -29,6 +29,8 @@ Item {
     property real cardGap: 12
     property real cardHeight: 150
     property real headHeight: 40
+    // The line under a shelf's box that names it.
+    readonly property real nameHeight: Letters.room(40)
     // The shelf and the folders opened, outermost first.
     property var path: []
     readonly property bool opened: path.length > 0
@@ -120,7 +122,7 @@ Item {
                 textFormat: Text.PlainText
                 text: door.text
                 color: shelves.launcher.secondaryText
-                font.pixelSize: 14
+                font.pixelSize: Letters.size(14)
             }
         }
         HoverHandler {
@@ -198,7 +200,7 @@ Item {
         textFormat: Text.PlainText
         text: shelves.words.i18n("Shelves")
         color: shelves.launcher.secondaryText
-        font.pixelSize: 14
+        font.pixelSize: Letters.size(14)
         font.weight: Font.DemiBold
     }
     Row {
@@ -219,7 +221,7 @@ Item {
             textFormat: Text.PlainText
             text: shelves.openedNode ? shelves.openedNode.title : ""
             color: shelves.launcher.primaryText
-            font.pixelSize: 16
+            font.pixelSize: Letters.size(16)
             font.weight: Font.DemiBold
         }
         Text {
@@ -228,7 +230,7 @@ Item {
             textFormat: Text.PlainText
             text: shelves.openedNode ? (shelves.openedNode.items || []).length : ""
             color: shelves.launcher.secondaryText
-            font.pixelSize: 14
+            font.pixelSize: Letters.size(14)
         }
     }
     Door {
@@ -324,7 +326,7 @@ Item {
                     // sheet, so the shelf is a single box (Itasca: one box, one thing).
                     Rectangle {
                         width: card.width
-                        height: card.height - 40
+                        height: card.height - shelves.nameHeight
                         radius: shelves.launcher.paperRadius
                         color: shelves.tone.subtle
                     }
@@ -335,7 +337,7 @@ Item {
                         columns: 4
                         spacing: 6
                         readonly property real tile: Math.min((card.width - 24 - 3 * spacing) / 4,
-                                                              (card.height - 12 - 6 - 40 - spacing) / 2)
+                                                              (card.height - 12 - 6 - shelves.nameHeight - spacing) / 2)
                         Repeater {
                             model: card.sites
                             delegate: CardSite {
@@ -353,9 +355,9 @@ Item {
                         id: nameRow
                         objectName: "saved-shelf-" + card.shelf + "-name"
                         x: 0
-                        y: card.height - 40
+                        y: card.height - shelves.nameHeight
                         width: card.width
-                        height: 40
+                        height: shelves.nameHeight
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: card.modelData.title
@@ -380,7 +382,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: card.modelData.title
                                 color: shelves.launcher.primaryText
-                                font.pixelSize: 16
+                                font.pixelSize: Letters.size(16)
                                 elide: Text.ElideRight
                                 width: Math.min(implicitWidth, card.width - 24 - 60)
                             }
@@ -389,7 +391,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: (card.modelData.items || []).length
                                 color: shelves.launcher.secondaryText
-                                font.pixelSize: 14
+                                font.pixelSize: Letters.size(14)
                             }
                             SuiteIcon {
                                 anchors.verticalCenter: parent.verticalCenter

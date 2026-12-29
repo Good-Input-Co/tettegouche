@@ -34,7 +34,7 @@ ListView {
     readonly property real topGap: 12
     // A site's mark: 18, so a 32-pixel picture shows at its own pixels on a 1.75 screen.
     readonly property real faceSize: 18
-    readonly property real nameWidth: 200
+    readonly property real nameWidth: Letters.room(200)
     signal chosen(var node)
     signal backChosen()
 
@@ -74,7 +74,7 @@ ListView {
     // state it changes.
     FontMetrics {
         id: metrics
-        font.pixelSize: 16
+        font.pixelSize: Letters.size(16)
     }
     function pillWidth(title, back, iconOnly, count) {
         if (iconOnly && !back) return pillHeight
@@ -83,7 +83,7 @@ ListView {
     }
     FontMetrics {
         id: countMetrics
-        font.pixelSize: 14
+        font.pixelSize: Letters.size(14)
     }
     // A saved group's pill starts 8 in, where its cards peek out.
     readonly property real cardPeek: 8
@@ -223,7 +223,7 @@ ListView {
                     textFormat: Text.PlainText
                     text: pill.modelData.title
                     color: pills.launcher.primaryText
-                    font.pixelSize: 16
+                    font.pixelSize: Letters.size(16)
                     elide: Text.ElideRight
                 }
                 Text {
@@ -235,7 +235,7 @@ ListView {
                     textFormat: Text.PlainText
                     text: pill.group ? String(pill.modelData.count) : ""
                     color: pills.launcher.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                 }
                 HoverHandler {
                     id: pillHover

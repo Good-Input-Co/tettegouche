@@ -289,7 +289,7 @@ Rectangle {
             textFormat: Text.PlainText
             text: words.i18n("No applications found")
             color: tone.secondaryText
-            font.pixelSize: 16
+            font.pixelSize: Letters.size(16)
             z: 4
         }
         AppsGrid {
