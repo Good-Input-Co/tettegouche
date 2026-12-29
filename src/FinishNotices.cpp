@@ -13,6 +13,7 @@ const QString Service = QStringLiteral("org.freedesktop.Notifications");
 const QString Path = QStringLiteral("/org/freedesktop/Notifications");
 // KIO's code for a job the person cancelled, which is no failure.
 constexpr int Cancelled = 1;
+const QString FilesEntry = QStringLiteral("io.github.carlsonjm.Tettegouche.Files");
 qint64 nowMs() { return Ambient::nowUs() / 1000; }
 }
 
@@ -103,7 +104,10 @@ void FinishNotices::notify(const End &end) {
         : QStringList{QStringLiteral("default"), QString(), QStringLiteral("show"), i18n("Show in Files")};
     // The freedesktop categories for a transfer's end.
     QVariantMap hints{{QStringLiteral("category"), end.failed ? QStringLiteral("transfer.error") : QStringLiteral("transfer.complete")}};
-    if (!end.desktopEntry.isEmpty()) hints.insert(QStringLiteral("desktop-entry"), end.desktopEntry);
+    // Plasma keeps a notice from no known application out of the bell's
+    // history, so an end with none, such as a browser's download Ambient saw
+    // arrive, is filed under Files, which shows it.
+    hints.insert(QStringLiteral("desktop-entry"), end.desktopEntry.isEmpty() ? FilesEntry : end.desktopEntry);
     if (!end.path.isEmpty()) hints.insert(QStringLiteral("x-kde-urls"), QStringList{QUrl::fromLocalFile(end.path).toString()});
     auto call = QDBusMessage::createMethodCall(Service, Path, Service, QStringLiteral("Notify"));
     call.setArguments({end.application, uint(0), end.icon, end.title, end.body, actions, hints, -1});

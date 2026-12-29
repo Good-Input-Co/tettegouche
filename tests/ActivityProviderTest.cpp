@@ -983,6 +983,10 @@ private Q_SLOTS:
             setAside(titled(QStringLiteral("photo.png")));
             QTRY_COMPARE(notifications.notices.size(),1);
             QCOMPARE(notifications.notices.first().summary,QStringLiteral("photo.png"));
+            // With no application of its own, it is filed under Files: Plasma
+            // keeps a notice from no known application out of the bell.
+            QCOMPARE(notifications.notices.first().hints.value(QStringLiteral("desktop-entry")).toString(),
+                     QStringLiteral("io.github.carlsonjm.Tettegouche.Files"));
             QVERIFY(model.m_notices.activities().isEmpty());
             // A running job set aside is filed the moment it ends, with no minute.
             const QVariantMap job{{QStringLiteral("id"),QStringLiteral("job:6")},{QStringLiteral("generation"),1},{QStringLiteral("kind"),QStringLiteral("transfer")},
