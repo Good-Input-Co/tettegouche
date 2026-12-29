@@ -857,6 +857,39 @@ TestCase {
         tryCompare(launcher, "drawerProgress", 0)
     }
 
+    // A highlighted tile holds its whole icon and name, with the room under
+    // a name of two lines that one line has; the grid and every other tile
+    // stay where they were, and the chosen tile's line draws over the next.
+    function test_twoLineNameStaysInItsHighlight() {
+        controller.opened()
+        catalog.append({name: "Ark", icon: "application-x-executable"})
+        catalog.append({name: "Keyboard shortcuts and more", icon: "application-x-executable"})
+        for (let i = 0; i < 12; ++i) catalog.append({name: "App " + i, icon: "application-x-executable"})
+        launcher.setDrawerOpen(true)
+        tryCompare(launcher, "drawerProgress", 1)
+        const grid = findChild(launcher, "application-grid")
+        const one = findChild(grid, "application-tile-0"), two = findChild(grid, "application-tile-1")
+        const nameOne = findChild(one, "application-name"), nameTwo = findChild(two, "application-name")
+        tryVerify(() => nameTwo.lineCount === 2)
+        compare(nameOne.lineCount, 1)
+        const faceOne = findChild(one, "application-face"), faceTwo = findChild(two, "application-face")
+        const roomOne = faceOne.height - (nameOne.y + nameOne.height)
+        const roomTwo = faceTwo.height - (nameTwo.y + nameTwo.height)
+        verify(Math.abs(roomOne - roomTwo) < 1, "room under the name " + roomOne + " and " + roomTwo)
+        verify(faceTwo.height > faceOne.height)
+        // Nothing moved: every tile keeps the cell's height.
+        compare(one.height, two.height)
+        compare(two.height, grid.cellHeight)
+        // Chosen by the keys, its line draws over the one under it.
+        launcher.forceActiveFocus()
+        keyClick(Qt.Key_Right); keyClick(Qt.Key_Right)
+        verify(two.chosen)
+        verify(two.parent.parent.z > 0)
+        catalog.clear()
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+    }
+
     // A word too long for its tile is never split across lines: the name
     // gets a little smaller until the word fits, and still breaks between
     // words.

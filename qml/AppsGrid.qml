@@ -65,7 +65,10 @@ Item {
                 folderName.selectAll()
             }
             onRenamingChanged: if (renaming) Qt.callLater(catalogDelegate.startRename)
-            Component.onCompleted: if (renaming) Qt.callLater(catalogDelegate.startRename)
+            Component.onCompleted: {
+                if (renaming) Qt.callLater(catalogDelegate.startRename)
+                if (overlaps) applicationGrid.lift(row, true)
+            }
             Accessible.onPressAction: launcher.runCatalogApplication(row, info.name)
             Accessible.checkable: launcher.choosingFolder && !isFolder
             Accessible.checked: picked
@@ -75,6 +78,11 @@ Item {
                 && applicationGrid.currentIndex === row
             width: applicationGrid.cellWidth
             height: applicationGrid.cellHeight
+            // Lit and reaching below its cell: its line draws over the next.
+            readonly property bool lit: picked || catalogHover.hovered || chosen || gatherDrop.containsDrag
+            readonly property bool overlaps: lit && catalogTile.reaches > 0
+            onOverlapsChanged: applicationGrid.lift(row, overlaps)
+            Component.onDestruction: if (overlaps) applicationGrid.lift(row, false)
 
             // An application carried onto another makes a folder of
             // the two; onto a folder or one in an open folder, it goes in.
@@ -97,8 +105,20 @@ Item {
 
             Rectangle {
                 id: catalogTile
-                anchors.fill: parent
-                anchors.margins: 5
+                objectName: "application-face"
+                x: 5
+                y: 5
+                width: parent.width - 10
+                // The whole icon and name, with the room under the name a
+                // one-line name has: a second line, the copy's source under
+                // it or larger type reach below the cell, never moving it.
+                readonly property real contentBottom: catalogDelegate.isFolder ? 0
+                    : applicationSource.visible ? applicationSource.y + applicationSource.height
+                    : applicationName.y + applicationName.height
+                readonly property real oneLineBottom: applicationName.y + oneLineName.height
+                readonly property real reaches: catalogDelegate.isFolder ? 0
+                    : Math.max(0, contentBottom - oneLineBottom)
+                height: parent.height - 10 + reaches
                 radius: launcher.paperRadius
                 color: catalogDelegate.picked ? tone.controlPressed
                     : catalogHover.hovered || catalogDelegate.chosen || gatherDrop.containsDrag
@@ -309,6 +329,22 @@ Item {
     readonly property int columns: Math.max(3, Math.floor(width / tile.cell))
     readonly property real cellWidth: width / columns
     readonly property real cellHeight: tile.height
+    // The rows whose lit tile reaches below its cell.
+    property var lifted: ({})
+    function lift(row, on) {
+        if (!!lifted[row] === on) return
+        const next = Object.assign({}, lifted)
+        if (on) next[row] = true
+        else delete next[row]
+        lifted = next
+    }
+    // A name of one line, as a tile sets it, for the room under it.
+    AppName {
+        id: oneLineName
+        visible: false
+        width: 200
+        text: "x"
+    }
     function resizeTiles(step) {
         launcher.applicationCatalog.tileSize = Math.max(0, Math.min(3, launcher.applicationCatalog.tileSize + step))
     }
@@ -506,6 +542,8 @@ Item {
         width: parent.width
         height: parent.height
         model: applicationGrid.lines
+        // Room past the last line for a highlighted name of two lines there.
+        bottomMargin: oneLineName.height
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         // A wheel notch scrolls 80 pixels at Plasma's usual three lines per notch.
@@ -545,6 +583,8 @@ Item {
             width: ListView.view.width
             height: kind === "section" ? 36
                 : applicationGrid.cellHeight + (modelData.last ? 6 : 0)
+            // A line whose lit tile reaches below it draws over the next.
+            z: kind === "tiles" && (modelData.rows || []).some(row => !!applicationGrid.lifted[row]) ? 1 : 0
 
             // A section's row: its time, over a line.
             Item {
