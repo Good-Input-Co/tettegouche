@@ -5,6 +5,8 @@ history carries the implementation detail.
 
 ## Unreleased
 
+- A settings page can hide an application from Apps, or show it again, in
+  Search's own list, as the application's sheet does.
 - Ask shows seven Helpers up front, and the rest one click below. Edit chooses
   which are where and in what order, by touch, mouse or keys. A hidden Helper
   that needs you is named beside the button, and typing finds them all.

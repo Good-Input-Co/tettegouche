@@ -55,6 +55,12 @@ The on-screen keys lie over the launcher and reserve no space. The launcher
 reads where they lie from the compositor's report to the focused window, which
 Qt gives as the keyboard rectangle, and keeps its sheet above them itself.
 
+The applications hidden from Apps are kept in one list, in the launcher's own
+settings. `hiddenApplications()` reads it over D-Bus and
+`setApplicationHidden(id, hidden)` changes it, by desktop file id, so a settings
+page can offer the same choice as an application's sheet. Only an application
+that is listed can be hidden. Neither opens Search.
+
 `Meta+G`, `Meta+E` and `Meta+N` are registered once per Plasma process in KDE's
 shortcut settings, under Tettegouche, by whichever Tettegouche widget came
 first. `Meta+N` does what the quick note island's + does; a press of the others
