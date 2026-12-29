@@ -87,7 +87,10 @@ void IncomingFileProvider::unwatchParent() {
 void IncomingFileProvider::touch(const QString &name, bool settling) {
     const auto path = QDir(m_directory).filePath(name);
     struct stat s{};
-    if (::lstat(QFile::encodeName(path).constData(), &s) || !S_ISREG(s.st_mode)) { m_entries.remove(name); return; }
+    // Gone already: a rename or delete read in the same batch says where it
+    // went, and a row left behind leaves when its time is up.
+    if (::lstat(QFile::encodeName(path).constData(), &s)) return;
+    if (!S_ISREG(s.st_mode)) { m_entries.remove(name); return; }
     const QString identity = Ambient::fileIdentity(path);
     auto &entry = m_entries[name];
     if (entry.identity != identity) entry = {QStringLiteral("incoming:%1").arg(++m_serial), name, identity};
