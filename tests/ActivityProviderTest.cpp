@@ -607,6 +607,13 @@ private Q_SLOTS:
         QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("picture.png.crdownload"))));
         QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("picture.png"));
         QCOMPARE(arrived.size(),1);
+        // A stall long enough for the row to go quiet: the rename still ends it.
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("picture.png.crdownload")),dir.filePath(QStringLiteral("picture.png"))));
+        QTRY_COMPARE(arrived.size(),2);
+        QCOMPARE(arrived.last().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("picture.png"))).toString());
+        QTest::qWait(150); QVERIFY(provider.activities().isEmpty());
     }
 
     // The arrival stands where the download stood, finished, with Show in

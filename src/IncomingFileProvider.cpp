@@ -134,28 +134,39 @@ void IncomingFileProvider::drain() {
                     auto old = m_entries.take(name);
                     old.deadline = Ambient::nowUs() / 1000 + 100;
                     m_moves.insert(event->cookie, old);
+                } else if (!partialBase(name).isEmpty()) {
+                    // A partial whose row went quiet, as in a long stall, still
+                    // ends when the browser gives it the final name.
+                    Entry gone{QStringLiteral("incoming:%1").arg(++m_serial), name, QString()};
+                    gone.deadline = Ambient::nowUs() / 1000 + 100;
+                    m_moves.insert(event->cookie, gone);
                 }
             } else if (event->mask & IN_DELETE) m_entries.remove(name);
             else {
                 if ((event->mask & IN_MOVED_TO) && m_moves.contains(event->cookie)) {
                     auto entry = m_moves.take(event->cookie);
                     const auto path = QDir(m_directory).filePath(name);
-                    if (entry.identity != Ambient::fileIdentity(path)) {
+                    if (!entry.identity.isEmpty() && entry.identity != Ambient::fileIdentity(path)) {
                         // Not the file that was moved: an ordinary write.
                     } else if (partialBase(entry.name) == name) {
+                        const auto now = Ambient::nowUs() / 1000;
+                        const auto identity = Ambient::fileIdentity(path);
+                        m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
+                        // A job already told of this file's end.
+                        if (m_ended.contains(identity)) { m_entries.remove(name); changed = true; continue; }
                         // The browser renamed its partial to the name it
                         // promised, which it does only once the file is
                         // whole. The held empty file under that name went
                         // with the rename.
                         m_entries.remove(name);
-                        m_ended.insert(entry.identity, Ambient::nowUs() / 1000 + 2000);
+                        m_ended.insert(identity, now + 2000);
                         arrivals.append(QVariantMap{{QStringLiteral("id"), entry.id}, {QStringLiteral("generation"), 1},
                             {QStringLiteral("error"), 0}, {QStringLiteral("application"), i18n("Downloads")},
                             {QStringLiteral("icon"), QStringLiteral("folder-download-symbolic")},
                             {QStringLiteral("destinationUrl"), QUrl::fromLocalFile(path).toString()}});
                         changed = true;
                         continue;
-                    } else m_entries.insert(name, entry);
+                    } else if (!entry.identity.isEmpty()) m_entries.insert(name, entry);
                 } else if (event->mask & IN_MOVED_TO) {
                     // A file already told of to its end only takes its name.
                     const auto now = Ambient::nowUs() / 1000;
