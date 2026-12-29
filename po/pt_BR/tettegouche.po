@@ -1381,6 +1381,10 @@ msgstr "Restaurar"
 msgid "Delete for good…"
 msgstr "Excluir de vez…"
 
+#: qml/FilesPane.qml:2722
+msgid "Add to places"
+msgstr "Adicionar aos locais"
+
 #: qml/FilesPane.qml:655 qml/FilesPane.qml:1200
 msgid "Open in new tab"
 msgstr "Abrir em nova aba"
@@ -1688,10 +1692,6 @@ msgstr "Adicionar uma pasta…"
 msgid "Show or hide places"
 msgstr "Mostrar ou ocultar locais"
 
-#: qml/FilesPane.qml:1231
-msgid "Add a folder to the places"
-msgstr "Adicionar uma pasta aos locais"
-
 #: qml/FilesPane.qml:1315
 msgid "Show %1"
 msgstr "Mostrar %1"
@@ -1840,6 +1840,22 @@ msgid_plural "%1 selected"
 msgstr[0] "1 selecionado"
 msgstr[1] "%1 selecionados"
 
+#: qml/FilesPane.qml:2601
+msgid "Go to the folder to add"
+msgstr "Vá até a pasta que quer adicionar"
+
+#: qml/FilesPane.qml:2602
+msgid "“%1” is in places already"
+msgstr "“%1” já está nos locais"
+
+#: qml/FilesPane.qml:2603
+msgid "Add “%1” to places"
+msgstr "Adicionar “%1” aos locais"
+
+#: qml/FilesPane.qml:2617
+msgid "Add"
+msgstr "Adicionar"
+
 #: qml/FilesPane.qml:2581
 msgid "All files"
 msgstr "Todos os arquivos"
@@ -1861,10 +1877,6 @@ msgstr "Salvar"
 #: qml/FilesPane.qml:2655
 msgid "Choose"
 msgstr "Escolher"
-
-#: qml/FilesPane.qml:2722
-msgid "Add to places"
-msgstr "Adicionar aos locais"
 
 #: qml/FilesPane.qml:2723
 msgid "Move 1 to Trash"
@@ -1924,19 +1936,139 @@ msgstr "Encontrar um arquivo"
 msgid "Clear search"
 msgstr "Limpar a pesquisa"
 
+#: qml/HelpersRow.qml:242
+msgid "The Helpers are as they first were"
+msgstr "Os Ajudantes voltaram a ser como no início"
+
+#: qml/HelpersRow.qml:258
+msgid "One Helper always stays in the row"
+msgstr "Um Ajudante sempre fica na fileira"
+
+#: qml/HelpersRow.qml:262
+msgctxt "@info %1 is a Helper's name"
+msgid "%1 is one click below"
+msgstr "%1 está a um clique, abaixo"
+
+#: qml/HelpersRow.qml:263
+msgctxt "@info %1 is a Helper's name"
+msgid "%1 shows in the row"
+msgstr "%1 aparece na fileira"
+
+#: qml/HelpersRow.qml:322
+msgctxt "@info a Helper's name, then its place"
+msgid "%1, shown, %2 of %3"
+msgstr "%1, visível, %2 de %3"
+
+#: qml/HelpersRow.qml:323
+msgctxt "@info a Helper's name, then its place"
+msgid "%1, one click below, %2 of %3"
+msgstr "%1, a um clique, abaixo, %2 de %3"
+
+#: qml/HelpersRow.qml:464
+msgctxt "@info a Helper's name"
+msgid "%1, needs a look"
+msgstr "%1, vale dar uma olhada"
+
+#: qml/HelpersRow.qml:465
+msgctxt "@info a Helper's name"
+msgid "%1, new"
+msgstr "%1, novo"
+
+#: qml/HelpersRow.qml:467
+msgid "Shown. Press to tuck it away"
+msgstr "Visível. Pressione para guardar"
+
+#: qml/HelpersRow.qml:468
+msgid "One click below. Press to bring it back"
+msgstr "A um clique, abaixo. Pressione para trazer de volta"
+
+#: qml/HelpersRow.qml:793
+msgctxt "@title the Helpers shown first"
+msgid "Shown"
+msgstr "Visíveis"
+
 #: qml/HelpersRow.qml:218 qml/Launcher.qml:468 qml/ModeRow.qml:386
 msgid "Helpers"
 msgstr "Ajudantes"
+
+#: qml/HelpersRow.qml:807
+msgid "Tap to move one, hold, then drag to arrange"
+msgstr "Toque para mover um; segure e arraste para organizar"
+
+#: qml/HelpersRow.qml:808
+msgid "Tap to move one, drag to arrange"
+msgstr "Toque para mover um, arraste para organizar"
+
+#: qml/HelpersRow.qml:844
+msgctxt "@title the Helpers behind the pill"
+msgid "One click below"
+msgstr "A um clique, abaixo"
 
 #: qml/HelpersRow.qml:244
 msgctxt "@action:button shows fewer Helpers"
 msgid "Less"
 msgstr "Menos"
 
-#: qml/HelpersRow.qml:245
+#: qml/HelpersRow.qml:867
 msgctxt "@action:button shows the other Helpers"
-msgid "More"
-msgstr "Mais"
+msgid "%1 more"
+msgid_plural "%1 more"
+msgstr[0] "Mais %1"
+msgstr[1] "Mais %1"
+
+#: qml/HelpersRow.qml:869
+msgctxt "@info %1 is a Helper's name"
+msgid "%1 is new"
+msgstr "%1 é novo"
+
+#: qml/HelpersRow.qml:870
+msgid "%1 is new"
+msgid_plural "%1 are new"
+msgstr[0] "%1 novo"
+msgstr[1] "%1 novos"
+
+#: qml/HelpersRow.qml:900
+msgctxt "@action:button the Helpers as they first were"
+msgid "Put back"
+msgstr "Redefinir"
+
+#: qml/HelpersRow.qml:913
+msgctxt "@action:button ends arranging the Helpers"
+msgid "Done"
+msgstr "Concluído"
+
+#: qml/HelpersRow.qml:914
+msgctxt "@action:button arrange the Helpers"
+msgid "Edit"
+msgstr "Editar"
+
+#: qml/HelpersRow.qml:915
+msgid "Choose which Helpers show, and their order"
+msgstr "Escolha quais Ajudantes aparecem e a ordem deles"
+
+#: qml/HelpersRow.qml:931
+msgid "Drop one here to tuck it away"
+msgstr "Solte um aqui para guardar"
+
+#: qml/HelpersRow.qml:957
+msgctxt "@action:inmenu"
+msgid "Open"
+msgstr "Abrir"
+
+#: qml/HelpersRow.qml:963
+msgctxt "@action:inmenu puts a Helper one click below"
+msgid "Tuck away"
+msgstr "Guardar"
+
+#: qml/HelpersRow.qml:964
+msgctxt "@action:inmenu"
+msgid "Show in the row"
+msgstr "Mostrar na fileira"
+
+#: qml/HelpersRow.qml:970
+msgctxt "@action:inmenu"
+msgid "Edit Helpers"
+msgstr "Editar os Ajudantes"
 
 #: qml/Launcher.qml:239
 msgid "just now"

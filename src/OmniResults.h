@@ -590,6 +590,15 @@ class OmniResults : public QSortFilterProxyModel
     // Search's Helpers chip: every upkeep card Core lists, as its tiles, and
     // while it is shown, what is typed finds only those.
     Q_PROPERTY(QVariantList helpers READ helpers NOTIFY helpersChanged)
+    // The person's own order of them, by id: those up front and those one
+    // click below, both empty until they change it; and the ones this
+    // computer has shown them before, so a new one is known for new.
+    Q_PROPERTY(QStringList helpersUpFront READ helpersUpFront NOTIFY helperOrderChanged)
+    Q_PROPERTY(QStringList helpersBelow READ helpersBelow NOTIFY helperOrderChanged)
+    Q_PROPERTY(QStringList helpersKnown READ helpersKnown NOTIFY helpersKnownChanged)
+    // The Helpers Core has something serious to say about, by id, each with
+    // Core's line for it, such as "95% full".
+    Q_PROPERTY(QVariantMap helperNeeds READ helperNeeds NOTIFY helperNeedsChanged)
     Q_PROPERTY(bool helpersOnly READ helpersOnly WRITE setHelpersOnly NOTIFY helpersOnlyChanged)
     Q_PROPERTY(bool settingsWithHelpers READ settingsWithHelpers WRITE setSettingsWithHelpers NOTIFY settingsWithHelpersChanged)
     // The Helpers an answer from Ask names, by Core's ids: listed first, in
@@ -603,6 +612,9 @@ public:
         QSettings settings(QStringLiteral("co.goodinput"), QStringLiteral("tettegouche-search"));
         const auto fallback = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
             + QStringLiteral("/Design Library");
+        m_helpersUpFront = settings.value(QStringLiteral("helpersUpFront")).toStringList();
+        m_helpersBelow = settings.value(QStringLiteral("helpersBelow")).toStringList();
+        m_helpersKnown = settings.value(QStringLiteral("helpersKnown")).toStringList();
         m_quietFolders = settings.value(QStringLiteral("quietFolders"),
             QFileInfo::exists(fallback) ? fallback : QString()).toString();
         m_aliases.setColumnCount(1);
@@ -743,6 +755,7 @@ public:
     void setCoreFacts(std::function<QList<QVariantMap>()> facts, std::function<void(const QString &)> open) {
         m_coreFacts = std::move(facts);
         m_openCore = std::move(open);
+        Q_EMIT helperNeedsChanged();
     }
     // The upkeep cards Core opens on their own, found by their words; opening
     // one passes what was typed, which Install an app searches for.
@@ -764,7 +777,7 @@ public:
         Q_EMIT helpersChanged();
     }
     // Quick actions' island in the band, which lists what to type: Quick
-    // actions is the last Helper, behind More, and its tile opens the
+    // actions is the last Helper but Settings, and its tile opens the
     // island as Layouts' opens its own.
     void setQuickActionsIsland(std::function<void()> open) {
         m_openQuickActionsIsland = std::move(open);
@@ -797,10 +810,54 @@ public:
         return coreMatch(match) && match.data().toString() == QLatin1String("layouts")
             ? QStringLiteral("panels-top-left") : QString();
     }
+    QStringList helpersUpFront() const { return m_helpersUpFront; }
+    QStringList helpersBelow() const { return m_helpersBelow; }
+    QStringList helpersKnown() const { return m_helpersKnown; }
+    // Keeps the person's order; with none up front it is Search's own again.
+    Q_INVOKABLE void keepHelperOrder(const QStringList &upFront, const QStringList &below) {
+        const QStringList under = upFront.isEmpty() ? QStringList() : below;
+        if (upFront == m_helpersUpFront && under == m_helpersBelow) return;
+        m_helpersUpFront = upFront;
+        m_helpersBelow = under;
+        QSettings settings(QStringLiteral("co.goodinput"), QStringLiteral("tettegouche-search"));
+        if (upFront.isEmpty()) {
+            settings.remove(QStringLiteral("helpersUpFront"));
+            settings.remove(QStringLiteral("helpersBelow"));
+        } else {
+            settings.setValue(QStringLiteral("helpersUpFront"), upFront);
+            settings.setValue(QStringLiteral("helpersBelow"), under);
+        }
+        Q_EMIT helperOrderChanged();
+    }
+    // Adds to the Helpers the person has been shown.
+    Q_INVOKABLE void knowHelpers(const QStringList &ids) {
+        QStringList known = m_helpersKnown;
+        for (const auto &id : ids) if (!known.contains(id)) known.append(id);
+        if (known == m_helpersKnown) return;
+        m_helpersKnown = known;
+        QSettings(QStringLiteral("co.goodinput"), QStringLiteral("tettegouche-search")).setValue(QStringLiteral("helpersKnown"), known);
+        Q_EMIT helpersKnownChanged();
+    }
+    // Only what Core holds serious enough to interrupt for, under the Helper
+    // that deals with it; a fact no Helper answers is left out, and so is one with
+    // no words left, as an alert dealt with in Protector.
+    QVariantMap helperNeeds() const {
+        static const QHash<QString, QString> helperOf{
+            {QStringLiteral("storage"), QStringLiteral("space")}, {QStringLiteral("updates"), QStringLiteral("update")},
+            {QStringLiteral("health"), QStringLiteral("health")}, {QStringLiteral("protector"), QStringLiteral("protector")},
+            {QStringLiteral("backup"), QStringLiteral("backup")}};
+        QVariantMap needs;
+        for (const auto &fact : m_coreFacts ? m_coreFacts() : QList<QVariantMap>{}) {
+            const auto id = helperOf.value(fact.value(QStringLiteral("topic")).toString());
+            const auto line = fact.value(QStringLiteral("line")).toString();
+            if (!id.isEmpty() && !line.isEmpty() && fact.value(QStringLiteral("level")).toString() == QLatin1String("island"))
+                needs.insert(id, line);
+        }
+        return needs;
+    }
     // Every upkeep card Core lists, in Core's own order: its id, title, the
-    // line under it, its icon and whether Core shows it behind the row's
-    // More. Layouts follows Health check, behind More, where Core keeps
-    // layouts; then Quick actions, and Settings last. None without Core.
+    // line under it and its icon. Layouts follows Health check where Core
+    // keeps layouts; then Quick actions, and Settings last. None without Core.
     QVariantList helpers() const {
         QVariantList listed;
         for (const auto &action : m_coreActions ? m_coreActions() : QList<QVariantMap>{}) {
@@ -810,7 +867,7 @@ public:
             listed.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("title"), title},
                                       {QStringLiteral("sub"), action.value(QStringLiteral("sub")).toString()},
                                       {QStringLiteral("icon"), action.value(QStringLiteral("icon")).toString()},
-                                      {QStringLiteral("more"), action.value(QStringLiteral("more")).toBool()}});
+                                      {QStringLiteral("aside"), action.value(QStringLiteral("aside")).toBool()}});
         }
         // Layouts right after Health check, or after them all.
         const auto after = [&listed](const QString &id) {
@@ -824,22 +881,19 @@ public:
                           QVariantMap{{QStringLiteral("id"), QStringLiteral("layouts")},
                                       {QStringLiteral("title"), i18nc("@title the saved layouts", "Layouts")},
                                       {QStringLiteral("sub"), i18nc("@info under Layouts", "Save what's open, reopen it in one tap")},
-                                      {QStringLiteral("icon"), QString()},
-                                      {QStringLiteral("more"), true}});
+                                      {QStringLiteral("icon"), QString()}});
         if (!listed.isEmpty() && m_openQuickActionsIsland)
             listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("quickActions")},
                                       {QStringLiteral("title"), i18nc("@title what Search does from typed words", "Quick actions")},
                                       {QStringLiteral("sub"), i18nc("@info under Quick actions", "What to type to get things done")},
-                                      {QStringLiteral("icon"), QString()},
-                                      {QStringLiteral("more"), true}});
+                                      {QStringLiteral("icon"), QString()}});
         // Settings, a door rather than a Helper, comes last: Shuffle Settings
         // where it is installed, System Settings otherwise.
         if (!listed.isEmpty() && !settingsApplication().isEmpty())
             listed.append(QVariantMap{{QStringLiteral("id"), QStringLiteral("settings")},
                                       {QStringLiteral("title"), i18nc("@title the settings app", "Settings")},
                                       {QStringLiteral("sub"), i18nc("@info under Settings", "Every setting, in one place")},
-                                      {QStringLiteral("icon"), QString()},
-                                      {QStringLiteral("more"), true}});
+                                      {QStringLiteral("icon"), QString()}});
         return listed;
     }
     // Asks Core to open one on its own, as Enter on its row does; query goes
@@ -1170,6 +1224,9 @@ Q_SIGNALS:
     void queryStringChanged(const QString &query);
     void queryingChanged();
     void helpersChanged();
+    void helperOrderChanged();
+    void helpersKnownChanged();
+    void helperNeedsChanged();
     void helpersOnlyChanged();
     void settingsWithHelpersChanged();
     void askedHelpersChanged();
@@ -1394,6 +1451,9 @@ private:
     bool m_helpersOnly = false;
     bool m_settingsWithHelpers = false;
     QStringList m_askedHelpers;
+    QStringList m_helpersUpFront;
+    QStringList m_helpersBelow;
+    QStringList m_helpersKnown;
     QString m_askedQuery;
     QString m_quietFolders;
     mutable QHash<QString, bool> m_repoDirectories;

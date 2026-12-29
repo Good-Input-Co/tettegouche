@@ -72,7 +72,9 @@ Rectangle {
     // Enter opens the Helper chosen, or the first; with none, the question
     // goes to Ask.
     function submit() {
-        if (window.matches.length > 0) {
+        if (window.typed.length === 0) {
+            if (tiles.editing) tiles.stopEditing()
+        } else if (window.matches.length > 0) {
             window.openHelper(window.matches[Math.max(0, list.currentIndex)].id)
         } else if (window.askOffered && window.typed.length > 0) {
             if (window.askClient.state === "codexOnly") window.askClient.askCodex()
@@ -83,6 +85,7 @@ Rectangle {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {
             if (field.text.length > 0) field.text = ""
+            else if (tiles.stepBack()) { /* An edit ends, or the rest fold away. */ }
             else window.dismissed()
             event.accepted = true
             return
@@ -133,7 +136,7 @@ Rectangle {
             tone: tone
             words: words
             searchField: field
-            // Two rows as Search's sheet holds them, centred in a wider
+            // A row as Search's sheet holds it, centred in a wider
             // window: 840 less the inset at each side.
             maxRowWidth: 840 - 2 * window.contentInset
             roomHeight: window.height - (field.y + field.height + tiles.gap) - window.contentInset

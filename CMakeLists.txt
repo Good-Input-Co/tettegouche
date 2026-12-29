@@ -192,7 +192,6 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/ellipsis.svg
         assets/icons/lucide/folder.svg
         assets/icons/lucide/list-checks.svg
-        assets/icons/lucide/search.svg
         assets/icons/lucide/triangle-alert.svg
         assets/icons/lucide/circle.svg
         assets/icons/lucide/eject.svg
@@ -207,7 +206,6 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/sparkles.svg
         assets/icons/lucide/sticky-note.svg
         assets/icons/lucide/layout-grid.svg
-        assets/icons/lucide/folder.svg
         assets/icons/lucide/chevron-right.svg
         assets/icons/lucide/minus.svg
         assets/icons/lucide/grip-vertical.svg
@@ -215,6 +213,11 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/hard-drive.svg
         assets/icons/lucide/heart-pulse.svg
         assets/icons/lucide/undo-2.svg
+        assets/icons/lucide/archive.svg
+        assets/icons/lucide/luggage.svg
+        assets/icons/lucide/laptop-minimal-check.svg
+        assets/icons/lucide/shield.svg
+        assets/icons/lucide/message-square-warning.svg
         assets/icons/lucide/folder-down.svg
         assets/icons/lucide/history.svg
         assets/icons/lucide/users.svg

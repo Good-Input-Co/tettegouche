@@ -49,6 +49,9 @@ struct Results : OmniResults {
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
+    // What Search keeps goes to a folder of the test's own.
+    QTemporaryDir kept;
+    if (argc == 1) QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, kept.path());
     if (argc > 1) {
         KRunner::RunnerManager manager;
         QStringList ids;
@@ -364,7 +367,7 @@ int main(int argc, char **argv)
         // The Helpers chip: every upkeep card as a tile, opened on its own
         // with nothing typed, and while it shows, what is typed finds only
         // the cards, never a fact.
-        // Quick actions follows them as the last tile, behind More, where
+        // Quick actions follows them as the last tile, where
         // its island can open, and its tile opens the island.
         if (core.helpers().size() != 1 || core.openHelper(QStringLiteral("quickActions"))) return 407;
         int quickIslands = 0;
@@ -372,7 +375,6 @@ int main(int argc, char **argv)
         const auto helpers = core.helpers();
         if (helpers.size() != 2) return 107;
         if (helpers.last().toMap().value(QStringLiteral("id")).toString() != QStringLiteral("quickActions")
-            || !helpers.last().toMap().value(QStringLiteral("more")).toBool()
             || !core.openHelper(QStringLiteral("quickActions")) || quickIslands != 1) return 408;
         // Found by its words, Quick actions opens the same island, never a
         // settings window.
@@ -385,6 +387,19 @@ int main(int argc, char **argv)
         if (tile.value(QStringLiteral("id")).toString() != QStringLiteral("install")
             || tile.value(QStringLiteral("title")).toString() != QStringLiteral("Install an app")
             || tile.value(QStringLiteral("icon")).toString() != QStringLiteral("system-software-install")) return 108;
+        if (tile.value(QStringLiteral("aside")).toBool()) return 424;
+        {
+            Results moved;
+            moved.setCoreActions([] {
+                return QList<QVariantMap>{{{QStringLiteral("id"), QStringLiteral("bring")}, {QStringLiteral("title"), QStringLiteral("Bring your things")},
+                    {QStringLiteral("aside"), true}, {QStringLiteral("keywords"), QStringList{QStringLiteral("bring")}}}};
+            }, [](const QString &, const QString &) {});
+            if (!moved.helpers().first().toMap().value(QStringLiteral("aside")).toBool()) return 425;
+            // Its words find it all the same.
+            moved.testQuery = QStringLiteral("bring");
+            moved.showCore(moved.testQuery);
+            if (moved.rowCount() < 1 || moved.getQueryMatch(moved.index(0, 0)).text() != QStringLiteral("Bring your things")) return 426;
+        }
         if (!core.openHelper(QStringLiteral("install")) || actionsOpened.last() != QStringLiteral("install: ")) return 109;
         if (core.openHelper(QString())) return 110;
         core.testQuery = QStringLiteral("storage install");
@@ -411,6 +426,44 @@ int main(int argc, char **argv)
         if (core.rowCount() != 0) return 127;
         core.setHelpersOnly(false);
         core.clear();
+        // The person's own order of the Helpers outlives Search, and with
+        // none up front it is Search's own again; what they were shown is
+        // only ever added to.
+        {
+            const QStringList up{QStringLiteral("health"), QStringLiteral("space")}, below{QStringLiteral("update")};
+            Results first;
+            if (!first.helpersUpFront().isEmpty() || !first.helpersKnown().isEmpty()) return 418;
+            int moved = 0;
+            QObject::connect(&first, &OmniResults::helperOrderChanged, &first, [&moved] { ++moved; });
+            first.keepHelperOrder(up, below);
+            first.keepHelperOrder(up, below);
+            first.knowHelpers({QStringLiteral("health")});
+            first.knowHelpers({QStringLiteral("health"), QStringLiteral("backup")});
+            if (moved != 1) return 419;
+            Results next;
+            if (next.helpersUpFront() != up || next.helpersBelow() != below
+                || next.helpersKnown() != QStringList{QStringLiteral("health"), QStringLiteral("backup")}) return 420;
+            next.keepHelperOrder(up, {});
+            if (next.helpersUpFront() != up || !Results().helpersBelow().isEmpty()) return 421;
+            next.keepHelperOrder({}, below);
+            Results last;
+            if (!last.helpersUpFront().isEmpty() || !last.helpersBelow().isEmpty() || last.helpersKnown().size() != 2) return 422;
+        }
+        // What Core would interrupt for is said under the Helper that deals
+        // with it; what it only mentions, has no words for, or no Helper
+        // answers is not.
+        {
+            const auto fact = [](const char *topic, const char *level, const char *line) {
+                return QVariantMap{{QStringLiteral("topic"), QString::fromUtf8(topic)}, {QStringLiteral("level"), QString::fromUtf8(level)},
+                                   {QStringLiteral("line"), QString::fromUtf8(line)}};
+            };
+            Results told;
+            told.setCoreFacts([&fact] {
+                return QList<QVariantMap>{fact("storage", "island", "95% full"), fact("updates", "ticker", "12 waiting"),
+                                          fact("protector", "island", ""), fact("windows", "island", "Setup is for Windows")};
+            }, {});
+            if (told.helperNeeds() != QVariantMap{{QStringLiteral("space"), QStringLiteral("95% full")}}) return 423;
+        }
         Results without;
         if (!without.helpers().isEmpty() || without.openHelper(QStringLiteral("install"))) return 114;
     }
@@ -457,11 +510,11 @@ int main(int argc, char **argv)
         if (core.resultLayout(0) != coding.value(QStringLiteral("groups")).toList() || !core.resultGlyph(0).isEmpty()
             || !core.resultLayout(5).isEmpty()) return 159;
         if (!core.run(core.index(0, 0)) || opened != QStringList{QStringLiteral("1")} || islands != 1) return 144;
-        // Layouts joins the Helpers behind More, where Core lists Helpers and
+        // Layouts joins the Helpers, where Core lists Helpers and
         // keeps layouts, and its tile opens the island.
         if (!core.helpers().isEmpty()) return 401;
         const QVariantMap tidy{{QStringLiteral("id"), QStringLiteral("tidy")}, {QStringLiteral("title"), QStringLiteral("Tidy up Downloads")},
-            {QStringLiteral("icon"), QStringLiteral("folder-download")}, {QStringLiteral("more"), true},
+            {QStringLiteral("icon"), QStringLiteral("folder-download")},
             {QStringLiteral("keywords"), QStringList{QStringLiteral("tidy")}}};
         const QVariantMap health{{QStringLiteral("id"), QStringLiteral("health")}, {QStringLiteral("title"), QStringLiteral("Health check")},
             {QStringLiteral("icon"), QStringLiteral("security-high")}, {QStringLiteral("keywords"), QStringList{QStringLiteral("health")}}};
@@ -470,13 +523,10 @@ int main(int argc, char **argv)
                             [&helpersOpened](const QString &id, const QString &) { helpersOpened.append(id); });
         const auto tiles = core.helpers();
         if (tiles.size() != 3) return 402;
-        if (tiles.at(0).toMap().value(QStringLiteral("more")).toBool() || !tiles.at(1).toMap().value(QStringLiteral("more")).toBool())
-            return 403;
         // Layouts stands right after Health check.
         const auto layoutsTile = tiles.at(1).toMap();
         if (layoutsTile.value(QStringLiteral("id")).toString() != QStringLiteral("layouts")
-            || layoutsTile.value(QStringLiteral("title")).toString() != QStringLiteral("Layouts")
-            || !layoutsTile.value(QStringLiteral("more")).toBool()) return 404;
+            || layoutsTile.value(QStringLiteral("title")).toString() != QStringLiteral("Layouts")) return 404;
         if (!core.openHelper(QStringLiteral("layouts")) || islands != 2 || !helpersOpened.isEmpty()) return 405;
         // With a settings app, Settings comes last; Shuffle Settings where it
         // is installed.

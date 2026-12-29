@@ -299,6 +299,8 @@ Flickable {
     readonly property real gap: 24
     readonly property real headHeight: 40
     readonly property real appHeight: 116
+    // Recent apps on their own. The Helpers' one row takes the same.
+    readonly property real oneRow: headHeight + appHeight
     readonly property real cardGap: 12
     // The files' cards, two rows of them, when the files rest
     // alone; with the applications above, they share what is left.
@@ -313,7 +315,7 @@ Flickable {
     readonly property real appWidth: width / appColumns
     readonly property int fileColumns: Math.max(2, Math.min(4, Math.floor((width + cardGap) / (136 + cardGap))))
     readonly property real fileWidth: (width - cardGap * (fileColumns - 1)) / fileColumns
-    readonly property real appsReach: appsShown ? headHeight + appHeight : 0
+    readonly property real appsReach: appsShown ? oneRow : 0
     // Floating, each section takes only the rows it fills, within its
     // limits: Favorites one or two rows of pills, Shelves and Recent files
     // one or two rows of cards, and Search ends under the last. In Spread,

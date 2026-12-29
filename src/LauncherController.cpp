@@ -55,6 +55,7 @@
 #include <QMimeData>
 #include <QMimeDatabase>
 #include <QProcess>
+#include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickView>
 #include <QRegularExpression>
@@ -62,6 +63,9 @@
 #include <QScreen>
 #include <QUrlQuery>
 #include <QUuid>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 #include <algorithm>
 #include <utility>
@@ -115,7 +119,20 @@ LauncherController::LauncherController(QQuickView *view,
     m_release.setSingleShot(true);
     m_release.setInterval(10 * 60 * 1000);
     connect(&m_release, &QTimer::timeout, this, [this] {
-        if (!m_view->isVisible()) m_view->releaseResources();
+        if (m_view->isVisible()) return;
+        // Qt keeps a hidden window's drawing until it is told it may go.
+        m_view->setPersistentSceneGraph(false);
+        m_view->setPersistentGraphics(false);
+        m_view->releaseResources();
+        m_view->engine()->collectGarbage();
+        // The C library holds what is freed, for a next time that may be hours away.
+        QTimer::singleShot(1000, this, [this] {
+            m_view->setPersistentSceneGraph(true);
+            m_view->setPersistentGraphics(true);
+#ifdef __GLIBC__
+            if (!m_view->isVisible()) malloc_trim(0);
+#endif
+        });
     });
     // Search hidden by any way but close, as a launch does, while an
     // application waits for a file: it is told nothing was chosen.
@@ -762,6 +779,7 @@ void LauncherController::openFor(bool toType)
     m_guestRect = {};
     m_view->setMask(QRegion());
     refreshContext();
+    m_related.refresh();
     m_runnerManager->setupMatchSession();
     m_results->setQueryString(QString());
     if (m_catalog) m_catalog->refresh();

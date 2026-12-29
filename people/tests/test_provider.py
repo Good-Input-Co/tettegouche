@@ -101,5 +101,69 @@ class Provider(unittest.TestCase):
         self.assertEqual(provider.answer(["people"])["count"], 4)
 
 
+class ByHand(unittest.TestCase):
+    """Mom and Dad share a home number, listed first on both cards; Cy has a
+    number of his own; the two Eli cards have no number or address."""
+
+    def setUp(self):
+        self.home = tempfile.TemporaryDirectory()
+        os.environ["XDG_DATA_HOME"] = self.home.name
+        os.environ.pop("GOOD_INPUT_PEOPLE_CARDS", None)
+        folder = Path(self.home.name) / "kpeoplevcard"
+        folder.mkdir()
+        for ident, name, *lines in (
+                ("1", "Mom", "TEL;HOME:612-555-0100", "TEL;CELL:612-555-0101"),
+                ("2", "Dad", "TEL;HOME:612-555-0100", "TEL;CELL:612-555-0102"),
+                ("3", "Cy", "TEL;CELL:612-555-0103"),
+                ("4", "Eli Lind"), ("5", "Eli Lind"),
+                ("6", "Gran", "TEL;HOME:612-555-0100")):
+            (folder / f"{ident}.vcf").write_text("\n".join(
+                ["BEGIN:VCARD", "VERSION:2.1", f"FN:{name}", *lines, f"UID:{ident}", "END:VCARD", ""]))
+
+    def tearDown(self):
+        self.home.cleanup()
+
+    def cards_with(self, ident):
+        """The ids that answer as the same person as this one."""
+        first = provider.answer(["person", ident])["id"]
+        return [i for i in "123456" if provider.answer(["person", i])["id"] == first]
+
+    def test_the_person_picked_is_the_one_joined(self):
+        self.assertEqual(provider.answer(["join", "2", "3"])["cards"], 2)
+        self.assertEqual(self.cards_with("2"), ["2", "3"])
+        self.assertEqual(self.cards_with("1"), ["1"])
+
+    def test_two_with_the_same_first_number_can_be_joined(self):
+        self.assertEqual(provider.answer(["join", "1", "2"])["cards"], 2)
+        self.assertEqual(self.cards_with("1"), ["1", "2"])
+        self.assertEqual(provider.answer(["separate", "1"])["cards"], 1)
+        self.assertEqual(self.cards_with("2"), ["2"])
+
+    def test_someone_with_only_a_shared_number_can_be_joined(self):
+        self.assertEqual(provider.answer(["join", "6", "3"])["cards"], 2)
+        self.assertEqual(self.cards_with("6"), ["3", "6"])
+
+    def test_cards_with_no_number_can_be_joined_and_taken_apart(self):
+        self.assertEqual(provider.answer(["person", "4"])["match"]["id"], "5")
+        self.assertEqual(provider.answer(["join", "4", "5"])["cards"], 2)
+        self.assertEqual(provider.answer(["separate", "4"])["cards"], 1)
+        self.assertEqual(self.cards_with("5"), ["5"])
+
+    def test_a_match_with_no_number_can_be_turned_down(self):
+        self.assertIsNone(provider.answer(["not-same", "4", "5"])["match"])
+        self.assertIsNone(provider.answer(["person", "5"])["match"])
+
+    def test_not_the_same_says_nothing_about_others_on_the_number(self):
+        provider.answer(["not-same", "1", "2"])
+        self.assertEqual(provider.answer(["join", "2", "6"])["cards"], 2)
+        self.assertEqual(self.cards_with("2"), ["2", "6"])
+
+    def test_an_empty_join_from_an_earlier_version_is_not_counted(self):
+        f = provider.decisions_file()
+        f.parent.mkdir(parents=True)
+        f.write_text('{"joins": [["tel:+16125550100", "tel:+16125550100"]]}')
+        self.assertEqual(provider.answer(["choices"])["joined"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
