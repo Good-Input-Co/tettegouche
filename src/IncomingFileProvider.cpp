@@ -156,13 +156,13 @@ void IncomingFileProvider::drain() {
                         const auto identity = Ambient::fileIdentity(path);
                         m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
                         // A job already told of this file's end.
-                        if (m_ended.contains(identity)) { m_entries.remove(name); changed = true; continue; }
+                        if (!identity.isEmpty() && m_ended.contains(identity)) { m_entries.remove(name); changed = true; continue; }
                         // The browser renamed its partial to the name it
                         // promised, which it does only once the file is
                         // whole. The held empty file under that name went
                         // with the rename.
                         m_entries.remove(name);
-                        m_ended.insert(identity, now + 2000);
+                        if (!identity.isEmpty()) m_ended.insert(identity, now + 2000);
                         arrivals.append(QVariantMap{{QStringLiteral("id"), entry.id}, {QStringLiteral("generation"), 1},
                             {QStringLiteral("error"), 0}, {QStringLiteral("application"), i18n("Downloads")},
                             {QStringLiteral("icon"), QStringLiteral("folder-download-symbolic")},
