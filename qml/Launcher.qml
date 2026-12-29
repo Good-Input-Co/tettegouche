@@ -1333,6 +1333,12 @@ Item {
                 event.accepted = true
                 return
             }
+            // Adding a place, Esc returns to Files as it was.
+            if (filesLoader.item && filesLoader.item.addingPlace) {
+                filesLoader.item.finishAddingPlace(false)
+                event.accepted = true
+                return
+            }
             // Opened straight by its key, there is no first screen to step
             // back to: Search closes, and the next Meta opens it again.
             if (root.openedStraight !== "" && root.destination === root.openedStraight) {
