@@ -113,6 +113,8 @@ dock. On its own, the dot goes on your Plasma panel.
   waiting apps and for Plasma's file transfers don't show.
 - **Search finds the files that KDE has indexed,** as Dolphin does. If KDE's file
   search is off, Search finds no files.
+- **Search stays ready after you close it,** hidden, so it opens faster next time. It
+  adds no background service to do that.
 - **We test on Arch Linux and CachyOS.**
 
 [Known limits](docs/LIMITATIONS.md) has the rest.
