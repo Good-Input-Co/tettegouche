@@ -98,6 +98,7 @@ void IncomingFileProvider::touch(const QString &name, bool settling) {
 void IncomingFileProvider::drain() {
     alignas(inotify_event) char buffer[16384];
     bool changed = false;
+    QVariantList arrivals;
     for (;;) {
         const auto count = ::read(m_fd, buffer, sizeof(buffer));
         if (count < 0 && errno == EINTR) continue;
@@ -138,8 +139,23 @@ void IncomingFileProvider::drain() {
             else {
                 if ((event->mask & IN_MOVED_TO) && m_moves.contains(event->cookie)) {
                     auto entry = m_moves.take(event->cookie);
-                    if (entry.identity == Ambient::fileIdentity(QDir(m_directory).filePath(name)))
-                        m_entries.insert(name, entry);
+                    const auto path = QDir(m_directory).filePath(name);
+                    if (entry.identity != Ambient::fileIdentity(path)) {
+                        // Not the file that was moved: an ordinary write.
+                    } else if (partialBase(entry.name) == name) {
+                        // The browser renamed its partial to the name it
+                        // promised, which it does only once the file is
+                        // whole. The held empty file under that name went
+                        // with the rename.
+                        m_entries.remove(name);
+                        m_ended.insert(entry.identity, Ambient::nowUs() / 1000 + 2000);
+                        arrivals.append(QVariantMap{{QStringLiteral("id"), entry.id}, {QStringLiteral("generation"), 1},
+                            {QStringLiteral("error"), 0}, {QStringLiteral("application"), i18n("Downloads")},
+                            {QStringLiteral("icon"), QStringLiteral("folder-download-symbolic")},
+                            {QStringLiteral("destinationUrl"), QUrl::fromLocalFile(path).toString()}});
+                        changed = true;
+                        continue;
+                    } else m_entries.insert(name, entry);
                 } else if (event->mask & IN_MOVED_TO) {
                     // A file already told of to its end only takes its name.
                     const auto now = Ambient::nowUs() / 1000;
@@ -153,6 +169,7 @@ void IncomingFileProvider::drain() {
     }
     scheduleExpiry();
     if (changed) Q_EMIT this->changed();
+    for (const auto &end : arrivals) Q_EMIT arrived(end.toMap());
 }
 void IncomingFileProvider::scheduleExpiry() {
     qint64 next = std::numeric_limits<qint64>::max();

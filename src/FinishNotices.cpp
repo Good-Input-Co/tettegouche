@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QUrl>
+#include <algorithm>
 
 namespace {
 const QString Service = QStringLiteral("org.freedesktop.Notifications");
@@ -43,6 +44,9 @@ void FinishNotices::report(const QVariantMap &job) {
     } else {
         return;
     }
+    // A download Plasma and the folder both saw end is one arrival.
+    if (!end.path.isEmpty() && std::any_of(m_lingering.cbegin(), m_lingering.cend(),
+            [&end](const End &e) { return e.path == end.path; })) return;
     end.deadline = nowMs() + m_lingerMs;
     m_lingering.append(end);
     if (!m_expiry.isActive()) m_expiry.start(m_lingerMs);
