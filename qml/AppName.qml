@@ -12,9 +12,9 @@ Text {
     id: name
     textFormat: Text.PlainText
     // The size a name has when every word fits.
-    property real naturalSize: 12
+    property real naturalSize: Letters.size(12)
     // The smallest it may become; below that the word is cut short.
-    property real smallestSize: 9
+    property real smallestSize: Letters.size(9)
     horizontalAlignment: Text.AlignHCenter
     wrapMode: Text.WordWrap
     maximumLineCount: 2

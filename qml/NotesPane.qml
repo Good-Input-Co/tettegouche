@@ -506,7 +506,7 @@ Item {
                 bottomPadding: 0
                 background: null
                 color: pane.primaryText
-                font.pixelSize: 17
+                font.pixelSize: Letters.size(17)
                 font.weight: Font.Medium
                 placeholderText: words.i18n("Find a note")
                 placeholderTextColor: tone.placeholderText
@@ -527,7 +527,7 @@ Item {
                 textFormat: Text.PlainText
                 text: pane.pickable(pane.picked) ? words.i18n("Enter opens") : ""
                 color: tone.edgeText
-                font.pixelSize: 14
+                font.pixelSize: Letters.size(14)
                 font.weight: Font.DemiBold
                 opacity: pane.progress
             }
@@ -598,7 +598,7 @@ Item {
                     : heading ? "notes-heading-" + index : "notes-folder-row-" + (modelData.folder.name || "inbox")
                 width: ListView.view.width
                 // One line wide: the title, and where and when at its end.
-                height: heading ? 36 : 56
+                height: Letters.room(heading ? 36 : 56)
                 Accessible.role: heading ? Accessible.Heading : Accessible.Button
                 Accessible.name: heading ? modelData.label : isNote ? modelData.note.title : modelData.folder.label
                 Accessible.onPressAction: pane.activate(row.modelData)
@@ -611,7 +611,7 @@ Item {
                     textFormat: Text.PlainText
                     text: row.heading ? row.modelData.label : ""
                     color: tone.edgeText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                     font.weight: Font.Bold
                 }
                 Rectangle {
@@ -655,7 +655,7 @@ Item {
                                 + " " + pane.tinted(words.i18np("%1 note", "%1 notes", row.modelData.folder.count), tone.edgeText)
                         color: pane.primaryText
                         opacity: row.isNote && row.modelData.note.done ? 0.6 : 1
-                        font.pixelSize: 17
+                        font.pixelSize: Letters.size(17)
                         font.weight: Font.Medium
                     }
                     Text {
@@ -668,7 +668,7 @@ Item {
                             : (row.modelData.note.excerpt ? row.modelData.note.excerpt + " · " : "")
                                 + pane.detail(row.modelData.note)
                         color: list.wide ? tone.secondaryText : tone.edgeText
-                        font.pixelSize: list.wide ? 14 : 13
+                        font.pixelSize: Letters.size(list.wide ? 14 : 13)
                     }
                 }
                 Text {
@@ -687,7 +687,7 @@ Item {
                         pane.when(row.modelData.note)]
                         .filter(part => part.length > 0).join(" · ") : ""
                     color: tone.edgeText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                 }
                 HoverHandler {
                     id: rowHover
@@ -711,7 +711,7 @@ Item {
                     : pane.filter === "tucked" ? words.i18n("Nothing is tucked away.")
                     : words.i18n("No notes yet. Type to start one.")
                 color: tone.edgeText
-                font.pixelSize: 15
+                font.pixelSize: Letters.size(15)
             }
         }
     }
@@ -884,7 +884,7 @@ Item {
                     color: pane.ink
                     selectionColor: "#40000000"
                     selectedTextColor: pane.ink
-                    font.pixelSize: 20
+                    font.pixelSize: Letters.size(20)
                     font.weight: Font.DemiBold
                     wrapMode: TextEdit.Wrap
                     textFormat: TextEdit.PlainText
@@ -987,7 +987,7 @@ Item {
                                 text: line.text
                                 color: pane.ink
                                 opacity: line.checked ? 0.5 : 1
-                                font.pixelSize: 20
+                                font.pixelSize: Letters.size(20)
                                 font.weight: Font.DemiBold
                                 font.strikeout: line.checked
                                 wrapMode: TextEdit.Wrap
@@ -1166,12 +1166,12 @@ Item {
                     QQC2.TextField {
                         id: newFolder
                         objectName: "notes-new-folder"
-                        width: 200
+                        width: Letters.room(200)
                         height: 40
                         leftPadding: 16
                         rightPadding: 16
                         color: pane.primaryText
-                        font.pixelSize: 14
+                        font.pixelSize: Letters.size(14)
                         font.weight: Font.DemiBold
                         placeholderText: words.i18n("New folder")
                         placeholderTextColor: tone.placeholderText
@@ -1408,7 +1408,7 @@ Item {
                             : pane.quickNote.problem !== "" ? words.i18n("Not kept yet: %1", pane.quickNote.problem)
                             : ""
                         color: tone.troubleText
-                        font.pixelSize: 14
+                        font.pixelSize: Letters.size(14)
                         font.weight: Font.Bold
                     }
                 }
@@ -1459,7 +1459,7 @@ Item {
             objectName: "notes-more-menu"
             visible: pane.choosing === "more"
             z: 2
-            width: 220
+            width: Letters.room(220)
             height: moreColumn.height + 12
             x: pane.width - width
             y: lower.y + tray.y - height - 4
@@ -1589,7 +1589,7 @@ Item {
             textFormat: Text.PlainText
             text: filterItem.label
             color: filterItem.chosen ? pane.primaryText : filterItem.quiet ? tone.edgeText : tone.secondaryText
-            font.pixelSize: 14
+            font.pixelSize: Letters.size(14)
             font.weight: Font.DemiBold
         }
         HoverHandler {
@@ -1652,7 +1652,7 @@ Item {
                 text: trayButton.text
                 elide: Text.ElideMiddle
                 color: trayButton.quiet ? tone.secondaryText : pane.primaryText
-                font.pixelSize: 14
+                font.pixelSize: Letters.size(14)
                 font.weight: Font.DemiBold
             }
         }
@@ -1686,7 +1686,7 @@ Item {
             textFormat: Text.PlainText
             text: menuRow.label
             color: menuRow.quiet ? tone.secondaryText : pane.primaryText
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             font.weight: Font.DemiBold
         }
         HoverHandler {
@@ -1731,7 +1731,7 @@ Item {
             textFormat: Text.PlainText
             text: chipItem.label
             color: chipItem.chosen ? pane.surfaceColor : pane.primaryText
-            font.pixelSize: 14
+            font.pixelSize: Letters.size(14)
             font.weight: Font.DemiBold
         }
         TapHandler {

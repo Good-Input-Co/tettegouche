@@ -56,7 +56,7 @@ C.Dialog {
             textFormat: Text.PlainText
             text: confirm.title
             color: tone.text
-            font.pixelSize: 18
+            font.pixelSize: Letters.size(18)
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
         }
@@ -67,7 +67,7 @@ C.Dialog {
             textFormat: Text.PlainText
             text: confirm.body
             color: tone.bodyText
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             wrapMode: Text.Wrap
         }
     }
@@ -99,7 +99,7 @@ C.Dialog {
             textFormat: Text.PlainText
             text: pill.text
             color: tone.text
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             font.weight: pill.strong ? Font.DemiBold : Font.Normal
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
