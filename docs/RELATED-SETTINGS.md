@@ -1,52 +1,65 @@
-# Related settings contract
+# Details under a setting
 
-Related setting rows add read-only local details under a KDE settings result.
-Tettegouche picks each provider by the setting's stable ID, not by its
-translated name.
+When Search finds one of KDE's settings pages, it can show a few rows of current
+information underneath, such as connected Bluetooth devices. This page lists
+those rows and where they come from. The rows are read-only.
 
-## Supported context
+## What it can show
 
-- Bluetooth: connected device names with event-driven BluezQt updates.
-- Sound: output and microphone devices and muted/in-use status; monitor sources
-  are omitted.
-- Networking: active named connections, including VPNs; loopback and bridges are
-  omitted.
-- Displays: connected outputs, active mode/scale, and disabled state.
-- Power: battery charge state and the standard system power profile when exposed.
-- Printers: configured printer names and idle/printing/disabled state, without job
-  names.
-- KDE Connect: paired and reachable devices when its provider is installed.
-- Removable storage: present removable/hotplug volumes and mounted state from
-  Solid metadata only.
-- Default applications: browser, mail, and file-manager associations.
-- Night Light: enabled/active state and current temperature when available.
+| Setting | Rows |
+| --- | --- |
+| Bluetooth | Names of connected devices |
+| Sound | Outputs and microphones, and whether each is muted or in use. Monitor sources are left out |
+| Networking | Names of active connections, including VPNs. Loopback and bridges are left out |
+| Displays | Connected outputs, with mode and scale, or that one is off |
+| Power | Battery charge, and the standard power profile if the system offers one |
+| Printers | Printer names, and whether each is idle, printing or disabled. Job names are never shown |
+| KDE Connect | Paired devices that are in reach, if KDE Connect is installed |
+| Removable storage | Plugged-in drives, and whether each is mounted. This comes from Solid's description of the drive, never from its files |
+| Default applications | Browser, mail and file manager |
+| Night Light | Whether it's on and active, and the current temperature if known |
 
-Bluetooth is event-driven. Other providers are lazy snapshots taken once per
-launcher process when their parent setting appears. Reopening refreshes them.
-If a service is missing, returns malformed output or times out, the parent
-still works and shows no children.
+Tettegouche picks the source by the setting's ID, not by its translated name.
 
-Local helper processes run with fixed arguments and no shell, time out after two
-seconds, and stop at one MiB of output. D-Bus property reads do not start the
-service and time out after 1.5 seconds.
+## When it's read
 
-## Presentation and activation
+- Bluetooth updates as devices connect, through BluezQt.
+- Everything else is read once, the first time that setting turns up in a search.
+  It isn't read again until the launcher restarts. The launcher stays running
+  between searches, so a row can be out of date.
+- If a service is missing, takes too long or returns something unreadable, the
+  setting still works and shows no rows.
 
-Groups show at most three details plus a remaining-count row when more than four
-records exist. Children are separate selectable rows after their parent in
-keyboard order; [INPUT.md](INPUT.md) lists how they are reached. Selecting a
-child keeps the parent destination pinned, and Tettegouche checks the child is
-still there before opening it.
+| Limit | Value |
+| --- | --- |
+| Time for a helper program | 2 seconds |
+| Output read from a helper program | 1 MiB |
+| Time for a D-Bus property | 1.5 seconds |
 
-A child opens the matching settings page and acts on nothing itself: it does not
-disconnect, pair, mount, switch audio or outputs, manage print jobs, change
-profiles or take any other device action. Adding such controls first needs
-stable device identities and verified APIs for making the change.
+Helper programs run with fixed arguments and no shell. Reading a D-Bus property
+never starts the service it belongs to.
 
-## Current limits
+## What a row does
 
-Input-device classification and enabled state, printer defaults/queue counts,
-KDE Connect remote battery/offline details, default-terminal detection, richer
-Night Light schedules, and continuous refresh for every provider are absent.
-Custom performance profiles are not assumed to equal the standard system power
-profile. Storage opens KDE Device Actions, not a disk manager.
+- A setting shows up to four rows. With more than four to show, it shows three
+  and a last row that says how many are left.
+- Rows come after their setting in keyboard order. [INPUT.md](INPUT.md) § Related
+  settings has the keys.
+- Choosing a row keeps its setting chosen. Tettegouche checks that the row still
+  exists before it opens anything.
+- A row opens its settings page and does nothing else. It never connects, pairs,
+  mounts, switches sound or displays, manages print jobs or changes a profile.
+
+Before you add a control that changes a device, you need a stable ID for that
+device and a tested interface for making the change.
+
+## What it doesn't show
+
+- What kind of input device something is, or whether it's turned on
+- The default printer, or how many jobs are waiting
+- The battery of a KDE Connect device, or devices that are offline
+- The default terminal
+- Night Light's schedule
+- Custom power profiles. They aren't assumed to match the standard one
+
+Storage rows open KDE's Device Actions page, not a disk manager.
