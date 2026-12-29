@@ -135,6 +135,15 @@ bundles them.
 | Input | What happens |
 | --- | --- |
 | Tap or click a Helper | Opens it. The mode is named Ask if Split Rock's Ask is installed. |
+| Tap or click "7 more", on the line under the tiles, or Enter on it | Shows the rest of the Helpers. The button then reads Less, which closes them again, as `Esc` does. |
+| Tap or click a Helper named on that line with a triangle | Opens it. It's one click below and has something serious to say. |
+| Tap or click Edit, at the end of that line, or Enter on it | Names the two groups, Shown and One click below. Done or `Esc` ends it. |
+| Tap or click a tile while editing, or Enter on it | Moves it to the other group. The last one shown stays. |
+| Drag a tile with the mouse. By finger, touch and hold first, or drag at once while editing if the tiles don't scroll | Puts it where you let go, in either group. `Esc`, or letting go outside Search, puts it back. |
+| Touch and hold a tile and let go, right-click it, or press the Menu key on it | Opens its menu: Open, Tuck away or Show in the row, and Edit Helpers. |
+| Arrow keys on a tile | Move along the tiles. With Shift, they take the tile along, into the other group too. Tab goes to the line under them. |
+| Tap or click Put back, while editing | Returns to the usual order. It shows once you've changed something. |
+| Enter, with nothing typed | Opens the first Helper shown, or ends editing. In Ask's own window it only ends editing. |
 | Tap or click the Layouts Helper | Search closes and the Layouts island opens above the panel, even with nothing saved. |
 | Type a question in Ask | After you stop typing, an answer shows above the Helpers it names. Nothing changes until you open a Helper or tap Do it. |
 | Tap or click Download, Install llama.cpp, Codex only or Not now, before Ask is set up | Downloads the model Ask needs, installs the program that runs it, uses only Codex, or leaves Ask as it is. Codex only shows if Codex is installed. |
@@ -320,7 +329,7 @@ bundles them.
 
 | Input | What happens |
 | --- | --- |
-| Right-click a file, or tap or click ⋯ with files chosen | Opens their menu: Open, Open with, Copy, Cut, Duplicate, Rename, Move to Trash, Compress, Extract here for archives, Select all, Copy location, Hide or Unhide, and Properties. A folder also has Paste into it and Open terminal here. A menu too long for the window scrolls. |
+| Right-click a file, or tap or click ⋯ with files chosen | Opens their menu: Open, Open with, Copy, Cut, Duplicate, Rename, Move to Trash, Compress, Extract here for archives, Select all, Copy location, Hide or Unhide, and Properties. A folder also has Add to places, Open in new tab, Paste into it and Open terminal here. A menu too long for the window scrolls. Tap the arrow at its top or bottom to scroll most of a page. |
 | Right-click empty space or the empty end of the path, or touch and hold either | Opens the folder's menu: Undo if there's something to undo, Paste here, Select all, New tab, Refresh, New folder, New text file, Copy location, Open terminal here, Restore last trashed item and Empty Trash. Recent, a search and a folder you can't write to have no Paste here, New folder or New text file. |
 | Ctrl+C, or tap or click Copy | Copies the chosen files. |
 | Ctrl+X, or Cut | Cuts the chosen files. |
@@ -383,7 +392,7 @@ bundles them.
 | Input | What happens |
 | --- | --- |
 | Drag the places' edge, the gap beside the line | Makes the places wider or narrower, up to 240 pixels. Let go under 120 and they fold to icons. The width is remembered, except in Files' own windows. |
-| Tap or click + beside Fold | Offers Add this folder, Add a folder…, and Show or hide places. Places are KDE's own, shared with Dolphin and every Open dialog. |
+| Tap or click + beside Fold | Offers Add this folder, Add a folder…, and Show or hide places. For Add a folder…, go to the folder or choose one, then tap Add. That also brings back a hidden place. Cancel or `Esc` returns to the folder you were in. Places are KDE's own, shared with Dolphin and every Open dialog. |
 | Touch and hold a place and let go, or right-click it | Opens its sheet: Open in new tab, Rename and Hide. A place you added also has Remove from places, and Trash has Empty Trash. |
 | Drag Recent, a place, Trash, a drive or a phone with the mouse, or touch and hold it and then drag | Moves it anywhere in the list, and the others make way. The list scrolls near its top and bottom edges. A drive keeps its spot for the next time you plug it in, and a place moves in Dolphin's list too. |
 | Drag a place by its handle, in Show or hide places | Moves it among the places. |

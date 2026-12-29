@@ -46,6 +46,8 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   Trash, and Undo brings it back. If it can't go to Trash, Files asks first.
 - The side bar opens with its names showing at every size, and stays folded if you
   fold it.
+- You can add a folder to the side bar without leaving Files. Tap +, go to the
+  folder and tap Add. A folder's menu also has Add to places.
 - You can put everything in the side bar in any order. Drag it, or touch and hold
   it first. A drive keeps its spot while it's unplugged.
 - A folder kept in the side bar stays there when Files moves or renames it.
@@ -58,6 +60,14 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   opening. Before, the copy waited and you couldn't see why.
 - Choosing thousands of files, or opening a folder on a drive that has stopped
   answering, no longer freezes Search.
+
+**Helpers and Ask**
+
+- Ask shows seven Helpers, and the rest are one click below. Edit lets you choose
+  which show and in what order, by touch, mouse or keys. A Helper below that needs
+  you is named beside the button. Typing finds them all.
+- Backup, Bring your things, Check this PC, Protector and Report a problem each have
+  their own icon. They all had the same wrench.
 
 **Search and Apps**
 

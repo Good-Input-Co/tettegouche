@@ -333,17 +333,48 @@ of them.
 ### Helpers
 
 Helpers are Split Rock's upkeep tools, such as Check for updates, Free up space
-and Health check. The Helpers mode shows them all as tiles, so you don't have to
+and Health check. The Helpers mode shows them as tiles, so you don't have to
 remember a name.
 
-- **Order:** Core's order, with Layouts straight after Health check, then Quick
-  actions, then Settings.
-- **Size:** 96 by 88 px, 12 px apart, in one centered block. If every Helper
-  fits in two rows and there's room, the tiles widen to fill the field's width.
-- **More:** if they don't all fit, the first row ends with More. It holds the
-  Helpers Core marks for later, any that didn't fit, Layouts, Quick actions and
-  Settings. More starts closed each time.
+- **Size:** each tile is 80 px high, with its icon and name centered. Seven fill a
+  row, 12 px apart, or fewer in a narrow window. One row and the line under it
+  are as tall as Recent apps, so Search keeps its size between Home and Ask.
+- **Two groups:** one row shows, and the rest are one click below. A button on the
+  line under the row says how many, such as "7 more". It opens them in place and
+  then reads Less. They start closed each time. If they don't all fit, the tiles
+  scroll.
+- **With the on-screen keys up,** Search moves up until the first row and its line
+  are clear. What's below scrolls.
 - **Updates:** Core says when its Helpers change, and the tiles follow.
+
+**The first row,** until you change it, holds the first seven of these that are on
+your computer: Check for updates, Add the app store, Install an app, Your apps,
+Free up space, Tidy up Downloads, Health check and Layouts. Add the app store is
+there only if you have none. The others follow in Core's order, then Quick actions,
+then Settings.
+
+**Edit,** at the end of the line, names the two groups Shown and One click below.
+
+- Tap a tile to move it to the other group, or drag it anywhere in either. One tile
+  always stays in the first row. Done or `Esc` ends it.
+- Each change is saved as you make it, in Search's settings (`helpersUpFront` and
+  `helpersBelow`). Ask's own window follows.
+- Put back shows once you've changed something. It returns to the usual order.
+- A Helper you never placed goes to the end of the second group, so an update never
+  changes your row. One that goes away for a while keeps its place.
+
+**A Helper that needs you.** If a Helper in the second group has something serious
+to say (its fact's level is `island`), the line names it with a triangle and Core's
+words: "Free up space 95% full". A tap opens it. The line names up to three. The
+button has a triangle if there are more. The tile has one too, in either group. The
+row never changes order for this.
+
+**A new Helper.** The button names it once, "Backup is new". Its tile has a dot until
+you've opened the second group and closed it again (`helpersKnown`).
+
+**A Helper with nothing to do.** Core can mark one `aside`, such as Bring your things
+when nothing is left to bring. It has no tile and isn't counted. Typing still finds
+it, and Edit lists it last. A tap or a drag there gives it a lasting place.
 
 | Tile | What it opens |
 | --- | --- |
@@ -359,7 +390,7 @@ with those words typed. Close or a tap outside closes it. Typing `quick actions`
 in Search opens the same island.
 
 **Typing** in this mode lists only Helpers and never searches the web. Enter
-with nothing typed opens the first tile. `Esc` or the dot goes back.
+with nothing typed opens the first tile shown. `Esc` or the dot goes back.
 
 Without Core, or while it lists no Helpers, there's no pill. Turning the pill
 off also removes Helpers from the dot's slide, but typing on the first screen

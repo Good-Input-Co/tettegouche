@@ -87,7 +87,14 @@ C.Popup {
     property int current: -1
     onCurrentChanged: {
         const line = lines.children[current]
-        if (line) scroller.contentY = Math.max(0, Math.min(Math.max(line.y + line.height - scroller.height, scroller.contentY), line.y))
+        if (!line) return
+        // The line comes clear of the fades, whose taps scroll, unless it
+        // is the first or last there is.
+        const fade = 36
+        const most = Math.max(0, scroller.contentHeight - scroller.height)
+        const low = line.y + line.height + fade - scroller.height
+        const high = line.y - fade
+        scroller.contentY = Math.max(0, Math.min(most, Math.min(Math.max(low, scroller.contentY), high)))
     }
     function chosenLines() {
         const out = []
@@ -129,10 +136,29 @@ C.Popup {
         }
         // The lines fade where more lie past that edge, and a mark at the
         // side says how far along they are.
+        // A tap on either fade scrolls the lines by most of a page and
+        // never reaches the line half-hidden under it.
+        function page(by) {
+            const most = Math.max(0, scroller.contentHeight - scroller.height)
+            scroller.contentY = Math.max(0, Math.min(most, scroller.contentY + by * Math.max(40, scroller.height - 72)))
+        }
         Rectangle {
             parent: scroller
+            objectName: "menu-goes-back"
             width: parent.width; height: 36
             visible: scroller.interactive && !scroller.atYBeginning
+            MouseArea {
+                objectName: "menu-goes-back-tap"
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onClicked: scroller.page(-1)
+            }
+            SuiteIcon {
+                glyph: "chevron-up"
+                width: 14; height: 14
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+            }
             gradient: Gradient {
                 GradientStop { position: 0; color: tone.surface }
                 GradientStop { position: 1; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
@@ -147,6 +173,12 @@ C.Popup {
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(tone.surface.r, tone.surface.g, tone.surface.b, 0) }
                 GradientStop { position: 0.8; color: tone.surface }
+            }
+            MouseArea {
+                objectName: "menu-goes-on-tap"
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onClicked: scroller.page(1)
             }
             SuiteIcon {
                 glyph: "chevron-down"
