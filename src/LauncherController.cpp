@@ -682,6 +682,16 @@ void LauncherController::openFilesWindow()
     showFilesWindow();
 }
 
+QStringList LauncherController::hiddenApplications() const
+{
+    return m_catalog ? m_catalog->hiddenApplications() : QStringList();
+}
+
+void LauncherController::setApplicationHidden(const QString &applicationId, bool hidden)
+{
+    if (m_catalog) m_catalog->setApplicationHidden(applicationId, hidden);
+}
+
 void LauncherController::openFilesWindowAt(const QString &location)
 {
     if (handOver({QStringLiteral("--folder"), location, QStringLiteral("--window")})) return;

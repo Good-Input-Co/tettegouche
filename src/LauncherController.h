@@ -301,6 +301,11 @@ public Q_SLOTS:
     // Files in its own window, at a folder: as Settings asks for a drive it
     // has just formatted.
     Q_SCRIPTABLE void openFilesWindowAt(const QString &location);
+    // The applications hidden from Apps, by desktop file id, and hiding or
+    // showing one: a settings page can offer the same choice as an
+    // application's own sheet, and Tettegouche keeps the only list.
+    Q_SCRIPTABLE QStringList hiddenApplications() const;
+    Q_SCRIPTABLE void setApplicationHidden(const QString &applicationId, bool hidden);
     // Items shown chosen in their folder, as "Show in folder" asks; any outside
     // the first one's folder are left out.
     Q_SCRIPTABLE void revealItems(const QStringList &locations);
