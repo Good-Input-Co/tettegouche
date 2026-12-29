@@ -39,7 +39,10 @@ private Q_SLOTS:
             QStringLiteral("shuffle-expand"), QStringLiteral("shuffle-make-smaller"),
             QStringLiteral("shuffle-pop-out"), QStringLiteral("shuffle-close"),
             QStringLiteral("shuffle-add"), QStringLiteral("shuffle-more"),
-            QStringLiteral("minus"), QStringLiteral("grip-vertical")
+            QStringLiteral("minus"), QStringLiteral("grip-vertical"),
+            QStringLiteral("archive"), QStringLiteral("luggage"),
+            QStringLiteral("laptop-minimal-check"), QStringLiteral("shield"),
+            QStringLiteral("message-square-warning")
         };
         // Stand-ins for a dark and a light colour scheme. The software renderer
         // the test runs on draws no layer effects, so the light glyph's
