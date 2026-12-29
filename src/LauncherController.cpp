@@ -507,7 +507,10 @@ int LauncherController::bringForward(const QString &applicationId)
     bool brought = false;
     if (m_contextFromKadunce) {
         const QDBusReply<bool> reply = Kadunce::call(QStringLiteral("activateApplicationWindow"), {windowId}, 500);
-        brought = reply.isValid() && reply.value();
+        // Kadunce has been asked and answers late only while it is busy
+        // bringing the window: a late answer is taken as the window come,
+        // so Search closes as it does when the answer is in time.
+        brought = reply.isValid() ? reply.value() : reply.error().type() == QDBusError::NoReply;
     } else {
         brought = m_openWindows && m_openWindows->activate(windowId);
     }
