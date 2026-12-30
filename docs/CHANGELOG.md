@@ -71,6 +71,9 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 
 **Search and Apps**
 
+- A time in words counts in a reminder, "do not disturb" and "keep awake": "at
+  three", "at half past three", "in twenty minutes". Before, it was left out, and the
+  reminder was set for the next morning.
 - If a terminal, a browser or another application that offers New window is open
   only on another workspace, choosing it opens a new window here. Before, nothing
   showed up.

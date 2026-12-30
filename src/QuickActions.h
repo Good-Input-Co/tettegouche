@@ -69,17 +69,93 @@ inline const QString &dayWords()
     return words;
 }
 
+// A number written out, as speech writes it: "three", "forty-five", "oh five".
+// 0 for anything else.
+inline int numberSaid(const QString &words)
+{
+    static const QStringList ones{QStringLiteral("one"), QStringLiteral("two"), QStringLiteral("three"),
+        QStringLiteral("four"), QStringLiteral("five"), QStringLiteral("six"), QStringLiteral("seven"),
+        QStringLiteral("eight"), QStringLiteral("nine"), QStringLiteral("ten"), QStringLiteral("eleven"),
+        QStringLiteral("twelve"), QStringLiteral("thirteen"), QStringLiteral("fourteen"), QStringLiteral("fifteen"),
+        QStringLiteral("sixteen"), QStringLiteral("seventeen"), QStringLiteral("eighteen"), QStringLiteral("nineteen")};
+    static const QStringList tens{QStringLiteral("twenty"), QStringLiteral("thirty"), QStringLiteral("forty"),
+        QStringLiteral("fifty"), QStringLiteral("sixty"), QStringLiteral("seventy"), QStringLiteral("eighty"),
+        QStringLiteral("ninety")};
+    int number = 0;
+    for (const QString &word : words.split(QRegularExpression(QStringLiteral("[ -]")), Qt::SkipEmptyParts)) {
+        if (word == QLatin1String("oh")) continue;
+        const int ten = tens.indexOf(word), one = ones.indexOf(word);
+        if (ten < 0 && one < 0) return 0;
+        number += ten >= 0 ? (ten + 2) * 10 : one + 1;
+    }
+    return number;
+}
+
+inline const QString &hourSaid()
+{
+    static const QString words = QStringLiteral(
+        "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)");
+    return words;
+}
+
+inline const QString &minuteSaid()
+{
+    static const QString words = QStringLiteral(
+        "(?:oh (?:one|two|three|four|five|six|seven|eight|nine)|ten|eleven|twelve"
+        "|(?:thir|four|fif|six|seven|eigh|nine)teen"
+        "|(?:twen|thir|for|fif)ty(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?)");
+    return words;
+}
+
+// How many of something: "20", "twenty", "a couple of".
+inline const QString &countSaid()
+{
+    static const QString words = QStringLiteral(
+        "(?:\\d{1,3}|a couple of|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+        "|(?:thir|four|fif|six|seven|eigh|nine)teen"
+        "|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?))");
+    return words;
+}
+inline int countOf(const QString &words)
+{
+    bool written = false;
+    const int count = words.toInt(&written);
+    return written ? count : words == QLatin1String("a couple of") ? 2 : numberSaid(words);
+}
+
+// A clock's time as it is typed or said, with no "at" before it: "3:30",
+// "three thirty", "half past three", "ten to three", "three o'clock".
+inline const QString &timeWords()
+{
+    static const QString words = QStringLiteral(
+        "(?:(?:half|(?:a )?quarter|five|%2|\\d{1,2})(?: minutes?)?[ -](?:past|to)[ -](?:\\d{1,2}|%1)"
+        "|\\d{1,2}:\\d{2}|(?:\\d{1,2}|%1)(?:[ -]%2)?)(?: o['\u2019]?clock)?").arg(hourSaid(), minuteSaid());
+    return words;
+}
+inline const QString &halfWords()
+{
+    static const QString words = QStringLiteral("(?: ?(?:am|pm|a\\.m\\.|p\\.m\\.))");
+    return words;
+}
+// The half of the day in words, which only "at" before the time makes sure of.
+inline const QString &partWords()
+{
+    static const QString words = QStringLiteral("(?: in the (?:morning|afternoon|evening)| at night)");
+    return words;
+}
+
 inline const QString &clockWords()
 {
     static const QString words = QStringLiteral(
-        "at noon|at midnight|(?:at )?\\d{1,2}(?::\\d{2})? ?(?:am|pm|a\\.m\\.|p\\.m\\.)|at \\d{1,2}(?::\\d{2})?");
+        "at noon|at midnight|(?:at )?%1%2|at %1%3?|(?:half|(?:a )?quarter)[ -](?:past|to)[ -](?:\\d{1,2}|%4)"
+        "|(?:\\d{1,2}|%4) o['\u2019]?clock").arg(timeWords(), halfWords(), partWords(), hourSaid());
     return words;
 }
 
 inline const QString &spanWords()
 {
     static const QString words = QStringLiteral(
-        "in (?:\\d{1,3}|an?|half an) (?:min(?:ute)?s?|h(?:ou)?rs?|days?|weeks?)");
+        "in (?:%1|an?|half an) (?:min(?:ute)?s?|h(?:ou)?rs?|days?|weeks?)").arg(countSaid());
     return words;
 }
 
@@ -111,21 +187,36 @@ inline void readClock(const QString &words, When &when)
     when.hasClock = true;
     if (words == QLatin1String("at noon")) { when.hour = 12; when.half = 2; return; }
     if (words == QLatin1String("at midnight")) { when.hour = 12; when.half = 1; return; }
-    static const QRegularExpression clock(QStringLiteral("(\\d{1,2})(?::(\\d{2}))? ?([ap])?"));
+    static const QRegularExpression clock(QStringLiteral(
+        "^(?:at )?(?:(half|(?:a )?quarter|five|%2|\\d{1,2})(?: minutes?)?[ -](past|to)[ -])?(\\d{1,2}|%1)(?::(\\d{2})|[ -](%2))?"
+        "(?: o['\u2019]?clock)?(?: ?([ap])\\.?m\\.?| in the (morning|afternoon|evening)| at (night))?$")
+        .arg(hourSaid(), minuteSaid()));
     const auto match = clock.match(words);
-    when.hour = match.captured(1).toInt();
-    when.minute = match.captured(2).toInt();
-    when.half = match.captured(3) == QLatin1String("a") ? 1 : match.captured(3) == QLatin1String("p") ? 2 : 0;
+    when.hour = countOf(match.captured(3));
+    when.minute = match.captured(5).isEmpty() ? match.captured(4).toInt() : numberSaid(match.captured(5));
+    const QString half = match.captured(6), part = match.captured(7);
+    when.half = half == QLatin1String("a") || part == QLatin1String("morning") ? 1
+        : half == QLatin1String("p") || !part.isEmpty() ? 2 : 0;
+    // "Twelve at night" is midnight, and "two at night" the hour after it.
+    if (!match.captured(8).isEmpty()) when.half = when.hour == 12 || when.hour < 5 ? 1 : 2;
+    const QString apart = match.captured(1);
+    if (apart.isEmpty()) return;
+    when.minute = apart == QLatin1String("half") ? 30 : apart.endsWith(QLatin1String("quarter")) ? 15 : countOf(apart);
+    if (match.captured(2) == QLatin1String("past") || when.minute == 0 || when.minute > 59) return;
+    // "Ten to three" is in the hour before; to twelve, in the other half.
+    when.minute = 60 - when.minute;
+    if (when.hour == 12) when.half = when.half == 0 ? 0 : 3 - when.half;
+    when.hour = when.hour == 1 ? 12 : when.hour == 0 ? 23 : when.hour - 1;
 }
 
 inline void readSpan(const QString &words, When &when)
 {
     when.hasSpan = true;
-    const QStringList parts = words.split(QLatin1Char(' '));
-    const bool half = parts.value(1) == QLatin1String("half");
-    const QString unit = parts.last();
-    bool numbered = false;
-    const int count = parts.value(1).toInt(&numbered);
+    const QString unit = words.section(QLatin1Char(' '), -1);
+    const QString many = words.section(QLatin1Char(' '), 1, -2);
+    const bool half = many.startsWith(QLatin1String("half"));
+    const bool numbered = many != QLatin1String("a") && many != QLatin1String("an");
+    const int count = countOf(many);
     const qint64 each = unit.startsWith(QLatin1Char('m')) ? 60 : unit.startsWith(QLatin1Char('h')) ? 3600
         : unit.startsWith(QLatin1Char('d')) ? 86400 : 604800;
     when.spanSeconds = half ? each / 2 : each * (numbered ? count : 1);
@@ -235,16 +326,17 @@ inline bool readEnd(const QString &words, const QDateTime &now, QDateTime &end)
 {
     if (words.isEmpty()) return true;
     static const QRegularExpression span(
-        QStringLiteral("^(?:for )?(\\d{1,3}|an?|half an) ?(m(?:in(?:ute)?s?)?|h(?:(?:ou)?rs?)?)$"),
+        QStringLiteral("^(?:for )?(%1|an?|half an) ?(m(?:in(?:ute)?s?)?|h(?:(?:ou)?rs?)?)$").arg(countSaid()),
         QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression until(
-        QStringLiteral("^(?:until|till|til) (noon|midnight|\\d{1,2}(?::\\d{2})? ?(?:am|pm|a\\.m\\.|p\\.m\\.)?)$"),
+        QStringLiteral("^(?:until|till|til) (noon|midnight|%1(?:%2|%3)?)$").arg(timeWords(), halfWords(), partWords()),
         QRegularExpression::CaseInsensitiveOption);
     if (const auto match = span.match(words); match.hasMatch()) {
-        bool numbered = false;
-        const int count = match.captured(1).toInt(&numbered);
+        const QString many = match.captured(1).toLower();
+        const bool numbered = many != QLatin1String("a") && many != QLatin1String("an");
+        const int count = countOf(many);
         const qint64 each = match.captured(2).startsWith(QLatin1Char('m'), Qt::CaseInsensitive) ? 60 : 3600;
-        const qint64 seconds = match.captured(1).startsWith(QLatin1String("half"), Qt::CaseInsensitive)
+        const qint64 seconds = many.startsWith(QLatin1String("half"))
             ? each / 2 : each * (numbered ? count : 1);
         if (seconds == 0) return false;
         end = now.addSecs(seconds);
@@ -254,7 +346,7 @@ inline bool readEnd(const QString &words, const QDateTime &now, QDateTime &end)
     if (const auto match = until.match(words); match.hasMatch()) {
         const QString clock = match.captured(1).toLower();
         When when;
-        readClock(clock.at(0).isDigit() ? clock : QStringLiteral("at ") + clock, when);
+        readClock(QStringLiteral("at ") + clock, when);
         if (!validClock(when)) return false;
         end = resolve(when, now);
         return true;
