@@ -336,6 +336,7 @@ plasma_add_applet(co.goodinput.tettegouche
         assets/icons/lucide/plus.svg
         assets/icons/lucide/bell-off.svg
         assets/icons/lucide/chevron-left.svg
+        assets/icons/lucide/chevron-right.svg
         assets/icons/lucide/panels-top-left.svg
         assets/icons/suite/notes.svg
         assets/icons/suite/show-desktop.svg
@@ -556,10 +557,10 @@ if(BUILD_TESTING)
             COMMAND ${QMLTESTRUNNER_EXECUTABLE}
                 -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_Ambient.qml)
         # Each island's case waits out its settling; the whole file runs
-        # about a minute on a shared runner.
+        # about two minutes on a shared runner.
         set_tests_properties(ambient-surface-test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
-            TIMEOUT 120)
+            TIMEOUT 240)
         # Search's cases wait out its real animations, about three minutes in
         # all, so they run as four tests of a quarter each. The cases are read
         # from the file: a new one lands in one of the four by itself.

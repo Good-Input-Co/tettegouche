@@ -106,8 +106,10 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   pointer into the corner, tap the chevron, or press it, slide and let go on
   the one you want. Music, downloads and the rest then share the other side,
   music nearest the dock.
-- Those buttons can stay in the corner all the time, with no chevron. That's off at
-  first.
+- Those buttons can stay in the corner all the time, with no chevron at the
+  edge. That's off at first. Point at them or tap, and a chevron beside them keeps
+  them out or tucks them away. Sliding from the corner's own button off the screen's
+  edge tucks them away too.
 - People and Ask open windows of their own when you open them from a pin.
 
 **Islands**
@@ -115,6 +117,9 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - A download from a browser, or from an app built on Chrome,
   now stays for a minute once it's done, with its name and Show in Files, then
   waits in the bell. Before, its island left two seconds after the last write.
+- The Layouts island stays while it's switched on and Split Rock is there. Before,
+  it left when nothing was saved, or when every saved layout needed a display that
+  wasn't connected.
 
 **People**
 

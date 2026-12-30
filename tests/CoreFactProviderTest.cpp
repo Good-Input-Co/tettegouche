@@ -369,7 +369,7 @@ private Q_SLOTS:
         QCOMPARE(core.acts.at(2), QStringLiteral("at-sign-in 1 off"));
         QCOMPARE(core.acts.at(3), QStringLiteral("remove-layout 1"));
 
-        // The Layouts island's door: there while Core keeps a layout, and
+        // The Layouts island's door: there while Core keeps layouts, and
         // bare: no layout's name rides on it, the one opened last included.
         QCOMPARE(provider.layoutsDoor().size(), 1);
         QVariantMap door = provider.layoutsDoor().first().toMap();
@@ -394,6 +394,8 @@ private Q_SLOTS:
         QTRY_VERIFY(provider.layouts().isEmpty());
         QVERIFY(provider.keepsLayouts());
         QCOMPARE(changed.size(), 1);
+        // With none saved it is where the first one is.
+        QCOMPARE(provider.layoutsDoor().size(), 1);
 
         // Core leaving takes its layouts with it.
         peer.unregisterService(QStringLiteral("io.github.carlsonjm.splitrock.Core"));
@@ -406,8 +408,8 @@ private Q_SLOTS:
     // A run that leaves apps out names them on the island once: a tap or
     // setting it aside takes the row away, and Core hears nothing of it.
     // A layout placed on a display that isn't connected waits out of sight,
-    // and the island goes when nothing is left; one saved before layouts kept
-    // displays always shows.
+    // and the island stays to say so; one saved before layouts kept displays
+    // always shows.
     void aLayoutWaitsForItsDisplay() {
         FakeCore core;
         core.keepsLayouts = true;
@@ -438,22 +440,23 @@ private Q_SLOTS:
         QCOMPARE(provider.layouts().size(), 2);
         QCOMPARE(provider.layoutsAway(), 0);
 
-        // With only layouts that need DP-1, the island goes while it is away.
+        // With only layouts that need DP-1, the island stays while it is away.
         core.layouts = {coding(false)};
         Q_EMIT core.LayoutsChanged();
         QTRY_COMPARE(provider.layouts().size(), 1);
         provider.setDisplays({QStringLiteral("eDP-1")});
         QVERIFY(provider.layouts().isEmpty());
-        QVERIFY(provider.layoutsDoor().isEmpty());
+        QCOMPARE(provider.layoutsAway(), 1);
+        QCOMPARE(provider.layoutsDoor().size(), 1);
         provider.setDisplays({QStringLiteral("eDP-1"), QStringLiteral("DP-1")});
         QCOMPARE(provider.layoutsDoor().size(), 1);
 
         // The same monitor moved to another port keeps its layouts; a second
         // monitor beside it leaves the guess unmade.
         provider.setDisplays({QStringLiteral("eDP-1"), QStringLiteral("DP-2")});
-        QCOMPARE(provider.layoutsDoor().size(), 1);
+        QCOMPARE(provider.layouts().size(), 1);
         provider.setDisplays({QStringLiteral("eDP-1"), QStringLiteral("DP-2"), QStringLiteral("DP-3")});
-        QVERIFY(provider.layoutsDoor().isEmpty());
+        QVERIFY(provider.layouts().isEmpty());
         QCOMPARE(CoreFactProvider::displayStandingFor(QStringLiteral("DP-1"), {QStringLiteral("DP-2")}, {QStringLiteral("eDP-1"), QStringLiteral("DP-1")}),
                  QStringLiteral("DP-2"));
         QVERIFY(CoreFactProvider::displayStandingFor(QStringLiteral("eDP-1"), {QStringLiteral("DP-2")}, {QStringLiteral("eDP-1")}).isEmpty());
