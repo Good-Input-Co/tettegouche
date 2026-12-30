@@ -151,15 +151,18 @@ void IncomingFileProvider::drain() {
                     const auto path = QDir(m_directory).filePath(name);
                     if (!entry.identity.isEmpty() && entry.identity != Ambient::fileIdentity(path)) {
                         // Not the file that was moved: an ordinary write.
-                    } else if (partialBase(entry.name) == name) {
+                    } else if (!partialBase(entry.name).isEmpty() && partialBase(name).isEmpty()) {
                         const auto now = Ambient::nowUs() / 1000;
                         const auto identity = Ambient::fileIdentity(path);
                         m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
                         // A job already told of this file's end.
                         if (m_ended.contains(identity)) { m_entries.remove(name); changed = true; continue; }
-                        // The browser renamed its partial to the name it
-                        // promised, which it does only once the file is
-                        // whole. The held empty file under that name went
+                        // The browser renamed its partial to a whole name,
+                        // which it does only once the file is whole. That
+                        // need not be the name it first promised: Chromium,
+                        // and the apps built on it, start as "Unconfirmed
+                        // 123.crdownload" and, when the file is done before
+                        // the person has named it, go straight to that name. The held empty file under that name went
                         // with the rename.
                         m_entries.remove(name);
                         m_ended.insert(identity, now + 2000);

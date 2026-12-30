@@ -181,9 +181,11 @@ a job.
 
 - The size shown is how much has arrived so far. It isn't progress.
 - A row leaves after the file goes quiet, and is never shown as finished.
-- The one exception is a browser renaming its partial file to exactly the name
-  it promised, as below. Browsers do that only once the file is whole, so that
-  rename is the browser's own report of the end, and the row becomes an end.
+- The one exception is a browser renaming its partial file to a whole name.
+  Browsers do that only once the file is whole, so that rename is the browser's
+  own report of the end, and the row becomes an end. The name needn't be the
+  one first promised: Chromium starts as `Unconfirmed 123.crdownload` and, when
+  the file is done before the person has named it, goes straight to that name.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.

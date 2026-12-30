@@ -607,10 +607,24 @@ private Q_SLOTS:
         QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("picture.png.crdownload"))));
         QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("picture.png"));
         QCOMPARE(arrived.size(),1);
+        // Done before the person named it: "Unconfirmed" goes straight to the
+        // name chosen, and that is the end too.
+        QFile quick(dir.filePath(QStringLiteral("Unconfirmed 7.crdownload"))); QVERIFY(quick.open(QIODevice::WriteOnly)); quick.write("y"); quick.close();
+        const auto showing=[&provider](const QString &title) {
+            for (const auto &row : provider.activities())
+                if (row.toMap().value(QStringLiteral("title")).toString()==title) return true;
+            return false;
+        };
+        QTRY_VERIFY(showing(QStringLiteral("Unconfirmed 7")));
+        QVERIFY(QFile::rename(quick.fileName(),dir.filePath(QStringLiteral("notes.zip"))));
+        QTRY_COMPARE(arrived.size(),2);
+        QCOMPARE(arrived.last().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("notes.zip"))).toString());
+        QVERIFY(!showing(QStringLiteral("notes.zip")));
         // A stall long enough for the row to go quiet: the rename still ends it.
         QTRY_VERIFY(provider.activities().isEmpty());
         QVERIFY(QFile::rename(dir.filePath(QStringLiteral("picture.png.crdownload")),dir.filePath(QStringLiteral("picture.png"))));
-        QTRY_COMPARE(arrived.size(),2);
+        QTRY_COMPARE(arrived.size(),3);
         QCOMPARE(arrived.last().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("picture.png"))).toString());
         QTest::qWait(150); QVERIFY(provider.activities().isEmpty());
