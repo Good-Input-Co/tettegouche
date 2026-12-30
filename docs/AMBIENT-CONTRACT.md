@@ -186,6 +186,10 @@ a job.
   own report of the end, and the row becomes an end. The name needn't be the
   one first promised: Chromium starts as `Unconfirmed 123.crdownload` and, when
   the file is done before the person has named it, goes straight to that name.
+- A whole file moved in from outside the folder has arrived too. Some apps,
+  such as the Claude app, save elsewhere and move the file in at the end, so
+  Downloads never sees it coming. A file renamed inside the folder is no
+  arrival.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.
@@ -210,7 +214,8 @@ When a transfer stops, Ambient decides whether to say so:
 | How it stopped | What shows |
 | --- | --- |
 | A new file arrived in Downloads | An end, with Show in Files |
-| A browser renamed its partial file in Downloads to its final name, with no job | The same end, in the download's place |
+| A browser renamed its partial file in Downloads to a whole name, with no job | The same end, in the download's place |
+| A whole file was moved into Downloads from another folder, with no job | The same end |
 | It failed | An end. A copy in Files that skipped files it couldn't read is called incomplete |
 | You canceled it, or it wrote somewhere else | Nothing. You started it and saw it run |
 | Any other file went quiet, with no job | Nothing |

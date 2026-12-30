@@ -117,6 +117,8 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - A download from a browser, or from an app built on Chrome,
   now stays for a minute once it's done, with its name and Show in Files, then
   waits in the bell. Before, its island left two seconds after the last write.
+  So does a file an app saves elsewhere and moves into Downloads at the end, as
+  the Claude app does, and a download finished before you named it.
 - The Layouts island stays while it's switched on and Split Rock is there. Before,
   it left when nothing was saved, or when every saved layout needed a display that
   wasn't connected.

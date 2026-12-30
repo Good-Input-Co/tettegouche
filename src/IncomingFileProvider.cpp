@@ -39,6 +39,13 @@ QString partialBase(const QString &name) {
         }
     return {};
 }
+// A finished download, as FinishNotices reads a job's end.
+QVariantMap arrival(const QString &id, const QString &path) {
+    return {{QStringLiteral("id"), id}, {QStringLiteral("generation"), 1},
+            {QStringLiteral("error"), 0}, {QStringLiteral("application"), i18n("Downloads")},
+            {QStringLiteral("icon"), QStringLiteral("folder-download-symbolic")},
+            {QStringLiteral("destinationUrl"), QUrl::fromLocalFile(path).toString()}};
+}
 QString stamp(const struct stat &s) {
     return QStringLiteral("%1:%2:%3:%4:%5").arg(s.st_size).arg(s.st_mtim.tv_sec)
         .arg(s.st_mtim.tv_nsec).arg(s.st_ctim.tv_sec).arg(s.st_ctim.tv_nsec);
@@ -137,10 +144,12 @@ void IncomingFileProvider::drain() {
                     auto old = m_entries.take(name);
                     old.deadline = Ambient::nowUs() / 1000 + 100;
                     m_moves.insert(event->cookie, old);
-                } else if (!partialBase(name).isEmpty()) {
+                } else {
                     // A partial whose row went quiet, as in a long stall, still
-                    // ends when the browser gives it the final name.
-                    Entry gone{QStringLiteral("incoming:%1").arg(++m_serial), name, QString()};
+                    // ends when the browser gives it the final name. Any
+                    // other file is only being renamed in the folder, which
+                    // the move's other half must not take for an arrival.
+                    Entry gone{partialBase(name).isEmpty() ? QString() : QStringLiteral("incoming:%1").arg(++m_serial), name, QString()};
                     gone.deadline = Ambient::nowUs() / 1000 + 100;
                     m_moves.insert(event->cookie, gone);
                 }
@@ -149,6 +158,7 @@ void IncomingFileProvider::drain() {
                 if ((event->mask & IN_MOVED_TO) && m_moves.contains(event->cookie)) {
                     auto entry = m_moves.take(event->cookie);
                     const auto path = QDir(m_directory).filePath(name);
+                    if (entry.id.isEmpty()) continue;
                     if (!entry.identity.isEmpty() && entry.identity != Ambient::fileIdentity(path)) {
                         // Not the file that was moved: an ordinary write.
                     } else if (!partialBase(entry.name).isEmpty() && partialBase(name).isEmpty()) {
@@ -156,20 +166,18 @@ void IncomingFileProvider::drain() {
                         const auto identity = Ambient::fileIdentity(path);
                         m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
                         // A job already told of this file's end.
-                        if (m_ended.contains(identity)) { m_entries.remove(name); changed = true; continue; }
+                        if (!identity.isEmpty() && m_ended.contains(identity)) { m_entries.remove(name); changed = true; continue; }
                         // The browser renamed its partial to a whole name,
                         // which it does only once the file is whole. That
                         // need not be the name it first promised: Chromium,
                         // and the apps built on it, start as "Unconfirmed
                         // 123.crdownload" and, when the file is done before
-                        // the person has named it, go straight to that name. The held empty file under that name went
-                        // with the rename.
+                        // the person has named it, go straight to that name.
+                        // The held empty file under that name went with the
+                        // rename.
                         m_entries.remove(name);
-                        m_ended.insert(identity, now + 2000);
-                        arrivals.append(QVariantMap{{QStringLiteral("id"), entry.id}, {QStringLiteral("generation"), 1},
-                            {QStringLiteral("error"), 0}, {QStringLiteral("application"), i18n("Downloads")},
-                            {QStringLiteral("icon"), QStringLiteral("folder-download-symbolic")},
-                            {QStringLiteral("destinationUrl"), QUrl::fromLocalFile(path).toString()}});
+                        if (!identity.isEmpty()) m_ended.insert(identity, now + 2000);
+                        arrivals.append(arrival(entry.id, path));
                         changed = true;
                         continue;
                     } else if (!entry.identity.isEmpty()) m_entries.insert(name, entry);
@@ -177,7 +185,20 @@ void IncomingFileProvider::drain() {
                     // A file already told of to its end only takes its name.
                     const auto now = Ambient::nowUs() / 1000;
                     m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
-                    if (m_ended.contains(Ambient::fileIdentity(QDir(m_directory).filePath(name)))) continue;
+                    const auto path = QDir(m_directory).filePath(name);
+                    const auto identity = Ambient::fileIdentity(path);
+                    if (!identity.isEmpty() && m_ended.contains(identity)) continue;
+                    // A whole file moved in from outside the folder: an app
+                    // that saves elsewhere and moves the file here at the
+                    // end, as the Claude app does, has finished.
+                    struct stat s{};
+                    if (partialBase(name).isEmpty() && !::lstat(QFile::encodeName(path).constData(), &s) && S_ISREG(s.st_mode)) {
+                        m_entries.remove(name);
+                        if (!identity.isEmpty()) m_ended.insert(identity, now + 2000);
+                        arrivals.append(arrival(QStringLiteral("incoming:%1").arg(++m_serial), path));
+                        changed = true;
+                        continue;
+                    }
                 }
                 touch(name, event->mask & (IN_CLOSE_WRITE | IN_MOVED_TO));
             }
