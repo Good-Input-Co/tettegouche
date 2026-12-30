@@ -46,6 +46,11 @@ LauncherKeys::LauncherKeys()
     connect(m_apps, &QAction::triggered, this, [this] { press(QStringLiteral("apps")); });
     connect(m_files, &QAction::triggered, this, [this] { press(QStringLiteral("files")); });
     connect(m_note, &QAction::triggered, this, [this] { press(QStringLiteral("note")); });
+    // A key let go may be pressed again at once.
+    connect(KGlobalAccel::self(), &KGlobalAccel::globalShortcutActiveChanged, this,
+            [this](QAction *shortcut, bool active) {
+                if (!active && shortcut == action(m_heldDrawer)) m_heldDrawer.clear();
+            });
 }
 
 LauncherKeys::~LauncherKeys() = default;
@@ -70,6 +75,15 @@ QAction *LauncherKeys::action(const QString &drawer) const
 
 void LauncherKeys::press(const QString &drawer)
 {
+    // A key held down repeats, and each repeat would open or close the drawer
+    // again: one held press is one press. The repeats come closer together
+    // than this, and a key let go is free again at once.
+    if (drawer == m_heldDrawer && m_heldSince.isValid() && m_heldSince.elapsed() < RepeatGapMs) {
+        m_heldSince.restart();
+        return;
+    }
+    m_heldDrawer = drawer;
+    m_heldSince.start();
     for (const auto &[owner, open] : std::as_const(m_owners)) {
         if (owner) {
             open(drawer);

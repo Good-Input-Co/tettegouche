@@ -597,7 +597,21 @@ Item {
                 Qt.inputMethod.update(Qt.ImQueryInput)
             }
             root.typingAwaitsWindow = false
+            root.markCarry()
         }
+    }
+    // Letters typed before Search had the keys, carried over by the panel or
+    // Spread, were typed before any Search hears itself: however late they
+    // arrive, they go in where the cursor was as Search took the keys, ahead
+    // of what it heard since. The panel holds the keys for 3 s at most.
+    property int carryAt: -1
+    property double carryUntil: 0
+    // Marked once an opening: Search can hear its first letters as it is
+    // still being shown, before it says it has opened.
+    function markCarry() {
+        if (root.carryAt >= 0) return
+        root.carryAt = query.cursorPosition
+        root.carryUntil = Date.now() + 3000
     }
     // Whether Notes filled the screen when its note went to the notes
     // application's card, so Back returns to that size.
@@ -683,6 +697,7 @@ Item {
         Qt.callLater(() => { root.sheetSettled = true })
         launchTimeout.stop()
         query.text = ""
+        root.carryAt = -1
         root.pendingLaunch = false
         root.applicationLaunchPending = false
         root.launchingApplication = ""
@@ -723,7 +738,11 @@ Item {
         // Typed in Spread before Search showed: the field starts with it,
         // the cursor after it.
         const typed = root.launcherController.takeTypedAhead()
-        if (typed.length > 0) query.text = typed
+        if (typed.length > 0) {
+            let words = ""
+            for (const letter of typed) words = letter === "\b" ? words.slice(0, -1) : words + letter
+            query.text = words
+        }
         root.guestDrag = 0
         root.guestExiting = false
         root.guestDragged = false
@@ -749,7 +768,7 @@ Item {
             root.renamingFolder = ""
         }
         root.applicationCatalog.filterText = open && !root.filesMode ? query.text : ""
-        if (root.fileBrowser) root.fileBrowser.filter = root.filesMode ? query.text : ""
+        if (root.fileBrowser) root.fileBrowser.filter = open && root.filesMode ? query.text : ""
         root.searchResults.queryString = open ? "" : query.text
         drawerSettle.to = open ? 1 : 0
         drawerSettle.restart()
@@ -1444,13 +1463,32 @@ Item {
             placeSpeech.restart()
             if (root.searchEngaged) query.forceActiveFocus()
             root.typingAwaitsWindow = root.searchEngaged && !(root.Window.window && root.Window.window.active)
+            if (!root.typingAwaitsWindow) root.markCarry()
         }
         function onFilesRequested() { root.setDrawerOpen(true, "files") }
         // Typed in Spread while Search was already shown, before it had the
         // keys: it goes in where the cursor is, in the order typed.
         function onTypedAhead(text) {
-            if (query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
-            query.insert(query.cursorPosition, text)
+            const carrying = root.carryAt >= 0 && Date.now() < root.carryUntil
+            if (!carrying && query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
+            let at = carrying ? Math.min(root.carryAt, query.text.length) : query.cursorPosition
+            let cursor = query.cursorPosition
+            // Each letter in turn, a carried Backspace taking out the one
+            // before it.
+            for (const letter of text) {
+                if (letter === "\b") {
+                    if (at === 0) continue
+                    query.remove(at - 1, at)
+                    if (cursor >= at) --cursor
+                    --at
+                } else {
+                    query.insert(at, letter)
+                    if (cursor >= at) ++cursor
+                    ++at
+                }
+            }
+            if (carrying) root.carryAt = at
+            query.cursorPosition = carrying ? cursor : at
             root.searchEngaged = true
             query.forceActiveFocus()
         }

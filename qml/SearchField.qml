@@ -184,7 +184,7 @@ Rectangle {
             launcher.pendingLaunch = false
             launcher.applicationCatalog.filterText = launcher.drawerOpen && !launcher.filesMode
                 ? text : ""
-            if (launcher.fileBrowser && launcher.filesMode) launcher.fileBrowser.filter = text
+            if (launcher.fileBrowser && launcher.drawerOpen && launcher.filesMode) launcher.fileBrowser.filter = text
             launcher.searchResults.queryString = launcher.drawerOpen
                 ? "" : text
             resultList.currentIndex = resultList.count > 0 ? 0 : -1

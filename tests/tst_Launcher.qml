@@ -1867,6 +1867,57 @@ TestCase {
         controller.opened()
         compare(query.text, "")
     }
+    // Files used in Search and closed again narrows nothing: words typed in
+    // search afterwards stay out of Files, so a Files window opened later
+    // starts with every file shown.
+    function test_closedFilesTakesNoWords() {
+        launcher.fileBrowser = filesMock
+        controller.opened()
+        const query = findChild(launcher, "search-query")
+        launcher.setDrawerOpen(true, "files")
+        query.text = "re"
+        compare(filesMock.filter, "re")
+        launcher.setDrawerOpen(false)
+        compare(filesMock.filter, "")
+        query.text = "abc"
+        compare(filesMock.filter, "")
+        query.text = ""
+    }
+    // Letters carried over from before Search had the keys go in ahead of
+    // what Search heard itself, however late they arrive.
+    function test_lateCarryGoesFirst() {
+        const query = findChild(launcher, "search-query")
+        controller.toType = true
+        controller.typed = "g"
+        controller.aboutToOpen()
+        controller.opened()
+        verify(query.activeFocus)
+        keyClick("e")
+        controller.typedAhead("w")
+        compare(query.text, "gwe")
+        compare(query.cursorPosition, 3)
+        keyClick("n")
+        compare(query.text, "gwen")
+        // Heard as Search is still being shown, a letter stays after those
+        // carried later, though Search says it has opened after it.
+        controller.typed = "g"
+        controller.aboutToOpen()
+        launcher.markCarry()
+        keyClick("e")
+        controller.opened()
+        controller.typedAhead("w")
+        compare(query.text, "gwe")
+        // A carried Backspace takes out the carried letter before it, not
+        // one Search heard itself.
+        controller.typedAhead("x\b")
+        compare(query.text, "gwe")
+        compare(query.cursorPosition, 3)
+        controller.typed = "gx\bw"
+        controller.aboutToOpen()
+        compare(query.text, "gw")
+        controller.toType = false
+        controller.opened()
+    }
     // The pointer moving onto a result chooses it, so one row is lit; a
     // pointer resting still chooses nothing as results come in under it.
     function test_pointerChoosesItsRow() {

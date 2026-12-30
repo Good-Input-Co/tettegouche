@@ -41,6 +41,7 @@
 #include <algorithm>
 #include <cmath>
 #include <chrono>
+#include <utility>
 
 namespace
 {
@@ -105,6 +106,7 @@ TettegoucheApplet::TettegoucheApplet(QObject *parent,
     connect(&m_starting, &QTimer::timeout, this, [this] {
         // Started, it never came: nothing is open.
         if (m_launcherRunning) return;
+        m_carried.clear();
         m_launcherShown = false;
         Q_EMIT launcherActiveChanged();
     });
@@ -120,6 +122,10 @@ TettegoucheApplet::TettegoucheApplet(QObject *parent,
 
     // Search's key, bare Meta, activates the widget; its button launches it.
     connect(this, &Plasma::Applet::activated, this, [this] {
+        // Opening, the panel holds the keys until Search has them, so what is
+        // typed straight after the key reaches Search and not the window
+        // behind it. Closing, it asks for nothing.
+        if (!launcherActive()) Q_EMIT invocationRequested();
         startLauncher(setting(QStringLiteral("useKadunce"), true), {}, {}, {}, true);
     });
     m_keys = LauncherKeys::acquire();
@@ -236,7 +242,9 @@ void TettegoucheApplet::setLauncherRunning(bool running)
     m_launcherRunning = running;
     if (running) {
         m_starting.stop();
+        if (!m_carried.isEmpty()) carryTyped(std::exchange(m_carried, {}));
     } else {
+        m_carried.clear();
         m_launcherShown = false;
         clearLauncherShowing();
         // A launcher that left for one with the widget's new settings.
@@ -386,6 +394,20 @@ void TettegoucheApplet::typeInSearch(const QString &words)
     auto *job = new KIO::CommandLauncherJob(executable, flags, this);
     job->setDesktopName(QStringLiteral("io.github.carlsonjm.Tettegouche"));
     job->start();
+}
+
+void TettegoucheApplet::carryTyped(const QString &text)
+{
+    if (text.isEmpty()) return;
+    // Started cold, Search is not on the bus yet: the letters wait for it.
+    if (!m_launcherRunning) {
+        if (m_starting.isActive()) m_carried += text;
+        return;
+    }
+    auto call = QDBusMessage::createMethodCall(LauncherService, QStringLiteral("/Launcher"), LauncherService,
+                                               QStringLiteral("typeToSearch"));
+    call.setArguments({text});
+    QDBusConnection::sessionBus().asyncCall(call);
 }
 
 void TettegoucheApplet::launcherIslandRequested(const QString &kind, const QString &output)
