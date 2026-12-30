@@ -58,11 +58,14 @@ void PearlVoice::await()
         m_arrival.release()->deleteLater();
         return;
     }
+    bool closer = false;
     for (const QString &part : m_client.places()) {
         QDir folder = QFileInfo(part).absolutePath();
         while (!folder.exists() && !folder.isRoot()) folder.setPath(QFileInfo(folder.path()).absolutePath());
-        if (!m_arrival->directories().contains(folder.path())) m_arrival->addPath(folder.path());
+        if (!m_arrival->directories().contains(folder.path()) && m_arrival->addPath(folder.path())) closer = true;
     }
+    // What came before a folder was watched wakes nothing: look once more.
+    if (closer) await();
 }
 
 bool PearlVoice::tap()

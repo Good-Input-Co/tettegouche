@@ -54,6 +54,7 @@ private Q_SLOTS:
     {
         for (const char *name : {"orders", "no-mic", "no-model", "dies", "stuck", "deaf", "ends", "near", "names"}) QFile::remove(m_folder.filePath(QLatin1String(name)));
         put(QStringLiteral("voice"), StandIn);
+        put(QStringLiteral("tokens.txt"), "");
         QVERIFY(QFile::setPermissions(m_folder.filePath(QStringLiteral("voice")), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
         put(QStringLiteral("says"), "Remind me to call Megan at 3.\n");
     }

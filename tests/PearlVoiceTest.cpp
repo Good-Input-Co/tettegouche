@@ -70,6 +70,7 @@ private Q_SLOTS:
     {
         for (const char *name : {"no-mic", "waits", "near", "silent"}) QFile::remove(folder().filePath(QLatin1String(name)));
         put(QStringLiteral("voice"), StandIn);
+        put(QStringLiteral("tokens.txt"), "");
         QVERIFY(QFile::setPermissions(folder().filePath(QStringLiteral("voice")),
                                       QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
         m_open = false;
@@ -114,6 +115,11 @@ private Q_SLOTS:
         QTest::qWait(100);
         QVERIFY(!m_pearl->offered());
         QVERIFY(QDir().mkpath(model));
+        QTest::qWait(100);
+        QVERIFY(!m_pearl->offered());
+        QFile last(model + QStringLiteral("/tokens.txt"));
+        QVERIFY(last.open(QIODevice::WriteOnly));
+        last.close();
         QTRY_VERIFY(m_pearl->offered());
         QCOMPARE(offered.count(), 1);
     }

@@ -21,6 +21,8 @@ constexpr int Late = 20 * 1000;
 // listening by itself before the second.
 constexpr int Deaf = 10 * 1000;
 constexpr int Longest = 70 * 1000;
+// Beside the program's model, the last of its package to be unpacked.
+constexpr const char *ModelsLast = "/tokens.txt";
 // No line it writes is longer than a couple of minutes of speech.
 constexpr qsizetype LongestLine = 64 * 1024;
 // How sure to be of a name that was not heard as written, from counting many
@@ -86,13 +88,14 @@ void VoiceClient::setProgram(const QString &program, const QStringList &argument
 
 QStringList VoiceClient::places() const
 {
-    return QStringList{m_program} + m_arguments.mid(0, 1);
+    return {m_program, m_arguments.value(0) + QLatin1String(ModelsLast)};
 }
 
 void VoiceClient::look()
 {
-    const bool found = QFileInfo(m_program).isExecutable() && !m_arguments.isEmpty()
-        && QFileInfo(m_arguments.constFirst()).exists();
+    const QFileInfo model(m_arguments.value(0));
+    const bool found = QFileInfo(m_program).isExecutable() && model.exists()
+        && (!model.isDir() || QFileInfo::exists(model.filePath() + QLatin1String(ModelsLast)));
     if (found == m_available) return;
     m_available = found;
     Q_EMIT availableChanged();
