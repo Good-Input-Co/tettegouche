@@ -203,6 +203,28 @@ private Q_SLOTS:
         QVERIFY(!mark->isVisible());
     }
 
+    // Off until it is turned on, and turned on it shows only where the voice
+    // package is installed; the dot keeps its place and size either way.
+    void voicePearlIsOptional()
+    {
+        m_panel->setFormFactor(Plasma::Types::Horizontal);
+        auto *pearl = m_face->findChild<QQuickItem *>(QStringLiteral("tettegouche-voice-pearl"));
+        auto *button = m_face->findChild<QQuickItem *>(QStringLiteral("tettegouche-launcher-button"));
+        QVERIFY(pearl && button);
+        QVERIFY(!pearl->isVisible());
+        QTRY_COMPARE(m_face->implicitWidth(), 44.0);
+        configure(QStringLiteral("voicePearl"), true);
+        QObject *voice = m_applet->property("voice").value<QObject *>();
+        QVERIFY(voice);
+        const bool offered = voice->property("offered").toBool();
+        QTRY_COMPARE(pearl->isVisible(), offered);
+        QTRY_COMPARE(m_face->implicitWidth(), offered ? 88.0 : 44.0);
+        QCOMPARE(button->width(), 44.0);
+        configure(QStringLiteral("voicePearl"), false);
+        QTRY_VERIFY(!pearl->isVisible());
+        QTRY_COMPARE(m_face->implicitWidth(), 44.0);
+    }
+
     void mouseAndTouchLaunch()
     {
         m_panel->setFormFactor(Plasma::Types::Horizontal);

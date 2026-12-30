@@ -30,7 +30,7 @@ Item {
     property bool notesPillShown: true
     // What the panel's dot shows of Search while it is up: the mode shown,
     // and whether an application is on its way.
-    readonly property var dotState: [modeRow.current, applicationLaunchPending]
+    readonly property var dotState: [modeRow.current, applicationLaunchPending || voiceHold.finishing]
     onDotStateChanged: {
         if (typeof launcherController.reportShowing === "function")
             launcherController.reportShowing(dotState[0], dotState[1])
@@ -95,6 +95,25 @@ Item {
         root.peopleShown = shown
         root.selectedChildKey = ""
         if (shown) root.peopleClient.find(query.text)
+    }
+    // Talking to Search: the listening, null where the voice package is not
+    // installed, and what is held.
+    property var voice: null
+    readonly property alias voiceHold: voiceHold
+    readonly property alias voiceCalm: searchField.voiceCalm
+    function showFirstScreen() {
+        if (root.modeOpen) root.closeMode()
+        if (root.drawerOpen) root.setDrawerOpen(false)
+        root.showHelpers(false)
+        root.showPeople(false)
+        query.text = ""
+    }
+    VoiceHold {
+        id: voiceHold
+        launcher: root
+        words: words
+        query: root.query
+        voice: root.voice
     }
     // What Search shows in place of its first screen: "apps", "files",
     // "notes", "helpers", "people", or "" for the first screen itself.
@@ -696,6 +715,7 @@ Item {
         root.sheetSettled = false
         Qt.callLater(() => { root.sheetSettled = true })
         launchTimeout.stop()
+        voiceHold.reset()
         query.text = ""
         root.carryAt = -1
         root.pendingLaunch = false
@@ -1335,7 +1355,19 @@ Item {
         function onFilterCleared() { query.text="" }
     }
 
+    Keys.onReleased: event => { if (voiceHold.released(event)) event.accepted = true }
     Keys.onPressed: event => {
+        if (voiceHold.pressed(event)) {
+            event.accepted = true
+            return
+        }
+        // Said rather than typed, the field has the words without the keys.
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !query.activeFocus
+                && root.destination === "" && query.text.length > 0) {
+            root.submit()
+            event.accepted = true
+            return
+        }
         if (event.key === Qt.Key_Escape) {
             if (root.sortMenuOpen) {
                 root.sortMenuOpen = false
@@ -1465,6 +1497,8 @@ Item {
             root.typingAwaitsWindow = root.searchEngaged && !(root.Window.window && root.Window.window.active)
             if (!root.typingAwaitsWindow) root.markCarry()
         }
+        // Said to the panel's microphone.
+        function onSaidRequested(meant) { voiceHold.receive(meant) }
         function onFilesRequested() { root.setDrawerOpen(true, "files") }
         // Typed in Spread while Search was already shown, before it had the
         // keys: it goes in where the cursor is, in the order typed.
@@ -1637,9 +1671,24 @@ Item {
             enabled: !root.picking || (root.pick.kind === "open"
                 && (!root.fileBrowser || root.fileBrowser.selectedPaths.length < 2))
             onTapped: event => {
+                if (pearlTap.enabled && pearlTap.contains(pearlTap.mapFromItem(backdrop, event.position))) return
                 const point = sheet.mapFromItem(backdrop, event.position.x, event.position.y)
                 if (!sheet.contains(point)) root.launcherController.close()
             }
+        }
+
+        // The panel's microphone, under this window while Search is open: a tap
+        // there is a tap on the field's own.
+        MouseArea {
+            id: pearlTap
+            objectName: "voice-pearl"
+            readonly property rect pearl: root.launcherController.panelPearl || Qt.rect(0, 0, 0, 0)
+            x: pearl.x
+            y: pearl.y
+            width: pearl.width
+            height: pearl.height
+            enabled: voiceHold.offered && width > 0
+            onClicked: voiceHold.toggle()
         }
     }
 

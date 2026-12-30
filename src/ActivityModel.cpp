@@ -293,6 +293,17 @@ void ActivityModel::invoke(const QString &id, int generation, const QString &act
     else if (sourceId == QLatin1String(ShowDesktopProvider::Id) && action == QLatin1String("toggle"))
         m_desktop.toggle();
 }
+void ActivityModel::keepWindowInUse() {
+    m_windowInUse = QPersistentModelIndex();
+    for (int row = 0; m_windows && row < m_windows->rowCount(); ++row)
+        if (const auto index = m_windows->index(row, 0); index.data(TaskManager::AbstractTasksModel::IsActive).toBool())
+            m_windowInUse = index;
+}
+void ActivityModel::returnToWindow() {
+    auto *tasks = dynamic_cast<TaskManager::AbstractTasksModelIface *>(m_windows.data());
+    if (tasks && m_windowInUse.isValid()) tasks->requestActivate(QModelIndex(m_windowInUse));
+    m_windowInUse = QPersistentModelIndex();
+}
 // Show on the media island. A player's Raise picks its tab or track, but a
 // browser asking for its own window on Wayland is refused by KWin's focus
 // rules and only marked as wanting attention, so the window stays behind.

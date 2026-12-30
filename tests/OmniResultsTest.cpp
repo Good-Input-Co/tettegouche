@@ -627,6 +627,26 @@ int main(int argc, char **argv)
         windows.clear();
     }
     {
+        // An application said and heard a little wrong leads the results for
+        // those words, whatever its name, until something else is typed.
+        Results said;
+        QStringList asked;
+        said.setApplications([&asked](const QString &name) {
+            asked.append(name);
+            if (name != QStringLiteral("org.gimp.GIMP.desktop")) return QVariantMap();
+            return QVariantMap{{QStringLiteral("id"), name}, {QStringLiteral("name"), QStringLiteral("GNU Image Manipulation Program")}};
+        }, [](const QString &) { return true; });
+        said.expect(QStringLiteral("org.gimp.GIMP.desktop"), QStringLiteral("gym"));
+        said.testQuery = QStringLiteral("gym");
+        said.showWindowsWords(said.testQuery);
+        if (said.rowCount() != 1 || said.applicationNamed(QStringLiteral("gym")) != 0) return 418;
+        if (!runnerApplicationId(said.getQueryMatch(said.index(0, 0))).contains(QStringLiteral("GIMP"))) return 419;
+        said.testQuery = QStringLiteral("gyms");
+        said.showWindowsWords(said.testQuery);
+        if (said.rowCount() != 0 || said.applicationNamed(QStringLiteral("gyms")) != -1) return 420;
+        said.clear();
+    }
+    {
         // A document KDE's file index found by the words inside it is listed
         // after every file named for them. Everyday leaves out a source file
         // and a cache found that way; a recent document its name does not
@@ -855,6 +875,33 @@ int main(int argc, char **argv)
         twice.setSourceModel(&rows);
         twice.invalidate();
         if (twice.rowCount() != 3) return 120;
+        // Said by name: the one it can only mean, and neither copy of two.
+        if (twice.applicationNamed(QStringLiteral("spotlight")) < 0
+            || twice.data(twice.index(twice.applicationNamed(QStringLiteral("spot light")), 0)).toString()
+                != QStringLiteral("Spotlight")
+            || twice.applicationNamed(QStringLiteral("Spotify")) != -1
+            || twice.applicationNamed(QStringLiteral("spot")) != -1
+            || twice.applicationNamed(QString()) != -1) return 131;
+        {
+            // A settings page of exactly that name, where no application has
+            // it; the first of two, and never by the beginning of its name.
+            append(QStringLiteral("On-Screen Keyboard"), QStringLiteral("kcm_virtualkeyboard.desktop"));
+            append(QStringLiteral("On-screen keyboard"), QStringLiteral("kcm_shufflekeyboard.desktop"));
+            append(QStringLiteral("Spotlight"), QStringLiteral("kcm_spotlight.desktop"));
+            const auto app = [&](const QString &name) {
+                twice.testQuery = name;
+                twice.invalidate();
+                const int row = twice.applicationNamed(name);
+                return row < 0 ? QString() : destinationKey(twice.getQueryMatch(twice.index(row, 0)));
+            };
+            const QString page = app(QStringLiteral("on screen keyboard"));
+            const bool right = page.startsWith(QStringLiteral("setting:kcm_")) && page.endsWith(QStringLiteral("keyboard"))
+                && app(QStringLiteral("on screen")).isEmpty() && app(QStringLiteral("spotlight")) == QStringLiteral("app:spotlight.desktop");
+            rows.removeRows(3, 3);
+            twice.testQuery = QStringLiteral("spot");
+            twice.invalidate();
+            if (!right) return 421;
+        }
         QStringList said;
         for (int i = 0; i < twice.rowCount(); ++i)
             said.append(twice.index(i, 0).data(KRunner::ResultsModel::SubtextRole).toString());

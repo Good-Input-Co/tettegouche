@@ -27,6 +27,8 @@ Item {
     default property alias middle: centre.data
     // Whether the middle holds the new small dot rather than a mark.
     property bool seed: true
+    // The small dot's size, as a factor of its own: it swells with a voice.
+    property real swell: 1
     // Plasma's animation speed, as a factor of the default.
     property real speed: 1
 
@@ -134,7 +136,7 @@ Item {
         }
         antialiasing: true
         anchors.centerIn: parent
-        width: 12 * shown
+        width: 12 * shown * dot.swell
         height: width
         radius: width / 2
         visible: shown > 0

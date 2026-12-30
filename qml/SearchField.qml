@@ -6,6 +6,7 @@
 import QtQuick
 import org.kde.ki18n
 import QtQuick.Controls as QQC2
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 
 pragma ComponentBehavior: Bound
@@ -35,6 +36,13 @@ Rectangle {
     // Opened to type, the ring is up from the first frame, before the window
     // is given the keys.
     readonly property bool lit: query.activeFocus || query.text.length > 0 || launcher.typingAwaitsWindow
+        || voiceHold.busy
+    readonly property VoiceHold voiceHold: launcher.voiceHold
+    // The voice as the strands show it, evened out.
+    readonly property alias voiceCalm: water.calm
+    // The microphone waits at the field's end while nothing is typed on the
+    // first screen, and stays while it listens.
+    readonly property bool talks: voiceHold.offered && query.text.length === 0 && launcher.destination === ""
     // One field, in one place, on every screen: under the modes,
     // on the same edges as they are, 44 tall. Only what is under
     // it changes. In a room
@@ -156,6 +164,125 @@ Rectangle {
         }
     }
 
+    // The words as they are heard, the newest still settling; or, with none,
+    // what the field has to say.
+    Item {
+        id: heard
+        objectName: "voice-words"
+        anchors.left: query.left
+        anchors.right: soundSettings.visible ? soundSettings.left : searchField.voiceHold.busy ? water.left : query.right
+        anchors.rightMargin: 12
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        clip: true
+        visible: searchField.voiceHold.shows
+        readonly property string said: searchField.voiceHold.busy
+            ? launcher.voice.words : ""
+        readonly property int newest: said.lastIndexOf(" ") + 1
+        Row {
+            // Past the field's room, the newest words stay in view.
+            x: Math.min(0, heard.width - width)
+            anchors.verticalCenter: parent.verticalCenter
+            Text {
+                objectName: "voice-line"
+                textFormat: Text.PlainText
+                text: heard.said !== "" ? heard.said.slice(0, heard.newest) : searchField.voiceHold.line
+                color: heard.said !== "" ? launcher.primaryText : tone.modeText
+                font: query.font
+            }
+            Text {
+                objectName: "voice-newest"
+                textFormat: Text.PlainText
+                text: heard.said.slice(heard.newest)
+                color: searchField.voiceHold.finishing ? launcher.primaryText : tone.modeText
+                font: query.font
+                Behavior on color { ColorAnimation { duration: launcher.ms(120) } }
+            }
+        }
+    }
+
+    VoiceWater {
+        id: water
+        objectName: "voice-water"
+        anchors.right: talkKey.left
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        level: searchField.voiceHold.listening ? launcher.voice.level : 0
+        flowing: searchField.voiceHold.listening && launcher.voice.hearing
+        drifts: !launcher.reducedMotion
+        ink: tone.text
+        Behavior on opacity { NumberAnimation { duration: launcher.ms(300); easing.type: Easing.OutCubic } }
+    }
+
+    // A tap listens until what is said has ended, or until one more tap.
+    Item {
+        id: talkKey
+        objectName: "voice-key"
+        readonly property bool held: searchField.voiceHold.listening
+        anchors.right: parent.right
+        anchors.rightMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+        width: 40
+        height: 40
+        visible: (searchField.talks || searchField.voiceHold.busy) && !soundSettings.visible
+        Accessible.role: Accessible.Button
+        Accessible.name: talkKey.held ? words.i18n("Stop listening") : words.i18n("Talk")
+        Accessible.onPressAction: { searchField.voiceHold.keyPressed(); searchField.voiceHold.keyReleased() }
+        Accessible.description: words.i18n("Hold Space to talk")
+        QQC2.ToolTip.visible: talkHover.hovered && visible && !searchField.voiceHold.busy
+        QQC2.ToolTip.text: words.i18n("Tap and talk, or hold Space")
+        QQC2.ToolTip.delay: 600
+        Rectangle {
+            anchors.centerIn: parent
+            width: 30
+            height: 30
+            radius: 15
+            color: talkKey.held ? tone.mainFill : talkHover.hovered ? tone.modeHover : "transparent"
+            Behavior on color { ColorAnimation { duration: launcher.ms(120) } }
+        }
+        SuiteIcon {
+            anchors.centerIn: parent
+            glyph: "mic"
+            width: 18
+            height: 18
+            visible: !talkKey.held
+            opacity: searchField.voiceHold.finishing ? 0 : (talkHover.hovered ? 0.9 : 0.62) * launcher.openingIcon
+            Behavior on opacity { NumberAnimation { duration: launcher.ms(180) } }
+        }
+        // On the lit key the glyph is the ground's: dark on Ghost White, and
+        // Ghost White where a light scheme's key is dark.
+        Image {
+            anchors.centerIn: parent
+            width: 18
+            height: 18
+            sourceSize: Qt.size(Math.ceil(18 * Screen.devicePixelRatio), Math.ceil(18 * Screen.devicePixelRatio))
+            source: Qt.resolvedUrl("../assets/icons/lucide/" + (tone.dark ? "mic-ink" : "mic") + ".svg")
+            visible: talkKey.held
+        }
+        HoverHandler {
+            id: talkHover
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: searchField.talks || searchField.voiceHold.listening
+            preventStealing: true
+            onPressed: searchField.voiceHold.keyPressed()
+            onReleased: searchField.voiceHold.keyReleased()
+        }
+    }
+    // No microphone to hear with: the way to where one is chosen.
+    ModePill {
+        id: soundSettings
+        objectName: "voice-sound-settings"
+        label: words.i18n("Sound settings")
+        anchors.right: parent.right
+        anchors.rightMargin: 7
+        anchors.verticalCenter: parent.verticalCenter
+        visible: searchField.voiceHold.noMicrophone && !!launcher.quickSwitches
+        onActivated: if (launcher.quickSwitches.openPage("sound")) launcher.launcherController.finishLaunch()
+    }
+
     TextInput {
         id: query
         objectName: "search-query"
@@ -163,7 +290,8 @@ Rectangle {
         anchors.leftMargin: 12
         anchors.right: parent.right
         // Clear, and an open drawer's eye, sit at its end.
-        anchors.rightMargin: 20 + (trailingAction.visible ? 36 : 0) + 42 * launcher.drawerProgress
+        anchors.rightMargin: 20 + (trailingAction.visible || talkKey.visible ? 36 : 0) + 42 * launcher.drawerProgress
+        opacity: searchField.voiceHold.shows ? 0 : 1
         anchors.verticalCenter: parent.verticalCenter
         color: launcher.primaryText
         selectionColor: tone.selection
@@ -201,7 +329,12 @@ Rectangle {
             }
         }
 
+        Keys.onReleased: event => { if (searchField.voiceHold.released(event)) event.accepted = true }
         Keys.onPressed: event => {
+            if (searchField.voiceHold.pressed(event)) {
+                event.accepted = true
+                return
+            }
             if (launcher.quickActionKey(event)) {
                 event.accepted = true
                 return
@@ -250,7 +383,7 @@ Rectangle {
             objectName: "just-type-placeholder"
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter
-            visible: query.text.length === 0
+            visible: query.text.length === 0 && !searchField.voiceHold.shows
             textFormat: Text.PlainText
             text: launcher.drawerOpen
                 ? (launcher.filesMode ? words.i18n("Find a file") : words.i18n("Find an app"))

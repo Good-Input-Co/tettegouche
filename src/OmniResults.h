@@ -681,6 +681,50 @@ public:
         }
         return found;
     }
+    // The row of the application said by name, or -1: one of exactly that
+    // name, else the first settings page of exactly that name, else the only
+    // application whose name begins with it as whole words. Case, spaces and
+    // marks are not heard, so they don't count.
+    Q_INVOKABLE int applicationNamed(const QString &name) const {
+        const auto letters = [](const QString &text) {
+            QString kept;
+            for (const QChar letter : text)
+                if (letter.isLetterOrNumber()) kept += letter.toCaseFolded();
+            return kept;
+        };
+        const QString said = letters(name);
+        if (said.isEmpty()) return -1;
+        // Known by its id already, under whatever name it is shown.
+        if (!m_expected.isEmpty() && name == m_expectedFor) {
+            for (int i = 0; i < rowCount(); ++i)
+                if (runnerApplicationId(getQueryMatch(index(i, 0))) == m_expected) return i;
+        }
+        int exact = -1, begins = -1, page = -1;
+        bool twoExact = false, twoBegin = false;
+        for (int i = 0; i < rowCount(); ++i) {
+            const auto match = getQueryMatch(index(i, 0));
+            const QString destination = destinationKey(match);
+            const QString shown = index(i, 0).data(Qt::DisplayRole).toString();
+            if (page < 0 && (destination.startsWith(QLatin1String("setting:")) || settingsProviderMatch(match)) && letters(shown) == said) page = i;
+            if (!destination.startsWith(QLatin1String("app:"))) continue;
+            if (letters(shown) == said) {
+                twoExact = exact >= 0;
+                exact = i;
+                continue;
+            }
+            QString words;
+            for (const QString &word : shown.split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
+                words += letters(word);
+                if (words != said) continue;
+                twoBegin = begins >= 0;
+                begins = i;
+                break;
+            }
+        }
+        if (exact >= 0) return twoExact ? -1 : exact;
+        if (page >= 0) return page;
+        return twoBegin ? -1 : begins;
+    }
     Q_INVOKABLE bool selectionPinned() const { return !m_selectedDestination.isEmpty(); }
     Q_INVOKABLE int selectedRow() const {
         for (int i = 0; i < rowCount(); ++i)
@@ -980,12 +1024,26 @@ public:
         }
         return {};
     }
+    // Said, not typed: the application or settings page these words sounded
+    // like, by its id, listed first while they are what is searched for.
+    Q_INVOKABLE void expect(const QString &id, const QString &query) {
+        m_expected = id;
+        m_expectedFor = id.isEmpty() ? QString() : query;
+        m_verdictQuery.clear();
+    }
+    bool expected(const QString &id) const {
+        return !m_expected.isEmpty() && id == m_expected && queryString() == m_expectedFor;
+    }
     void showWindowsWords(const QString &query) {
         m_windowsWords.removeRows(0, m_windowsWords.rowCount());
         if (!m_findApplication) return;
-        for (auto it = windowsNames().cbegin(); it != windowsNames().cend(); ++it) {
-            const auto &name = it.key();
-            if (windowsWordsReached(name, query).isEmpty()) continue;
+        auto names = windowsNames().keys();
+        names.removeIf([&query](const QString &name) { return windowsWordsReached(name, query).isEmpty(); });
+        if (!m_expected.isEmpty() && query == m_expectedFor) {
+            names.removeAll(m_expected.chopped(m_expected.endsWith(QLatin1String(".desktop")) ? 8 : 0));
+            names.prepend(m_expected);
+        }
+        for (const auto &name : std::as_const(names)) {
             const auto app = m_findApplication(name);
             const auto id = app.value(QStringLiteral("id")).toString();
             const auto title = app.value(QStringLiteral("name")).toString();
@@ -1108,12 +1166,15 @@ public:
     }
     void setQueryString(const QString &query) {
         releaseSelection();
+        // Typed on, it is no longer what was said.
+        if (query != m_expectedFor) expect({}, {});
         m_aliases.removeRows(0, m_aliases.rowCount());
         askNotes(query);
         showCore(query);
         showWindowsWords(query);
         for (const auto &module : m_modules) {
-            if (!settingIntent(module.pluginId(), query)) continue;
+            const bool said = module.pluginId() == m_expected && query == m_expectedFor;
+            if (!said && !settingIntent(module.pluginId(), query)) continue;
             KRunner::QueryMatch match(&m_aliasRunner);
             match.setId(module.pluginId());
             match.setText(module.name());
@@ -1326,6 +1387,11 @@ protected:
             found.key = destinationKey(match);
             found.setting = runner.contains(QStringLiteral("systemsettings"));
             found.provider = settingsProviderMatch(match);
+            if ((match.runner() == &m_windowsWordsRunner && expected(runnerApplicationId(match)))
+                || (match.runner() == &m_aliasRunner && expected(match.data().toString()))) {
+                found.priority = -1;
+                found.provider = true;
+            }
             found.eligible = candidateEligible(match, found.priority);
             slot = m_verdictList.size();
             m_verdictList.append(found);
@@ -1467,6 +1533,8 @@ private:
     QStringList m_helpersBelow;
     QStringList m_helpersKnown;
     QString m_askedQuery;
+    QString m_expected;
+    QString m_expectedFor;
     QString m_quietFolders;
     mutable QHash<QString, bool> m_repoDirectories;
     SettingsAliasRunner m_aliasRunner;

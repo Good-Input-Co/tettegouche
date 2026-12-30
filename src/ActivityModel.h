@@ -20,6 +20,10 @@ class ActivityModel : public QObject {
     Q_OBJECT
 public:
     static std::shared_ptr<ActivityModel> acquire();
+    // The window in use, and the keys back to it: Plasma leaves them with a
+    // panel that has stopped asking for them, unless Esc was pressed there.
+    void keepWindowInUse();
+    void returnToWindow();
     // Whether this Plasma is the one the build read Plasma's window list and
     // job list for (PlasmaMatch.h). On another, waiting applications and
     // Plasma's desktop jobs stay off, with a warning in the log.
@@ -61,6 +65,7 @@ private:
                    const QVariantList &drives = {});
     MprisActivityProvider m_media;
     QPointer<QAbstractItemModel> m_windows;
+    QPersistentModelIndex m_windowInUse;
     DesktopJobProvider m_jobs;
     IncomingFileProvider m_files;
     TetteTransferProvider m_tette;

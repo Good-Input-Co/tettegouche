@@ -13,6 +13,7 @@ to install it.
 | How Files copies, deletes and restores safely | [`FILES-CONTRACT.md`](FILES-CONTRACT.md) |
 | When an island shows, and what it can do | [`AMBIENT-CONTRACT.md`](AMBIENT-CONTRACT.md) |
 | What the details under a setting can show | [`RELATED-SETTINGS.md`](RELATED-SETTINGS.md) |
+| When Search listens, and what a spoken name opens | [`VOICE.md`](VOICE.md) |
 | What it doesn't do | [`LIMITATIONS.md`](LIMITATIONS.md) |
 | What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
 
