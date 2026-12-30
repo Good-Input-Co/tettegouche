@@ -18,6 +18,9 @@ public:
     bool matchesFile(const QVariantMap &row) const;
 Q_SIGNALS:
     void changed();
+    // A browser gave its partial file the final name: its own word that the
+    // download is whole. The map is a finished job, as FinishNotices reads it.
+    void arrived(const QVariantMap &end);
 private:
     struct Entry {
         QString id, name, identity;

@@ -110,6 +110,12 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   first.
 - People and Ask open windows of their own when you open them from a pin.
 
+**Islands**
+
+- A download from a browser, or from an app built on Chrome,
+  now stays for a minute once it's done, with its name and Show in Files, then
+  waits in the bell. Before, its island left two seconds after the last write.
+
 **People**
 
 - Joining two people joins the two you picked. If they shared a home or office

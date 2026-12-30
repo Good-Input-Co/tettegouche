@@ -181,6 +181,9 @@ a job.
 
 - The size shown is how much has arrived so far. It isn't progress.
 - A row leaves after the file goes quiet, and is never shown as finished.
+- The one exception is a browser renaming its partial file to exactly the name
+  it promised, as below. Browsers do that only once the file is whole, so that
+  rename is the browser's own report of the end, and the row becomes an end.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.
@@ -205,9 +208,10 @@ When a transfer stops, Ambient decides whether to say so:
 | How it stopped | What shows |
 | --- | --- |
 | A new file arrived in Downloads | An end, with Show in Files |
+| A browser renamed its partial file in Downloads to its final name, with no job | The same end, in the download's place |
 | It failed | An end. A copy in Files that skipped files it couldn't read is called incomplete |
 | You canceled it, or it wrote somewhere else | Nothing. You started it and saw it run |
-| A file went quiet, with no job | Nothing |
+| Any other file went quiet, with no job | Nothing |
 
 The end takes the transfer's place for a minute, then becomes a notification
 (`transfer.complete` or `transfer.error`). The notification history keeps it and

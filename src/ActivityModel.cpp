@@ -117,6 +117,15 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
         const auto id = job.value(QStringLiteral("id")).toString();
         if (m_aside.remove(id)) m_notices.used(id);
     });
+    // A browser's download with no job ends where its row stood.
+    connect(&m_files, &IncomingFileProvider::arrived, this, [this](const QVariantMap &end) {
+        const auto id = end.value(QStringLiteral("id")).toString();
+        // A row a job took over ends when the job does, with its own words.
+        for (const auto &claimed : std::as_const(m_claimedFiles))
+            if (claimed.contains(id)) return;
+        m_notices.report(end);
+        if (m_aside.remove(id)) m_notices.used(id);
+    });
     connect(&m_notices, &FinishNotices::revealRequested, this, &ActivityModel::revealRequested);
     m_rest.setSingleShot(true);
     connect(&m_rest, &QTimer::timeout, this, [this] {

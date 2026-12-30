@@ -573,13 +573,68 @@ private Q_SLOTS:
         QCOMPARE(row.value(QStringLiteral("fileIdentity")).toString(),Ambient::fileIdentity(final));
         QVERIFY(provider.matchesFile(row));
         part.close();
+        // The rename to the promised name is the browser's own word that the
+        // file is whole: the row ends as an arrival, once.
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
         QVERIFY(::rename(QFile::encodeName(part.fileName()).constData(),QFile::encodeName(final).constData())==0);
-        QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("fileIdentity")).toString(),Ambient::fileIdentity(final));
-        QCOMPARE(provider.activities().size(),1);
-        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("id")),id);
-        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("Report.pdf"));
-        provider.consume(id.toString());
+        QTRY_COMPARE(arrived.size(),1);
+        const auto end=arrived.first().first().toMap();
+        QCOMPARE(end.value(QStringLiteral("id")),id);
+        QCOMPARE(end.value(QStringLiteral("error")).toInt(),0);
+        QCOMPARE(end.value(QStringLiteral("destinationUrl")).toString(),QUrl::fromLocalFile(final).toString());
         QVERIFY(provider.activities().isEmpty());
+        QTest::qWait(150);
+        QVERIFY(provider.activities().isEmpty()); QCOMPARE(arrived.size(),1);
+    }
+
+    // Chromium, and apps built on it, write "name.crdownload" and rename it
+    // once whole. A partial renamed to some other name is no arrival.
+    void filesystemChromiumArrival() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QFile part(dir.filePath(QStringLiteral("project.zip.crdownload"))); QVERIFY(part.open(QIODevice::WriteOnly));
+        QCOMPARE(part.write("abcd"),4); part.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("project.zip"));
+        QVERIFY(QFile::rename(part.fileName(),dir.filePath(QStringLiteral("project.zip"))));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("project.zip"))).toString());
+        QVERIFY(provider.activities().isEmpty());
+        QFile other(dir.filePath(QStringLiteral("Unconfirmed 1.crdownload"))); QVERIFY(other.open(QIODevice::WriteOnly)); other.write("x"); other.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("picture.png.crdownload"))));
+        QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("picture.png"));
+        QCOMPARE(arrived.size(),1);
+        // A stall long enough for the row to go quiet: the rename still ends it.
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("picture.png.crdownload")),dir.filePath(QStringLiteral("picture.png"))));
+        QTRY_COMPARE(arrived.size(),2);
+        QCOMPARE(arrived.last().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("picture.png"))).toString());
+        QTest::qWait(150); QVERIFY(provider.activities().isEmpty());
+    }
+
+    // The arrival stands where the download stood, finished, with Show in
+    // Files on the final file.
+    void browserArrivalEndsInPlace() {
+        QTemporaryDir downloads;
+        ActivityModel model(QDBusConnection::sessionBus(),downloads.path());
+        QTest::qWait(20);
+        QFile part(downloads.filePath(QStringLiteral("photo.png.crdownload"))); QVERIFY(part.open(QIODevice::WriteOnly)); part.write("abc"); part.close();
+        QTRY_COMPARE(model.activities().size(),1);
+        const auto running=model.activities().first().toMap();
+        QCOMPARE(running.value(QStringLiteral("state")).toString(),QStringLiteral("running"));
+        const auto final=downloads.filePath(QStringLiteral("photo.png"));
+        QVERIFY(QFile::rename(part.fileName(),final));
+        QTRY_COMPARE(model.activities().first().toMap().value(QStringLiteral("state")).toString(),QStringLiteral("finished"));
+        QCOMPARE(model.activities().size(),1);
+        const auto end=model.activities().first().toMap();
+        QCOMPARE(end.value(QStringLiteral("id")),running.value(QStringLiteral("id")));
+        QCOMPARE(end.value(QStringLiteral("title")).toString(),QStringLiteral("photo.png"));
+        QCOMPARE(model.destinationForReveal(end.value(QStringLiteral("id")).toString(),end.value(QStringLiteral("generation")).toInt()),
+                 QUrl::fromLocalFile(final));
     }
 
     // Files writes a replacing file beside the old one and gives it the name
@@ -928,6 +983,10 @@ private Q_SLOTS:
             setAside(titled(QStringLiteral("photo.png")));
             QTRY_COMPARE(notifications.notices.size(),1);
             QCOMPARE(notifications.notices.first().summary,QStringLiteral("photo.png"));
+            // With no application of its own, it is filed under Files: Plasma
+            // keeps a notice from no known application out of the bell.
+            QCOMPARE(notifications.notices.first().hints.value(QStringLiteral("desktop-entry")).toString(),
+                     QStringLiteral("io.github.carlsonjm.Tettegouche.Files"));
             QVERIFY(model.m_notices.activities().isEmpty());
             // A running job set aside is filed the moment it ends, with no minute.
             const QVariantMap job{{QStringLiteral("id"),QStringLiteral("job:6")},{QStringLiteral("generation"),1},{QStringLiteral("kind"),QStringLiteral("transfer")},
