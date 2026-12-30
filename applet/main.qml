@@ -337,7 +337,7 @@ PlasmoidItem {
             height: face.height + 8
             Rectangle {
                 id: face
-                width: words.width + 28 + (key.width > 0 ? key.width - 6 : 0)
+                width: words.width + 28 + (key.width > 0 ? key.width - 1 : 0)
                 height: 34
                 radius: height / 2
                 color: tone.keyFill
