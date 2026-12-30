@@ -47,7 +47,7 @@ don't appear in Ambient.
 | Core | A fact that needs attention, such as a filling drive | Split Rock's Core, which watches the computer | Split Rock |
 | Moved windows | Windows a saved layout brought from other workspaces | Kadunce, the card workspace | Kadunce |
 | Quick note | A button for a new note, and your pinned note | Gooseberry, the notes app | Gooseberry, with its Capture action |
-| Layouts | A button for saved layouts | Split Rock's Core | Split Rock, and a layout that fits the displays connected now |
+| Layouts | A button for saved layouts | Split Rock's Core | Split Rock |
 | Show desktop | A button that shows the desktop | KWin | KWin on the session bus |
 
 Without what it needs, an island isn't there, and nothing else changes.
@@ -354,7 +354,7 @@ the island reads them (`Layouts()`) and asks Core for every change.
 
 **In the panel** it's a button with a panels glyph and no name. It's part of the
 quick note's island if that's there, and a separate island if not. It shows
-while a saved layout can open on the displays connected now.
+while Split Rock's Core keeps layouts, even with none saved yet.
 
 **The island opens** from its button, from Search, or from the dock's sheet for a
 pinned layout (`layoutsRequested`). On request, it opens once, on the first
@@ -388,9 +388,8 @@ applications back.
 
 **Displays.** A layout that uses a display you haven't connected is left out
 until you connect it. A layout saved before layouts recorded displays always
-shows. If none can open, the button leaves the panel. Search, the Layouts Helper
-and the dock's All Layouts still open the island, which says why the list is
-empty and offers Save what's open.
+shows. If none can open, or none is saved, the island says why the list is empty
+and offers Save what's open.
 
 ### Show desktop
 
@@ -536,8 +535,10 @@ it, then the pinned note, then the bubble. Nothing already there moves.
 
 **`doors`** draws no islands (`CornerDoors.qml`). A chevron at the screen's edge
 slides out the buttons: Show desktop in the corner, then Layouts, then the +.
-`doorOrder` swaps the first two, and settings can turn each off. A card grows
-from its button. The host can tell this widget by its `standsInCorner` property.
+`doorOrder` swaps the first two, and settings can turn each off. `doorsOut` keeps
+them out. A second chevron, beside the last button, changes that setting. It
+needs 34 px of the band beyond `Layout.minimumWidth`, and isn't there without
+them. A card grows from its button. The host can tell this widget by its `standsInCorner` property.
 It must give it the band as far as the screen's edge, and at least
 `Layout.minimumWidth`.
 

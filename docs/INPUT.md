@@ -183,7 +183,7 @@ bundles them.
 | "Actions:" Reminder, Note, Keep awake, Do not disturb or Bluetooth, off | Search doesn't offer that quick action. |
 | "Show islands beside the launcher", off | Leaves only the dot in the panel. |
 | "Show the quick note island", off | Removes the quick note's island. When on, it shows while Gooseberry is installed. |
-| "Show the Layouts island", off | Removes the Layouts island. When on, it shows while a saved layout can open on the displays you have connected. |
+| "Show the Layouts island", off | Removes the Layouts island. When on, it shows while Split Rock is there, even with no layout saved. |
 | "Show the Show desktop island", off | Removes the Show desktop island. |
 | `doorOrder` (in Shuffle Settings, Islands: drag a row's handle) | Swaps Layouts and Show desktop. The quick note stays last. |
 | "Animate the launcher indicator", off | The dot changes at once, with no animation. |
@@ -476,8 +476,10 @@ bundles them.
 | Input | What happens |
 | --- | --- |
 | Point at the chevron in the corner, or push the pointer into the corner | Slides out Show desktop, Layouts and the quick note's +. They slide back when the pointer leaves. A desktop such as Shuffle can put them there instead of beside the dot. |
+| Rest the pointer on the buttons, or tap the chevron | Shows a second chevron beside the last button, where there's room. Tap or click it to keep the buttons out, or, if they're already kept out, to tuck them away. |
 | Tap the chevron, or hold it a moment | Slides the buttons out for a few seconds. |
-| Set the buttons to stay out (setting `doorsOut`; in Shuffle Settings, Panels, Corners) | They're always in the corner, with no chevron, and each opens at once. This is off at first. |
+| Set the buttons to stay out (setting `doorsOut`; in Shuffle Settings, Panels, Corners) | They're always in the corner, with no chevron at the edge, and each opens at once. This is off at first. Tapping one also shows the chevron that tucks them away. |
+| Slide from the corner's own button off the screen's edge | Tucks the buttons away. |
 | Press the chevron and slide along the panel | Lights the button under your finger and shows its name. Let go to use it. Slide off the panel, or past the last button, to cancel. |
 | Tap or click a button in the corner | Does what it does on an island. |
 | With the chevron focused, Enter or Space | Shows the buttons. Left and Right move along them, Enter or Space uses one, and Esc hides them. |

@@ -216,6 +216,7 @@ PlasmoidItem {
         outlined: Plasmoid.configuration.islandOutline !== false
         cornered: root.standsInCorner
         doorsOut: Plasmoid.configuration.doorsOut === true
+        onDoorsKept: out => Plasmoid.configuration.doorsOut = out
         doorless: root.ambientShows === "live"
         outward: root.ambientShows === "live" && root.ambientAlign === "end"
         doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"

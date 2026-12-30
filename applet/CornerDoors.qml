@@ -8,7 +8,9 @@ import org.kde.ki18n
 // edge. Pointing at the chevron or into the corner slides them out, and so
 // does a tap or a hold. A press that slides chooses the one under it, named
 // above the band, and lets go to open it, as a slide from the dot does;
-// sliding up out of the band, or on past the last, opens nothing.
+// sliding up out of the band, or on past the last, opens nothing. A chevron
+// beside the doors keeps them out, or tucks them away again, and so does a
+// slide off the screen's edge.
 Item {
     id: corner
     required property Item surface
@@ -46,7 +48,10 @@ Item {
     // mouse moves: it is no pointer over the doors, and its going hides nothing.
     property bool touched: false
     property point touchedAt
-    readonly property bool pointed: pointing.hovered && !touched
+    readonly property bool pointed: (pointing.hovered || aside.containsMouse) && !touched
+    // The mouse has come to rest on the doors, which brings their chevron.
+    property bool rested: false
+    property double putAt: 0
 
     visible: surface.cornered && doors.length > 0
     onDoorsChanged: {
@@ -62,10 +67,18 @@ Item {
     function shut() {
         leaving.stop();
         resting.stop();
+        settling.stop();
+        parting.stop();
         hold.stop();
+        rested = false;
         open = kept;
         sliding = false;
         choice = "";
+    }
+    function keep(out) {
+        shut();
+        putAt = Date.now();
+        surface.doorsKept(out);
     }
     // How far a door's middle stands from the screen's edge.
     function middle(index) {
@@ -102,6 +115,17 @@ Item {
         id: resting
         interval: 4000
         onTriggered: if (!press.pressed && !corner.pointed && !corner.keysInside()) corner.shut()
+    }
+    Timer {
+        id: settling
+        interval: 120
+        onTriggered: corner.rested = corner.pointed
+    }
+    // On its way to the chevron the pointer may leave the band for a moment.
+    Timer {
+        id: parting
+        interval: 400
+        onTriggered: if (!corner.pointed) corner.rested = false
     }
     function keysInside() {
         for (let i = 0; i < repeater.count; ++i)
@@ -251,6 +275,9 @@ Item {
         property bool seen: false
         // A finger's press, which leaves no pointer over the doors.
         property bool finger: false
+        // Slid off the screen's edge from the corner's own door.
+        property bool off: false
+        property bool wandered: false
 
         HoverHandler {
             id: pointing
@@ -264,15 +291,21 @@ Item {
                 corner.touched = false;
                 resting.stop();
                 leaving.stop();
+                settling.restart();
                 corner.show();
             }
             onHoveredChanged: {
                 if (hovered) since = Date.now();
                 if (corner.touched) return;
                 if (hovered) {
+                    // Just tucked away, they stay so until the pointer comes back.
+                    if (Date.now() - corner.putAt < 600) return;
                     leaving.stop();
+                    parting.stop();
+                    settling.restart();
                     corner.show();
                 } else {
+                    parting.restart();
                     leaving.restart();
                 }
             }
@@ -292,6 +325,8 @@ Item {
             pressX = cornerX(mouse.x);
             corner.sliding = false;
             corner.choice = "";
+            off = false;
+            wandered = false;
             leaving.stop();
             resting.stop();
             if (!corner.open) hold.restart();
@@ -304,7 +339,14 @@ Item {
                 corner.sliding = true;
                 corner.show();
             }
-            if (corner.sliding) corner.choice = corner.doorAt(x, mouse.y);
+            const from = corner.width - x;
+            if (from > corner.edgeSlot) wandered = true;
+            off = !wandered && from <= 13 && x - pressX >= 4 && mouse.y > -height * 0.7;
+            if (off) {
+                hold.stop();
+                corner.sliding = true;
+            }
+            if (corner.sliding) corner.choice = off ? "" : corner.doorAt(x, mouse.y);
         }
         onReleased: mouse => {
             mark(mouse);
@@ -315,9 +357,16 @@ Item {
                 : seen && !held && containsPress(mouse) ? corner.doorAt(cornerX(mouse.x), mouse.y) : "";
             corner.sliding = false;
             corner.choice = "";
+            if (off) {
+                corner.keep(false);
+                return;
+            }
             if (picked) corner.surface.open(picked);
-            if (picked && finger || slid) corner.shut();
-            else {
+            if (picked && finger || slid) {
+                corner.shut();
+                // Out for good, a finger's tap still brings their chevron.
+                if (corner.kept && finger && !slid) resting.restart();
+            } else {
                 corner.show();
                 if (corner.touched) resting.restart();
                 else leaving.restart();
@@ -331,6 +380,41 @@ Item {
             id: hold
             interval: 300
             onTriggered: corner.show()
+        }
+    }
+
+    // Beside the last door: keeps them out, or tucks them away. It stands
+    // there for a mouse at rest on them and after a finger's tap, where the
+    // band has the room.
+    MouseArea {
+        id: aside
+        objectName: "ambient-corner-aside"
+        readonly property bool shown: corner.open && !corner.sliding && (corner.rested || resting.running)
+            && corner.width >= corner.doorsWidth + width
+        x: corner.width - corner.doorsWidth - width
+        width: 34
+        height: corner.height
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
+        enabled: shown
+        hoverEnabled: true
+        Behavior on opacity { NumberAnimation { duration: corner.surface.ms(140) } }
+        Accessible.role: Accessible.Button
+        Accessible.name: corner.kept ? words.i18nc("@action:button the buttons in the screen's corner go behind a chevron", "Tuck the buttons away")
+                                     : words.i18nc("@action:button the buttons stand in the screen's corner all the time", "Keep the buttons out")
+        Accessible.onPressAction: corner.keep(!corner.kept)
+        onContainsMouseChanged: {
+            if (containsMouse) return;
+            parting.restart();
+            leaving.restart();
+        }
+        onClicked: corner.keep(!corner.kept)
+        SuiteIcon {
+            anchors.centerIn: parent
+            width: 18
+            height: 18
+            glyph: corner.kept ? "chevron-right" : "chevron-left"
+            opacity: aside.containsMouse ? 1 : 0.62
         }
     }
 }

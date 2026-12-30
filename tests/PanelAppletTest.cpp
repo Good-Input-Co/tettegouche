@@ -795,7 +795,9 @@ private Q_SLOTS:
         const QStringList glyphs{
             QStringLiteral("skip-back"), QStringLiteral("play"), QStringLiteral("pause"),
             QStringLiteral("skip-forward"), QStringLiteral("download"), QStringLiteral("x"),
-            QStringLiteral("folder-open"), QStringLiteral("sparkles"), QStringLiteral("notes")
+            QStringLiteral("folder-open"), QStringLiteral("sparkles"), QStringLiteral("notes"),
+            QStringLiteral("chevron-left"), QStringLiteral("chevron-right"), QStringLiteral("show-desktop"),
+            QStringLiteral("panels-top-left"), QStringLiteral("plus")
         };
         // Stand-ins for a dark and a light Plasma style. The software renderer
         // the test runs on draws no layer effects, so the light glyph's

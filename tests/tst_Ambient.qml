@@ -2456,7 +2456,7 @@ TestCase {
         tryCompare(surface.corner, "open", false, 2000);
     }
 
-    // Kept out, they have no chevron, and one tap opens what it lands on.
+    // Kept out, they have no chevron at the edge, and one tap opens what it lands on.
     function test_the_corner_kept_out() {
         const surface = createCorner();
         surface.doorsOut = true;
@@ -2476,6 +2476,113 @@ TestCase {
         verify(surface.corner.open);
         surface.doorsOut = false;
         verify(!surface.corner.open);
+    }
+
+    // Beside the doors, once the mouse rests on them, a chevron keeps them
+    // out; beside doors kept out, it tucks them away.
+    function test_the_chevron_beside_the_doors() {
+        const surface = createCorner();
+        surface.doorsKept.connect(out => surface.doorsOut = out);
+        const kept = spyOn(surface, "doorsKept");
+        const aside = findChild(surface, "ambient-corner-aside");
+        verify(!aside.visible);
+        mouseMove(surface, 385, 26);
+        mouseMove(surface, 380, 26);
+        tryCompare(aside, "opacity", 1);
+        compare(rightOf(surface, aside), 400 - 121);
+        verify(findChild(aside, "suiteIcon-chevron-left"));
+        mouseMove(surface, 262, 26);
+        wait(500);
+        verify(surface.corner.open);
+        verify(aside.shown);
+        mouseClick(surface, 262, 26);
+        compare(kept.count, 1);
+        compare(kept.signalArguments[0][0], true);
+        verify(surface.corner.open);
+        mouseMove(surface, 100, 26);
+        wait(700);
+        verify(surface.corner.open);
+        verify(!aside.visible);
+        mouseMove(surface, 380, 26);
+        mouseMove(surface, 370, 26);
+        tryCompare(aside, "opacity", 1);
+        verify(findChild(aside, "suiteIcon-chevron-right"));
+        mouseClick(surface, 262, 26);
+        compare(kept.signalArguments[1][0], false);
+        verify(!surface.corner.open);
+        // They come back for a pointer that comes back.
+        mouseMove(surface, 100, 26);
+        wait(700);
+        mouseMove(surface, 385, 26);
+        tryCompare(surface.corner, "open", true);
+    }
+
+    // The same with a finger, which rests on nothing: the chevron comes with
+    // the tap, and goes with the doors.
+    function test_the_chevron_beside_the_doors_by_finger() {
+        const surface = createCorner();
+        surface.doorsKept.connect(out => surface.doorsOut = out);
+        const kept = spyOn(surface, "doorsKept");
+        const aside = findChild(surface, "ambient-corner-aside");
+        const touch = touchEvent(surface);
+        const tap = x => {
+            touch.press(0, surface, x, 26).commit();
+            wait(70);
+            touch.release(0, surface, x, 26).commit();
+        };
+        tap(385);
+        tryCompare(aside, "opacity", 1);
+        tryCompare(aside, "visible", false, 6000);
+        verify(!surface.corner.open);
+        tap(385);
+        tryCompare(aside, "opacity", 1);
+        tap(262);
+        compare(kept.count, 1);
+        verify(surface.doorsOut);
+        const opened = spyOn(surface, "openRequested");
+        wait(300);
+        tap(336);
+        compare(opened.count, 1);
+        tryCompare(aside, "opacity", 1);
+        tap(262);
+        compare(kept.count, 2);
+        verify(!surface.corner.open);
+    }
+
+    // Off the screen's edge, the doors are tucked away; a slide that comes
+    // back from another door to the corner's own still chooses it.
+    function test_the_doors_slide_off_the_edge() {
+        const surface = createCorner();
+        surface.doorsKept.connect(out => surface.doorsOut = out);
+        surface.doorsOut = true;
+        const invoked = spyOn(surface, "invokeRequested");
+        const touch = touchEvent(surface);
+        const slide = points => {
+            touch.press(0, surface, points[0], 26).commit();
+            for (const x of points.slice(1)) {
+                wait(16);
+                touch.move(0, surface, x, 26).commit();
+            }
+            touch.release(0, surface, points[points.length - 1], 26).commit();
+        };
+        slide([336, 350, 380, 396]);
+        compare(invoked.count, 1);
+        verify(surface.doorsOut);
+        slide([375, 385, 396]);
+        compare(invoked.count, 1);
+        verify(!surface.doorsOut);
+        verify(!surface.corner.open);
+    }
+
+    // Where the band has no room beside the doors, no chevron stands there.
+    function test_no_chevron_without_room() {
+        const surface = createCorner();
+        surface.width = 140;
+        mouseMove(surface, 130, 26);
+        mouseMove(surface, 120, 26);
+        tryCompare(surface.corner, "open", true);
+        wait(400);
+        verify(!findChild(surface, "ambient-corner-aside").visible);
     }
 
     // The mouse taking over from a finger is a pointer again.
