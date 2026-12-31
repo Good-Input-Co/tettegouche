@@ -4816,7 +4816,8 @@ TestCase {
         compare(filesMock.placeCalls,["arrange /home/test/Music > /home/test/Downloads"])
         // While the rows fit, a row moves from anywhere but its eye.
         filesMock.placeCalls=[]
-        const name=findChild(shownList.itemAtIndex(0),"places-shown-Home")
+        const name=shownList.itemAtIndex(0)
+        compare(name.objectName,"places-shown-Home")
         const start=name.mapToItem(launcher,100,22)
         mousePress(launcher,start.x,start.y)
         for(let i=1;i<=8;++i) { mouseMove(launcher,start.x,start.y+130*i/8); wait(5) }
