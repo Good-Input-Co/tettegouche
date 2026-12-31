@@ -1120,6 +1120,25 @@ private Q_SLOTS:
         // stick follows the places, under their rule.
         QCOMPARE(drives(browser),QStringList({QStringLiteral("STICK")}));
         QVERIFY(place(browser,QStringLiteral("ROOTFS")).isEmpty());
+        // The one Dolphin hides waits hidden in the list of every row, and
+        // shows in Files alone once the person shows it; hidden again, it goes.
+        const auto every=[](const FileBrowser &browser,const QString &label) {
+            for(const auto &p:browser.everyRow()) if(p.toMap().value(QStringLiteral("label"))==label)return p.toMap();
+            return QVariantMap{};
+        };
+        QVERIFY(every(browser,QStringLiteral("HIDDEN")).value(QStringLiteral("hidden")).toBool());
+        QVERIFY(every(browser,QStringLiteral("HIDDEN")).value(QStringLiteral("canHide")).toBool());
+        const auto hiddenKey=every(browser,QStringLiteral("HIDDEN")).value(QStringLiteral("key")).toString();
+        browser.setRowHidden(hiddenKey,false);
+        QTRY_VERIFY(drives(browser).contains(QStringLiteral("HIDDEN")));
+        QCOMPARE(drives(browser).size(),2);
+        // The drives fold to their line and open again.
+        QVERIFY(browser.drivesGrouped());
+        browser.setGroupFolded(QStringLiteral("drives"),true);
+        QCOMPARE(drives(browser),QStringList());
+        browser.setGroupFolded(QStringLiteral("drives"),false);
+        browser.setRowHidden(hiddenKey,true);
+        QTRY_COMPARE(drives(browser),QStringList({QStringLiteral("STICK")}));
         QCOMPARE(place(browser,QStringLiteral("STICK")).value(QStringLiteral("section")).toString(),QStringLiteral("drives"));
         QVERIFY(!place(browser,QStringLiteral("STICK")).value(QStringLiteral("mounted")).toBool());
         QVERIFY(!place(browser,QStringLiteral("STICK")).value(QStringLiteral("canEject")).toBool());
@@ -1575,14 +1594,36 @@ private Q_SLOTS:
             QVERIFY(byPath(other.places(),work).isEmpty());
         }
         {
-            // Files shows Recent, then the places that are not hidden.
+            // Files shows Recent, then the places that are not hidden; Home
+            // shows though KDE's list hides it, and can't be hidden.
             QSettings::setDefaultFormat(QSettings::IniFormat);
             QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
             FileBrowser browser;
             browser.open();
-            QVERIFY(byPath(browser.places(),QDir::homePath()).isEmpty());
-            QVERIFY(!byPath(browser.everyPlace(),QDir::homePath()).isEmpty());
+            QVERIFY(!byPath(browser.places(),QDir::homePath()).isEmpty());
+            QVERIFY(byPath(browser.everyPlace(),QDir::homePath()).value(QStringLiteral("hidden")).toBool());
+            const auto homeRow=byPath(browser.everyRow(),QDir::homePath());
+            QVERIFY(!homeRow.value(QStringLiteral("hidden")).toBool());
+            QVERIFY(!homeRow.value(QStringLiteral("canHide")).toBool());
+            browser.setRowHidden(homeRow.value(QStringLiteral("key")).toString(),true);
+            QVERIFY(!byPath(browser.places(),QDir::homePath()).isEmpty());
             QCOMPARE(browser.places().first().toMap().value(QStringLiteral("path")).toString(),QStringLiteral("recentlyused:/"));
+            // Recent hides and shows again like any place, in Files' own list.
+            QVERIFY(byPath(browser.everyRow(),QStringLiteral("recentlyused:/")).value(QStringLiteral("canHide")).toBool());
+            browser.setRowHidden(QStringLiteral("recentlyused:/"),true);
+            QTRY_VERIFY(byPath(browser.places(),QStringLiteral("recentlyused:/")).isEmpty());
+            QVERIFY(byPath(browser.everyRow(),QStringLiteral("recentlyused:/")).value(QStringLiteral("hidden")).toBool());
+            QVERIFY(PlaceBook().rowsHidden().value(QStringLiteral("recentlyused:/")).toBool());
+            browser.setRowHidden(QStringLiteral("recentlyused:/"),false);
+            QTRY_COMPARE(browser.places().first().toMap().value(QStringLiteral("path")).toString(),QStringLiteral("recentlyused:/"));
+            // The places fold to their line, Home staying, and stay folded.
+            browser.setGroupFolded(QStringLiteral("places"),true);
+            QCOMPARE(browser.places().first().toMap().value(QStringLiteral("path")).toString(),QDir::homePath());
+            for(const auto &row:browser.places().mid(1))
+                QCOMPARE(row.toMap().value(QStringLiteral("section")).toString(),QStringLiteral("drives"));
+            QVERIFY(FileBrowser().foldedGroups().contains(QStringLiteral("places")));
+            browser.setGroupFolded(QStringLiteral("places"),false);
+            QVERIFY(!FileBrowser().foldedGroups().contains(QStringLiteral("places")));
             QVERIFY(!browser.isPlace(work));
             browser.addPlace(QUrl::fromLocalFile(work).toString());
             QTRY_VERIFY(browser.isPlace(work));

@@ -504,7 +504,10 @@ Item {
     property real placeGrab: 0
     property real placeCarriedTop: 0
     property point placePointer
-    function placeTop(index) { return index * placeRowHeight + (placeRule >= 0 && index >= placeRule ? 13 : 0) }
+    // A group's line: Places over the rows, Drives over the drives while
+    // they stand together at the end.
+    readonly property int groupLineHeight: Letters.room(36)
+    function placeTop(index) { return index * placeRowHeight + (placeRule >= 0 && index >= placeRule ? groupLineHeight : 0) }
     function startPlaceMove(index, position) {
         placeGrab = placesList.contentItem.mapFromItem(pane, position.x, position.y).y - placeTop(index)
         placeCarriedTop = placeTop(index)
@@ -1248,10 +1251,35 @@ Item {
         onAboutToShow: if (pane.browser && place.path === "trash:/") pane.browser.checkTrash()
         SheetMenuItem { objectName: "place-new-tab"; text: words.i18n("Open in new tab"); visible: placeSheet.openable; onTriggered: pane.browser.openTab(placeSheet.place.path) }
         SheetMenuItem { objectName: "place-rename"; text: words.i18n("Rename"); visible: placeSheet.kept; onTriggered: pane.renamePlaceForm(placeSheet.place) }
-        SheetMenuItem { objectName: "place-hide"; text: words.i18n("Hide"); visible: placeSheet.kept; onTriggered: pane.browser.setPlaceHidden(placeSheet.place.id, true) }
+        // Any row hides but Home; the list of every row shows it again.
+        SheetMenuItem { objectName: "place-hide"; text: words.i18n("Hide"); visible: !!placeSheet.place.canHide; onTriggered: pane.browser.setRowHidden(placeSheet.place.key, true) }
         SheetMenuItem { objectName: "place-empty-trash"; text: words.i18n("Empty Trash…"); visible: placeSheet.place.path === "trash:/"; enabled: pane.browser && pane.browser.trashItems>0; onTriggered: emptyTrashConfirm.open() }
         // Only a place the person added goes; KDE's own are hidden instead.
         SheetMenuItem { objectName: "place-remove"; text: words.i18n("Remove from places"); destructive: true; visible: placeSheet.kept && !placeSheet.place.system; onTriggered: pane.browser.removePlace(placeSheet.place.id) }
+        SheetMenuItem { objectName: "place-show-hide"; text: words.i18n("Show or hide places…"); onTriggered: placesShown.open() }
+    }
+    // The side bar's own sheet, from a right-click or a touch and hold on a
+    // group's line or the room below the rows.
+    SheetMenu {
+        id: barSheet
+        objectName: "places-bar-sheet"
+        bounds: pane
+        bottomMargin: pane.keysReach
+        keysReach: pane.keysReach
+        property string group: ""
+        readonly property bool folded: !!pane.browser && pane.browser.foldedGroups.indexOf(group) >= 0
+        SheetMenuItem {
+            objectName: "places-bar-fold"
+            visible: barSheet.group !== ""
+            text: barSheet.folded ? words.i18n("Open") : words.i18n("Fold")
+            onTriggered: pane.browser.setGroupFolded(barSheet.group, !barSheet.folded)
+        }
+        SheetMenuItem { objectName: "places-bar-add"; text: words.i18n("Add a folder…"); onTriggered: pane.startAddingPlace() }
+        SheetMenuItem { objectName: "places-bar-show-hide"; text: words.i18n("Show or hide places…"); onTriggered: placesShown.open() }
+    }
+    function showBarSheet(group, item, point) {
+        barSheet.group = group
+        if (point) barSheet.openNear(point.x, point.y); else barSheet.openBeside(item)
     }
     function showPlaceSheet(place, item, point) {
         placeSheet.place = place
@@ -1273,9 +1301,10 @@ Item {
             onTriggered: pane.addOrShowPlace(addPlaceSheet.folder)
         }
         SheetMenuItem { objectName: "places-add-other"; text: words.i18n("Add a folder…"); onTriggered: pane.startAddingPlace() }
-        SheetMenuItem { objectName: "places-show-hide"; text: words.i18n("Show or hide places"); onTriggered: placesShown.open() }
+        SheetMenuItem { objectName: "places-show-hide"; text: words.i18n("Show or hide places…"); onTriggered: placesShown.open() }
     }
-    // Every place, with an eye to show or hide it and a handle to move it.
+    // Every row of the side bar, with an eye to show or hide it (Home has
+    // none) and a handle to move it; while the list fits, the whole row moves.
     C.Popup {
         id: placesShown
         objectName: "places-shown-sheet"
@@ -1288,13 +1317,23 @@ Item {
         // The row carried by its handle, and the row it would go before.
         property int moving: -1
         property int target: -1
-        readonly property var rows: pane.browser ? pane.browser.everyPlace : []
+        // A finger or pointer down on a handle: the list holds still for it.
+        property int held: -1
+        readonly property var rows: pane.browser ? pane.browser.everyRow : []
+        // The drives' first row, while they stand together at the end: a
+        // line over it, as in the side bar.
+        readonly property int firstDrive: {
+            const drive = row => row.section === "drives"
+            const first = rows.findIndex(drive)
+            return first > 0 && rows.slice(first).every(drive) ? first : -1
+        }
         function finishMove() {
             const from = moving, to = target
             moving = -1; target = -1
             if (from < 0 || to < 0 || to === from || to === from + 1) return
-            pane.browser.movePlace(rows[from].id, to < rows.length ? rows[to].id : "")
+            pane.browser.arrangePlace(rows[from].key, to < rows.length ? rows[to].key : "")
         }
+        onClosed: { moving = -1; target = -1; held = -1 }
         background: Rectangle { radius: 12; color: tone.surface; border.color: tone.outline }
         contentItem: ColumnLayout {
             spacing: 12
@@ -1305,7 +1344,10 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(contentHeight, Math.max(132, pane.height - pane.keysReach - 200))
                 clip: true
-                interactive: placesShown.moving < 0
+                // Scrolls only when the rows don't fit, and never while a row
+                // is carried or a handle held.
+                interactive: contentHeight > height + 1 && placesShown.moving < 0 && placesShown.held < 0
+                boundsBehavior: Flickable.StopAtBounds
                 model: placesShown.rows
                 delegate: Item {
                     id: shownRow
@@ -1315,6 +1357,11 @@ Item {
                     width: ListView.view.width; height: 44
                     opacity: placesShown.moving === index ? 0.5 : 1
                     Rectangle {
+                        objectName: "places-shown-drives-line"
+                        visible: shownRow.index === placesShown.firstDrive && placesShown.moving < 0
+                        x: 4; width: parent.width - 8; height: 1; color: tone.line
+                    }
+                    Rectangle {
                         visible: placesShown.moving >= 0 && placesShown.target === shownRow.index
                         width: parent.width; height: 2; radius: 1; color: tone.text
                     }
@@ -1322,24 +1369,47 @@ Item {
                         visible: placesShown.moving >= 0 && placesShown.target === placesShown.rows.length && shownRow.index === placesShown.rows.length - 1
                         y: parent.height - 2; width: parent.width; height: 2; radius: 1; color: tone.text
                     }
-                    // The handle: a hold and a drag, by finger or pointer.
+                    // The row is carried up and down, by finger or pointer:
+                    // from its handle always, from anywhere but the eye while
+                    // the list fits.
+                    function carry(item, point) {
+                        const at = item.mapToItem(shownList.contentItem, point.x, point.y)
+                        placesShown.target = Math.max(0, Math.min(placesShown.rows.length, Math.round(at.y / 44)))
+                    }
                     Item {
                         id: grip
                         objectName: "places-shown-grip-" + shownRow.modelData.label
                         width: 36; height: parent.height
                         SuiteIcon { anchors.centerIn: parent; glyph: "grip-vertical"; width: 16; height: 16; opacity: 0.66 }
                         HoverHandler { cursorShape: Qt.OpenHandCursor }
+                        PointHandler {
+                            onActiveChanged: placesShown.held = active ? shownRow.index : (placesShown.held === shownRow.index ? -1 : placesShown.held)
+                        }
                         DragHandler {
                             target: null
+                            xAxis.enabled: false
+                            dragThreshold: 2
+                            grabPermissions: PointerHandler.CanTakeOverFromAnything
                             onActiveChanged: {
                                 if (active) { placesShown.moving = shownRow.index; placesShown.target = shownRow.index }
                                 else placesShown.finishMove()
                             }
-                            onCentroidChanged: {
-                                if (!active) return
-                                const at = grip.mapToItem(shownList.contentItem, centroid.position.x, centroid.position.y)
-                                placesShown.target = Math.max(0, Math.min(placesShown.rows.length, Math.round(at.y / 44)))
+                            onCentroidChanged: if (active) shownRow.carry(grip, centroid.position)
+                        }
+                    }
+                    Item {
+                        id: rowBody
+                        x: grip.width; width: parent.width - grip.width - 46; height: parent.height
+                        DragHandler {
+                            target: null
+                            enabled: !shownList.interactive || placesShown.moving === shownRow.index
+                            xAxis.enabled: false
+                            grabPermissions: PointerHandler.CanTakeOverFromAnything
+                            onActiveChanged: {
+                                if (active) { placesShown.moving = shownRow.index; placesShown.target = shownRow.index }
+                                else placesShown.finishMove()
                             }
+                            onCentroidChanged: if (active) shownRow.carry(rowBody, centroid.position)
                         }
                     }
                     Text {
@@ -1353,12 +1423,13 @@ Item {
                     }
                     Action {
                         objectName: "places-shown-eye-" + shownRow.modelData.label
+                        visible: !!shownRow.modelData.canHide
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         width: 42
                         glyph: shownRow.modelData.hidden ? "eye-off" : "eye"
                         text: shownRow.modelData.hidden ? words.i18n("Show %1", shownRow.modelData.label) : words.i18n("Hide %1", shownRow.modelData.label)
                         opacity: shownRow.modelData.hidden ? 0.6 : 1
-                        onClicked: pane.browser.setPlaceHidden(shownRow.modelData.id, !shownRow.modelData.hidden)
+                        onClicked: pane.browser.setRowHidden(shownRow.modelData.key, !shownRow.modelData.hidden)
                     }
                 }
             }
@@ -1375,6 +1446,62 @@ Item {
         visible: opacity > 0
         opacity: trashConfirm.visible || emptyTrashConfirm.visible || deleteConfirm.visible || runConfirm.visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: pane.ms(120) } }
+    }
+    // A group's thin line: its name and a chevron, down while open. A tap
+    // folds the group to the line or opens it; a right-click or a hold gives
+    // the side bar's sheet.
+    component GroupLine: Item {
+        id: groupLine
+        property string group
+        property string label
+        readonly property bool folded: !!pane.browser && pane.browser.foldedGroups.indexOf(group) >= 0
+        objectName: "files-group-" + group
+        width: parent ? parent.width : 0
+        height: pane.groupLineHeight
+        C.Button {
+            id: groupButton
+            objectName: "files-group-button-" + groupLine.group
+            x: 3; y: 6; width: parent.width - 6; height: parent.height - 6
+            padding: 0
+            hoverEnabled: true
+            text: groupLine.label
+            Accessible.name: groupLine.folded ? words.i18n("Open %1", groupLine.label) : words.i18n("Fold %1", groupLine.label)
+            C.ToolTip.visible: hovered && pane.iconsOnly
+            C.ToolTip.text: groupLine.label
+            C.ToolTip.delay: 600
+            onClicked: pane.browser.setGroupFolded(groupLine.group, !groupLine.folded)
+            onPressAndHold: {
+                const at = groupButton.mapToItem(pane, groupButton.width / 2, groupButton.height)
+                pane.showBarSheet(groupLine.group, null, at)
+            }
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: (point) => pane.showBarSheet(groupLine.group, null, groupButton.mapToItem(pane, point.position.x, point.position.y))
+            }
+            background: Rectangle {
+                radius: 8
+                color: groupButton.down ? tone.wash(0.16) : groupButton.hovered || groupButton.visualFocus ? tone.wash(0.12) : tone.wash(0)
+            }
+            contentItem: Item {
+                Text {
+                    visible: !pane.iconsOnly
+                    x: 9; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 9 - 30
+                    textFormat: Text.PlainText
+                    text: groupLine.label.toUpperCase()
+                    font.pixelSize: Letters.size(12); font.weight: Font.DemiBold; font.letterSpacing: 0.3
+                    color: tone.secondaryText
+                    elide: Text.ElideRight
+                }
+                SuiteIcon {
+                    glyph: groupLine.folded ? "chevron-right" : "chevron-down"
+                    width: 14; height: 14
+                    x: pane.iconsOnly ? (parent.width - width) / 2 : parent.width - width - 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: 0.6
+                }
+            }
+        }
     }
     component Action: C.Button {
         id: action
@@ -1449,7 +1576,7 @@ Item {
             Layout.preferredWidth: pane.placesDragWidth >= 0 ? pane.placesDragWidth : pane.placesFolded ? 54 : pane.placesOpenWidth
             Layout.fillHeight: true
             clip: true
-            interactive: pane.placeMoving < 0 && !pane.placeHeld
+            interactive: pane.placeMoving < 0 && !pane.placeHeld && !placesShown.visible
             // Every row stays made, so one carried past the edge keeps its hold.
             cacheBuffer: 4000
             // One place takes Tab: the one the keys were last on, or the one
@@ -1493,7 +1620,10 @@ Item {
             }
             header: Item {
                 width: ListView.view.width
-                height: 48
+                height: 48 + pane.groupLineHeight
+                // The places' own line, under Fold and +: it folds them,
+                // Home staying.
+                GroupLine { y: 48; group: "places"; label: words.i18n("Places") }
                 // Open, it says Fold beside its glyph, in line with the names
                 // and icons under it; folded, a circle among the place icons,
                 // named under a resting pointer. It takes a ground only under
@@ -1506,7 +1636,7 @@ Item {
                     id: fold
                     objectName: "files-places-fold"
                     x: pane.iconsOnly ? 7 : 3
-                    anchors.verticalCenter: parent.verticalCenter
+                    y: 4
                     height: 40
                     width: parent.worded ? parent.labelled : 40
                     padding: 0
@@ -1557,7 +1687,7 @@ Item {
                     objectName: "files-places-add"
                     visible: !pane.iconsOnly
                     x: fold.x + fold.width + 4
-                    anchors.verticalCenter: parent.verticalCenter
+                    y: 4
                     width: 40; implicitHeight: 40
                     glyph: "shuffle-add"
                     text: words.i18n("Add a place")
@@ -1565,6 +1695,34 @@ Item {
                     onClicked: {
                         const at = addPlace.mapToItem(pane, 0, addPlace.height + 4)
                         addPlaceSheet.openAt(at.x, at.y)
+                    }
+                }
+            }
+            // Below the rows: the Drives line while the drives are folded, and
+            // the room left, where a right-click or a hold gives the side
+            // bar's sheet.
+            footer: Item {
+                id: placesFoot
+                objectName: "files-places-foot"
+                readonly property bool drivesLine: !!pane.browser && pane.browser.drivesGrouped && pane.browser.foldedGroups.indexOf("drives") >= 0
+                readonly property real rows: placesList.count * pane.placeRowHeight + (pane.placeRule >= 0 ? pane.groupLineHeight : 0)
+                width: ListView.view.width
+                height: Math.max(drivesLine ? pane.groupLineHeight : 0, placesList.height - 48 - pane.groupLineHeight - rows)
+                GroupLine { visible: placesFoot.drivesLine; group: "drives"; label: words.i18n("Drives") }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onTapped: point => {
+                        if (placesFoot.drivesLine && point.position.y < pane.groupLineHeight) return
+                        pane.showBarSheet("", null, placesFoot.mapToItem(pane, point.position.x, point.position.y))
+                    }
+                }
+                TapHandler {
+                    acceptedDevices: PointerDevice.TouchScreen
+                    longPressThreshold: 0.5
+                    onLongPressed: {
+                        if (placesFoot.drivesLine && point.position.y < pane.groupLineHeight) return
+                        pane.showBarSheet("", null, placesFoot.mapToItem(pane, point.position.x, point.position.y))
                     }
                 }
             }
@@ -1581,9 +1739,9 @@ Item {
                 readonly property bool ejectable: modelData.canEject === true && !busy && !pane.iconsOnly
                 function takeKeys() { placeKey.forceActiveFocus(Qt.TabFocusReason) }
                 objectName: "files-place-" + modelData.label
-                width: ListView.view.width; height: pane.placeRowHeight + (firstDrive ? 13 : 0)
+                width: ListView.view.width; height: pane.placeRowHeight + (firstDrive ? pane.groupLineHeight : 0)
                 z: carried ? 2 : 0
-                Rectangle { visible: place.firstDrive && pane.placeMoving < 0; x: 12; y: 6; width: parent.width - 24; height: 1; color: tone.line }
+                GroupLine { visible: place.firstDrive && pane.placeMoving < 0; group: "drives"; label: words.i18n("Drives") }
                 Item {
                     id: placeRow
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }

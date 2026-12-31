@@ -83,6 +83,13 @@ class FileBrowser : public QObject
     Q_PROPERTY(QVariantList places READ places NOTIFY placesChanged)
     // Every place KDE keeps, hidden ones too, for choosing which show.
     Q_PROPERTY(QVariantList everyPlace READ everyPlace NOTIFY placesChanged)
+    // Every row of the side bar in the person's order, hidden ones too, each
+    // with `hidden` and `canHide`: Home alone can't be hidden.
+    Q_PROPERTY(QVariantList everyRow READ everyRow NOTIFY placesChanged)
+    // The drives stand together at the end, under a line of their own that
+    // folds them; the places fold under theirs, Home staying.
+    Q_PROPERTY(bool drivesGrouped READ drivesGrouped NOTIFY placesChanged)
+    Q_PROPERTY(QStringList foldedGroups READ foldedGroups NOTIFY placesChanged)
     // How wide the places stand when open, as the person dragged them; 0 fits
     // the longest name.
     Q_PROPERTY(int placesWidth READ placesWidth WRITE setPlacesWidth NOTIFY placesWidthChanged)
@@ -190,6 +197,7 @@ public:
         m_tileSize = std::clamp(settings.value(QStringLiteral("Files/tileSize"), 1).toInt(), 0, 3);
         m_placesWidth = std::clamp(settings.value(QStringLiteral("Files/placesWidth"), 0).toInt(), 0, 240);
         m_placesFolded = settings.value(QStringLiteral("Files/placesFolded"), false).toBool();
+        m_foldedGroups = settings.value(QStringLiteral("Files/foldedGroups")).toStringList();
         connect(this, &FileBrowser::trashChanged, this, &FileBrowser::rebuildPlaces);
         connect(FileUndo::shared(), &FileUndo::changed, this, &FileBrowser::undoChanged);
         connect(FileUndo::shared(), &FileUndo::moved, this, [this](const QUrl &from, const QUrl &to) {
@@ -208,6 +216,7 @@ public:
         m_tabs=other.m_tabs; m_current=other.m_current; m_sort=other.m_sort;
         m_hidden=other.m_hidden; m_filter=other.m_filter; m_tileSize=other.m_tileSize; m_placesWidth=other.m_placesWidth;
         m_placesFolded=other.m_placesFolded;
+        m_foldedGroups=other.m_foldedGroups;
         Q_EMIT tileSizeChanged(); Q_EMIT placesFoldedChanged();
         refresh();
     }
@@ -584,6 +593,35 @@ public:
         return result;
     }
     QVariantList places() const { return m_places; }
+    QVariantList everyRow() const { return m_everyRow; }
+    bool drivesGrouped() const { return m_drivesGrouped; }
+    QStringList foldedGroups() const { return m_foldedGroups; }
+    // Folds a group of the side bar, "places" or "drives", to its line, or
+    // opens it; each window and the next keep it.
+    Q_INVOKABLE void setGroupFolded(const QString &group, bool folded) {
+        if(group!=QLatin1String("places") && group!=QLatin1String("drives"))return;
+        if(m_foldedGroups.contains(group)==folded)return;
+        if(folded)m_foldedGroups.append(group); else m_foldedGroups.removeAll(group);
+        if(m_remembered)QSettings().setValue(QStringLiteral("Files/foldedGroups"),m_foldedGroups);
+        rebuildPlaces();
+        Q_EMIT placesChanged();
+    }
+    // Hides any row of the side bar but Home, or shows it again, by its key.
+    // A place KDE keeps is hidden in KDE's list, as Dolphin hides it; Recent,
+    // a drive or a phone is hidden in Files' own list beside it, which also
+    // shows a drive Dolphin hides.
+    Q_INVOKABLE void setRowHidden(const QString &key, bool hidden) {
+        if(!m_book)return;
+        for(const auto &row:std::as_const(m_everyRow)) {
+            const auto map=row.toMap();
+            if(map.value(QStringLiteral("key")).toString()!=key)continue;
+            if(!map.value(QStringLiteral("canHide")).toBool())return;
+            const auto id=map.value(QStringLiteral("id")).toString();
+            if(!id.isEmpty())m_book->setHidden(id,hidden);
+            else m_book->setRowHidden(key,hidden);
+            return;
+        }
+    }
     QVariantList everyPlace() const { return m_everyPlace; }
     int placesWidth() const { return m_placesWidth; }
     void setPlacesWidth(int width) {
@@ -1518,9 +1556,11 @@ private:
             return map.value(QStringLiteral("section")).toString()==QLatin1String("places") && map.value(QStringLiteral("path")).toString()!=recentLocation();
         });
         int kept=1;
+        const auto rowsHidden=m_book->rowsHidden();
         for(const auto &place:m_everyPlace) {
             auto map=place.toMap();
-            if(map.value(QStringLiteral("hidden")).toBool())continue;
+            // Home is never hidden here, whatever KDE's list says.
+            if(map.value(QStringLiteral("path")).toString()==QDir::homePath())map.insert(QStringLiteral("hidden"),false);
             map.insert(QStringLiteral("section"),QStringLiteral("places"));
             if(map.value(QStringLiteral("path")).toString()==PlaceBook::trashLocation())
                 map.insert(QStringLiteral("note"),m_trashItems>0 ? i18np("1 item","%1 items",m_trashItems) : QString());
@@ -1544,6 +1584,7 @@ private:
                     {QStringLiteral("section"),QStringLiteral("drives")},{QStringLiteral("drive"),drive.id},{QStringLiteral("key"),QString(QStringLiteral("drive:")+drive.key)},{QStringLiteral("mounted"),drive.mounted},
                     {QStringLiteral("canEject"),drive.removable && !drive.phone && drive.mounted},
                     {QStringLiteral("busy"),!note.isEmpty()},
+                    {QStringLiteral("hidden"),rowsHidden.value(QString(QStringLiteral("drive:")+drive.key),drive.hiddenElsewhere).toBool()},
                     {QStringLiteral("note"),!note.isEmpty() || !drive.mounted || drive.phone ? note : m_free.value(drive.path)}});
                 if(drive.mounted && !drive.phone)measureFree(drive.path);
             }
@@ -1556,8 +1597,38 @@ private:
             for(const auto &row:rows)places.insert(at++,row);
         }
         places=arranged(places);
-        if(places!=m_places || everyChanged) {
+        // Every row, hidden or not, for the list that shows and hides them;
+        // the side bar shows the rest, less what a folded group holds.
+        QVariantList every, shown;
+        for(const auto &row:std::as_const(places)) {
+            auto map=row.toMap();
+            const auto key=map.value(QStringLiteral("key")).toString();
+            const bool home=map.value(QStringLiteral("path")).toString()==QDir::homePath() && map.value(QStringLiteral("section"))==QLatin1String("places");
+            if(!map.contains(QStringLiteral("id")) && !map.contains(QStringLiteral("drive")))
+                map.insert(QStringLiteral("hidden"),rowsHidden.value(key,false).toBool());
+            if(home)map.insert(QStringLiteral("hidden"),false);
+            map.insert(QStringLiteral("canHide"),!home);
+            every.append(map);
+            if(!map.value(QStringLiteral("hidden")).toBool())shown.append(map);
+        }
+        const auto drive=[](const QVariant &row) { return row.toMap().value(QStringLiteral("section"))==QLatin1String("drives"); };
+        qsizetype first=-1;
+        for(qsizetype i=shown.size(); i>0 && drive(shown[i-1]); --i)first=i-1;
+        const bool grouped=first>0;
+        if(!grouped)first=shown.size();
+        places.clear();
+        for(qsizetype i=0;i<shown.size();++i) {
+            const auto map=shown[i].toMap();
+            const bool inDrives=i>=first;
+            const bool home=!map.value(QStringLiteral("canHide")).toBool();
+            if(inDrives ? m_foldedGroups.contains(QStringLiteral("drives")) : m_foldedGroups.contains(QStringLiteral("places")) && !home)continue;
+            places.append(map);
+        }
+        const bool everyRowChanged=every!=m_everyRow || grouped!=m_drivesGrouped;
+        if(places!=m_places || everyChanged || everyRowChanged) {
             const auto roots=driveRoots();
+            m_everyRow=every;
+            m_drivesGrouped=grouped;
             m_places=places;
             Q_EMIT placesChanged();
             // A path on a drive starts at it, once the drive is known.
@@ -1713,11 +1784,11 @@ private:
         }
         return location == QDir::homePath() ? i18n("Home") : QDir(location).dirName();
     }
-    // The drives in the places, by their mount point and name: a folder on
-    // one starts its path at the drive.
+    // The drives in the places, folded or hidden ones too, by their mount
+    // point and name: a folder on one starts its path at the drive.
     QList<QPair<QString, QString>> driveRoots() const {
         QList<QPair<QString, QString>> roots;
-        for(const auto &place:m_places) {
+        for(const auto &place:m_everyRow) {
             const auto map=place.toMap();
             const auto at=map.value(QStringLiteral("path")).toString();
             if(map.value(QStringLiteral("section"))==QLatin1String("drives") && QDir::isAbsolutePath(at) && at!=QLatin1String("/"))
@@ -1941,7 +2012,9 @@ private:
         if((!m_busy && !m_searching) || (m_searching && m_entries.isEmpty())) { m_showArrived.stop(); rebuild(); return; }
         if(!m_showArrived.isActive()) m_showArrived.start(m_entries.isEmpty() ? 500 : std::max<qint64>(1000, 3*m_rebuildMs));
     }
-    QVariantList m_entries, m_places, m_everyPlace;
+    QVariantList m_entries, m_places, m_everyPlace, m_everyRow;
+    QStringList m_foldedGroups;
+    bool m_drivesGrouped=false;
     std::unique_ptr<PlaceBook> m_book;
     int m_placesWidth=0;
     bool m_placesFolded=false;
