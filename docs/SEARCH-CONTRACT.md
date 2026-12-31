@@ -214,12 +214,13 @@ there, then opens its settings page.
 | An application that isn't, a file or a setting | KDE's provider or the checked settings page opens it |
 | The web search | Search opens a DuckDuckGo address in your default browser |
 | A Helper, or a fact from Core | Core opens it in Split Rock, in front of the window you were using |
+| A settings page | The settings app opens it in front of the window you were using, whether it was open or not |
 
 - **Typing alone never opens the browser or changes a setting.** Search changes
   a setting only through a [quick action](#quick-actions), after Enter or a tap
   on a row that says what it will do. The row then offers Undo.
-- Before it asks Core, Search asks KWin for a token for Split Rock, while its
-  own window still has the focus. Without one, KWin keeps a new window behind the
+- Before it asks Core, or opens a settings page, Search asks KWin for a token
+  for Split Rock or the settings app, while its own window still has the focus. Without one, KWin keeps a new window behind the
   one in use. Search waits at most 300 ms for the token, and asks Core anyway.
 - What you type is encoded in the web address, and never run as a command.
 - Search asks Firefox, Zen, LibreWolf and Floorp for a new tab. In any other

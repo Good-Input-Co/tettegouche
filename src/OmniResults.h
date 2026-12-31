@@ -36,6 +36,12 @@
 #include <QPixmap>
 #include <KLocalizedString>
 #include <KService>
+#include <KWaylandExtras>
+#include <KWindowSystem>
+#include <QFutureWatcher>
+#include <QGuiApplication>
+#include <QWindow>
+#include <memory>
 
 inline bool withinQuietFolder(const QString &path, const QStringList &folders) {
     const auto clean = QDir::cleanPath(path);
@@ -414,6 +420,36 @@ inline bool openModuleThroughSettings(const QString &module)
     const auto program = words.takeFirst();
     qInfo() << "Tettegouche Search: opens the settings page" << module << "through" << app;
     return QProcess::startDetached(program, words + QStringList{QStringLiteral("--module"), module});
+}
+
+// Opens what `open` opens in front of the window in use. KWin keeps a new
+// window, or one already open that is asked over the bus, behind the active
+// one unless the app asked with a token. So, while Search's window still has
+// the focus, it asks KWin for a token for `appId`, the app's desktop id, and
+// opens once it arrives, a started program taking it from its environment;
+// it waits no longer than a moment. Without a window or Wayland it opens at
+// once. True where it is left to open.
+inline bool openInFront(QObject *context, QString appId, const std::function<bool()> &open)
+{
+    if (appId.endsWith(QStringLiteral(".desktop"))) appId.chop(8);
+    QWindow *window = QGuiApplication::focusWindow();
+    if (appId.isEmpty() || !window || !KWindowSystem::isPlatformWayland()) return open();
+    auto done = std::make_shared<bool>(false);
+    const auto once = [done, open](const QString &token) {
+        if (*done) return;
+        *done = true;
+        if (!token.isEmpty()) qputenv("XDG_ACTIVATION_TOKEN", token.toUtf8());
+        open();
+        qunsetenv("XDG_ACTIVATION_TOKEN");
+    };
+    auto *watcher = new QFutureWatcher<QString>(context);
+    QObject::connect(watcher, &QFutureWatcher<QString>::finished, context, [watcher, once] {
+        watcher->deleteLater();
+        once(watcher->future().resultCount() > 0 ? watcher->result() : QString());
+    });
+    watcher->setFuture(KWaylandExtras::xdgActivationToken(window, appId));
+    QTimer::singleShot(300, context, [once] { once(QString()); });
+    return true;
 }
 
 // Explicit provider allowlist: no shell execution, destructive session actions,
@@ -1204,26 +1240,42 @@ public:
             return m_openApplication && m_openApplication(runnerApplicationId(getQueryMatch(index)));
         if (source.model() == &m_aliases) {
             const auto module = getQueryMatch(index).data().toString();
-            if (openModuleThroughSettings(module)) return true;
-            qInfo() << "Tettegouche Search: opens the settings page" << module;
-            auto bus = QDBusConnection::sessionBus();
-            if (bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.kde.systemsettings")).value()) {
-                auto request = QDBusMessage::createMethodCall(QStringLiteral("org.kde.systemsettings"),
-                    QStringLiteral("/org/kde/systemsettings"), QStringLiteral("org.kde.KDBusService"), QStringLiteral("CommandLine"));
-                request.setArguments({QStringList{QStringLiteral("systemsettings"), module}, QDir::currentPath(), QVariantMap{}});
-                const QDBusReply<int> reply = bus.call(request, QDBus::Block, 1000);
-                return reply.isValid() && reply.value() == 0;
-            }
-            const auto executable = QStandardPaths::findExecutable(QStringLiteral("systemsettings"));
-            return !executable.isEmpty() && QProcess::startDetached(executable,
-                {module});
+            const auto standIn = settingsModuleApplication();
+            return openInFront(this, standIn.isEmpty() ? QStringLiteral("systemsettings") : standIn, [module] {
+                if (openModuleThroughSettings(module)) return true;
+                qInfo() << "Tettegouche Search: opens the settings page" << module;
+                auto bus = QDBusConnection::sessionBus();
+                if (bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.kde.systemsettings")).value()) {
+                    auto request = QDBusMessage::createMethodCall(QStringLiteral("org.kde.systemsettings"),
+                        QStringLiteral("/org/kde/systemsettings"), QStringLiteral("org.kde.KDBusService"), QStringLiteral("CommandLine"));
+                    QVariantMap platform;
+                    const auto token = qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+                    if (!token.isEmpty()) platform.insert(QStringLiteral("activation-token"), token);
+                    request.setArguments({QStringList{QStringLiteral("systemsettings"), module}, QDir::currentPath(), platform});
+                    const QDBusReply<int> reply = bus.call(request, QDBus::Block, 1000);
+                    return reply.isValid() && reply.value() == 0;
+                }
+                const auto executable = QStandardPaths::findExecutable(QStringLiteral("systemsettings"));
+                return !executable.isEmpty() && QProcess::startDetached(executable,
+                    {module});
+            });
         }
         // KDE's settings page found by KDE's own search opens through the
         // settings app that stands in for KDE's pages, where one does.
         if (const auto match = getQueryMatch(index); match.runner()
                 && match.runner()->id().contains(QStringLiteral("systemsettings"))
-                && openModuleThroughSettings(namedModule(match.id())))
-            return true;
+                && !settingsModuleApplication().isEmpty() && !namedModule(match.id()).isEmpty()) {
+            const auto module = namedModule(match.id());
+            return openInFront(this, settingsModuleApplication(), [module] { return openModuleThroughSettings(module); });
+        }
+        // A page of the settings app's own, found by its own search, opens
+        // in front too, whether the app is open already or not.
+        if (const auto match = getQueryMatch(index); settingsProviderMatch(match)) {
+            qInfo() << "Tettegouche Search: runs" << match.id() << match.text();
+            auto *manager = m_results.runnerManager();
+            return openInFront(this, settingsProviders().value(match.runner()->id()),
+                               [manager, match] { return manager && manager->run(match); });
+        }
         qInfo() << "Tettegouche Search: runs" << getQueryMatch(index).id() << getQueryMatch(index).text();
         return m_results.run(source);
     }

@@ -117,6 +117,9 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - A Helper or Updates opened from Search, or a Core row in the panel, comes
   forward over the window you were using. Before, with another window open, it
   could open behind it, and only "Helpers · Waiting for you" showed on the dock.
+- A settings page opened from Search, such as Voice's, comes forward too, whether
+  Settings was open or not. Before, it could stay behind with "Settings · Waiting
+  for you" on the dock.
 
 **Islands**
 
