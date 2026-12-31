@@ -189,7 +189,9 @@ a job.
 - A whole file moved in from outside the folder has arrived too. Some apps,
   such as the Claude app, save elsewhere and move the file in at the end, so
   Downloads never sees it coming. A file renamed inside the folder is no
-  arrival.
+  arrival, nor is a hidden file. Neither are files moved in together, within
+  moments of each other, or while a copy or move into Downloads runs: those
+  are the person's own move.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.

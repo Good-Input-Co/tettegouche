@@ -563,6 +563,37 @@ private Q_SLOTS:
         QVERIFY(QFile::rename(dir.filePath(QStringLiteral("atomic")),dir.filePath(QStringLiteral("renamed"))));
         QTest::qWait(150);
         QCOMPARE(arrived.size(),1);
+        // Nor is a hidden file moved in.
+        QFile hidden(QDir(elsewhere.path()).filePath(QStringLiteral(".lock"))); QVERIFY(hidden.open(QIODevice::WriteOnly)); hidden.write("h"); hidden.close();
+        QVERIFY(QFile::rename(hidden.fileName(),dir.filePath(QStringLiteral(".lock"))));
+        QTest::qWait(provider.m_aloneMs+300);
+        QCOMPARE(arrived.size(),1);
+    }
+
+    // Thirty photos dragged into Downloads at once, or put back from the
+    // Trash, are the person's own move: no island, and nothing in the bell.
+    void filesystemManyMovedInAtOnce() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QTemporaryDir elsewhere(dir.filePath(QStringLiteral("in-XXXXXX"))); QVERIFY(elsewhere.isValid());
+        for (int i=0;i<30;++i) {
+            const auto name=QStringLiteral("photo-%1.jpg").arg(i);
+            QFile photo(QDir(elsewhere.path()).filePath(name)); QVERIFY(photo.open(QIODevice::WriteOnly)); photo.write("p"); photo.close();
+        }
+        for (int i=0;i<30;++i) {
+            const auto name=QStringLiteral("photo-%1.jpg").arg(i);
+            QVERIFY(QFile::rename(QDir(elsewhere.path()).filePath(name),dir.filePath(name)));
+        }
+        QTest::qWait(provider.m_aloneMs+500);
+        QCOMPARE(arrived.size(),0);
+        QVERIFY(provider.activities().isEmpty());
+        // One file moved in later, on its own, has arrived.
+        QFile one(QDir(elsewhere.path()).filePath(QStringLiteral("plan.md"))); QVERIFY(one.open(QIODevice::WriteOnly)); one.write("m"); one.close();
+        QVERIFY(QFile::rename(one.fileName(),dir.filePath(QStringLiteral("plan.md"))));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("plan.md"))).toString());
     }
 
     // Firefox holds the final name as an empty file and writes "name.part"

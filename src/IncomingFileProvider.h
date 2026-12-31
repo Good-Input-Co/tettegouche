@@ -16,6 +16,9 @@ public:
     bool valid() const { return m_watch >= 0; }
     void consume(const QString &id);
     bool matchesFile(const QVariantMap &row) const;
+    QString directory() const { return m_directory; }
+    // How long a file moved in waits to see whether it came alone.
+    int m_aloneMs = 400;
 Q_SIGNALS:
     void changed();
     // A browser gave its partial file the final name: its own word that the
@@ -44,4 +47,8 @@ private:
     QMap<quint32, Entry> m_moves;
     QHash<QString, qint64> m_ended;
     QTimer m_expiry;
+    // Whole files moved in from outside, waiting out m_aloneMs: one alone is
+    // an arrival, several at once were moved in by the person.
+    QVariantList m_movedIn;
+    QTimer m_alone;
 };

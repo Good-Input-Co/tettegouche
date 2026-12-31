@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <memory>
 #include <QFileInfo>
+#include <QDir>
 
 namespace {
 QString sourceKey(const QVariantMap &row) {
@@ -123,6 +124,18 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
         // A row a job took over ends when the job does, with its own words.
         for (const auto &claimed : std::as_const(m_claimedFiles))
             if (claimed.contains(id)) return;
+        // A file moved in while a copy or move into Downloads runs came with
+        // it: the person's own move, which tells of itself.
+        if (end.value(QStringLiteral("movedIn")).toBool()) {
+            const QDir downloads(m_files.directory());
+            for (const auto &v : m_tette.activities() + m_jobs.activities()) {
+                const auto job = v.toMap();
+                const auto state = job.value(QStringLiteral("state")).toString();
+                if (state != QLatin1String("running") && state != QLatin1String("suspended")) continue;
+                const auto to = Ambient::localPath(job.value(QStringLiteral("destinationUrl")));
+                if (!to.isEmpty() && (QDir(to) == downloads || QFileInfo(to).dir() == downloads)) return;
+            }
+        }
         m_notices.report(end);
         if (m_aside.remove(id)) m_notices.used(id);
     });

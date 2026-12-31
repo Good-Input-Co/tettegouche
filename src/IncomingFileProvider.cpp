@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <cerrno>
 #include <limits>
+#include <utility>
 
 namespace {
 // Firefox salts the name it writes: eight URL-safe characters after the
@@ -57,6 +58,11 @@ IncomingFileProvider::IncomingFileProvider(const QString &directory, QObject *pa
     if (directory.isEmpty() || !QDir::isAbsolutePath(directory)) return;
     m_expiry.setSingleShot(true);
     connect(&m_expiry, &QTimer::timeout, this, &IncomingFileProvider::expire);
+    m_alone.setSingleShot(true);
+    connect(&m_alone, &QTimer::timeout, this, [this] {
+        const auto movedIn = std::exchange(m_movedIn, {});
+        if (movedIn.size() == 1) Q_EMIT arrived(movedIn.first().toMap());
+    });
     m_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
     if (m_fd < 0) return;
     arm();
@@ -191,11 +197,18 @@ void IncomingFileProvider::drain() {
                     // A whole file moved in from outside the folder: an app
                     // that saves elsewhere and moves the file here at the
                     // end, as the Claude app does, has finished.
+                    // Several moved in at once, as photos dragged here from
+                    // Files or put back from the Trash, were the person's
+                    // own doing, and a hidden file isn't news.
                     struct stat s{};
-                    if (partialBase(name).isEmpty() && !::lstat(QFile::encodeName(path).constData(), &s) && S_ISREG(s.st_mode)) {
+                    if (partialBase(name).isEmpty() && !name.startsWith(QLatin1Char('.'))
+                            && !::lstat(QFile::encodeName(path).constData(), &s) && S_ISREG(s.st_mode)) {
                         m_entries.remove(name);
                         if (!identity.isEmpty()) m_ended.insert(identity, now + 2000);
-                        arrivals.append(arrival(QStringLiteral("incoming:%1").arg(++m_serial), path));
+                        auto end = arrival(QStringLiteral("incoming:%1").arg(++m_serial), path);
+                        end[QStringLiteral("movedIn")] = true;
+                        m_movedIn.append(end);
+                        m_alone.start(m_aloneMs);
                         changed = true;
                         continue;
                     }
