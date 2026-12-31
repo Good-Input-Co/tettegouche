@@ -38,6 +38,9 @@ public Q_SLOTS:
     Q_SCRIPTABLE bool leaveFor(const QStringList &settings) { leaves << settings.join(QLatin1Char(' ')); return leaving; }
     Q_SCRIPTABLE void openDrawer(const QString &drawer) { drawers << drawer; }
     Q_SCRIPTABLE void openWindow(const QString &mode) { windows << mode; }
+    Q_SCRIPTABLE void typeToSearch(const QString &text) { typed += text; }
+public:
+    QString typed;
 };
 
 #include <KConfigGroup>
@@ -198,6 +201,49 @@ private Q_SLOTS:
         configure(QStringLiteral("pearlLook"), QStringLiteral("pearl"));
         QTRY_VERIFY(dot->isVisible());
         QVERIFY(!mark->isVisible());
+    }
+
+    // Off until it is turned on, and turned on it shows only where the voice
+    // package is installed; the dot keeps its place and size either way.
+    void voicePearlIsOptional()
+    {
+        m_panel->setFormFactor(Plasma::Types::Horizontal);
+        auto *pearl = m_face->findChild<QQuickItem *>(QStringLiteral("tettegouche-voice-pearl"));
+        auto *button = m_face->findChild<QQuickItem *>(QStringLiteral("tettegouche-launcher-button"));
+        QVERIFY(pearl && button);
+        QVERIFY(!pearl->isVisible());
+        QTRY_COMPARE(m_face->implicitWidth(), 44.0);
+        configure(QStringLiteral("voicePearl"), true);
+        QObject *voice = m_applet->property("voice").value<QObject *>();
+        QVERIFY(voice);
+        const bool offered = voice->property("offered").toBool();
+        QTRY_COMPARE(pearl->isVisible(), offered);
+        QTRY_COMPARE(m_face->implicitWidth(), offered ? 88.0 : 44.0);
+        QCOMPARE(button->width(), 44.0);
+        configure(QStringLiteral("voicePearl"), false);
+        QTRY_VERIFY(!pearl->isVisible());
+        QTRY_COMPARE(m_face->implicitWidth(), 44.0);
+    }
+
+    // A host may seat the dot in a row of its own: the widget gives up the
+    // dot's room, and the dot still opens Search from there.
+    void hostSeatsTheDot()
+    {
+        m_panel->setFormFactor(Plasma::Types::Horizontal);
+        auto *button = m_face->findChild<QQuickItem *>(QStringLiteral("tettegouche-launcher-button"));
+        QVERIFY(button);
+        QQuickItem seat;
+        seat.setParentItem(m_face->parentItem());
+        seat.setSize(QSizeF(40, 42));
+        seat.setX(60);
+        m_face->setProperty("dotPlace", QVariant::fromValue(&seat));
+        QCOMPARE(button->parentItem(), &seat);
+        QCOMPARE(button->x(), -2.0);
+        QCOMPARE(button->height(), 42.0);
+        QTRY_COMPARE(m_face->implicitWidth(), 0.0);
+        m_face->setProperty("dotPlace", QVariant::fromValue<QQuickItem *>(nullptr));
+        QCOMPARE(button->parentItem(), m_face);
+        QTRY_COMPARE(m_face->implicitWidth(), 44.0);
     }
 
     void mouseAndTouchLaunch()
@@ -460,7 +506,9 @@ private Q_SLOTS:
     // A running launcher is known by its name on the bus, whoever started
     // it, and asked rather than started again; once it says it is shown, the
     // widget is open. It is asked first whether it leaves for the widget's
-    // settings, and one that stays is asked for the toggle.
+    // settings, and one that stays is asked for the toggle. Shown, Search has
+    // the keys and the panel never asks for them; opening, the panel holds
+    // them until Search takes them, and carries on what is typed meanwhile.
     void repeatedActivationToggles()
     {
         ToggleEndpoint endpoint;
@@ -470,17 +518,35 @@ private Q_SLOTS:
         QVERIFY(bus.registerService(QStringLiteral("io.github.carlsonjm.Tettegouche")));
         QTest::qWait(100);
         const int before = launches().size();
+        // Keys a launch before this one held are let go first.
+        QTRY_COMPARE_WITH_TIMEOUT(m_applet->status(), Plasma::Types::ActiveStatus, 5000);
         QDBusMessage shown = QDBusMessage::createSignal(QStringLiteral("/Launcher"),
             QStringLiteral("io.github.carlsonjm.Tettegouche"), QStringLiteral("shown"));
         shown << true;
         QVERIFY(bus.send(shown));
-        QTRY_COMPARE(m_applet->status(), Plasma::Types::AcceptingInputStatus);
-        // Search's key asks for it ready to type.
+        QTRY_VERIFY(m_applet->property("launcherActive").toBool());
+        QTest::qWait(200);
+        QCOMPARE(m_applet->status(), Plasma::Types::ActiveStatus);
+        // Search's key asks for it ready to type; open, it closes, and the
+        // panel asks for nothing.
         m_applet->activated();
         QTRY_COMPARE(endpoint.typedCalls, 1);
+        QCOMPARE(m_applet->status(), Plasma::Types::ActiveStatus);
         QCOMPARE(endpoint.calls, 0);
         QCOMPARE(endpoint.leaves, QStringList{QString()});
         QCOMPARE(launches().size(), before); // No duplicate launch.
+        QDBusMessage hidden = QDBusMessage::createSignal(QStringLiteral("/Launcher"),
+            QStringLiteral("io.github.carlsonjm.Tettegouche"), QStringLiteral("shown"));
+        hidden << false;
+        QVERIFY(bus.send(hidden));
+        QTRY_VERIFY(!m_applet->property("launcherActive").toBool());
+        m_applet->activated();
+        QTRY_COMPARE(endpoint.typedCalls, 2);
+        QCOMPARE(m_applet->status(), Plasma::Types::AcceptingInputStatus);
+        QMetaObject::invokeMethod(m_applet, "carryTyped", Q_ARG(QString, QStringLiteral("gw")));
+        QTRY_COMPARE(endpoint.typed, QStringLiteral("gw"));
+        // Search never takes the keys here: the panel lets go of them anyway.
+        QTRY_COMPARE_WITH_TIMEOUT(m_applet->status(), Plasma::Types::ActiveStatus, 5000);
         bus.unregisterObject(QStringLiteral("/Launcher"));
         bus.unregisterService(QStringLiteral("io.github.carlsonjm.Tettegouche"));
         QTRY_COMPARE_WITH_TIMEOUT(m_applet->status(), Plasma::Types::ActiveStatus, 10000);

@@ -71,6 +71,20 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 
 **Search and Apps**
 
+- You can talk to Search, where the voice package is installed. Tap the microphone
+  in the field, or hold Space with nothing typed. Search stops listening by itself
+  when you stop talking. Everything stays on the computer.
+- A microphone can stand beside the dot, for one tap from anywhere. It's off until
+  you turn it on in the settings. It listens in an island of its own.
+- Say "open" and an application's name, or its first word, to open it. If it's
+  already open, it says so and comes forward. From the microphone beside the dot,
+  Search stays closed. If no application fits, or more than one does, Search tells
+  you.
+- A name that's written down as another word, such as "creator" for Krita, is still
+  found.
+- A time in words counts in a reminder, "do not disturb" and "keep awake": "at
+  three", "at half past three", "in twenty minutes". Before, it was left out, and the
+  reminder was set for the next morning.
 - If a terminal, a browser or another application that offers New window is open
   only on another workspace, choosing it opens a new window here. Before, nothing
   showed up.
@@ -117,6 +131,15 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - A download from a browser, or from an app built on Chrome,
   now stays for a minute once it's done, with its name and Show in Files, then
   waits in the bell. Before, its island left two seconds after the last write.
+  So does a file an app saves elsewhere and moves into Downloads at the end, as
+  the Claude app does, and a download finished before you named it.
+- A file copied into Downloads from another disk, or saved straight there by
+  another program, now ends the same way once it's whole. Before, it said
+  Downloading and then nothing. A file saved again in place, a log written
+  again, or many files at once, as an archive unpacked, still say nothing.
+- A finished download shows its name even when the panel is short of room,
+  shortened in the middle so its start and its ending still show. Before, the
+  name was left out whenever "Arrived in Downloads" didn't fit.
 - The Layouts island stays while it's switched on and Split Rock is there. Before,
   it left when nothing was saved, or when every saved layout needed a display that
   wasn't connected.

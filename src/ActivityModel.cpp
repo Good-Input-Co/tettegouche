@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <memory>
 #include <QFileInfo>
+#include <QDir>
 
 namespace {
 QString sourceKey(const QVariantMap &row) {
@@ -123,6 +124,18 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
         // A row a job took over ends when the job does, with its own words.
         for (const auto &claimed : std::as_const(m_claimedFiles))
             if (claimed.contains(id)) return;
+        // A file moved in while a copy or move into Downloads runs came with
+        // it: the person's own move, which tells of itself.
+        if (end.value(QStringLiteral("movedIn")).toBool() || end.value(QStringLiteral("written")).toBool()) {
+            const QDir downloads(m_files.directory());
+            for (const auto &v : m_tette.activities() + m_jobs.activities()) {
+                const auto job = v.toMap();
+                const auto state = job.value(QStringLiteral("state")).toString();
+                if (state != QLatin1String("running") && state != QLatin1String("suspended")) continue;
+                const auto to = Ambient::localPath(job.value(QStringLiteral("destinationUrl")));
+                if (!to.isEmpty() && (QDir(to) == downloads || QFileInfo(to).dir() == downloads)) return;
+            }
+        }
         m_notices.report(end);
         if (m_aside.remove(id)) m_notices.used(id);
     });
@@ -292,6 +305,17 @@ void ActivityModel::invoke(const QString &id, int generation, const QString &act
         m_noteIsland.toggleWindowNotes();
     else if (sourceId == QLatin1String(ShowDesktopProvider::Id) && action == QLatin1String("toggle"))
         m_desktop.toggle();
+}
+void ActivityModel::keepWindowInUse() {
+    m_windowInUse = QPersistentModelIndex();
+    for (int row = 0; m_windows && row < m_windows->rowCount(); ++row)
+        if (const auto index = m_windows->index(row, 0); index.data(TaskManager::AbstractTasksModel::IsActive).toBool())
+            m_windowInUse = index;
+}
+void ActivityModel::returnToWindow() {
+    auto *tasks = dynamic_cast<TaskManager::AbstractTasksModelIface *>(m_windows.data());
+    if (tasks && m_windowInUse.isValid()) tasks->requestActivate(QModelIndex(m_windowInUse));
+    m_windowInUse = QPersistentModelIndex();
 }
 // Show on the media island. A player's Raise picks its tab or track, but a
 // browser asking for its own window on Wayland is refused by KWin's focus

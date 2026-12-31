@@ -11,6 +11,7 @@
 #include "FileDetails.h"
 #include "FileThumbnails.h"
 #include "LauncherController.h"
+#include "VoiceClient.h"
 #include "NotesDoor.h"
 #include "PeopleClient.h"
 #include "OmniResults.h"
@@ -504,7 +505,8 @@ int main(int argc, char **argv)
     // Apps found by the names Windows gives its own tools, such as Task
     // Manager, where they are installed.
     results.setApplications([](const QString &name) {
-        const auto service = KService::serviceByDesktopName(name);
+        auto service = KService::serviceByDesktopName(name);
+        if (!service) service = KService::serviceByStorageId(name);
         if (!service || service->noDisplay()) return QVariantMap();
         return QVariantMap{{QStringLiteral("id"), service->storageId()}, {QStringLiteral("name"), service->name()},
                            {QStringLiteral("icon"), service->icon()}, {QStringLiteral("description"), service->genericName()}};
@@ -628,6 +630,11 @@ int main(int argc, char **argv)
             return true;
         });
     }
+    // Talking to Search, where the voice package is installed. Looked for
+    // again as Search opens, so an install or removal needs no restart.
+    VoiceClient voice;
+    controller.setVoice(&voice);
+    QObject::connect(&controller, &LauncherController::aboutToOpen, &voice, &VoiceClient::look);
     view.setInitialProperties({
         {QStringLiteral("fileBrowser"), QVariant::fromValue(static_cast<QObject *>(&fileBrowser))},
         {QStringLiteral("launcherController"),
@@ -673,6 +680,7 @@ int main(int argc, char **argv)
         {QStringLiteral("quickActionsLeftOut"), quickActionsLeftOut},
         {QStringLiteral("askClient"), QVariant::fromValue<QObject *>(&ask)},
         {QStringLiteral("peopleClient"), QVariant::fromValue<QObject *>(&people)},
+        {QStringLiteral("voice"), QVariant::fromValue<QObject *>(&voice)},
     });
     const qint64 beforeQml = started.elapsed();
     view.setSource(QUrl(QStringLiteral("qrc:/qml/Launcher.qml")));

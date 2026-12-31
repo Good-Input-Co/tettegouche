@@ -48,6 +48,13 @@ void FinishNotices::report(const QVariantMap &job) {
     // A download Plasma and the folder both saw end is one arrival.
     if (!end.path.isEmpty() && std::any_of(m_lingering.cbegin(), m_lingering.cend(),
             [&end](const End &e) { return e.path == end.path; })) return;
+    if (!end.path.isEmpty()) {
+        const auto now = nowMs();
+        m_told.removeIf([now](const auto &e) { return e.value() <= now; });
+        const auto identity = Ambient::fileIdentity(end.path);
+        if (job.value(QStringLiteral("written")).toBool() && (identity.isEmpty() || m_told.contains(identity))) return;
+        if (!identity.isEmpty()) m_told.insert(identity, now + 3600000);
+    }
     end.deadline = nowMs() + m_lingerMs;
     m_lingering.append(end);
     if (!m_expiry.isActive()) m_expiry.start(m_lingerMs);

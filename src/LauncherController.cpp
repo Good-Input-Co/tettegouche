@@ -17,6 +17,7 @@
 #include "RecentUse.h"
 #include "RunnerIdentity.h"
 #include "UseRecord.h"
+#include "VoiceClient.h"
 
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
@@ -46,6 +47,9 @@
 #include <QDir>
 #include <QDrag>
 #include <QFileInfo>
+
+#include <optional>
+#include <utility>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QInputMethod>
@@ -75,6 +79,8 @@ namespace
 // How long Search waits on Kadunce's answer to its guest before it shows on
 // its own. Kadunce answers from KWin, which a busy moment can hold up.
 constexpr int GuestWait = 500;
+// The name Plasma's panels answer to, whose microphone hands Search what was said.
+constexpr auto PanelService = "org.kde.plasmashell";
 
 QDBusMessage bottomSurfaceMethod(const QString &method)
 {
@@ -471,26 +477,45 @@ int LauncherController::chooseOpen(const QString &applicationId)
     return bringForward(applicationId);
 }
 
-// Starts the New window an application's desktop entry offers, the same one
-// the dock starts; false where it offers none.
-bool LauncherController::openNewWindow(QString applicationId)
+// The New window an application's desktop entry offers, the same one the dock
+// starts, and the application's id; none where it offers none.
+static std::optional<std::pair<KServiceAction, QString>> newWindowOf(QString applicationId)
 {
     for (const auto &prefix : {QStringLiteral("services_"), QStringLiteral("applications:")})
         if (applicationId.startsWith(prefix)) applicationId.remove(0, prefix.size());
     const KService::Ptr service = QFileInfo(applicationId).isAbsolute()
         ? KService::serviceByDesktopPath(applicationId)
         : KService::serviceByStorageId(applicationId);
-    if (!service) return false;
+    if (!service) return {};
     static const QRegularExpression newWindow(QStringLiteral("^new[-_]?window$"), QRegularExpression::CaseInsensitiveOption);
     const auto actions = service->actions();
-    for (const KServiceAction &action : actions) {
-        if (action.isSeparator() || !newWindow.match(action.name()).hasMatch()) continue;
-        auto *job = new KIO::ApplicationLauncherJob(action, this);
-        job->start();
-        noteApplicationUsed(service->storageId());
-        return true;
-    }
-    return false;
+    for (const KServiceAction &action : actions)
+        if (!action.isSeparator() && newWindow.match(action.name()).hasMatch()) return std::pair(action, service->storageId());
+    return {};
+}
+
+bool LauncherController::openNewWindow(const QString &applicationId)
+{
+    const auto found = newWindowOf(applicationId);
+    if (!found) return false;
+    auto *job = new KIO::ApplicationLauncherJob(found->first, this);
+    job->start();
+    noteApplicationUsed(found->second);
+    return true;
+}
+
+bool LauncherController::isOpen(int row)
+{
+    const QModelIndex index = m_results->index(row, 0);
+    if (!index.isValid() || searchTier(m_results->getQueryMatch(index)) != 0) return false;
+    if (m_contextPending) refreshContextBlocking();
+    return comesForward(runnerApplicationId(m_results->getQueryMatch(index)));
+}
+
+bool LauncherController::comesForward(const QString &id)
+{
+    if (!openWindowFor(id).isEmpty()) return true;
+    return m_contextFromKadunce && !openWindowFor(id, true).isEmpty() && !newWindowOf(id);
 }
 
 int LauncherController::bringForward(const QString &applicationId)
@@ -610,6 +635,64 @@ void LauncherController::typeToSearch(const QString &text)
     }
     m_typedAhead += text;
     if (!m_opening) openFor(true);
+}
+
+void LauncherController::setVoice(VoiceClient *voice)
+{
+    m_voice = voice;
+    if (!voice) return;
+    // Out of sight, Search never listens.
+    connect(m_view, &QWindow::visibleChanged, voice, [voice](bool visible) {
+        if (!visible) voice->drop();
+    });
+}
+
+bool LauncherController::panelAsks()
+{
+    // What was said to it is acted on, and what is open is told, so nobody
+    // else may ask.
+    if (!calledFromDBus()) return true;
+    const QDBusReply<QString> panel = connection().interface()->serviceOwner(QString::fromLatin1(PanelService));
+    if (panel.isValid() && panel.value() == message().service()) return true;
+    sendErrorReply(QDBusError::AccessDenied, QStringLiteral("Only the panel can ask Search this."));
+    return false;
+}
+
+void LauncherController::pearlAt(const QString &screen, int x, int y, int width, int height)
+{
+    if (!panelAsks() || !m_view->screen() || m_view->screen()->name() != screen) return;
+    // A pearl is small; anything larger would take taps that close Search.
+    const QRect pearl = QRect(x, y, width, height) & QRect({}, m_view->size());
+    if (pearl.width() > 160 || pearl.height() > 160 || pearl == m_panelPearl) return;
+    m_panelPearl = pearl;
+    Q_EMIT panelPearlChanged();
+}
+
+void LauncherController::said(const QString &typed, const QString &id, bool opens, bool asked)
+{
+    // An application waiting for a file keeps Search as it is.
+    if (!panelAsks() || typed.isEmpty() || !m_pick.isEmpty()) return;
+    if (!openOrOpening()) open();
+    whenShown([this, meant = QVariantMap{{QStringLiteral("typed"), typed}, {QStringLiteral("id"), id},
+                                         {QStringLiteral("opens"), opens}, {QStringLiteral("asked"), asked}}] {
+        Q_EMIT saidRequested(meant);
+    });
+}
+
+bool LauncherController::applicationOpen(const QString &applicationId)
+{
+    if (!panelAsks()) return false;
+    // What is open is not followed while Search is hidden, so it is read now.
+    if (!openOrOpening()) refreshContextBlocking();
+    return comesForward(applicationId);
+}
+
+int LauncherController::bringApplication(const QString &applicationId)
+{
+    if (!panelAsks()) return 0;
+    if (openOrOpening()) close();
+    refreshContextBlocking();
+    return chooseOpen(applicationId);
 }
 
 void LauncherController::showDrive(const QString &id)
@@ -892,6 +975,11 @@ void LauncherController::close()
     // was chosen.
     if (!m_pick.isEmpty()) endPick(1);
     m_opening = false;
+    if (m_voice) m_voice->drop();
+    if (!m_panelPearl.isNull()) {
+        m_panelPearl = {};
+        Q_EMIT panelPearlChanged();
+    }
     m_guestWait.stop();
     m_whenShown.clear();
     m_typedAhead.clear();

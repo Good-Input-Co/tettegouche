@@ -532,7 +532,10 @@ Flickable {
     height: Math.max(0, parent.height - y)
     opacity: fits && !launcher.helpersShown && !launcher.peopleShown && !launcher.applicationLaunchPending
         ? rest * Math.max(0, 1 - launcher.drawerProgress * 3)
-            * Math.max(0, 1 - launcher.modeProgress * 3) : 0
+            * Math.max(0, 1 - launcher.modeProgress * 3) * talkedOver : 0
+    // Quiet while Search listens.
+    property real talkedOver: launcher.voiceHold.busy ? 0.32 : 1
+    Behavior on talkedOver { NumberAnimation { duration: launcher.ms(180); easing.type: Easing.OutCubic } }
     visible: opacity > 0
     enabled: resting && opacity > 0.5 && !launcher.drawerOpen && !launcher.modeOpen
     transform: Translate { y: launcher.reducedMotion ? 0 : (1 - firstRow.rest) * 6 }

@@ -21,6 +21,8 @@
 #include <QStandardPaths>
 #include <notificationmanager/settings.h>
 
+#include "SettingsPage.h"
+
 // The switches a quick action sets from Search: Do not disturb, Bluetooth and
 // Keep awake. Each is set where it is kept, so the notification bell, Status
 // and System Settings all show the change and none of it needs Search to
@@ -133,31 +135,7 @@ public:
     // otherwise System Settings', in one already open or a new one.
     Q_INVOKABLE bool openPage(const QString &kind)
     {
-        const KService::Ptr suite = KService::serviceByDesktopName(QStringLiteral("co.goodinput.Shuffle.Settings"));
-        const QString program = suite ? KShell::splitArgs(suite->exec()).value(0) : QString();
-        const QString page = kind == QLatin1String("bluetooth") ? QStringLiteral("bluetooth")
-            : kind == QLatin1String("doNotDisturb") ? QStringLiteral("notifications")
-            : kind == QLatin1String("keepAwake") ? QStringLiteral("power") : QString();
-        if (!program.isEmpty() && !page.isEmpty()) {
-            auto *job = new KIO::CommandLauncherJob(program, {page});
-            job->setDesktopName(suite->desktopEntryName());
-            job->start();
-            return true;
-        }
-        const QString module = kind == QLatin1String("bluetooth") ? QStringLiteral("kcm_bluetooth")
-            : kind == QLatin1String("doNotDisturb") ? QStringLiteral("kcm_notifications")
-            : kind == QLatin1String("keepAwake") ? QStringLiteral("kcm_powerdevilprofilesconfig") : QString();
-        if (module.isEmpty()) return false;
-        QDBusConnection bus = QDBusConnection::sessionBus();
-        if (bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.kde.systemsettings")).value()) {
-            QDBusMessage request = QDBusMessage::createMethodCall(QStringLiteral("org.kde.systemsettings"),
-                QStringLiteral("/org/kde/systemsettings"), QStringLiteral("org.kde.KDBusService"), QStringLiteral("CommandLine"));
-            request.setArguments({QStringList{QStringLiteral("systemsettings"), module}, QDir::currentPath(), QVariantMap{}});
-            const QDBusReply<int> reply = bus.call(request, QDBus::Block, 1000);
-            if (reply.isValid() && reply.value() == 0) return true;
-        }
-        const QString executable = QStandardPaths::findExecutable(QStringLiteral("systemsettings"));
-        return !executable.isEmpty() && QProcess::startDetached(executable, {module});
+        return openSettingsPage(kind);
     }
 
     // Puts the last switch back as it was before `set`.

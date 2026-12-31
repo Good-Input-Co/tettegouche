@@ -6,15 +6,18 @@
 
 #include <KConfigGroup>
 #include <Plasma/Applet>
+#include <QDeadlineTimer>
 #include <QList>
 #include <QStringList>
 #include <QPointer>
 #include <QTimer>
 #include <QVariantList>
+#include <functional>
 #include <memory>
 class ActivityModel;
 class DockLayoutPins;
 class LauncherKeys;
+class PearlVoice;
 class QuickNote;
 
 class QQuickItem;
@@ -52,6 +55,8 @@ class TettegoucheApplet final : public Plasma::Applet
     // the same note Search's Notes writes, so either can carry it on. Null
     // in the fixture.
     Q_PROPERTY(QObject *quickNote READ quickNote CONSTANT)
+    // The microphone's pearl: the listening, and what comes of it.
+    Q_PROPERTY(QObject *voice READ voice CONSTANT)
     // What is open on the workspace in use, as Core reads it from Cards
     // (`available`, `groups`), with the workspace's name (`workspaceName`)
     // where KWin gives it; empty until readCurrentLayout() is answered.
@@ -86,6 +91,12 @@ public:
     bool askOffered() const { return m_askOffered; }
     // Looks again for Notes, as a press on the dot does.
     Q_INVOKABLE void refreshPearlDoors();
+    // Tells Search, open over the panel, where the microphone's pearl is.
+    Q_INVOKABLE void showPearl(QQuickItem *pearl) const;
+    // The window in use as the microphone is tapped, and the keys back to it
+    // once it has listened.
+    Q_INVOKABLE void keepWindowInUse();
+    Q_INVOKABLE void returnToWindow();
     Q_INVOKABLE int availablePanelWidth(QQuickItem *visualParent, int minimumWidth, int gap) const;
     Q_INVOKABLE void watchPanelGeometry(QQuickItem *visualParent);
     Q_INVOKABLE void invokeActivity(const QString &id, int generation, const QString &action,
@@ -104,10 +115,14 @@ public:
     // Opens Search with these words in its field, as if typed there: what
     // the Quick actions island's Try asks for.
     Q_INVOKABLE void typeInSearch(const QString &words);
+    // A letter the panel caught after Search's key and before Search had the
+    // keys, carried over to Search's field in the order typed.
+    Q_INVOKABLE void carryTyped(const QString &text);
     bool keepsLayouts() const;
     QVariantList layouts() const;
     int layoutsAway() const;
     QObject *quickNote() const;
+    QObject *voice() const;
     QVariantMap currentLayout() const { return m_currentLayout; }
     QStringList islandsShown() const { return m_islandsShown; }
     void setIslandsShown(const QStringList &sorts);
@@ -181,6 +196,16 @@ private:
     bool m_launcherRunning = false;
     // Running from a start, until its name is on the bus or a while has passed.
     QTimer m_starting;
+    QString m_carried;
+    // What was said to the pearl goes into Search's field; with Search still
+    // starting it waits for it, unless that took so long that nobody expects it.
+    void takeSaid(const QVariantMap &meant);
+    QVariantMap m_said;
+    QDeadlineTimer m_saidWaits{0};
+    // Asks the running launcher; the answer is empty where there is none.
+    void askSearch(const QString &what, const QVariantList &arguments,
+                   const std::function<void(const QVariant &)> &answered = {});
+    PearlVoice *m_voice = nullptr;
     // A launcher kept ready runs on hidden; it says when it shows or hides.
     bool m_launcherShown = false;
     QString m_launcherMode;

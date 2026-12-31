@@ -535,7 +535,8 @@ private Q_SLOTS:
         QCOMPARE(row.value(QStringLiteral("observedSizeBytes")).toLongLong(),qint64(3));
         QVERIFY(!row.value(QStringLiteral("capabilities")).toMap().value(QStringLiteral("cancel")).toBool());
         QVERIFY(!row.value(QStringLiteral("capabilities")).toMap().value(QStringLiteral("open")).toBool());
-        const auto final=dir.filePath(QStringLiteral("final.data"));
+        // Renamed from one partial name to another, it is the same arrival.
+        const auto final=dir.filePath(QStringLiteral("final.data.part"));
         QVERIFY(QFile::rename(file.fileName(),final));
         QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("final.data"));
         QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("id")),id);
@@ -548,12 +549,146 @@ private Q_SLOTS:
         QTRY_COMPARE(provider.activities().size(),1);
         QVERIFY(provider.activities().first().toMap().value(QStringLiteral("id"))!=id);
         QVERIFY(QFile::remove(final)); QTRY_VERIFY(provider.activities().isEmpty()); again.close();
-        QTemporaryDir elsewhere;
-        QFile atomic(elsewhere.filePath(QStringLiteral("atomic"))); QVERIFY(atomic.open(QIODevice::WriteOnly)); atomic.write("ready"); atomic.close();
+        // A whole file moved in from outside, as the Claude app saves: it has
+        // arrived, with no row that would say it is still coming.
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QTemporaryDir elsewhere(dir.filePath(QStringLiteral("in-XXXXXX"))); QVERIFY(elsewhere.isValid());
+        QFile atomic(QDir(elsewhere.path()).filePath(QStringLiteral("atomic"))); QVERIFY(atomic.open(QIODevice::WriteOnly)); atomic.write("ready"); atomic.close();
         QVERIFY(QFile::rename(atomic.fileName(),dir.filePath(QStringLiteral("atomic"))));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("atomic"))).toString());
+        QVERIFY(provider.activities().isEmpty());
+        // A file renamed inside the folder is no arrival.
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("atomic")),dir.filePath(QStringLiteral("renamed"))));
+        QTest::qWait(150);
+        QCOMPARE(arrived.size(),1);
+        // Nor is a hidden file moved in.
+        QFile hidden(QDir(elsewhere.path()).filePath(QStringLiteral(".lock"))); QVERIFY(hidden.open(QIODevice::WriteOnly)); hidden.write("h"); hidden.close();
+        QVERIFY(QFile::rename(hidden.fileName(),dir.filePath(QStringLiteral(".lock"))));
+        QTest::qWait(provider.m_aloneMs+300);
+        QCOMPARE(arrived.size(),1);
+    }
+
+    // A copy from another disk, or a program writing straight under the
+    // final name: a new file, closed by its writer and left alone, has
+    // arrived, in the place its row stood. A file still held open never has.
+    void filesystemWrittenAndClosed() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=300;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QFile copy(dir.filePath(QStringLiteral("x.txt"))); QVERIFY(copy.open(QIODevice::WriteOnly)); QCOMPARE(copy.write("twelve bytes"),12); copy.close();
         QTRY_COMPARE(provider.activities().size(),1);
-        QVERIFY(!provider.activities().first().toMap().contains(QStringLiteral("progress")));
+        const auto id=provider.activities().first().toMap().value(QStringLiteral("id"));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("id")),id);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("x.txt"))).toString());
+        QVERIFY(provider.activities().isEmpty());
+        QFile open(dir.filePath(QStringLiteral("still.bin"))); QVERIFY(open.open(QIODevice::WriteOnly)); open.write("abc"); open.flush();
+        QTRY_COMPARE(provider.activities().size(),1);
         QTRY_VERIFY(provider.activities().isEmpty());
+        QTest::qWait(400);
+        QCOMPARE(arrived.size(),1);
+        open.close();
+    }
+
+    // A file that was already in Downloads, saved again where it is, never
+    // arrived: written over, put in place by an editor's rename, or written
+    // anew after the old one was moved aside.
+    void filesystemSavedAgainInPlace() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        const auto write=[&dir](const QString &name,QIODevice::OpenMode mode=QIODevice::WriteOnly) {
+            QFile f(dir.filePath(name)); if (!f.open(mode)) return false; f.write("saved text"); f.close(); return true;
+        };
+        QVERIFY(write(QStringLiteral("letter.odt"))); QVERIFY(write(QStringLiteral("notes.txt"))); QVERIFY(write(QStringLiteral("list.md")));
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=300; provider.m_crowdMs=0;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QVERIFY(write(QStringLiteral("letter.odt")));
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QVERIFY(write(QStringLiteral("notes.txt.tmp-4521")));
+        QVERIFY(QFile::remove(dir.filePath(QStringLiteral("notes.txt"))));
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("notes.txt.tmp-4521")),dir.filePath(QStringLiteral("notes.txt"))));
+        // Its row may come and go between two looks; only the end matters.
+        QTest::qWait(250); QTRY_VERIFY(provider.activities().isEmpty());
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("list.md")),dir.filePath(QStringLiteral("list.md~"))));
+        QVERIFY(write(QStringLiteral("list.md")));
+        QTest::qWait(250); QTRY_VERIFY(provider.activities().isEmpty());
+        QTest::qWait(400);
+        QCOMPARE(arrived.size(),0);
+    }
+
+    // A program that writes, closes and opens the same file again, as a log
+    // does, ends at most once.
+    void filesystemWrittenOnce() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=300; provider.m_crowdMs=0;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QFile log(dir.filePath(QStringLiteral("run.log")));
+        QVERIFY(log.open(QIODevice::WriteOnly)); log.write("one\n"); log.close();
+        QTRY_COMPARE(arrived.size(),1);
+        for (int i=0;i<2;++i) {
+            QVERIFY(log.open(QIODevice::WriteOnly|QIODevice::Append)); log.write("more\n"); log.close();
+            QTRY_COMPARE(provider.activities().size(),1);
+            QTRY_VERIFY(provider.activities().isEmpty());
+        }
+        QVERIFY(log.open(QIODevice::WriteOnly|QIODevice::Truncate)); log.write("over\n"); log.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QTest::qWait(400);
+        QCOMPARE(arrived.size(),1);
+    }
+
+    // An archive unpacked into Downloads, or a command writing many files:
+    // several new files at once are none of them told, even a few seconds
+    // apart.
+    void filesystemManyWrittenAtOnce() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=1500;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        for (int i=0;i<30;++i) {
+            QFile f(dir.filePath(QStringLiteral("page-%1.html").arg(i))); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("page"); f.close();
+        }
+        QTRY_COMPARE(provider.activities().size(),0);
+        QTest::qWait(1800);
+        QCOMPARE(arrived.size(),0);
+        for (int i=0;i<5;++i) {
+            QFile f(dir.filePath(QStringLiteral("slow-%1.txt").arg(i))); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("line"); f.close();
+            QTest::qWait(500);
+        }
+        QTest::qWait(1800);
+        QCOMPARE(arrived.size(),0);
+    }
+
+    // Thirty photos dragged into Downloads at once, or put back from the
+    // Trash, are the person's own move: no island, and nothing in the bell.
+    void filesystemManyMovedInAtOnce() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QTemporaryDir elsewhere(dir.filePath(QStringLiteral("in-XXXXXX"))); QVERIFY(elsewhere.isValid());
+        for (int i=0;i<30;++i) {
+            const auto name=QStringLiteral("photo-%1.jpg").arg(i);
+            QFile photo(QDir(elsewhere.path()).filePath(name)); QVERIFY(photo.open(QIODevice::WriteOnly)); photo.write("p"); photo.close();
+        }
+        for (int i=0;i<30;++i) {
+            const auto name=QStringLiteral("photo-%1.jpg").arg(i);
+            QVERIFY(QFile::rename(QDir(elsewhere.path()).filePath(name),dir.filePath(name)));
+        }
+        QTest::qWait(provider.m_aloneMs+500);
+        QCOMPARE(arrived.size(),0);
+        QVERIFY(provider.activities().isEmpty());
+        // One file moved in later, on its own, has arrived.
+        QFile one(QDir(elsewhere.path()).filePath(QStringLiteral("plan.md"))); QVERIFY(one.open(QIODevice::WriteOnly)); one.write("m"); one.close();
+        QVERIFY(QFile::rename(one.fileName(),dir.filePath(QStringLiteral("plan.md"))));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("plan.md"))).toString());
     }
 
     // Firefox holds the final name as an empty file and writes "name.part"
@@ -607,10 +742,24 @@ private Q_SLOTS:
         QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("picture.png.crdownload"))));
         QTRY_COMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("picture.png"));
         QCOMPARE(arrived.size(),1);
+        // Done before the person named it: "Unconfirmed" goes straight to the
+        // name chosen, and that is the end too.
+        QFile quick(dir.filePath(QStringLiteral("Unconfirmed 7.crdownload"))); QVERIFY(quick.open(QIODevice::WriteOnly)); quick.write("y"); quick.close();
+        const auto showing=[&provider](const QString &title) {
+            for (const auto &row : provider.activities())
+                if (row.toMap().value(QStringLiteral("title")).toString()==title) return true;
+            return false;
+        };
+        QTRY_VERIFY(showing(QStringLiteral("Unconfirmed 7")));
+        QVERIFY(QFile::rename(quick.fileName(),dir.filePath(QStringLiteral("notes.zip"))));
+        QTRY_COMPARE(arrived.size(),2);
+        QCOMPARE(arrived.last().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("notes.zip"))).toString());
+        QVERIFY(!showing(QStringLiteral("notes.zip")));
         // A stall long enough for the row to go quiet: the rename still ends it.
         QTRY_VERIFY(provider.activities().isEmpty());
         QVERIFY(QFile::rename(dir.filePath(QStringLiteral("picture.png.crdownload")),dir.filePath(QStringLiteral("picture.png"))));
-        QTRY_COMPARE(arrived.size(),2);
+        QTRY_COMPARE(arrived.size(),3);
         QCOMPARE(arrived.last().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("picture.png"))).toString());
         QTest::qWait(150); QVERIFY(provider.activities().isEmpty());
@@ -649,10 +798,12 @@ private Q_SLOTS:
         QVERIFY(QFile::rename(beside.fileName(),dir.filePath(QStringLiteral("film.mp4"))));
         QTest::qWait(100); QVERIFY(provider.activities().isEmpty());
         QTemporaryDir elsewhere(dir.filePath(QStringLiteral("in-XXXXXX"))); QVERIFY(elsewhere.isValid());
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
         QFile other(QDir(elsewhere.path()).filePath(QStringLiteral("other"))); QVERIFY(other.open(QIODevice::WriteOnly)); other.write("x"); other.close();
         QVERIFY(QFile::rename(other.fileName(),dir.filePath(QStringLiteral("other"))));
-        QTRY_COMPARE(provider.activities().size(),1);
-        QCOMPARE(provider.activities().first().toMap().value(QStringLiteral("title")).toString(),QStringLiteral("other"));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("other"))).toString());
     }
 
     // A plain "name.part" with nothing held at its name still shows the name.

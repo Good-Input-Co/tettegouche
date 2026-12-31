@@ -180,10 +180,26 @@ Ambient watches the Downloads folder with inotify, for files that arrive without
 a job.
 
 - The size shown is how much has arrived so far. It isn't progress.
-- A row leaves after the file goes quiet, and is never shown as finished.
-- The one exception is a browser renaming its partial file to exactly the name
-  it promised, as below. Browsers do that only once the file is whole, so that
-  rename is the browser's own report of the end, and the row becomes an end.
+- A row leaves after the file goes quiet, and is shown as finished only as below.
+- One is a browser renaming its partial file to a whole name.
+  Browsers do that only once the file is whole, so that rename is the browser's
+  own report of the end, and the row becomes an end. The name needn't be the
+  one first promised: Chromium starts as `Unconfirmed 123.crdownload` and, when
+  the file is done before the person has named it, goes straight to that name.
+- A whole file moved in from outside the folder has arrived too. Some apps,
+  such as the Claude app, save elsewhere and move the file in at the end, so
+  Downloads never sees it coming. A file renamed inside the folder is no
+  arrival, nor is a hidden file. Neither are files moved in together, within
+  moments of each other, or while a copy or move into Downloads runs: those
+  are the person's own move.
+- A new file written straight under its own name, as a copy from another
+  disk, has arrived once its writer has closed it, it has stayed unchanged for
+  the quiet time, and three more seconds have shown it came alone. Never a
+  file that was there before and is saved again in place (written over, put
+  in place by a rename, or written anew after the old one moved aside), a
+  file already told of (a log written again ends once), a file still held
+  open, an empty or hidden one, or one of several new files within ten
+  seconds, as an archive unpacked or a command writing many files.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.
@@ -208,9 +224,11 @@ When a transfer stops, Ambient decides whether to say so:
 | How it stopped | What shows |
 | --- | --- |
 | A new file arrived in Downloads | An end, with Show in Files |
-| A browser renamed its partial file in Downloads to its final name, with no job | The same end, in the download's place |
+| A browser renamed its partial file in Downloads to a whole name, with no job | The same end, in the download's place |
+| A whole file was moved into Downloads from another folder, with no job | The same end |
 | It failed | An end. A copy in Files that skipped files it couldn't read is called incomplete |
 | You canceled it, or it wrote somewhere else | Nothing. You started it and saw it run |
+| A new file written straight into Downloads, alone, closed and left alone, with no job | The same end, in the download's place |
 | Any other file went quiet, with no job | Nothing |
 
 The end takes the transfer's place for a minute, then becomes a notification
@@ -418,8 +436,13 @@ and a leaving one closes it afterward. A vertical panel shows only the dot.
 2. The islands then take turns adding one part each, and stop at the first that
    doesn't fit.
 3. Names wait until every island has the rest, so they're the first to go. A
-   song's title and artist aren't names.
-4. An island without room for its first part folds into a round bubble at the
+   song's title and artist aren't names. An island that stopped still gets a
+   name it ranks before the part it stopped at, as an end ranks its name before
+   what happened.
+4. A finished file's name that doesn't fit whole is shortened in its middle to
+   the room that's left, so its start and its ending still show. Too little
+   room for even a short name, and it's left out.
+5. An island without room for its first part folds into a round bubble at the
    end, which counts what it holds.
 
 As the room changes, islands and their parts resize together, with no overshoot.
@@ -517,6 +540,10 @@ defaults suit an ordinary panel.
   widget on its right in the same panel, ignoring spacers. If there's none, it
   keeps only each island's first part. It never pushes a centered dock off
   center.
+- A host with a row of its own beside the widget may seat the dot and Voice's
+  microphone in it: it sets `dotPlace` and `voicePlace` on the widget's item to a
+  place it draws, and to null to give them back. The islands, the doors and what
+  Voice says stay in the widget. `hasVoice` says whether the microphone shows.
 - With the dot at the `end`, sliding to Search's modes runs to the left.
 - A widget with no dot has no shortcut, takes no keyboard focus, and ignores
   Plasma's launcher key. Its islands still open.

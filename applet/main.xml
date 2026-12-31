@@ -153,6 +153,10 @@
       <label>How the launcher's dot is drawn: pearl, the Tette Dot; or magnifier, a magnifying-glass mark in its place</label>
       <default>pearl</default>
     </entry>
+    <entry name="voicePearl" type="Bool">
+      <label>Show the microphone beside the launcher's dot, for searching by voice with one tap, where the voice package is installed; off until it is turned on</label>
+      <default>false</default>
+    </entry>
     <entry name="animateIndicator" type="Bool">
       <label>Animate the panel indicator when Tettegouche opens</label>
       <default>true</default>
