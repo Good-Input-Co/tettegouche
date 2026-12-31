@@ -418,8 +418,12 @@ and a leaving one closes it afterward. A vertical panel shows only the dot.
 2. The islands then take turns adding one part each, and stop at the first that
    doesn't fit.
 3. Names wait until every island has the rest, so they're the first to go. A
-   song's title and artist aren't names.
-4. An island without room for its first part folds into a round bubble at the
+   song's title and artist aren't names. When the names' turn comes, every
+   island takes its turn again, even one that stopped before.
+4. A finished file's name that doesn't fit whole is shortened in its middle to
+   the room that's left, so its start and its ending still show. Too little
+   room for even a short name, and it's left out.
+5. An island without room for its first part folds into a round bubble at the
    end, which counts what it holds.
 
 As the room changes, islands and their parts resize together, with no overshoot.

@@ -117,6 +117,9 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - A download from a browser, or from an app built on Chrome,
   now stays for a minute once it's done, with its name and Show in Files, then
   waits in the bell. Before, its island left two seconds after the last write.
+- A finished download shows its name even when the panel is short of room,
+  shortened in the middle so its start and its ending still show. Before, the
+  name was left out whenever "Arrived in Downloads" didn't fit.
 - The Layouts island stays while it's switched on and Split Rock is there. Before,
   it left when nothing was saved, or when every saved layout needed a display that
   wasn't connected.
