@@ -225,6 +225,27 @@ private Q_SLOTS:
         QTRY_COMPARE(m_face->implicitWidth(), 44.0);
     }
 
+    // A host may seat the dot in a row of its own: the widget gives up the
+    // dot's room, and the dot still opens Search from there.
+    void hostSeatsTheDot()
+    {
+        m_panel->setFormFactor(Plasma::Types::Horizontal);
+        auto *button = m_face->findChild<QQuickItem *>(QStringLiteral("tettegouche-launcher-button"));
+        QVERIFY(button);
+        QQuickItem seat;
+        seat.setParentItem(m_face->parentItem());
+        seat.setSize(QSizeF(40, 42));
+        seat.setX(60);
+        m_face->setProperty("dotPlace", QVariant::fromValue(&seat));
+        QCOMPARE(button->parentItem(), &seat);
+        QCOMPARE(button->x(), -2.0);
+        QCOMPARE(button->height(), 42.0);
+        QTRY_COMPARE(m_face->implicitWidth(), 0.0);
+        m_face->setProperty("dotPlace", QVariant::fromValue<QQuickItem *>(nullptr));
+        QCOMPARE(button->parentItem(), m_face);
+        QTRY_COMPARE(m_face->implicitWidth(), 44.0);
+    }
+
     void mouseAndTouchLaunch()
     {
         m_panel->setFormFactor(Plasma::Types::Horizontal);

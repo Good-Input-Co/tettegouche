@@ -540,6 +540,10 @@ defaults suit an ordinary panel.
   widget on its right in the same panel, ignoring spacers. If there's none, it
   keeps only each island's first part. It never pushes a centered dock off
   center.
+- A host with a row of its own beside the widget may seat the dot and Voice's
+  microphone in it: it sets `dotPlace` and `voicePlace` on the widget's item to a
+  place it draws, and to null to give them back. The islands, the doors and what
+  Voice says stay in the widget. `hasVoice` says whether the microphone shows.
 - With the dot at the `end`, sliding to Search's modes runs to the left.
 - A widget with no dot has no shortcut, takes no keyboard focus, and ignores
   Plasma's launcher key. Its islands still open.

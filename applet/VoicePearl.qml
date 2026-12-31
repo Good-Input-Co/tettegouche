@@ -23,11 +23,16 @@ Item {
     property real room: 0
     property bool roomy: false
     property bool animated: true
+    // The host's own place for the pearl further along its row, or null to
+    // stand beside the dot. The island comes out beside the dot either way.
+    property Item place: null
     signal tapped()
 
     readonly property alias key: key
     readonly property alias hovered: hover.hovered
-    readonly property int restWidth: 44
+    readonly property int restWidth: place ? 0 : 44
+    // What the island keeps clear at the pearl's end.
+    readonly property int inset: place ? 12 : 48
     // The island ends 4 short of the pearl's own 44, and is 320 long.
     readonly property int full: 324
     // Beside a full dock there is no room for the words. There it shows the
@@ -37,6 +42,7 @@ Item {
     readonly property string above: !tight || !out ? "" : said !== "" ? said : lastLine
     // How far past the pearl's place it comes.
     readonly property int reach: tight && !listening && !lastNamed ? 0
+        : tight && place ? (lastNamed && !listening ? Math.min(room, 56) : client.hearing ? Math.min(room, 82) : 0)
         : Math.max(0, (roomy ? full : Math.min(full, room, tight ? 122 : full)) - restWidth)
 
     readonly property var client: voice ? voice.client : null
@@ -92,7 +98,7 @@ Item {
         Item {
             id: words
             objectName: "voice-island-words"
-            readonly property int near: 48 + (pearl.tight ? 0 : water.visible ? water.width + 10 : soundKey.visible ? soundKey.width + 8 : 0)
+            readonly property int near: pearl.inset + (pearl.tight ? 0 : water.visible ? water.width + 10 : soundKey.visible ? soundKey.width + 8 : 0)
             x: pearl.atEnd ? 16 : near
             width: Math.max(0, parent.width - 16 - near)
             height: parent.height
@@ -153,8 +159,8 @@ Item {
             id: water
             objectName: "voice-island-water"
             anchors.verticalCenter: parent.verticalCenter
-            x: pearl.atEnd ? parent.width - 48 - width : 48
-            width: pearl.tight ? Math.max(0, Math.min(94, island.width - 64)) : 94
+            x: pearl.atEnd ? parent.width - pearl.inset - width : pearl.inset
+            width: pearl.tight ? Math.max(0, Math.min(94, island.width - 16 - pearl.inset)) : 94
             height: 28
             level: pearl.listening ? pearl.client.level : 0
             // Left out where the island is too short for both.
@@ -171,16 +177,17 @@ Item {
             voice: pearl.voice
             visible: pearl.outcome === "mic" && !pearl.tight
             anchors.verticalCenter: parent.verticalCenter
-            x: pearl.atEnd ? parent.width - 44 - width : 44
+            x: pearl.atEnd ? parent.width + 4 - pearl.inset - width : pearl.inset - 4
         }
     }
 
     Item {
         id: key
         objectName: "voice-pearl-key"
-        x: pearl.atEnd ? parent.width - width : 0
-        width: pearl.restWidth
-        height: parent.height
+        parent: pearl.place || pearl
+        x: pearl.place ? (parent.width - width) / 2 : pearl.atEnd ? parent.width - width : 0
+        width: 44
+        height: parent ? parent.height : 0
         activeFocusOnTab: pearl.visible
         Accessible.role: Accessible.Button
         Accessible.name: pearl.listening ? i18n("Stop listening") : i18n("Search by voice")
@@ -215,7 +222,7 @@ Item {
             }
             function between(rest, open) { return rest + (open - rest) * openness; }
             // Ghost White as every pearl, but dark on a light scheme's island.
-            readonly property bool inked: pearl.out && !pearl.colors.dark
+            readonly property bool inked: pearl.out && !pearl.place && !pearl.colors.dark
             anchors.centerIn: parent
             width: 24
             height: 24

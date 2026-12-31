@@ -49,7 +49,9 @@ shut, and then leaves with its memory.
 In Search's field, `VoiceHold` is what starts it and what comes of it. Beside the
 dot, `PearlVoice` is, in the panel's process, and `VoicePearl` draws it. Each runs
 a `VoiceClient` of its own, so what is said there crosses no bus while it is
-said. `VoiceWater` draws the voice in both.
+said. `VoiceWater` draws the voice in both. A desktop may seat the microphone further
+along a row of its own ([AMBIENT-CONTRACT.md](AMBIENT-CONTRACT.md) § Host settings); its island
+still comes out beside the widget.
 
 `PearlVoice` starts an application itself. It asks Search only what Search knows:
 whether the application is open (`applicationOpen`), and to bring it forward
