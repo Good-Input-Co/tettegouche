@@ -3,6 +3,7 @@
 import QtQuick
 import QtTest
 import "../applet" as Applet
+import "../applet/IslandRoom.js" as IslandRoom
 
 TestCase {
     id: testCase
@@ -552,18 +553,23 @@ TestCase {
         verify(more > 0);
     }
 
-    // Names are the last to get room: a transfer shows its size and Cancel
-    // before where it came from, and music keeps its skips before its player.
+    // Names are the last to get room: they never take it from a transfer's
+    // size and Cancel, or from music's skips and time. Each island shows
+    // what it would with no names at all, and its names after, where they fit.
     function test_names_wait_for_the_rest() {
         const surface = createSurface(460, [media, transfer]);
         tryCompare(surface, "room", "", 3000);
         settle();
-        const music = shown(surface, "media");
-        if (music.indexOf("player") >= 0)
-            verify(music.indexOf("skip") >= 0 && music.indexOf("time") >= 0);
-        const moving = shown(surface, "transfer");
-        if (moving.indexOf("source") >= 0 || moving.indexOf("name") >= 0)
-            verify(moving.indexOf("bytes") >= 0 && moving.indexOf("cancel") >= 0);
+        const names = {media: ["player", "whole"], transfer: ["name", "source"]};
+        const nameless = (kind, piece) => surface.available(kind, piece) && (names[kind] || []).indexOf(piece) < 0;
+        for (let width = 160; width <= 520; width += 8) {
+            surface.width = width;
+            const without = IslandRoom.layout(surface.bandKinds, surface.room, Math.max(0, width - surface.margin),
+                surface.measure, nameless, surface.gap, surface.pillHeight);
+            for (const kind of ["media", "transfer"])
+                compare(shown(surface, kind).filter(piece => names[kind].indexOf(piece) < 0),
+                    without.shown[kind] || [], kind + " at " + width);
+        }
     }
 
     // What cannot keep even its first piece folds into a counted bubble.
@@ -887,6 +893,45 @@ TestCase {
         verify(findChild(surface, "ambient-arrived-mark").failed);
         compare(findChild(surface, "ambient-arrived-words").text, "The phone went out of reach");
         verify(!findChild(surface, "ambient-arrived-show").visible);
+    }
+
+    // Short of room, a finished file's name still shows, shortened in its
+    // middle to what is left, once "Arrived in Downloads" no longer fits: in
+    // the order set for it, the name goes before those words.
+    function test_a_long_name_is_shortened_not_dropped() {
+        const long = Object.assign({}, arrived, {title: "Shuffle-invoice-2026-12-31-final.pdf"});
+        const surface = createSurface(800, [long]);
+        settle();
+        const least = surface.measure("arrived", ["mark", "show"]);
+        const withWords = surface.measure("arrived", ["mark", "show", "words"]);
+        const whole = surface.measure("arrived", ["mark", "show", "name"]);
+        verify(whole > least + 12 + surface.nameLeast);
+        // Room for a short name, not for the words.
+        const room = Math.min(withWords, whole) - 4;
+        verify(room >= least + 12 + surface.nameLeast);
+        surface.width = room + surface.margin;
+        settle();
+        compare(shown(surface, "arrived"), ["mark", "show", "name"]);
+        verify(surface.plan.shortBy.arrived > 0);
+        const name = findChild(surface, "ambient-arrived-name");
+        verify(name.visible);
+        compare(name.elide, Text.ElideMiddle);
+        verify(name.truncated);
+        verify(name.width >= surface.nameLeast - 1);
+        const shape = island(surface, "arrived");
+        verify(rightOf(surface, shape) <= surface.width + 1);
+        verify(!findChild(surface, "ambient-arrived-words").visible);
+
+        // With no room even for a short name, it is the mark and Show alone.
+        surface.width = least + 12 + surface.nameLeast - 6 + surface.margin;
+        settle();
+        compare(shown(surface, "arrived"), ["mark", "show"]);
+
+        // With room to spare, the whole name and its words.
+        surface.width = 800;
+        settle();
+        compare(shown(surface, "arrived").sort(), ["mark", "name", "show", "words"]);
+        compare(surface.plan.shortBy.arrived, undefined);
     }
 
     // A drive plugged in that nothing mounted is one tap: the island or its

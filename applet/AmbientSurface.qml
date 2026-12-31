@@ -174,7 +174,7 @@ Item {
     // The newest island has the room until urgency settles it.
     property string room: ""
 
-    readonly property var plan: IslandRoom.layout(bandKinds, room, Math.max(0, width - margin), measure, available, gap, pillHeight)
+    readonly property var plan: IslandRoom.layout(bandKinds, room, Math.max(0, width - margin), measure, available, gap, pillHeight, shortest)
     readonly property var folded: plan.folded
     readonly property string bubbleKind: folded.length > 0 ? folded[0] : ""
     readonly property int bubbleCount: folded.reduce((count, kind) => count
@@ -598,6 +598,18 @@ Item {
     function endingWordsWidth(name, words) {
         return column(name ? textWidth(strongMetrics, endingName) : 0,
             words ? textWidth(smallMetrics, endingWords) : 0, 150);
+    }
+    // A file's name too long for the room left is shortened in its middle, so
+    // its start and its ending still show, down to this much of it.
+    readonly property int nameLeast: 40
+    // An island's width with `piece` added at its shortest, or 0 where that
+    // piece is never shortened: only a finished file's name is.
+    function shortest(kind, items, piece) {
+        if (kind !== "arrived" || piece !== "name") return 0;
+        const words = items.indexOf("words") >= 0;
+        const name = Math.min(textWidth(strongMetrics, endingName), wordRoom(nameLeast));
+        return measure(kind, items) - endingWordsWidth(false, words)
+            + column(name, words ? textWidth(smallMetrics, endingWords) : 0, 150);
     }
     function driveWords(name, size) {
         return column(name ? textWidth(strongMetrics, driveName) : 0,
@@ -1527,7 +1539,9 @@ Item {
             id: endingWordsPiece
             island: arrivedIsland
             shows: arrivedIsland.has("name") || arrivedIsland.has("words")
+            // Less what its name is shortened by, where the room is short.
             size: surface.endingWordsWidth(arrivedIsland.has("name"), arrivedIsland.has("words"))
+                - (arrivedIsland.has("name") ? surface.plan.shortBy.arrived || 0 : 0)
             Column {
                 x: 6
                 width: endingWordsPiece.inner
@@ -1538,6 +1552,7 @@ Item {
                     visible: arrivedIsland.has("name")
                     textFormat: Text.PlainText
                     text: surface.endingName
+                    elide: Text.ElideMiddle
                     font.weight: Font.DemiBold
                 }
                 Detail {
