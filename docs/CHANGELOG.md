@@ -112,6 +112,12 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   edge tucks them away too.
 - People and Ask open windows of their own when you open them from a pin.
 
+**Helpers**
+
+- A Helper or Updates opened from Search, or a Core row in the panel, comes
+  forward over the window you were using. Before, with another window open, it
+  could open behind it, and only "Helpers · Waiting for you" showed on the dock.
+
 **Islands**
 
 - A download from a browser, or from an app built on Chrome,

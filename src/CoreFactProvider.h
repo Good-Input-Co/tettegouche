@@ -7,6 +7,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include <functional>
+
 class QDBusMessage;
 
 // Facts from Split Rock's Core, the front desk that watches the computer, such
@@ -118,6 +120,12 @@ private:
     void askActions();
     void askLayouts();
     void act(const QString &topic, const QString &action, const QString &screen = QString());
+    // Sends what Core is asked to open once the window in use has asked KWin
+    // for a token for Split Rock, so the window Core opens comes forward over
+    // the others; without one, KWin keeps a new window behind the active one.
+    // It waits no longer than a moment for the token, and sends without one
+    // where there is no window or no Wayland.
+    void forward(std::function<void()> send);
     // Asks Core about layouts, where it keeps them.
     void call(const QString &method, const QVariantList &arguments);
     // The apps a run left out, on the island until it is tapped, set aside or

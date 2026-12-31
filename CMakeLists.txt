@@ -15,7 +15,7 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core DBus Gui Qml Quick Test)
-find_package(KF6 6.26 REQUIRED COMPONENTS Bookmarks Config CoreAddons FileMetaData GlobalAccel I18n IconThemes KIO Runner Service BluezQt Solid)
+find_package(KF6 6.26 REQUIRED COMPONENTS Bookmarks Config CoreAddons FileMetaData GlobalAccel I18n IconThemes KIO Runner Service BluezQt Solid WindowSystem)
 find_package(KF6Kirigami 6.26 REQUIRED)
 find_package(KF6KirigamiPlatform 6.26 REQUIRED)
 find_package(LayerShellQt 6.7 REQUIRED)
@@ -39,7 +39,7 @@ target_link_libraries(tettegouche-screenshare PUBLIC Qt6::DBus Qt6::Core)
 add_library(tettegouche-core STATIC src/CoreFactProvider.cpp src/CoreFactProvider.h)
 target_include_directories(tettegouche-core PUBLIC src)
 set_target_properties(tettegouche-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_link_libraries(tettegouche-core PUBLIC Qt6::DBus Qt6::Core Qt6::Gui KF6::Service)
+target_link_libraries(tettegouche-core PUBLIC Qt6::DBus Qt6::Core Qt6::Gui KF6::Service KF6::WindowSystem)
 
 # The quick note's island: a door to a quick note while Gooseberry is
 # installed, and the note pinned there.
