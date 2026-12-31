@@ -292,6 +292,12 @@ What you drag out of Apps carries these types:
 | An application | Its desktop file, and `application/x-tettegouche-application` with its id | Another tile, to make a folder |
 | A folder | Its applications' desktop files, and `application/x-tettegouche-folder` with `{"name": …}` | Shuffle's dock, to pin one folder. Any other launcher pins the applications one by one |
 
+## Voice
+
+`VoiceClient` runs the optional voice package's program. Only that program opens a
+microphone, and only once asked. `PearlVoice` runs it for the microphone beside the
+dot, and `VoiceHold` for the one in Search's field. [VOICE.md](VOICE.md) has the rest.
+
 ## People
 
 `PeopleClient` runs a people provider: a command named `good-input-people`, on

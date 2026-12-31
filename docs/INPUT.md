@@ -20,6 +20,9 @@ bundles them.
 | --- | --- |
 | Tap or click Apps, Files, Notes, People or Helpers in the row along Search's top, from any screen | Moves to that mode. The field keeps what you typed, and on-screen keys that are up stay up. |
 | Tap or click the dot at the start of that row | Returns to Search's first screen, with what you typed. The dot shows a small dot on the first screen, or the mark of the mode you're in. |
+| Tap the microphone at the end of the empty field, where the voice package is installed | Search listens, and the words come into the field as you speak. Stop talking, and it searches for them as if you had typed them. "Open" and the name of an application or a settings page opens it, or brings it forward if it's open. Tap again or press Enter to end it sooner, and press Esc to forget it. If there's no microphone, Search says so and offers Sound settings. |
+| Hold Space with nothing typed, where the voice package is installed | Listens for as long as you hold it. A tap types a space, and so does holding it once something is typed. |
+| `Esc`, while Search listens | Forgets what you said, and Search stays open. Typing forgets it too, and types. |
 | Tab, with nothing typed | Moves along the row of modes, then what you used lately. Enter or Space opens the one chosen. |
 | Tap or click something used lately, below the search field | Opens it, and Search closes. |
 | Tap or click See all beside a section | Opens Apps or Files. |
@@ -165,6 +168,20 @@ bundles them.
 | Point at the dot | The dot grows slightly, and a tooltip says whether Search is open. |
 | Right-click the dot or an island | Opens Plasma's widget menu, which leads to the widget's settings, or to the Search page of Shuffle Settings if Shuffle is installed. |
 
+### The microphone beside the dot
+
+| Input | What happens |
+| --- | --- |
+| Tap or click the microphone | An island comes out beside it and listens until you stop talking. "Open" and an application's name opens it, or brings it forward if it's open, and Search stays closed. Anything else opens Search with your words in the field. |
+| Tap it again while it listens | Ends it now. If you haven't said anything yet, it puts the island away. |
+| `Esc`, or click another window, while it listens | Forgets what you said. |
+| Tap Sound settings, when there's no microphone | Opens the sound settings page. |
+| Tap it while Search is open | Starts the microphone in Search's own field. |
+| With it focused, Enter or Space | The same as a tap. |
+
+It shows once you turn it on, where the voice package is installed. On a panel
+down the side of the screen, use the one in Search's field.
+
 ### Settings that change this
 
 | Input | What happens |
@@ -186,6 +203,7 @@ bundles them.
 | "Show the Layouts island", off | Removes the Layouts island. When on, it shows while Split Rock is there, even with no layout saved. |
 | "Show the Show desktop island", off | Removes the Show desktop island. |
 | `doorOrder` (in Shuffle Settings, Islands: drag a row's handle) | Swaps Layouts and Show desktop. The quick note stays last. |
+| "Show the microphone beside the dot when Shuffle Voice is installed", on | Adds the microphone beside the dot. It starts off. In Shuffle Settings, it's Voice, under Panels > Actions > Pearls. |
 | "Animate the launcher indicator", off | The dot changes at once, with no animation. |
 
 ### Related settings

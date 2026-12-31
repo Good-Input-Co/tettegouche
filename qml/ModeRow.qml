@@ -308,6 +308,11 @@ Item {
                 objectName: "home-dot-mark"
                 anchors.centerIn: parent
                 openness: launcher.openingControls > 0.5 ? 1 : 0
+                // The small dot rises and settles with a voice, and the ring
+                // turns while its last words are worked out.
+                swell: launcher.voiceHold.listening ? 0.9 + 0.5 * launcher.voiceCalm : 1
+                loading: launcher.voiceHold.finishing
+                turnMs: launcher.ms(1000)
                 seed: modeRow.current === ""
                 speed: launcher.ms(1000) / 1000
                 pearl: tone.dark

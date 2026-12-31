@@ -114,6 +114,11 @@ add_library(tettegouche-launcher STATIC
     src/QuickNote.h
     src/QuickActions.h
     src/QuickSwitches.h
+    src/SettingsPage.h
+    src/VoiceClient.cpp
+    src/VoiceClient.h
+    src/VoiceNames.h
+    src/VoicePlace.h
     src/BusValue.h
     src/UseRecord.h
     src/FileBrowser.h src/FileDevices.h src/FileQuestions.h src/FileUndo.h src/PlaceBook.h
@@ -165,7 +170,7 @@ qt_add_resources(tettegouche "tettegouche_qml"
         qml/AskWindow.qml qml/PeopleWindow.qml qml/WindowField.qml qml/WindowBar.qml
         assets/co.goodinput.tettegouche-apps.svg assets/co.goodinput.tettegouche-ask.svg
         assets/co.goodinput.tettegouche-files.svg assets/co.goodinput.tettegouche-people.svg
-        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/AnswerHold.qml qml/SearchColors.qml qml/Letters.qml qml/qmldir qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/AppName.qml qml/AppAbout.qml
+        qml/SheetMenu.qml qml/SheetMenuItem.qml qml/SheetConfirm.qml qml/AnswerHold.qml qml/SearchColors.qml qml/Letters.qml qml/qmldir qml/SizePill.qml qml/AskAnswer.qml qml/RaisedKey.qml qml/FlatKey.qml qml/FieldWell.qml qml/VoiceHold.qml qml/VoiceWater.qml qml/AppName.qml qml/AppAbout.qml
         assets/icons/lucide/chevron-down.svg
         assets/icons/lucide/chevron-left.svg
         assets/icons/suite/shuffle-expand.svg
@@ -232,6 +237,8 @@ qt_add_resources(tettegouche "tettegouche_qml"
         assets/icons/lucide/palette.svg
         assets/icons/lucide/gamepad-2-ink.svg
         assets/icons/lucide/play-ink.svg
+        assets/icons/lucide/mic.svg
+        assets/icons/lucide/mic-ink.svg
         assets/icons/lucide/code-ink.svg
         assets/icons/lucide/file-text-ink.svg
         assets/icons/lucide/palette-ink.svg
@@ -304,6 +311,13 @@ plasma_add_applet(co.goodinput.tettegouche
         src/QuickNote.cpp
         src/QuickNote.h
         src/BusValue.h
+        src/PearlVoice.cpp
+        src/PearlVoice.h
+        src/SettingsPage.h
+        src/VoiceClient.cpp
+        src/VoiceClient.h
+        src/VoiceNames.h
+        src/VoicePlace.h
         src/shared/PanelRoom.h
         src/shared/SuitePresence.h
         src/shared/SuiteSettings.h
@@ -314,6 +328,9 @@ plasma_add_applet(co.goodinput.tettegouche
         applet/IslandRoom.js
         applet/SuiteIcon.qml
         applet/DotMark.qml
+        applet/VoicePearl.qml
+        applet/VoiceSoundKey.qml
+        applet/VoiceWater.qml
         applet/AmbientColors.qml
         applet/KeyFace.qml
         applet/Letters.qml
@@ -335,6 +352,8 @@ plasma_add_applet(co.goodinput.tettegouche
         assets/icons/lucide/sparkles.svg
         assets/icons/lucide/plus.svg
         assets/icons/lucide/bell-off.svg
+        assets/icons/lucide/mic.svg
+        assets/icons/suite/voice-cradle.svg
         assets/icons/lucide/chevron-left.svg
         assets/icons/lucide/chevron-right.svg
         assets/icons/lucide/panels-top-left.svg
@@ -480,6 +499,15 @@ if(BUILD_TESTING)
     target_include_directories(quick-actions-test PRIVATE src)
     target_link_libraries(quick-actions-test PRIVATE Qt6::Test)
     add_test(NAME quick-actions-test COMMAND quick-actions-test)
+    qt_add_executable(voice-client-test tests/VoiceClientTest.cpp src/VoiceClient.cpp src/VoiceClient.h src/VoiceNames.h src/QuickActions.h)
+    target_include_directories(voice-client-test PRIVATE src)
+    target_link_libraries(voice-client-test PRIVATE Qt6::Core Qt6::Test KF6::CoreAddons KF6::Service)
+    add_test(NAME voice-client-test COMMAND voice-client-test)
+    qt_add_executable(pearl-voice-test tests/PearlVoiceTest.cpp src/PearlVoice.cpp src/PearlVoice.h src/VoiceClient.cpp src/VoiceClient.h src/SettingsPage.h)
+    target_include_directories(pearl-voice-test PRIVATE src)
+    target_link_libraries(pearl-voice-test PRIVATE Qt6::Core Qt6::DBus Qt6::Gui Qt6::Test KF6::CoreAddons KF6::KIOGui KF6::Service)
+    add_test(NAME pearl-voice-test COMMAND pearl-voice-test)
+    set_tests_properties(pearl-voice-test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     qt_add_executable(omni-results-test tests/OmniResultsTest.cpp src/OmniResults.h)
     target_include_directories(omni-results-test PRIVATE src)
     target_link_libraries(omni-results-test PRIVATE KF6::Runner KF6::Service KF6::CoreAddons KF6::ConfigCore KF6::I18n Qt6::Gui Qt6::DBus)
@@ -561,6 +589,12 @@ if(BUILD_TESTING)
         set_tests_properties(ambient-surface-test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
             TIMEOUT 240)
+        add_test(NAME voice-pearl-test
+            COMMAND ${QMLTESTRUNNER_EXECUTABLE}
+                -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_VoicePearl.qml)
+        set_tests_properties(voice-pearl-test PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+            TIMEOUT 60)
         # Search's cases wait out its real animations, about three minutes in
         # all, so they run as four tests of a quarter each. The cases are read
         # from the file: a new one lands in one of the four by itself.

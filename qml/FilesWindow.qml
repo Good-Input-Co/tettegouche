@@ -47,11 +47,15 @@ Rectangle {
     }
 
     // Search narrows the folder, as it does in Search; what was typed there
-    // comes along.
+    // comes along, to a window kept from before as to a new one, so the
+    // field always shows what narrows the folder.
     Component.onCompleted: filter.text = window.fileBrowser ? window.fileBrowser.filter : ""
     Connections {
         target: window.fileBrowser
         ignoreUnknownSignals: true
+        function onChanged() {
+            if (filter.text !== window.fileBrowser.filter) filter.text = window.fileBrowser.filter
+        }
         function onFolderCreated() { filter.text = "" }
         function onFilterCleared() { filter.text = "" }
     }

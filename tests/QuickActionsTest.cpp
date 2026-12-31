@@ -37,6 +37,34 @@ private Q_SLOTS:
         QTest::newRow("half an hour") << "remind me to stand up in half an hour" << "Stand up" << on(18, 10, 30) << true;
         QTest::newRow("days") << "reminder: renew the domain in 2 days" << "Renew the domain" << on(20, 10) << true;
         QTest::newRow("noon") << "remind me to eat at noon" << "Eat" << on(18, 12) << true;
+        // As speech writes them, in words.
+        QTest::newRow("said") << "Remind me to call the bank at three" << "Call the bank" << on(18, 15) << true;
+        QTest::newRow("said first") << "Remind me at three to call the bank" << "Call the bank" << on(18, 15) << true;
+        QTest::newRow("said with minutes") << "Remind me to call the bank at Three thirty" << "Call the bank" << on(18, 15, 30) << true;
+        QTest::newRow("said to the minute") << "remind me to leave at five forty-five tomorrow" << "Leave" << on(19, 17, 45) << true;
+        QTest::newRow("said oh five") << "remind me to leave at four oh five" << "Leave" << on(18, 16, 5) << true;
+        QTest::newRow("o'clock") << "remind me to call Megan at three o'clock" << "Call Megan" << on(18, 15) << true;
+        QTest::newRow("o’clock, a figure") << QStringLiteral("remind me to call Megan at 3 o’clock") << "Call Megan" << on(18, 15) << true;
+        QTest::newRow("half past") << "remind me to call Megan at half past three" << "Call Megan" << on(18, 15, 30) << true;
+        QTest::newRow("half-past") << "Remind me to call the bank at half-past three" << "Call the bank" << on(18, 15, 30) << true;
+        QTest::newRow("quarter-to") << "Remind me to call the bank at quarter-to three" << "Call the bank" << on(18, 14, 45) << true;
+        QTest::newRow("three-thirty") << "Remind me to call the bank at three-thirty" << "Call the bank" << on(18, 15, 30) << true;
+        QTest::newRow("quarter to") << "remind me to call Megan at quarter to three" << "Call Megan" << on(18, 14, 45) << true;
+        QTest::newRow("a quarter past") << "remind me to call Megan at a quarter past 4" << "Call Megan" << on(18, 16, 15) << true;
+        QTest::newRow("ten to one") << "remind me to eat at ten to one" << "Eat" << on(18, 12, 50) << true;
+        QTest::newRow("quarter to midnight") << "remind me to lock up at quarter to twelve at night" << "Lock up" << on(18, 23, 45) << true;
+        QTest::newRow("said pm") << "remind me to stretch at eleven pm" << "Stretch" << on(18, 23) << true;
+        QTest::newRow("said p.m. tomorrow") << "remind me to stretch tomorrow at seven p.m." << "Stretch" << on(19, 19) << true;
+        QTest::newRow("in the evening") << "remind me to stretch at eleven in the evening" << "Stretch" << on(18, 23) << true;
+        QTest::newRow("in the morning") << "remind me to run at six in the morning" << "Run" << on(19, 6) << true;
+        QTest::newRow("said on a day") << "remind me to call the dentist on Friday at ten fifteen" << "Call the dentist" << on(20, 10, 15) << true;
+        QTest::newRow("twenty minutes") << "remind me to check the oven in twenty minutes" << "Check the oven" << on(18, 10, 20) << true;
+        QTest::newRow("forty-five minutes") << "remind me in forty-five minutes to check the oven" << "Check the oven" << on(18, 10, 45) << true;
+        QTest::newRow("two hours") << "remind me to stand up in two hours" << "Stand up" << on(18, 12) << true;
+        QTest::newRow("a couple of days") << "remind me to call in a couple of days" << "Call" << on(20, 10) << true;
+        QTest::newRow("a number that is no time stays") << "remind me to buy three" << "Buy three" << on(19, 9) << false;
+        QTest::newRow("a count in the words stays") << "remind me to feed the four cats in the morning room" << "Feed the four cats in the morning room" << on(19, 9) << false;
+        QTest::newRow("a name in the words stays") << "remind me to look at one hundred recipes" << "Look at one hundred recipes" << on(19, 9) << false;
         QTest::newRow("a day in the words stays") << "remind me to book the tomorrow land tour" << "Book the tomorrow land tour" << on(19, 9) << false;
     }
     void reminders()
@@ -65,6 +93,9 @@ private Q_SLOTS:
         QTest::newRow("keep awake until") << "keep awake until 5" << int(Action::KeepAwake) << true << on(18, 17);
         QTest::newRow("keep awake off") << "keep awake off" << int(Action::KeepAwake) << false << none;
         QTest::newRow("do not disturb") << "do not disturb" << int(Action::DoNotDisturb) << true << none;
+        QTest::newRow("said for") << "keep awake for twenty minutes" << int(Action::KeepAwake) << true << on(18, 10, 20);
+        QTest::newRow("said until") << "Do not disturb until half past three" << int(Action::DoNotDisturb) << true << on(18, 15, 30);
+        QTest::newRow("said until the hour") << "do not disturb until five o'clock" << int(Action::DoNotDisturb) << true << on(18, 17);
         QTest::newRow("until 3") << "do not disturb until 3" << int(Action::DoNotDisturb) << true << on(18, 15);
         QTest::newRow("until gone is tomorrow") << "dnd until 9am" << int(Action::DoNotDisturb) << true << on(19, 9);
         QTest::newRow("half an hour") << "don't disturb for half an hour" << int(Action::DoNotDisturb) << true << on(18, 10, 30);
@@ -138,6 +169,7 @@ private Q_SLOTS:
         QTest::newRow("only a time") << "remind me tomorrow";
         QTest::newRow("a word that starts the same") << "reminders app";
         QTest::newRow("no such hour") << "remind me to nap at 31";
+        QTest::newRow("no such hour said") << "remind me to nap at ten past 31";
         QTest::newRow("no such minute") << "remind me to nap at 3:75";
         QTest::newRow("in the middle") << "please remind me to nap";
         QTest::newRow("bluetooth alone") << "bluetooth";

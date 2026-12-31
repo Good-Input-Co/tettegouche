@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QList>
 #include <QObject>
 #include <QPointer>
@@ -38,4 +39,8 @@ private:
     QAction *m_apps = nullptr;
     QAction *m_files = nullptr;
     QAction *m_note = nullptr;
+    // The drawer whose key was last pressed, until it is let go.
+    static constexpr int RepeatGapMs = 1000;
+    QString m_heldDrawer;
+    QElapsedTimer m_heldSince;
 };
