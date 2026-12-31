@@ -486,7 +486,7 @@ void CoreFactProvider::removeApp(const QString &applicationId, const QString &na
             const QDBusPendingReply<bool> reply = *watcher; watcher->deleteLater();
             if (reply.isError() && reply.error().type() == QDBusError::UnknownMethod) {
                 auto open = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("OpenAction"));
-                open.setArguments({QStringLiteral("install"), QStringLiteral("uninstall ") + name});
+                open.setArguments({QStringLiteral("install"), QString(QStringLiteral("uninstall ") + name)});
                 m_bus.asyncCall(open, 5000);
             }
         });
