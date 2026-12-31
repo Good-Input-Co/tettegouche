@@ -1599,7 +1599,7 @@ private:
         places=arranged(places);
         // Every row, hidden or not, for the list that shows and hides them;
         // the side bar shows the rest, less what a folded group holds.
-        QVariantList every, shown;
+        QVariantList allRows, shown;
         for(const auto &row:std::as_const(places)) {
             auto map=row.toMap();
             const auto key=map.value(QStringLiteral("key")).toString();
@@ -1608,7 +1608,7 @@ private:
                 map.insert(QStringLiteral("hidden"),rowsHidden.value(key,false).toBool());
             if(home)map.insert(QStringLiteral("hidden"),false);
             map.insert(QStringLiteral("canHide"),!home);
-            every.append(map);
+            allRows.append(map);
             if(!map.value(QStringLiteral("hidden")).toBool())shown.append(map);
         }
         const auto drive=[](const QVariant &row) { return row.toMap().value(QStringLiteral("section"))==QLatin1String("drives"); };
@@ -1624,10 +1624,10 @@ private:
             if(inDrives ? m_foldedGroups.contains(QStringLiteral("drives")) : m_foldedGroups.contains(QStringLiteral("places")) && !home)continue;
             places.append(map);
         }
-        const bool everyRowChanged=every!=m_everyRow || grouped!=m_drivesGrouped;
+        const bool everyRowChanged=allRows!=m_everyRow || grouped!=m_drivesGrouped;
         if(places!=m_places || everyChanged || everyRowChanged) {
             const auto roots=driveRoots();
-            m_everyRow=every;
+            m_everyRow=allRows;
             m_drivesGrouped=grouped;
             m_places=places;
             Q_EMIT placesChanged();
