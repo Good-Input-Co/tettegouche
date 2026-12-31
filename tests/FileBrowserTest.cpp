@@ -1695,7 +1695,8 @@ private Q_SLOTS:
             expected.removeOne(work); expected.append(work);
             QTRY_COMPARE(keys(browser),expected);
             QTRY_COMPARE(byPath(browser.places(),work).value(QStringLiteral("label")).toString(),QStringLiteral("Jobs"));
-            QCOMPARE(byPath(browser.places(),QDir::homePath()).value(QStringLiteral("label")).toString(),QString());
+            // Home shows though KDE's list hides it.
+            QVERIFY(!byPath(browser.places(),QDir::homePath()).isEmpty());
             // A folder in the list deleted from disk keeps its row and spot.
             QVERIFY(QDir(work).removeRecursively());
             browser.refresh();

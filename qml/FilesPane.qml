@@ -1372,9 +1372,11 @@ Item {
                     // The row is carried up and down, by finger or pointer:
                     // from its handle always, from anywhere but the eye while
                     // the list fits.
-                    function carry(item, point) {
-                        const at = item.mapToItem(shownList.contentItem, point.x, point.y)
-                        placesShown.target = Math.max(0, Math.min(placesShown.rows.length, Math.round(at.y / 44)))
+                    // Measured from where the row was taken, in the list's own
+                    // rows, so the list's place on screen never counts.
+                    function carry(handler) {
+                        const at = shownRow.index * 44 + handler.centroid.pressPosition.y + handler.activeTranslation.y
+                        placesShown.target = Math.max(0, Math.min(placesShown.rows.length, Math.round(at / 44)))
                     }
                     Item {
                         id: grip
@@ -1386,6 +1388,7 @@ Item {
                             onActiveChanged: placesShown.held = active ? shownRow.index : (placesShown.held === shownRow.index ? -1 : placesShown.held)
                         }
                         DragHandler {
+                            id: gripDrag
                             target: null
                             xAxis.enabled: false
                             dragThreshold: 2
@@ -1394,13 +1397,14 @@ Item {
                                 if (active) { placesShown.moving = shownRow.index; placesShown.target = shownRow.index }
                                 else placesShown.finishMove()
                             }
-                            onCentroidChanged: if (active) shownRow.carry(grip, centroid.position)
+                            onActiveTranslationChanged: if (active) shownRow.carry(gripDrag)
                         }
                     }
                     Item {
                         id: rowBody
                         x: grip.width; width: parent.width - grip.width - 46; height: parent.height
                         DragHandler {
+                            id: bodyDrag
                             target: null
                             enabled: !shownList.interactive || placesShown.moving === shownRow.index
                             xAxis.enabled: false
@@ -1409,7 +1413,7 @@ Item {
                                 if (active) { placesShown.moving = shownRow.index; placesShown.target = shownRow.index }
                                 else placesShown.finishMove()
                             }
-                            onCentroidChanged: if (active) shownRow.carry(rowBody, centroid.position)
+                            onActiveTranslationChanged: if (active) shownRow.carry(bodyDrag)
                         }
                     }
                     Text {
@@ -1488,8 +1492,9 @@ Item {
                     x: 9; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 9 - 30
                     textFormat: Text.PlainText
-                    text: groupLine.label.toUpperCase()
+                    text: groupLine.label
                     font.pixelSize: Letters.size(12); font.weight: Font.DemiBold; font.letterSpacing: 0.3
+                    font.capitalization: Font.AllUppercase
                     color: tone.secondaryText
                     elide: Text.ElideRight
                 }
