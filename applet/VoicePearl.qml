@@ -42,7 +42,7 @@ Item {
     readonly property string above: !tight || !out ? "" : said !== "" ? said : lastLine
     // How far past the pearl's place it comes.
     readonly property int reach: tight && !listening && !lastNamed ? 0
-        : tight && place ? Math.min(room, lastNamed && !listening ? 56 : 82)
+        : tight && place ? (lastNamed && !listening ? Math.min(room, 56) : client.hearing ? Math.min(room, 82) : 0)
         : Math.max(0, (roomy ? full : Math.min(full, room, tight ? 122 : full)) - restWidth)
 
     readonly property var client: voice ? voice.client : null

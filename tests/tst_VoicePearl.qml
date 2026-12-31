@@ -185,7 +185,10 @@ TestCase {
         compare(sound.x + sound.width, island.width - 8);
         voiceStub.outcome = "";
         pearl.room = 104;
-        heard.listening = heard.hearing = true;
+        // No empty island by itself while it gets ready beside a full dock.
+        heard.listening = true;
+        compare(pearl.reach, 0);
+        heard.hearing = true;
         tryCompare(pearl, "width", 82);
         verify(water.x >= 16 && water.x + water.width <= island.width - 12);
         heard.listening = heard.hearing = false;
