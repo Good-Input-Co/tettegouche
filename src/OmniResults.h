@@ -1285,7 +1285,10 @@ public:
                 && match.runner()->id().contains(QStringLiteral("systemsettings"))
                 && openModuleThroughSettings(namedModule(match.id())))
             return true;
-        qInfo() << "Tettegouche Search: runs" << getQueryMatch(index).id() << getQueryMatch(index).text();
+        // Which part of Search found it, never its words: a sum, a command or
+        // a web search is what the person typed, and the log outlives it.
+        const auto found = getQueryMatch(index);
+        qInfo() << "Tettegouche Search: runs a result of" << (found.runner() ? found.runner()->id() : QString());
         return m_results.run(source);
     }
     KRunner::QueryMatch getQueryMatch(const QModelIndex &index) const {
