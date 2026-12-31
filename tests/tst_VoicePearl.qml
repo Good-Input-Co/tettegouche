@@ -52,6 +52,7 @@ TestCase {
             room: 456
         }
     }
+    Item { id: seat; x: 540; y: 20; width: 40; height: 52 }
     SignalSpy { id: taps; signalName: "tapped" }
 
     function init() {
@@ -162,6 +163,37 @@ TestCase {
         pearl.room = 60;
         tryCompare(pearl, "width", 60);
         verify(words.width >= 0);
+    }
+    // In a place of the host's own, the island comes out where it always does,
+    // with nothing kept clear for a pearl that isn't there.
+    function test_hostsPlace() {
+        const pearl = createTemporaryObject(pearlComponent, testCase);
+        const key = findChild(pearl, "voice-pearl-key"), island = findChild(pearl, "voice-island");
+        const water = findChild(pearl, "voice-island-water"), sound = findChild(pearl, "voice-island-sound");
+        taps.target = pearl;
+        pearl.place = seat;
+        compare(pearl.width, 0);
+        compare(middle(key, seat), Qt.point(20, 26));
+        mouseClick(seat);
+        compare(taps.count, 1);
+        heard.listening = heard.hearing = true;
+        tryCompare(pearl, "width", 324);
+        compare(water.x + water.width, island.width - 12);
+        heard.listening = heard.hearing = false;
+        voiceStub.outcome = "mic";
+        tryCompare(sound, "visible", true);
+        compare(sound.x + sound.width, island.width - 8);
+        voiceStub.outcome = "";
+        pearl.room = 104;
+        heard.listening = heard.hearing = true;
+        tryCompare(pearl, "width", 82);
+        verify(water.x >= 16 && water.x + water.width <= island.width - 12);
+        heard.listening = heard.hearing = false;
+        pearl.place = null;
+        tryCompare(pearl, "width", 44);
+        compare(key.x, 0);
+        compare(key.parent, pearl);
+        taps.target = null;
     }
     // Beside a full dock no word is cut: the wave or the app's picture stands
     // in the island, and the whole words go above the band.

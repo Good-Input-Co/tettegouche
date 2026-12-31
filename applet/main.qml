@@ -25,7 +25,14 @@ PlasmoidItem {
     // The launcher is a touch square at the panel's start with its dot centred
     // in it. A filled disc weighs more than an outlined status icon, so the dot
     // is a little smaller than one.
-    readonly property int dotWidth: hasLauncher ? 44 : 0
+    readonly property int dotWidth: hasLauncher && !dotPlace ? 44 : 0
+    // A host with a row of its own beside the widget may seat the dot and the
+    // microphone in it, each in a place the host draws, and takes them back
+    // with null. The islands, the doors and what voice says stay here.
+    property Item dotPlace: null
+    property Item voicePlace: null
+    // Where the dot is along this widget, read as a slide from it begins.
+    property real dotAt: 0
     // The microphone's pearl beside it, once it is turned on and where the
     // voice package is installed. On a panel down a side of the screen there
     // is no room for its island, and Search's own field has the microphone.
@@ -455,6 +462,7 @@ PlasmoidItem {
         if (scrubbing || !canScrub) return;
         if (island) island.dismiss();
         scrubChoice = "";
+        dotAt = launcherButton.mapToItem(root, 0, 0).x;
         scrubbing = true;
     }
     function endScrub() {
@@ -485,7 +493,8 @@ PlasmoidItem {
     Row {
         id: pearlDoors
         objectName: "tettegouche-pearl-doors"
-        x: root.launcherAtEnd ? launcherButton.x - 2 - width : launcherButton.x + launcherButton.width + 2
+        x: root.launcherAtEnd ? (root.dotPlace ? root.dotAt : root.width - root.dotWidth) - 2 - width
+            : (root.dotPlace ? root.dotAt : 0) + launcherButton.width + 2
         anchors.verticalCenter: parent.verticalCenter
         // The first door sits nearest the dot, whichever side that is.
         layoutDirection: root.launcherAtEnd ? Qt.RightToLeft : Qt.LeftToRight
@@ -566,7 +575,8 @@ PlasmoidItem {
         colors: tone
         voice: Plasmoid.voice
         atEnd: root.launcherAtEnd
-        x: root.launcherAtEnd ? launcherButton.x - width : launcherButton.width
+        place: root.voicePlace
+        x: root.launcherAtEnd ? root.width - root.dotWidth - width : root.dotWidth
         height: parent.height
         room: Math.max(0, root.width - root.dotWidth)
         roomy: root.besideDot || !root.showAmbient
@@ -683,10 +693,10 @@ PlasmoidItem {
     Item {
         id: launcherButton
         objectName: "tettegouche-launcher-button"
-        x: root.launcherAtEnd ? parent.width - width : 0
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: root.dotWidth
+        parent: root.dotPlace || root
+        x: root.dotPlace ? (parent.width - width) / 2 : root.launcherAtEnd ? parent.width - width : 0
+        height: parent ? parent.height : 0
+        width: root.hasLauncher ? 44 : 0
         visible: root.hasLauncher
         activeFocusOnTab: root.hasLauncher
         Accessible.name: i18nc("@action:button %1 is the widget's name", "Open %1", Plasmoid.productName)
