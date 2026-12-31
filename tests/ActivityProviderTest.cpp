@@ -570,6 +570,28 @@ private Q_SLOTS:
         QCOMPARE(arrived.size(),1);
     }
 
+    // A copy from another disk, or a program writing straight under the
+    // final name: closed by its writer and left alone, it has arrived, in
+    // the place its row stood. A file still held open never has.
+    void filesystemWrittenAndClosed() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QFile copy(dir.filePath(QStringLiteral("x.txt"))); QVERIFY(copy.open(QIODevice::WriteOnly)); QCOMPARE(copy.write("twelve bytes"),12); copy.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        const auto id=provider.activities().first().toMap().value(QStringLiteral("id"));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("id")),id);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("x.txt"))).toString());
+        QVERIFY(provider.activities().isEmpty());
+        QFile open(dir.filePath(QStringLiteral("still.bin"))); QVERIFY(open.open(QIODevice::WriteOnly)); open.write("abc"); open.flush();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QCOMPARE(arrived.size(),1);
+        open.close();
+    }
+
     // Thirty photos dragged into Downloads at once, or put back from the
     // Trash, are the person's own move: no island, and nothing in the bell.
     void filesystemManyMovedInAtOnce() {

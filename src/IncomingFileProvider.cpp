@@ -230,8 +230,10 @@ void IncomingFileProvider::scheduleExpiry() {
     else m_expiry.start(int(qBound(qint64(1), next - Ambient::nowUs()/1000, qint64(60000))));
 }
 void IncomingFileProvider::expire() {
-    // Quiet retirement is not completion. No success, percentage, Open or history.
+    // Quiet retirement is not completion, with one exception below. No
+    // success, percentage, Open or history.
     const auto now = Ambient::nowUs()/1000;
+    QVariantList closed;
     for (auto it = m_entries.begin(); it != m_entries.end();) {
         auto &entry = it.value();
         if (entry.deadline > now) { ++it; continue; }
@@ -243,10 +245,23 @@ void IncomingFileProvider::expire() {
             // One bounded recheck for metadata changed without a delivered write event.
             entry.stamp = stamp(s); entry.size = s.st_size;
             entry.deadline = now + m_quietMs; ++it;
-        } else it = m_entries.erase(it);
+        } else {
+            // A file written straight under its own name, as a copy from
+            // another disk or a program that saves there directly, that its
+            // writer closed and then left alone: the writer is done with it.
+            // Not a partial, which ends by its rename, an empty file, which
+            // a browser holds, or a hidden one.
+            if (sameFile && stamp(s) == entry.stamp && entry.settling && entry.size > 0 && partialBase(entry.name).isEmpty()
+                    && !entry.name.startsWith(QLatin1Char('.'))) {
+                if (!entry.identity.isEmpty()) m_ended.insert(entry.identity, now + 2000);
+                closed.append(arrival(entry.id, path));
+            }
+            it = m_entries.erase(it);
+        }
     }
     m_moves.removeIf([now](const auto &e) { return e.value().deadline <= now; });
     scheduleExpiry(); Q_EMIT changed();
+    for (const auto &end : closed) Q_EMIT arrived(end.toMap());
 }
 QVariantList IncomingFileProvider::activities() const {
     QSet<QString> held;

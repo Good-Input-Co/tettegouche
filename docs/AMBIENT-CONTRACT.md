@@ -180,8 +180,8 @@ Ambient watches the Downloads folder with inotify, for files that arrive without
 a job.
 
 - The size shown is how much has arrived so far. It isn't progress.
-- A row leaves after the file goes quiet, and is never shown as finished.
-- The one exception is a browser renaming its partial file to a whole name.
+- A row leaves after the file goes quiet, and is shown as finished only as below.
+- One is a browser renaming its partial file to a whole name.
   Browsers do that only once the file is whole, so that rename is the browser's
   own report of the end, and the row becomes an end. The name needn't be the
   one first promised: Chromium starts as `Unconfirmed 123.crdownload` and, when
@@ -192,6 +192,10 @@ a job.
   arrival, nor is a hidden file. Neither are files moved in together, within
   moments of each other, or while a copy or move into Downloads runs: those
   are the person's own move.
+- A file written straight under its own name, as a copy from another disk,
+  has arrived once its writer has closed it and it has stayed unchanged for
+  the quiet time. A file still held open, an empty one or a hidden one never
+  has.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.
@@ -220,6 +224,7 @@ When a transfer stops, Ambient decides whether to say so:
 | A whole file was moved into Downloads from another folder, with no job | The same end |
 | It failed | An end. A copy in Files that skipped files it couldn't read is called incomplete |
 | You canceled it, or it wrote somewhere else | Nothing. You started it and saw it run |
+| A file written straight into Downloads, closed and left alone, with no job | The same end, in the download's place |
 | Any other file went quiet, with no job | Nothing |
 
 The end takes the transfer's place for a minute, then becomes a notification
