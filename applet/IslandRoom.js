@@ -7,9 +7,9 @@
 // each island's own order, the island with the room first. An island stops at
 // its first piece that does not fit. Names wait until every island has the
 // rest, so they are the first to go; a song's title and artist are not names.
-// When the names' turn comes, every island takes its turn again, whether or
-// not it stopped before. A name that can be shortened takes what room is left
-// rather than none.
+// An island that stopped takes no names that come after the piece it stopped
+// at in its order; a name it ranks before that piece still takes its turn. A
+// name that can be shortened takes what room is left rather than none.
 // What cannot keep even its first piece folds into a counted bubble.
 //
 // Where a piece sits is the island's business, not its order here: what the
@@ -130,11 +130,16 @@ function layout(kinds, room, width, measure, available, gap, bubble, shortest) {
         used += (shown.length ? gap : 0) + bubble;
     }
     var cut = {};
+    var rank = function (kind, p) { return (PIECES[kind] || []).indexOf(p); };
+    for (i = 0; i < shown.length; ++i) shown[i].stoppedAt = -1;
     function turns(names) {
         for (i = 0; i < shown.length; ++i) {
             s = shown[i];
+            var at = s.stoppedAt;
             s.stopped = false;
-            s.queue = own(s.kind, available).slice(1).filter(function (p) { return !p.withFirst && !!p.name === names; });
+            s.queue = own(s.kind, available).slice(1).filter(function (p) {
+                return !p.withFirst && !!p.name === names && (at < 0 || rank(s.kind, p) < at);
+            });
         }
         for (;;) {
             var any = false;
@@ -152,6 +157,7 @@ function layout(kinds, room, width, measure, available, gap, bubble, shortest) {
                     used = width;
                 }
                 s.stopped = true;
+                if (s.stoppedAt < 0) s.stoppedAt = rank(s.kind, p);
             }
             if (!any) break;
         }

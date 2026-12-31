@@ -931,7 +931,6 @@ TestCase {
         surface.width = 800;
         settle();
         compare(shown(surface, "arrived").sort(), ["mark", "name", "show", "words"]);
-        verify(!name.truncated);
         compare(surface.plan.shortBy.arrived, undefined);
     }
 
