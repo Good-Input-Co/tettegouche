@@ -10,6 +10,7 @@
 #include <cerrno>
 #include <limits>
 #include <utility>
+#include <algorithm>
 
 namespace {
 // Firefox salts the name it writes: eight URL-safe characters after the
@@ -63,6 +64,17 @@ IncomingFileProvider::IncomingFileProvider(const QString &directory, QObject *pa
         const auto movedIn = std::exchange(m_movedIn, {});
         if (movedIn.size() == 1) Q_EMIT arrived(movedIn.first().toMap());
     });
+    m_writtenWait.setSingleShot(true);
+    connect(&m_writtenWait, &QTimer::timeout, this, [this] {
+        const auto written = std::exchange(m_written, {});
+        // Several at once, as an archive unpacked or a command writing many
+        // files, are news to no one: none of them is told.
+        if (written.size() != 1) return;
+        const auto born = written.first().second;
+        const auto others = std::count_if(m_births.cbegin(), m_births.cend(),
+                                          [this, born](qint64 t) { return t >= born - m_crowdMs; });
+        if (others <= 1) Q_EMIT arrived(written.first().first);
+    });
     m_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
     if (m_fd < 0) return;
     arm();
@@ -97,7 +109,7 @@ void IncomingFileProvider::unwatchParent() {
     if (m_parentWatch >= 0) inotify_rm_watch(m_fd, m_parentWatch);
     m_parentWatch = -1;
 }
-void IncomingFileProvider::touch(const QString &name, bool settling) {
+void IncomingFileProvider::touch(const QString &name, bool settling, bool born) {
     const auto path = QDir(m_directory).filePath(name);
     struct stat s{};
     // Gone already: a rename or delete read in the same batch says where it
@@ -106,7 +118,15 @@ void IncomingFileProvider::touch(const QString &name, bool settling) {
     if (!S_ISREG(s.st_mode)) { m_entries.remove(name); return; }
     const QString identity = Ambient::fileIdentity(path);
     auto &entry = m_entries[name];
-    if (entry.identity != identity) entry = {QStringLiteral("incoming:%1").arg(++m_serial), name, identity};
+    if (entry.identity != identity) {
+        const auto now = Ambient::nowUs() / 1000;
+        m_gone.removeIf([now](const auto &e) { return e.value() <= now; });
+        entry = {QStringLiteral("incoming:%1").arg(++m_serial), name, identity};
+        // A name that left a moment ago and comes back is a file saved again,
+        // as an editor does by moving the old one aside.
+        entry.created = born && !m_gone.contains(name);
+        entry.born = now;
+    }
     entry.name = name; entry.size = s.st_size; entry.settling = settling;
     entry.stamp = stamp(s); entry.quietChecks = 0;
     entry.deadline = Ambient::nowUs() / 1000 + (settling ? m_quietMs : m_idleMs);
@@ -143,7 +163,13 @@ void IncomingFileProvider::drain() {
                 watchParent();
                 continue;
             }
+            if (event->mask & IN_CREATE) {
+                const auto now = Ambient::nowUs() / 1000;
+                m_births.removeIf([now](qint64 t) { return t < now - 600000; });
+                m_births.append(now);
+            }
             if (name.isEmpty() || (event->mask & IN_ISDIR)) continue;
+            if (event->mask & (IN_MOVED_FROM | IN_DELETE)) m_gone.insert(name, Ambient::nowUs() / 1000 + 10000);
             if ((event->mask & (IN_ATTRIB | IN_CLOSE_WRITE)) && !m_entries.contains(name)) continue;
             if (event->mask & IN_MOVED_FROM) {
                 if (m_entries.contains(name)) {
@@ -182,11 +208,16 @@ void IncomingFileProvider::drain() {
                         // The held empty file under that name went with the
                         // rename.
                         m_entries.remove(name);
-                        if (!identity.isEmpty()) m_ended.insert(identity, now + 2000);
+                        if (!identity.isEmpty()) { m_ended.insert(identity, now + 2000); m_told.insert(identity, now + 3600000); }
                         arrivals.append(arrival(entry.id, path));
                         changed = true;
                         continue;
-                    } else if (!entry.identity.isEmpty()) m_entries.insert(name, entry);
+                    } else if (!entry.identity.isEmpty()) {
+                        // Renamed in the folder, as an editor puts its saved
+                        // copy in place: not a file written in.
+                        entry.created = false;
+                        m_entries.insert(name, entry);
+                    }
                 } else if (event->mask & IN_MOVED_TO) {
                     // A file already told of to its end only takes its name.
                     const auto now = Ambient::nowUs() / 1000;
@@ -207,13 +238,15 @@ void IncomingFileProvider::drain() {
                         if (!identity.isEmpty()) m_ended.insert(identity, now + 2000);
                         auto end = arrival(QStringLiteral("incoming:%1").arg(++m_serial), path);
                         end[QStringLiteral("movedIn")] = true;
+                        m_births.append(now);
+                        if (!identity.isEmpty()) m_told.insert(identity, now + 3600000);
                         m_movedIn.append(end);
                         m_alone.start(m_aloneMs);
                         changed = true;
                         continue;
                     }
                 }
-                touch(name, event->mask & (IN_CLOSE_WRITE | IN_MOVED_TO));
+                touch(name, event->mask & (IN_CLOSE_WRITE | IN_MOVED_TO), event->mask & IN_CREATE);
             }
             changed = true;
         }
@@ -230,8 +263,11 @@ void IncomingFileProvider::scheduleExpiry() {
     else m_expiry.start(int(qBound(qint64(1), next - Ambient::nowUs()/1000, qint64(60000))));
 }
 void IncomingFileProvider::expire() {
-    // Quiet retirement is not completion. No success, percentage, Open or history.
+    // Quiet retirement is not completion, with one exception below. No
+    // success, percentage, Open or history.
     const auto now = Ambient::nowUs()/1000;
+    m_ended.removeIf([now](const auto &e) { return e.value() <= now; });
+    m_told.removeIf([now](const auto &e) { return e.value() <= now; });
     for (auto it = m_entries.begin(); it != m_entries.end();) {
         auto &entry = it.value();
         if (entry.deadline > now) { ++it; continue; }
@@ -243,7 +279,25 @@ void IncomingFileProvider::expire() {
             // One bounded recheck for metadata changed without a delivered write event.
             entry.stamp = stamp(s); entry.size = s.st_size;
             entry.deadline = now + m_quietMs; ++it;
-        } else it = m_entries.erase(it);
+        } else {
+            // A new file written straight under its own name, as a copy from
+            // another disk or a program that saves there directly, that its
+            // writer closed and then left alone: the writer is done with it.
+            // Not a file that was there before, saved again or renamed in
+            // place, a partial, which ends by its rename, an empty file,
+            // which a browser holds, a hidden one, or one already told of.
+            if (sameFile && stamp(s) == entry.stamp && entry.created && entry.settling && entry.size > 0
+                    && partialBase(entry.name).isEmpty() && !entry.name.startsWith(QLatin1Char('.'))
+                    && !entry.identity.isEmpty() && !m_ended.contains(entry.identity) && !m_told.contains(entry.identity)) {
+                m_ended.insert(entry.identity, now + 2000);
+                m_told.insert(entry.identity, now + 3600000);
+                auto end = arrival(entry.id, path);
+                end[QStringLiteral("written")] = true;
+                m_written.append({end, entry.born});
+                m_writtenWait.start(m_writtenWaitMs);
+            }
+            it = m_entries.erase(it);
+        }
     }
     m_moves.removeIf([now](const auto &e) { return e.value().deadline <= now; });
     scheduleExpiry(); Q_EMIT changed();

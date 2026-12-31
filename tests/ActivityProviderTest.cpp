@@ -570,6 +570,101 @@ private Q_SLOTS:
         QCOMPARE(arrived.size(),1);
     }
 
+    // A copy from another disk, or a program writing straight under the
+    // final name: a new file, closed by its writer and left alone, has
+    // arrived, in the place its row stood. A file still held open never has.
+    void filesystemWrittenAndClosed() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=300;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QFile copy(dir.filePath(QStringLiteral("x.txt"))); QVERIFY(copy.open(QIODevice::WriteOnly)); QCOMPARE(copy.write("twelve bytes"),12); copy.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        const auto id=provider.activities().first().toMap().value(QStringLiteral("id"));
+        QTRY_COMPARE(arrived.size(),1);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("id")),id);
+        QCOMPARE(arrived.first().first().toMap().value(QStringLiteral("destinationUrl")).toString(),
+                 QUrl::fromLocalFile(dir.filePath(QStringLiteral("x.txt"))).toString());
+        QVERIFY(provider.activities().isEmpty());
+        QFile open(dir.filePath(QStringLiteral("still.bin"))); QVERIFY(open.open(QIODevice::WriteOnly)); open.write("abc"); open.flush();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QTest::qWait(400);
+        QCOMPARE(arrived.size(),1);
+        open.close();
+    }
+
+    // A file that was already in Downloads, saved again where it is, never
+    // arrived: written over, put in place by an editor's rename, or written
+    // anew after the old one was moved aside.
+    void filesystemSavedAgainInPlace() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        const auto write=[&dir](const QString &name,QIODevice::OpenMode mode=QIODevice::WriteOnly) {
+            QFile f(dir.filePath(name)); if (!f.open(mode)) return false; f.write("saved text"); f.close(); return true;
+        };
+        QVERIFY(write(QStringLiteral("letter.odt"))); QVERIFY(write(QStringLiteral("notes.txt"))); QVERIFY(write(QStringLiteral("list.md")));
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=300; provider.m_crowdMs=0;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QVERIFY(write(QStringLiteral("letter.odt")));
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QVERIFY(write(QStringLiteral("notes.txt.tmp-4521")));
+        QVERIFY(QFile::remove(dir.filePath(QStringLiteral("notes.txt"))));
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("notes.txt.tmp-4521")),dir.filePath(QStringLiteral("notes.txt"))));
+        // Its row may come and go between two looks; only the end matters.
+        QTest::qWait(250); QTRY_VERIFY(provider.activities().isEmpty());
+        QVERIFY(QFile::rename(dir.filePath(QStringLiteral("list.md")),dir.filePath(QStringLiteral("list.md~"))));
+        QVERIFY(write(QStringLiteral("list.md")));
+        QTest::qWait(250); QTRY_VERIFY(provider.activities().isEmpty());
+        QTest::qWait(400);
+        QCOMPARE(arrived.size(),0);
+    }
+
+    // A program that writes, closes and opens the same file again, as a log
+    // does, ends at most once.
+    void filesystemWrittenOnce() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=300; provider.m_crowdMs=0;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        QFile log(dir.filePath(QStringLiteral("run.log")));
+        QVERIFY(log.open(QIODevice::WriteOnly)); log.write("one\n"); log.close();
+        QTRY_COMPARE(arrived.size(),1);
+        for (int i=0;i<2;++i) {
+            QVERIFY(log.open(QIODevice::WriteOnly|QIODevice::Append)); log.write("more\n"); log.close();
+            QTRY_COMPARE(provider.activities().size(),1);
+            QTRY_VERIFY(provider.activities().isEmpty());
+        }
+        QVERIFY(log.open(QIODevice::WriteOnly|QIODevice::Truncate)); log.write("over\n"); log.close();
+        QTRY_COMPARE(provider.activities().size(),1);
+        QTRY_VERIFY(provider.activities().isEmpty());
+        QTest::qWait(400);
+        QCOMPARE(arrived.size(),1);
+    }
+
+    // An archive unpacked into Downloads, or a command writing many files:
+    // several new files at once are none of them told, even a few seconds
+    // apart.
+    void filesystemManyWrittenAtOnce() {
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        IncomingFileProvider provider(dir.path(),nullptr,60,400);
+        provider.m_writtenWaitMs=1500;
+        QSignalSpy arrived(&provider,&IncomingFileProvider::arrived);
+        for (int i=0;i<30;++i) {
+            QFile f(dir.filePath(QStringLiteral("page-%1.html").arg(i))); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("page"); f.close();
+        }
+        QTRY_COMPARE(provider.activities().size(),0);
+        QTest::qWait(1800);
+        QCOMPARE(arrived.size(),0);
+        for (int i=0;i<5;++i) {
+            QFile f(dir.filePath(QStringLiteral("slow-%1.txt").arg(i))); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("line"); f.close();
+            QTest::qWait(500);
+        }
+        QTest::qWait(1800);
+        QCOMPARE(arrived.size(),0);
+    }
+
     // Thirty photos dragged into Downloads at once, or put back from the
     // Trash, are the person's own move: no island, and nothing in the bell.
     void filesystemManyMovedInAtOnce() {
