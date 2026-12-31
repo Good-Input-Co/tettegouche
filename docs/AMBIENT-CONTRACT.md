@@ -192,10 +192,14 @@ a job.
   arrival, nor is a hidden file. Neither are files moved in together, within
   moments of each other, or while a copy or move into Downloads runs: those
   are the person's own move.
-- A file written straight under its own name, as a copy from another disk,
-  has arrived once its writer has closed it and it has stayed unchanged for
-  the quiet time. A file still held open, an empty one or a hidden one never
-  has.
+- A new file written straight under its own name, as a copy from another
+  disk, has arrived once its writer has closed it, it has stayed unchanged for
+  the quiet time, and three more seconds have shown it came alone. Never a
+  file that was there before and is saved again in place (written over, put
+  in place by a rename, or written anew after the old one moved aside), a
+  file already told of (a log written again ends once), a file still held
+  open, an empty or hidden one, or one of several new files within ten
+  seconds, as an archive unpacked or a command writing many files.
 - Files already there when the widget starts don't show.
 - Only ordinary files directly in the local folder count. Writes through mmap,
   and changes made on another computer, may be missed.
@@ -224,7 +228,7 @@ When a transfer stops, Ambient decides whether to say so:
 | A whole file was moved into Downloads from another folder, with no job | The same end |
 | It failed | An end. A copy in Files that skipped files it couldn't read is called incomplete |
 | You canceled it, or it wrote somewhere else | Nothing. You started it and saw it run |
-| A file written straight into Downloads, closed and left alone, with no job | The same end, in the download's place |
+| A new file written straight into Downloads, alone, closed and left alone, with no job | The same end, in the download's place |
 | Any other file went quiet, with no job | Nothing |
 
 The end takes the transfer's place for a minute, then becomes a notification

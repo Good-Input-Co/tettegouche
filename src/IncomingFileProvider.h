@@ -19,6 +19,9 @@ public:
     QString directory() const { return m_directory; }
     // How long a file moved in waits to see whether it came alone.
     int m_aloneMs = 400;
+    // How long a file written straight in waits after it went quiet, and how
+    // far back another new file in the folder makes it one of several.
+    int m_writtenWaitMs = 3000, m_crowdMs = 10000;
 Q_SIGNALS:
     void changed();
     // A browser gave its partial file the final name: its own word that the
@@ -29,6 +32,10 @@ private:
         QString id, name, identity;
         qint64 size = 0, deadline = 0;
         bool settling = false;
+        // Made in the folder since the watch began, under a name nothing
+        // left just before, and never renamed there: a file written in.
+        bool created = false;
+        qint64 born = 0;
         QString stamp;
         int quietChecks = 0;
     };
@@ -36,7 +43,7 @@ private:
     void arm();
     void watchParent();
     void unwatchParent();
-    void touch(const QString &name, bool settling);
+    void touch(const QString &name, bool settling, bool born = false);
     void scheduleExpiry();
     void expire();
     QString m_directory;
@@ -51,4 +58,11 @@ private:
     // an arrival, several at once were moved in by the person.
     QVariantList m_movedIn;
     QTimer m_alone;
+    // Files written straight in that went quiet, waiting to see whether they
+    // came alone; when anything new appeared in the folder; names that left
+    // it just now; and files already told of, so one file ends once.
+    QList<QPair<QVariantMap, qint64>> m_written;
+    QTimer m_writtenWait;
+    QList<qint64> m_births;
+    QHash<QString, qint64> m_gone, m_told;
 };

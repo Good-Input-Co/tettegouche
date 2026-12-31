@@ -126,7 +126,7 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
             if (claimed.contains(id)) return;
         // A file moved in while a copy or move into Downloads runs came with
         // it: the person's own move, which tells of itself.
-        if (end.value(QStringLiteral("movedIn")).toBool()) {
+        if (end.value(QStringLiteral("movedIn")).toBool() || end.value(QStringLiteral("written")).toBool()) {
             const QDir downloads(m_files.directory());
             for (const auto &v : m_tette.activities() + m_jobs.activities()) {
                 const auto job = v.toMap();
