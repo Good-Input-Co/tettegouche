@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QVariantList>
@@ -136,6 +137,23 @@ public:
         root.setMetaDataItem(orderItem(), QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(order)).toJson(QJsonDocument::Compact)));
         save();
     }
+    // Rows of Files' side bar that are not places KDE keeps (Recent, a
+    // drive, a phone), hidden or shown by the person, by the row's key. A
+    // drive shown here stays shown though Dolphin hides it. Dolphin ignores
+    // the list.
+    QVariantMap rowsHidden() {
+        if (!QFile::exists(file()) && !m_manager) return {};
+        return QJsonDocument::fromJson(manager()->root().metaDataItem(hiddenItem()).toUtf8()).object().toVariantMap();
+    }
+    void setRowHidden(const QString &key, bool hidden) {
+        if (key.isEmpty()) return;
+        auto rows = rowsHidden();
+        if (rows.contains(key) && rows.value(key).toBool() == hidden) return;
+        rows.insert(key, hidden);
+        auto root = manager(true)->root();
+        root.setMetaDataItem(hiddenItem(), QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(rows)).toJson(QJsonDocument::Compact)));
+        save();
+    }
 
 Q_SIGNALS:
     void changed();
@@ -161,6 +179,7 @@ private:
         return {};
     }
     static QString orderItem() { return QStringLiteral("TettegoucheOrder"); }
+    static QString hiddenItem() { return QStringLiteral("TettegoucheHidden"); }
     bool shift(const QString &id, const QString &beforeId) {
         if (id == beforeId) return false;
         auto bookmark = find(id);
