@@ -308,6 +308,8 @@ int main(int argc, char **argv)
             {QStringLiteral("keywords"), QStringList{QStringLiteral("storage"), QStringLiteral("disk"), QStringLiteral("free up space")}}};
         if (!coreFactFits(storage, QStringLiteral("stor")) || !coreFactFits(storage, QStringLiteral("Disk space"))
             || !coreFactFits(storage, QStringLiteral("free up"))) return 70;
+        const QVariantMap store{{QStringLiteral("title"), QStringLiteral("Add the app store")}, {QStringLiteral("keywords"), QStringList{QStringLiteral("store")}}};
+        if (coreFactFits(store, QStringLiteral("restore points")) || !coreFactFits(store, QStringLiteral("app store"))) return 132;
         if (coreFactFits(storage, QStringLiteral("st")) || coreFactFits(storage, QStringLiteral("firefox"))) return 71;
         Results core;
         QStringList opened;
@@ -928,6 +930,23 @@ int main(int argc, char **argv)
         if (!(resultPriority(sound, typed) < resultPriority(recorder, typed))) return 126;
         if (!(resultPriority(soundApp, typed) < resultPriority(sound, typed))) return 127;
         if (!(resultPriority(sound, typed) < resultPriority(volume, typed))) return 128;
+        // A Helper leads the setting of the same name, and both lead a Core
+        // row only its other words found.
+        Results core;
+        core.setCoreFacts([] { return QList<QVariantMap>{
+            {{QStringLiteral("topic"), QStringLiteral("space")}, {QStringLiteral("title"), QStringLiteral("Free up space")}, {QStringLiteral("keywords"), QStringList{QStringLiteral("health")}}},
+            {{QStringLiteral("topic"), QStringLiteral("health")}, {QStringLiteral("title"), QStringLiteral("Health check")}}}; }, [](const QString &) {});
+        core.testQuery = QStringLiteral("health check");
+        core.showCore(core.testQuery);
+        if (core.rowCount() != 2) return 133;
+        KRunner::QueryMatch reminder(&provider);
+        reminder.setText(QStringLiteral("Health check"));
+        reminder.setRelevance(1);
+        for (int row = 0; row < 2; ++row) {
+            const auto helper = core.getQueryMatch(core.index(row, 0));
+            const bool named = helper.text() == QStringLiteral("Health check");
+            if ((resultPriority(helper, core.testQuery) < resultPriority(reminder, core.testQuery)) != named) return 134;
+        }
         settingsProviders().remove(provider.id());
     }
     // A setting's KDE page is named by its kcm word wherever it stands.

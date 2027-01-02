@@ -1479,6 +1479,9 @@ Item {
                 pane.showBarSheet(groupLine.group, null, at)
             }
             TapHandler {
+                // Only a mouse or touchpad: a finger has no buttons, so a tap
+                // would fold the group and open the sheet at once.
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 acceptedButtons: Qt.RightButton
                 onTapped: (point) => pane.showBarSheet(groupLine.group, null, groupButton.mapToItem(pane, point.position.x, point.position.y))
             }

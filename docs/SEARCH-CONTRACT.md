@@ -138,7 +138,8 @@ tools. Search doesn't learn from use.
 - Sums, conversions and times count as an exact match.
 - **Core's facts, Helpers and layouts** come above every file and folder. Only
   an application named exactly what you typed comes before them. So `update`
-  means the Helper, not a folder called update.
+  means the Helper, not a folder called update. The Helper whose whole name you typed
+  comes before a setting with that name, and the setting before the other Helpers.
 - **Files and folders** follow every application, setting, Helper and sum. So a
   folder called settings never comes before Settings. A file you name in full,
   with its extension, isn't held back. If two files match equally well, the one
