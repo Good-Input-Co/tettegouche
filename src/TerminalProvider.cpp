@@ -128,7 +128,8 @@ QStringList TerminalProvider::command()
                     << QStringLiteral("--confirm-close-surface=false") << QStringLiteral("--resize-overlay=never");
             if (!setsGhosttyRoom()) command << QStringLiteral("--window-padding-x=14") << QStringLiteral("--window-padding-y=14,26");
         } else if (name == QLatin1String("konsole")) {
-            command << QStringLiteral("--separate") << QStringLiteral("--hide-menubar") << QStringLiteral("--hide-tabbar");
+            command << QStringLiteral("--separate") << QStringLiteral("--hide-menubar") << QStringLiteral("--hide-tabbar")
+                    << QStringLiteral("--hide-toolbars");
             if (!setsKonsoleRoom()) command << QStringLiteral("-p") << QStringLiteral("TerminalMargin=14");
         }
         return command;
