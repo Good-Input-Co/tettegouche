@@ -364,6 +364,31 @@ private Q_SLOTS:
         QTest::qWait(20);
     }
 
+    // The slide offers the modes Search's row does, in the same order: Files
+    // goes with its setting, and a mode the order leaves out comes last.
+    void slideFollowsSearchsModes()
+    {
+        const auto doors = [this] {
+            QMetaObject::invokeMethod(m_applet, "refreshPearlDoors");
+            QStringList shown = m_applet->property("pearlDoors").toStringList();
+            // Notes and the Helpers depend on what this computer has.
+            shown.removeAll(QStringLiteral("notes"));
+            shown.removeAll(QStringLiteral("helpers"));
+            return shown;
+        };
+        const QString apps = QStringLiteral("apps"), files = QStringLiteral("files");
+        QCOMPARE(doors(), (QStringList{apps, files}));
+        configure(QStringLiteral("showFilesPill"), false);
+        QCOMPARE(doors(), QStringList{apps});
+        configure(QStringLiteral("showFilesPill"), true);
+        configure(QStringLiteral("modeOrder"), QStringLiteral("files,notes,apps,people,helpers"));
+        QCOMPARE(doors(), (QStringList{files, apps}));
+        configure(QStringLiteral("modeOrder"), QStringLiteral("people, files"));
+        QCOMPARE(doors(), (QStringList{files, apps}));
+        configure(QStringLiteral("modeOrder"), QString());
+        QCOMPARE(doors(), (QStringList{apps, files}));
+    }
+
     void launcherPrecedesAmbientStrip()
     {
         m_panel->setFormFactor(Plasma::Types::Horizontal);

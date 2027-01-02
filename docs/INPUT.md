@@ -160,7 +160,7 @@ bundles them.
 | Input | What happens |
 | --- | --- |
 | Tap or click the dot | Opens or closes Search. While Search is open the dot is a ring with the mark of the mode you're in. A quarter of the ring turns while an application is starting. No on-screen keys come up until you tap the field. |
-| Press the dot and slide toward the islands, right or left depending on where the dot sits, by finger or mouse | Shows Apps, Files, Notes and Helpers (or Ask) beside the dot, in place of the islands. Let go on one to open it in its own window, or to bring forward the window it already has. Search closes. Let go on the dot to cancel. On a panel down the side of the screen, the dot can only be tapped. |
+| Press the dot and slide toward the islands, right or left depending on where the dot sits, by finger or mouse | Shows Apps, Files, Notes and Helpers (or Ask) beside the dot, in place of the islands. They are the modes Search shows, in its order, without People. Let go on one to open it in its own window, or to bring forward the window it already has. Search closes. Let go on the dot to cancel. On a panel down the side of the screen, the dot can only be tapped. |
 | Touch and hold the dot, or press and hold it with the mouse | Shows the same choices. Slide onto one and let go to open it. |
 | With the dot focused, Enter or Space | Opens or closes Search. |
 | Meta, or Alt+F1 | Opens or closes Search, ready to type. Plasma sends this key to the first launcher on the panel. A shortcut set for the widget in Plasma works too. |
@@ -189,6 +189,8 @@ down the side of the screen, use the one in Search's field.
 | "Open inside Spread when available", off | Search never opens inside Kadunce's Spread. |
 | "Recent apps", "Recent files", "Favorites from Output Browser" or "Shelves from Output Browser", off | Leaves that section off Search's first screen. Search opens only as tall as the sections it shows. With none, it is the row of modes and the field. |
 | "Show Notes when Gooseberry is installed", off | Search never offers Notes. |
+| `showFilesPill`, off (in Shuffle Settings, Search: the Files row) | Leaves Files out of the row of modes and the dot's choices. Files still show among the results. |
+| `modeOrder` (in Shuffle Settings, Search: drag a row's handle) | Orders the row of modes and the dot's choices. |
 | "Show the Notes pill", off | Leaves Notes out of the row of modes and the dot's choices. Notes still show among the results. |
 | "Show notes among the results", off | A search lists no notes. You can still open Notes. |
 | "Show the Helpers pill when Split Rock is installed", off | Leaves Helpers out of the row of modes and the dot's choices. Helpers still show among the results. |

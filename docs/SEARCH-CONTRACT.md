@@ -672,8 +672,8 @@ them. After a change, the next request replaces a hidden launcher.
 | `savedFavorites`, `savedShelves` | on | Shows that section |
 | `sectionOrder` | `apps,favorites,shelves,files` | Orders the sections |
 | `compactWhenFull` | off | Rests at the compact height when the sections need more than the largest |
-| `modeOrder` | `apps,files,notes,people,helpers` | Orders the modes after the dot |
-| `showFilesPill` | on | Shows Files. Files still answer a search |
+| `modeOrder` | `apps,files,notes,people,helpers` | Orders the modes after the dot, and the dot's slide |
+| `showFilesPill` | on | Shows Files in Search and on the dot's slide. Off, files still answer a search |
 | `offerNotes` | on | Offers Notes. Off, Search never asks for a note |
 | `showNotesPill` | on | Shows Notes in Search and on the dot's slide. Off, notes still answer a search |
 | `notesInResults` | on | Lists notes among the results. Off, the Notes mode and the quick note stay |

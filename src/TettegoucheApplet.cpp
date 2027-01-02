@@ -667,7 +667,10 @@ void TettegoucheApplet::refreshPearlDoors()
 
 void TettegoucheApplet::setPearlDoors()
 {
-    QStringList doors{QStringLiteral("apps"), QStringLiteral("files")};
+    QStringList doors{QStringLiteral("apps")};
+    // Files as Search's row of modes shows it: unless its setting leaves it
+    // out.
+    if (setting(QStringLiteral("showFilesPill"), true)) doors << QStringLiteral("files");
     // Notes as Search's first screen shows its pill: offered, the pill
     // shown, and the notes application installed with its Capture action.
     if (setting(QStringLiteral("offerNotes"), true) && setting(QStringLiteral("showNotesPill"), true)) {
@@ -695,6 +698,14 @@ void TettegoucheApplet::setPearlDoors()
             ask = onBus(QStringLiteral("io.github.carlsonjm.splitrock.Ask"));
         }
     }
+    // In the order Search's modes stand in, a door the setting does not name
+    // after those it does.
+    const QStringList order = setting(QStringLiteral("modeOrder"), QString()).remove(QLatin1Char(' ')).split(QLatin1Char(','));
+    const auto place = [&order](const QString &door) {
+        const auto at = order.indexOf(door);
+        return at < 0 ? order.size() : at;
+    };
+    std::stable_sort(doors.begin(), doors.end(), [&place](const QString &a, const QString &b) { return place(a) < place(b); });
     if (doors == m_pearlDoors && ask == m_askOffered) return;
     m_pearlDoors = doors;
     m_askOffered = ask;

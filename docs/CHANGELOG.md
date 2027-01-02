@@ -91,6 +91,9 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   already open, it says so and comes forward. From the microphone beside the dot,
   Search stays closed. If no application fits, or more than one does, Search tells
   you.
+- Sliding from the dot offers the same modes as Search, in the order you set. Files
+  leaves both when you switch it off. Before, the slide kept its own order, and kept
+  Files.
 - A name that's written down as another word, such as "creator" for Krita, is still
   found.
 - A time in words counts in a reminder, "do not disturb" and "keep awake": "at
