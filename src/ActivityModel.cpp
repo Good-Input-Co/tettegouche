@@ -61,7 +61,7 @@ std::shared_ptr<ActivityModel> ActivityModel::acquire() {
 ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &downloads, QAbstractItemModel *windows, QObject *parent)
     : QObject(parent), m_media(bus, this), m_windows(windows), m_jobs(this, readsPlasma()), m_files(downloads, this), m_tette(bus, this),
       m_notices(bus, downloads, this), m_drives(bus, this), m_screen(bus, this), m_waiting(windows, this),
-      m_core(bus, this), m_moved(bus, this), m_noteIsland(bus, this), m_desktop(bus, this) {
+      m_core(bus, this), m_moved(bus, this), m_noteIsland(bus, this), m_desktop(bus, this), m_terminal(bus, this) {
     const auto update = [this] {
         if (m_refreshPending) return;
         m_refreshPending = true;
@@ -81,6 +81,11 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
     connect(&m_moved, &MovedWindowsProvider::changed, this, update);
     connect(&m_noteIsland, &NotesIslandProvider::changed, this, update);
     connect(&m_desktop, &ShowDesktopProvider::changed, this, update);
+    connect(&m_terminal, &TerminalProvider::changed, this, update);
+    // Long enough for a panel to be set up again.
+    m_terminalsAdrift.setSingleShot(true);
+    m_terminalsAdrift.setInterval(10000);
+    connect(&m_terminalsAdrift, &QTimer::timeout, this, &ActivityModel::letTerminalsGo);
     if (windows) {
         // The window in use, for its notes on the quick note's island. While
         // none in the list is, as while a panel or the notes themselves hold
@@ -148,7 +153,7 @@ ActivityModel::ActivityModel(const QDBusConnection &bus, const QString &download
 }
 void ActivityModel::refresh() {
     reconcile(m_tette.activities() + m_jobs.activities() + m_notices.activities(), m_media.activities(), m_files.activities(),
-              m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_moved.activities() + m_noteIsland.activities() + m_desktop.activities());
+              m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_moved.activities() + m_noteIsland.activities() + m_desktop.activities() + m_terminal.activities());
 }
 void ActivityModel::reconcile(const QVariantList &transfers, const QVariantList &media, const QVariantList &files,
                               const QVariantList &drives) {
@@ -305,6 +310,13 @@ void ActivityModel::invoke(const QString &id, int generation, const QString &act
         m_noteIsland.toggleWindowNotes();
     else if (sourceId == QLatin1String(ShowDesktopProvider::Id) && action == QLatin1String("toggle"))
         m_desktop.toggle();
+    else if (sourceId == QLatin1String(TerminalProvider::Id)) m_terminal.invoke(action, value);
+}
+void ActivityModel::showTerminals(const void *panel, bool shown) {
+    if (shown) m_terminalPanels.insert(panel);
+    else m_terminalPanels.remove(panel);
+    if (!m_terminalPanels.isEmpty()) m_terminalsAdrift.stop();
+    else if (!m_terminalsAdrift.isActive()) m_terminalsAdrift.start();
 }
 void ActivityModel::keepWindowInUse() {
     m_windowInUse = QPersistentModelIndex();
@@ -387,7 +399,7 @@ void ActivityModel::setAside(const QString &id, int generation) {
     else if (kind == QLatin1String("drive")) {
         m_drives.setAside(source);
         reconcile(m_lastTransfers, m_lastMedia, m_lastFiles,
-                  m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_moved.activities() + m_noteIsland.activities() + m_desktop.activities());
+                  m_drives.activities() + m_screen.activities() + m_waiting.activities() + m_core.activities() + m_core.layoutsDoor() + m_moved.activities() + m_noteIsland.activities() + m_desktop.activities() + m_terminal.activities());
         return;
     }
     // Core hears it was dismissed, and stays quiet until the fact gets worse.

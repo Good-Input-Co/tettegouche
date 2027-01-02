@@ -65,6 +65,8 @@ class TettegoucheApplet final : public Plasma::Applet
     // "note"; and those of them it leaves to a Search before it on the same
     // panel, so no island shows twice there.
     Q_PROPERTY(QStringList islandsShown READ islandsShown WRITE setIslandsShown NOTIFY islandsShownChanged)
+    // Whether this is the widget on its panel that shows the terminals' island.
+    Q_PROPERTY(bool terminalHere READ terminalHere NOTIFY terminalHereChanged)
     Q_PROPERTY(QStringList islandsLeft READ islandsLeft NOTIFY islandsLeftChanged)
 
 public:
@@ -126,6 +128,21 @@ public:
     QVariantMap currentLayout() const { return m_currentLayout; }
     QStringList islandsShown() const { return m_islandsShown; }
     void setIslandsShown(const QStringList &sorts);
+    bool terminalHere() const { return m_terminalHere; }
+    // How well this widget could show the terminals' island in its islands'
+    // item, 0 for not at all; the best on a panel does, the first of equals.
+    Q_INVOKABLE void claimTerminal(QQuickItem *islands, int claim);
+    // Where a terminal opens, {x, y, width, height}, on the side of the screen
+    // its island is on and clear of the panel; {toX, toY}, the island itself;
+    // and {fromX, fromY}, the middle of `from`, or the island without one.
+    Q_INVOKABLE QVariantMap terminalPlace(QQuickItem *from) const;
+    // Lays a surface of its own over the terminal standing at `place`, taking
+    // presses only within `parts` of it. False when that is on another display
+    // than this widget.
+    Q_INVOKABLE bool layOver(QWindow *window, const QVariantMap &place, const QVariantList &parts) const;
+    // The shop, at its terminals.
+    Q_INVOKABLE bool hasShop() const;
+    Q_INVOKABLE void openShop();
     QStringList islandsLeft() const { return m_islandsLeft; }
     Q_INVOKABLE void readCurrentLayout();
     Q_INVOKABLE void saveLayout(const QString &name, const QVariantList &groups, bool atSignIn);
@@ -155,6 +172,7 @@ Q_SIGNALS:
     void currentLayoutChanged();
     void islandsShownChanged();
     void islandsLeftChanged();
+    void terminalHereChanged();
     // Search asked for an island in the band, such as Layouts, on the
     // display named (empty where Search could not say). A pinned layout's
     // sheet in Shuffle's dock asks for Layouts the same way.
@@ -165,6 +183,11 @@ private:
     static void shareIslands();
     QStringList m_islandsShown;
     QStringList m_islandsLeft;
+    void shareTerminal();
+    const TettegoucheApplet *terminalKeeper() const;
+    QPointer<QQuickItem> m_terminalIslands;
+    int m_terminalClaim = 0;
+    bool m_terminalHere = false;
     // One of the widget's settings as main.xml declares it, read where its
     // settings page and Shuffle Settings both write it.
     bool setting(const QString &key, bool fallback);

@@ -70,6 +70,7 @@ PlasmoidItem {
             pinned.push("pinned");
         }
         if (Plasmoid.configuration.showLayoutsIsland !== false) doors.push("layouts");
+        if (Plasmoid.configuration.showTerminalIsland === true) doors.push("terminal");
         if (Plasmoid.configuration.showDesktopIsland !== false) doors.push("desktop");
         if (ambientShows === "live") return ["media", "others"].concat(pinned);
         if (ambientShows === "doors") return doors;
@@ -79,6 +80,9 @@ PlasmoidItem {
     onIslandsShownChanged: Plasmoid.islandsShown = islandsShown
     function leftToAnother(sort) { return Plasmoid.islandsLeft.indexOf(sort) >= 0; }
     function shows(activity) {
+        // The button and the island for those put away are two places, each
+        // with a widget of its own to show it.
+        if (activity.kind === "terminal") return terminalDoor || terminalHere;
         const sort = activity.kind === "note" && ambientShows === "live" ? "pinned"
             : activity.kind === "media" || activity.kind === "note" || activity.kind === "layouts"
             || activity.kind === "desktop" ? activity.kind : "others";
@@ -95,6 +99,25 @@ PlasmoidItem {
         if (ambientShows === "others") return activity.kind !== "media";
         return true;
     }
+    readonly property bool terminalDoor: islandsShown.indexOf("terminal") >= 0 && !leftToAnother("terminal")
+    // One put away shows as an island beside the corner's doors, or, where
+    // they leave it no room, with the islands that come and go. Each widget
+    // says how well it could show it, and the panel's best one does.
+    readonly property bool terminalHere: Plasmoid.terminalHere
+    readonly property int terminalClaim: !showAmbient || vertical || ambientShows === "media" ? 0
+        : ambientShows === "doors" ? (ambient.terminalFits ? 3 : 1) : 2
+    onTerminalClaimChanged: Plasmoid.claimTerminal(ambient, terminalClaim)
+    readonly property var terminalRow: terminalHere || terminalDoor
+        ? Plasmoid.ambientActivities.find(activity => activity.kind === "terminal") || null : null
+    // Asks for a terminal on the side of the screen its island is on, out of
+    // `from` and, for the one it takes the place of, into the island.
+    function askTerminal(action, session, from) {
+        if (!terminalRow) return;
+        const asked = Plasmoid.terminalPlace(from);
+        asked.id = session;
+        Plasmoid.invokeActivity(terminalRow.id, terminalRow.generation, action, asked);
+    }
+
     // Where the host sets nothing, as on an ordinary panel, the islands
     // gather against the dot and the widget is the dot and its islands, so
     // whatever stands next on the panel follows straight after them.
@@ -220,6 +243,7 @@ PlasmoidItem {
         Qt.callLater(refreshResponsiveWidth);
         Plasmoid.islandsShown = islandsShown;
         Plasmoid.showNoteIsland(showsNoteIsland);
+        Plasmoid.claimTerminal(ambient, terminalClaim);
     }
 
     Connections {
@@ -289,10 +313,26 @@ PlasmoidItem {
             Plasmoid.invokeActivity(activityId, generation, action, value)
         onOpenRequested: kind => root.openIsland(kind)
         onDrawerRequested: drawer => Plasmoid.openDrawer(drawer)
+        terminalDoor: root.terminalDoor
+        terminalHere: root.terminalHere
+        onTerminalRequested: (action, session, from) => root.askTerminal(action, session, from)
         noteCard: !!Plasmoid.quickNote && Plasmoid.quickNote.available
         onKindsChanged: if (root.island && root.island.kind !== "layouts" && root.island.kind !== "quickActions"
                             && root.island.kind !== "note"
                             && kinds.length === 0) root.island.dismiss()
+    }
+
+    // What lies over the terminal in sight: its lock, its minimize button and
+    // the line at its foot.
+    TerminalControls {
+        row: root.terminalHere ? root.terminalRow : null
+        applet: Plasmoid
+        surface: ambient
+        // Each of these says where in place of which: a terminal opens, or goes
+        // away, at its island.
+        onAsked: (action, value) => action === "new" || action === "minimize" || action === "show"
+            ? root.askTerminal(action, value, null)
+            : root.terminalRow && Plasmoid.invokeActivity(root.terminalRow.id, root.terminalRow.generation, action, value)
     }
 
     // The corner's door under a slide, named above the band, where the finger

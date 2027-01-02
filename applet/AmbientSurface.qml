@@ -63,6 +63,13 @@ Item {
     // Another widget holds the doors: of the quick note's island this one
     // keeps the pinned note and the notes on the window in use.
     property bool doorless: false
+    // The button that opens a new terminal shows here, and the island for the
+    // terminals put away, which one widget on a panel shows.
+    property bool terminalDoor: false
+    property bool terminalHere: false
+    // Asks for a terminal: "new", or "show" or "end" with its id, and the
+    // item it comes out of.
+    signal terminalRequested(string action, string session, Item from)
     // The first island stands nearest the end the group gathers against, music
     // before any, and later ones beyond it, so none moves for a newcomer.
     property bool outward: false
@@ -174,7 +181,12 @@ Item {
     // The newest island has the room until urgency settles it.
     property string room: ""
 
-    readonly property var plan: IslandRoom.layout(bandKinds, room, Math.max(0, width - margin), measure, available, gap, pillHeight, shortest)
+    readonly property var plan: IslandRoom.layout(bandKinds, room, Math.max(0, width - margin - cornerTaken), measure, available, gap, pillHeight, shortest)
+    // What the doors take of the corner slid out, with the chevron beside them
+    // and a little room.
+    readonly property real cornerTaken: cornered ? cornerDoors.doorsWidth + 39 : 0
+    // Beside them the terminals' island shows from a short name up.
+    readonly property bool terminalFits: width - margin - cornerTaken >= 136
     readonly property var folded: plan.folded
     readonly property string bubbleKind: folded.length > 0 ? folded[0] : ""
     readonly property int bubbleCount: folded.reduce((count, kind) => count
@@ -201,7 +213,7 @@ Item {
     }
     readonly property bool peeling: mediaIsland.peeling || transferIsland.peeling || arrivedIsland.peeling
         || driveIsland.peeling || screenIsland.peeling || waitingIsland.peeling || coreIsland.peeling
-        || noteIsland.peeling || layoutsIsland.peeling || desktopIsland.peeling
+        || noteIsland.peeling || layoutsIsland.peeling || desktopIsland.peeling || terminalIsland.peeling
     // Carried or flicked, an island leaves through the band's own edges and
     // never passes over what sits beside Ambient, the launcher's dot among them.
     clip: peeling
@@ -229,6 +241,12 @@ Item {
             statesNext[key] = activity.state;
             const band = bandKind(activity);
             if (band in bandNext) continue;
+            // The button for a new terminal is a door; the island comes with
+            // the first one put away.
+            if (band === "terminal") {
+                if (!cornered && !doorless) bandNext.newterminal = 0.9;
+                if (!(activity.sessions || []).some(session => session.away)) continue;
+            }
             // The quick note's island stands first, before what comes and
             // goes, and never takes the room as the newest.
             if (band === "note") {
@@ -284,7 +302,7 @@ Item {
         // An island set aside stays gone once its activity has left; one
         // whose activity is still here comes back.
         for (const island of [mediaIsland, transferIsland, arrivedIsland, driveIsland, screenIsland, waitingIsland, coreIsland,
-                noteIsland, layoutsIsland, desktopIsland])
+                terminalIsland, noteIsland, layoutsIsland, newTerminalIsland, desktopIsland])
             if (island.kind in bandNext) island.leaving = false;
         choose();
     }
@@ -564,6 +582,29 @@ Item {
         if (desktopDoor) invoke(desktopDoor, "toggle");
     }
 
+    // The person's own terminals put away, by minimizing them or by leaving
+    // them on another workspace: one island stands for them all, the one used
+    // last in front.
+    readonly property var terminalRows: activities.filter(activity => activity.kind === "terminal")
+    readonly property var terminalRow: terminalRows.length > 0 ? terminalRows[0] : null
+    readonly property var terminalsAway: terminalRow ? terminalRow.sessions.filter(session => session.away) : []
+    readonly property var terminalShown: terminalsAway.length > 0 ? terminalsAway[0] : null
+    function sessionName(session) {
+        return session ? session.runs || session.finished || session.folder || words.i18n("Terminal") : "";
+    }
+    readonly property string terminalName: terminalShown && terminalShown.workspace
+        ? terminalShown.runs || terminalShown.folder || words.i18n("Terminal") : sessionName(terminalShown)
+    readonly property string terminalStands: !terminalShown ? ""
+        : terminalShown.workspace ? words.i18nc("the workspace a terminal was left on", "On %1", terminalShown.workspace)
+        : terminalShown.runs ? words.i18nc("a command in a terminal", "Running")
+        : terminalShown.finished ? words.i18nc("a command in a terminal", "Finished") : ""
+    readonly property string terminalDetail: {
+        const more = terminalsAway.length - 1;
+        if (more < 1) return terminalStands || words.i18n("Terminal");
+        return terminalStands ? words.i18nc("how a terminal stands, and how many more there are", "%1 · +%2", terminalStands, more)
+            : words.i18np("and 1 more", "and %1 more", more);
+    }
+
     FontMetrics { id: strongMetrics; font.pixelSize: surface.labelSize; font.weight: Font.DemiBold }
     FontMetrics { id: plainMetrics; font.pixelSize: surface.labelSize }
     FontMetrics { id: smallMetrics; font.pixelSize: surface.detailSize }
@@ -605,6 +646,7 @@ Item {
     // An island's width with `piece` added at its shortest, or 0 where that
     // piece is never shortened: only a finished file's name is.
     function shortest(kind, items, piece) {
+        if (kind === "terminal" && piece === "name") return measure(kind, items) + 12 + wordRoom(nameLeast);
         if (kind !== "arrived" || piece !== "name") return 0;
         const words = items.indexOf("words") >= 0;
         const name = Math.min(textWidth(strongMetrics, endingName), wordRoom(nameLeast));
@@ -625,6 +667,9 @@ Item {
     function waitingWords(name, question) {
         return column(name ? textWidth(strongMetrics, waitingName) : 0,
             question ? textWidth(smallMetrics, waitingLine) : 0, 180);
+    }
+    function terminalWords(name) {
+        return name ? column(textWidth(strongMetrics, terminalName), tall ? textWidth(smallMetrics, terminalDetail) : 0, 180) : 0;
     }
     function coreWords(name, detail) {
         // Room for "Focus · While you were sharing" whole.
@@ -687,6 +732,8 @@ Item {
                 + (has("quiet") ? quietWidth() : 0) + (has("stop") ? pillWidth(stopLabel) : 0);
         if (kind === "waiting")
             return 2 * inset + (has("icon") ? pictureLead : 0) + waitingWords(has("name"), has("question"));
+        if (kind === "terminal")
+            return 2 * inset + (has("icon") ? pictureLead : 0) + terminalWords(has("name")) + (has("end") ? reach : 0);
         if (kind === "core")
             return 2 * inset + (has("icon") ? lead : 0) + coreWords(has("name"), has("detail"))
                 + (has("never") ? neverWidth() : 0);
@@ -699,7 +746,7 @@ Item {
                 + (has("pinned") ? pinnedWidth() : 0);
         if (kind === "layouts")
             return 2 * inset + (has("disc") ? reach : 0);
-        if (kind === "desktop")
+        if (kind === "desktop" || kind === "newterminal")
             return 2 * inset + (has("disc") ? reach : 0);
         return 0;
     }
@@ -728,6 +775,8 @@ Item {
         return could(kind, piece);
     }
     function could(kind, piece) {
+        if (kind === "terminal")
+            return terminalHere && terminalShown !== null && (piece !== "detail" || tall);
         if (cornered) return false;
         if (doorless && (kind === "layouts" || kind === "desktop"
                 || kind === "note" && piece !== "pinned" && piece !== "window")) return false;
@@ -769,6 +818,7 @@ Item {
         case "note.window": return windowNotes > 0;
         case "layouts.disc": return layoutsDoor !== null && noteShown === null;
         case "note.desktop": return noteShown !== null && desktopDoor !== null;
+        case "newterminal.disc": return terminalDoor && terminalRow !== null;
         case "desktop.disc": return desktopDoor !== null && noteShown === null;
         }
         return false;
@@ -783,7 +833,8 @@ Item {
             : kind === "arrived" ? arrivedIsland : kind === "drive" ? driveIsland
             : kind === "screen" ? screenIsland : kind === "waiting" ? waitingIsland
             : kind === "core" ? coreIsland : kind === "moved" ? movedIsland : kind === "note" ? noteIsland
-            : kind === "layouts" ? layoutsIsland : kind === "desktop" ? desktopIsland : null;
+            : kind === "layouts" ? layoutsIsland : kind === "desktop" ? desktopIsland
+            : kind === "terminal" ? terminalIsland : kind === "newterminal" ? newTerminalIsland : null;
     }
     // Islands sit in the order they arrived, the fold last; each takes its
     // share as it comes and goes, so its neighbours move over as it does.
@@ -803,7 +854,7 @@ Item {
             const share = Math.min(1, island.presence);
             // Doors stand together, as one row of actions: the names after
             // their buttons follow each other a small step apart.
-            const door = k => k === "note" || k === "layouts" || k === "desktop";
+            const door = k => k === "note" || k === "layouts" || k === "newterminal" || k === "desktop";
             const doors = door(last) && door(island.kind);
             const space = (doors ? doorGap : gap) * Math.min(before, share);
             if (island.kind === kind) at = total + space;
@@ -825,6 +876,16 @@ Item {
         return Math.round(start) + line.at;
     }
 
+    // Where the picture of the terminals' island stands, or will: what a
+    // terminal put away goes into.
+    function terminalLanding() {
+        const middle = inset + pictureSize / 2;
+        if (terminalIsland.present) return terminalIsland.x + middle;
+        const line = lineUp("");
+        if (align === "end") return Math.max(middle, width - margin - line.total - (line.total > 0 ? gap : 0) - 136 + middle);
+        return slotX("") + line.total + (line.total > 0 ? gap : 0) + middle;
+    }
+
     // The open island shows music, or every transfer, the ended ones included.
     function openKind(kind) {
         return kind === "media" ? "media" : "transfer";
@@ -842,6 +903,8 @@ Item {
     // desktop, or brings the windows back.
     function open(kind) {
         if (kind === "desktop") toggleDesktop();
+        else if (kind === "newterminal") terminalRequested("new", "", cornered ? cornerDoors.itemFor(kind) : newTerminalIsland.shape);
+        else if (kind === "terminal") { if (terminalShown) terminalRequested("show", terminalShown.id, terminalIsland.present ? terminalPicture : bubble); }
         else if (kind === "note" && doorless) openPinned();
         else if (kind === "note") drawerRequested("note");
         // Folded, what a layout moved opens Layouts, whose card leads with it
@@ -886,6 +949,8 @@ Item {
         if (kind === "note" && doorless) return pinnedNote ? words.i18n("Pinned note: %1", pinnedTitle) : "";
         if (kind === "note") return words.i18n("New quick note");
         if (kind === "layouts") return words.i18n("Layouts, open");
+        if (kind === "newterminal") return words.i18n("New terminal");
+        if (kind === "terminal") return words.i18nc("a terminal put away, how it stands", "%1, %2, bring it back", terminalName, terminalDetail);
         if (kind === "desktop") return desktopShowing ? words.i18n("Bring the windows back") : words.i18n("Show desktop");
         if (kind === "moved") return movedWhole;
         if (kind === "core") return coreShown && coreShown.actionText
@@ -895,7 +960,7 @@ Item {
     // What an island shows goes aside: the player it shows, or all it holds.
     // The quick note's island stays.
     function setAside(kind) {
-        if (kind === "note" || kind === "layouts" || kind === "desktop") return;
+        if (kind === "note" || kind === "layouts" || kind === "desktop" || kind === "newterminal" || kind === "terminal") return;
         if (kind === "media") invoke(player, "setAside");
         else for (const activity of kind === "transfer" ? running : kind === "drive" ? drives
                 : kind === "screen" ? screens : kind === "waiting" ? waitings
@@ -2316,6 +2381,90 @@ Item {
                     glyph: "show-desktop"
                     ink: surface.desktopShowing ? tone.textOnInk : tone.text
                 }
+            }
+        }
+    }
+
+    // A new terminal's button, on a panel with no corner of its own: the disc
+    // with a prompt's mark. It only ever opens another.
+    BandIsland {
+        id: newTerminalIsland
+        kind: "newterminal"
+        steady: true
+        Piece {
+            island: newTerminalIsland
+            name: "disc"
+            size: surface.reach
+            KeyFace {
+                objectName: "ambient-newterminal-disc"
+                anchors.centerIn: parent
+                width: surface.actionDisc
+                height: width
+                colors: tone
+                SuiteIcon {
+                    anchors.centerIn: parent
+                    width: Math.round(parent.width * 0.6)
+                    height: width
+                    glyph: "terminal"
+                }
+            }
+        }
+    }
+
+    // The terminals put away: the terminal's picture, what the last one runs
+    // or where it is, and the × that ends it. A tap brings it back. It stays:
+    // a drag does not carry away what goes on running.
+    BandIsland {
+        id: terminalIsland
+        kind: "terminal"
+        steady: true
+        Piece {
+            island: terminalIsland
+            name: "icon"
+            size: surface.pictureLead
+            Kirigami.Icon {
+                id: terminalPicture
+                objectName: "ambient-terminal-icon"
+                x: surface.outlined ? (parent.width - width) / 2 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: surface.outlined ? (surface.artSize > 26 ? 24 : 18) : surface.pictureSize
+                height: width
+                roundToIconSize: surface.outlined
+                source: surface.terminalRow && surface.terminalRow.icon ? surface.terminalRow.icon : "utilities-terminal"
+            }
+        }
+        Piece {
+            id: terminalWordsPiece
+            island: terminalIsland
+            name: "name"
+            size: surface.terminalWords(true) - (surface.plan.shortBy.terminal || 0)
+            Column {
+                x: 6
+                width: terminalWordsPiece.inner
+                anchors.verticalCenter: parent.verticalCenter
+                Label {
+                    objectName: "ambient-terminal-name"
+                    width: parent.width
+                    text: surface.terminalName
+                    font.weight: Font.DemiBold
+                }
+                Detail {
+                    objectName: "ambient-terminal-detail"
+                    width: parent.width
+                    visible: terminalIsland.has("detail")
+                    text: surface.terminalDetail
+                }
+            }
+        }
+        Piece {
+            island: terminalIsland
+            name: "end"
+            size: surface.reach
+            IslandButton {
+                objectName: "ambient-terminal-end"
+                glyph: "x"
+                label: words.i18n("End %1", surface.terminalName)
+                onActivated: if (surface.terminalShown) surface.terminalRequested("end", surface.terminalShown.id, terminalPicture)
             }
         }
     }

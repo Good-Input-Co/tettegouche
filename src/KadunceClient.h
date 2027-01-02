@@ -56,6 +56,8 @@ inline const QString BroughtOverChanged = QStringLiteral("layoutBroughtOverChang
 // and folds it (Kadunce's docs/REQUESTS.md).
 inline const QString HeldPath = QStringLiteral("/Kadunce/Held");
 inline const QString HeldInterface = QStringLiteral("co.goodinput.Kadunce.Held");
+// The name of a layer surface that Kadunce keeps over the window it holds.
+inline const QString HeldCover = QStringLiteral("kadunce-held");
 
 // The next window one of these applications opens shares the view with the
 // card in front where both fit, and has a view of its own after it where they

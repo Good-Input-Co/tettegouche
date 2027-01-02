@@ -4,6 +4,7 @@
 #include "ActivityModel.h"
 #include "DockLayoutPins.h"
 #include "IslandShare.h"
+#include "KadunceClient.h"
 #include "LauncherKeys.h"
 #include "NotesDoor.h"
 #include "NotesIslandProvider.h"
@@ -14,6 +15,7 @@
 
 #include <KConfigGroup>
 #include <KConfigLoader>
+#include <KLocalizedString>
 #include <KSharedConfig>
 #include <KPluginFactory>
 #include <KIO/CommandLauncherJob>
@@ -36,6 +38,7 @@
 #include <PlasmaQuick/AppletQuickItem>
 #include <LayerShellQt/Window>
 #include <QQuickWindow>
+#include <QRegion>
 #include <QScreen>
 #include <QWindow>
 
@@ -359,7 +362,111 @@ TettegoucheApplet::~TettegoucheApplet()
 {
     everySearch().removeAll(this);
     shareIslands();
-    if (m_activities) m_activities->showNoteIsland(this, false);
+    shareTerminal();
+    if (!m_activities) return;
+    m_activities->showNoteIsland(this, false);
+    m_activities->showTerminals(this, false);
+    // Taken off for good, with no Search left to bring a terminal back from.
+    if (destroyed() && everySearch().isEmpty()) m_activities->letTerminalsGo();
+}
+
+void TettegoucheApplet::claimTerminal(QQuickItem *islands, int claim)
+{
+    m_terminalIslands = islands;
+    m_terminalClaim = claim;
+    shareTerminal();
+    if (m_activities) m_activities->showTerminals(this, claim > 0);
+}
+
+const TettegoucheApplet *TettegoucheApplet::terminalKeeper() const
+{
+    const TettegoucheApplet *best = nullptr;
+    for (const TettegoucheApplet *widget : std::as_const(everySearch())) {
+        if (widget->containment() != containment() || widget->m_terminalClaim <= 0) continue;
+        if (!best || widget->m_terminalClaim > best->m_terminalClaim
+            || (widget->m_terminalClaim == best->m_terminalClaim && widget->id() < best->id())) best = widget;
+    }
+    return best;
+}
+
+void TettegoucheApplet::shareTerminal()
+{
+    for (TettegoucheApplet *widget : std::as_const(everySearch())) {
+        const bool here = widget->terminalKeeper() == widget;
+        if (here == widget->m_terminalHere) continue;
+        widget->m_terminalHere = here;
+        Q_EMIT widget->terminalHereChanged();
+    }
+}
+
+QVariantMap TettegoucheApplet::terminalPlace(QQuickItem *from) const
+{
+    const TettegoucheApplet *keeper = terminalKeeper();
+    QQuickItem *islands = keeper ? keeper->m_terminalIslands.data() : nullptr;
+    const QScreen *screen = islands && islands->window() ? islands->window()->screen() : nullptr;
+    if (!screen) return {};
+    QVariant landing;
+    QMetaObject::invokeMethod(islands, "terminalLanding", Q_RETURN_ARG(QVariant, landing));
+    const QPointF to = islands->mapToGlobal(QPointF(landing.toReal(), islands->height() / 2));
+    const QPointF out = from && from->window() ? from->mapToGlobal(QPointF(from->width() / 2, from->height() / 2)) : to;
+    const QRectF whole = screen->geometry();
+    // A tablet's size, or a monitor's.
+    const bool large = whole.width() >= 1600 && whole.height() >= 1000;
+    constexpr qreal Edge = 8, Bar = 34;
+    const qreal top = islands->mapToGlobal(QPointF(0, 0)).y(), foot = islands->mapToGlobal(QPointF(0, islands->height())).y();
+    const bool above = location() != Plasma::Types::TopEdge;
+    const QRectF room = above ? QRectF(whole.left() + Edge, whole.top() + Bar, whole.width() - 2 * Edge, top - Edge - whole.top() - Bar)
+                              : QRectF(whole.left() + Edge, foot + Edge, whole.width() - 2 * Edge, whole.bottom() - foot - 2 * Edge);
+    const QSizeF size = QSizeF(large ? 720 : 660, large ? 560 : 460).boundedTo(room.size());
+    const bool left = to.x() < whole.center().x();
+    return {{QStringLiteral("x"), left ? room.left() : room.right() - size.width()},
+            {QStringLiteral("y"), above ? room.bottom() - size.height() : room.top()},
+            {QStringLiteral("width"), size.width()}, {QStringLiteral("height"), size.height()},
+            {QStringLiteral("toX"), to.x()}, {QStringLiteral("toY"), to.y()},
+            {QStringLiteral("fromX"), out.x()}, {QStringLiteral("fromY"), out.y()}};
+}
+
+bool TettegoucheApplet::layOver(QWindow *window, const QVariantMap &place, const QVariantList &parts) const
+{
+    const QRectF at(place.value(QStringLiteral("x")).toReal(), place.value(QStringLiteral("y")).toReal(),
+                    place.value(QStringLiteral("width")).toReal(), place.value(QStringLiteral("height")).toReal());
+    QScreen *screen = m_terminalIslands && m_terminalIslands->window() ? m_terminalIslands->window()->screen() : nullptr;
+    if (!window || !screen || at.isEmpty() || !QRectF(screen->geometry()).contains(at.center())) return false;
+    const QRect there = at.toRect().translated(-screen->geometry().topLeft());
+    auto *surface = LayerShellQt::Window::get(window);
+    window->setScreen(screen);
+    surface->setScreen(screen);
+    // The name Kadunce keeps over the window it holds and hides with it.
+    surface->setScope(Kadunce::HeldCover);
+    surface->setLayer(LayerShellQt::Window::LayerTop);
+    LayerShellQt::Window::Anchors anchors;
+    anchors.setFlag(LayerShellQt::Window::AnchorTop);
+    anchors.setFlag(LayerShellQt::Window::AnchorLeft);
+    surface->setAnchors(anchors);
+    surface->setMargins({there.x(), there.y(), 0, 0});
+    surface->setDesiredSize(there.size());
+    surface->setExclusiveZone(-1);
+    // What is typed stays the terminal's.
+    surface->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+    window->resize(there.size());
+    QRegion taken;
+    for (const QVariant &part : parts) taken += part.toRectF().toAlignedRect();
+    // An empty region would take presses everywhere.
+    window->setMask(taken.isEmpty() ? QRegion(0, 0, 1, 1) : taken);
+    window->requestUpdate();
+    return true;
+}
+
+bool TettegoucheApplet::hasShop() const
+{
+    return !QStandardPaths::findExecutable(QStringLiteral("plasma-discover")).isEmpty();
+}
+
+void TettegoucheApplet::openShop()
+{
+    auto *job = new KIO::CommandLauncherJob(QStringLiteral("plasma-discover"), {QStringLiteral("--search"), i18nc("searched for in the software shop", "terminal")}, this);
+    job->setDesktopName(QStringLiteral("org.kde.discover"));
+    job->start();
 }
 
 void TettegoucheApplet::showNoteIsland(bool shown)

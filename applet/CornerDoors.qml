@@ -4,7 +4,7 @@ import QtQuick
 import org.kde.ki18n
 
 // The doors a host keeps in the screen's corner: Show desktop in the very
-// corner, Layouts, then the quick note's +, tucked behind a chevron at the
+// corner, Layouts, a new terminal where that is on, then the quick note's +, tucked behind a chevron at the
 // edge. Pointing at the chevron or into the corner slides them out, and so
 // does a tap or a hold. A press that slides chooses the one under it, named
 // above the band, and lets go to open it, as a slide from the dot does;
@@ -23,8 +23,13 @@ Item {
 
     // From the corner outward, those there is something to open behind.
     readonly property var doors: {
-        const pair = surface.desktopFirst ? ["layouts", "desktop"] : ["desktop", "layouts"];
-        return pair.concat(["note"]).filter(door => door === "desktop" ? surface.desktopDoor !== null
+        // The order reads toward the corner; one it leaves out stands first.
+        const known = ["newterminal", "layouts", "desktop"];
+        const set = String(surface.doorOrder).split(",").map(each => each.trim() === "terminal" ? "newterminal" : each.trim())
+            .filter((each, at, all) => known.indexOf(each) >= 0 && all.indexOf(each) === at);
+        return known.filter(each => set.indexOf(each) < 0).concat(set).reverse().concat(["note"])
+            .filter(door => door === "desktop" ? surface.desktopDoor !== null
+            : door === "newterminal" ? surface.terminalDoor && surface.terminalRow !== null
             : door === "layouts" ? surface.layoutsDoor !== null : surface.noteShown !== null);
     }
     // The corner's own door reaches the screen's edge, so it is a little wider.
@@ -245,7 +250,8 @@ Item {
                 width: 18
                 height: 18
                 glyph: door.modelData === "desktop" ? "show-desktop"
-                    : door.modelData === "layouts" ? "panels-top-left" : "plus"
+                    : door.modelData === "layouts" ? "panels-top-left"
+                    : door.modelData === "newterminal" ? "terminal" : "plus"
                 ink: door.main ? corner.tone.textOnInk : corner.tone.text
             }
             Rectangle {

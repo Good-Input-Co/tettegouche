@@ -337,6 +337,7 @@ plasma_add_applet(co.goodinput.tettegouche
         applet/KeyFace.qml
         applet/Letters.qml
         applet/AmbientIsland.qml
+        applet/TerminalControls.qml
         applet/ConfigGeneral.qml
         applet/config.qml
     RESOURCES
@@ -361,6 +362,10 @@ plasma_add_applet(co.goodinput.tettegouche
         assets/icons/lucide/panels-top-left.svg
         assets/icons/suite/notes.svg
         assets/icons/suite/show-desktop.svg
+        assets/icons/suite/terminal.svg
+        assets/icons/suite/shuffle-minimize.svg
+        assets/icons/lucide/lock.svg
+        assets/icons/lucide/lock-open.svg
 )
 target_link_libraries(co.goodinput.tettegouche PRIVATE
     LayerShellQt::Interface

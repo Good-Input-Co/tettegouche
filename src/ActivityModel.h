@@ -11,6 +11,7 @@
 #include "MovedWindowsProvider.h"
 #include "NotesIslandProvider.h"
 #include "ShowDesktopProvider.h"
+#include "TerminalProvider.h"
 #include <memory>
 #include <QPointer>
 #include <QSet>
@@ -38,6 +39,10 @@ public:
     // Whether this panel shows the quick note's island, so folded notes are
     // left to it.
     void showNoteIsland(const void *panel, bool shown) { m_noteIsland.setShownBy(panel, shown); }
+    // Whether this panel has room for the terminals' island. With nowhere
+    // left to bring one back from, each becomes an ordinary window.
+    void showTerminals(const void *panel, bool shown);
+    void letTerminalsGo() { m_terminal.invoke(QStringLiteral("release")); }
     void invoke(const QString &id, int generation, const QString &action, const QVariant &value = {});
     QUrl destinationForReveal(const QString &id, int generation) const;
     // Show in Files was used on this row; an end waiting there goes no further.
@@ -77,6 +82,9 @@ private:
     MovedWindowsProvider m_moved;
     NotesIslandProvider m_noteIsland;
     ShowDesktopProvider m_desktop;
+    TerminalProvider m_terminal;
+    QSet<const void *> m_terminalPanels;
+    QTimer m_terminalsAdrift;
     QVariantList m_rows;
     QMap<QString, QVariantMap> m_routes;
     QMap<QString, QString> m_presentations;

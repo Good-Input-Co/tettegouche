@@ -9,12 +9,14 @@
 
 #include <KConfigGroup>
 #include <KIO/CommandLauncherJob>
+#include <KService>
 #include <KSharedConfig>
 #include <KShell>
 
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusServiceWatcher>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -39,14 +41,33 @@ QRectF placeIn(const QVariant &value)
             place.value(QStringLiteral("width")).toDouble(), place.value(QStringLiteral("height")).toDouble()};
 }
 
+QVariantMap rect(const QRectF &place)
+{
+    return {{QStringLiteral("x"), place.x()}, {QStringLiteral("y"), place.y()},
+            {QStringLiteral("width"), place.width()}, {QStringLiteral("height"), place.height()}};
+}
+
+QString desktopFileOf(const QString &program)
+{
+    const QString name = QFileInfo(program).fileName();
+    return name == QLatin1String("konsole") ? QStringLiteral("org.kde.konsole")
+        : name == QLatin1String("ghostty") ? QStringLiteral("com.mitchellh.ghostty") : name;
+}
+
 // In a unit of its own, as anything started from a launcher is, so that it
 // outlives the panel.
 bool startTerminal(const QString &id)
 {
     QStringList command = TerminalProvider::command();
     if (command.isEmpty()) return false;
-    const QString program = command.takeFirst();
-    auto *job = new KIO::CommandLauncherJob(program, command);
+    const QString desktop = desktopFileOf(command.first());
+    // A terminal that fails, as a crash does, says so before it is gone. One
+    // that is closed or told to leave ends without a word.
+    command = QStringList{QStringLiteral("-c"),
+        QStringLiteral("word=$1; shift; \"$@\"; end=$?; case $end in 129|130|137|143) ;; *) [ $end -lt 128 ] || : > \"$word\" ;; esac"),
+        QStringLiteral("sh"), TerminalProvider::failure(id)} + command;
+    auto *job = new KIO::CommandLauncherJob(QStringLiteral("/bin/sh"), command);
+    job->setDesktopName(desktop);
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert(QStringLiteral("KADUNCE_HOLD"), id);
     job->setProcessEnvironment(environment);
@@ -54,6 +75,11 @@ bool startTerminal(const QString &id)
     job->start();
     return true;
 }
+}
+
+QString TerminalProvider::failure(const QString &id)
+{
+    return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QLatin1String("/tettegouche-") + id + QLatin1String("-failed");
 }
 
 QStringList TerminalProvider::command()
@@ -118,6 +144,7 @@ void TerminalProvider::onAvailable(bool here)
     m_available = false;
     m_sessions.clear();
     m_asks.clear();
+    m_stopped = false;
     update();
 }
 
@@ -143,6 +170,12 @@ void TerminalProvider::take(const QJsonObject &window)
     found->folded = window.value(QLatin1String("folded")).toBool();
     found->here = !found->open || window.value(QLatin1String("here")).toBool();
     found->workspace = window.value(QLatin1String("workspace")).toString();
+    found->moving = !found->open || window.value(QLatin1String("moving")).toBool();
+    found->typing = window.value(QLatin1String("typing")).toBool();
+    found->presses = window.value(QLatin1String("presses")).toInt();
+    if (window.contains(QLatin1String("x")))
+        found->place = QRectF(window.value(QLatin1String("x")).toDouble(), window.value(QLatin1String("y")).toDouble(),
+                              window.value(QLatin1String("width")).toDouble(), window.value(QLatin1String("height")).toDouble());
     if (window.value(QLatin1String("along")).toBool()) m_along = true;
 }
 
@@ -150,8 +183,15 @@ void TerminalProvider::onGone(const QString &id)
 {
     const qsizetype index = indexOf(id);
     if (index < 0) return;
+    const bool seen = !m_sessions.at(index).away();
     m_sessions.removeAt(index);
     m_asks.clear();
+    // Its word comes as it ends, a moment after its window.
+    QTimer::singleShot(300, this, [this, id, seen] {
+        if (!QFile::remove(failure(id)) || !seen || !m_available || (!m_sessions.isEmpty() && !m_sessions.first().away())) return;
+        m_stopped = true;
+        update();
+    });
     update();
 }
 
@@ -169,13 +209,15 @@ void TerminalProvider::tell(const QString &method, const QVariantList &arguments
     m_bus.asyncCall(message);
 }
 
-void TerminalProvider::show(qsizetype index)
+void TerminalProvider::show(qsizetype index, const QVariantMap &asked)
 {
     // What the one going away runs is told from here on.
     look();
     for (qsizetype each = 0; each < m_sessions.size(); ++each)
         if (each != index && !m_sessions.at(each).folded) {
             m_sessions[each].folded = true;
+            if (asked.contains(QStringLiteral("toX")))
+                tell(QStringLiteral("origin"), {m_sessions.at(each).id, asked.value(QStringLiteral("toX")).toDouble(), asked.value(QStringLiteral("toY")).toDouble()});
             tell(QStringLiteral("fold"), {m_sessions.at(each).id});
         }
     m_sessions.move(index, 0);
@@ -186,24 +228,39 @@ void TerminalProvider::show(qsizetype index)
     tell(QStringLiteral("show"), {session.id});
 }
 
-void TerminalProvider::open(const QRectF &place)
+void TerminalProvider::from(const QString &id, const QVariantMap &point)
 {
+    if (point.contains(QStringLiteral("fromX")))
+        tell(QStringLiteral("origin"), {id, point.value(QStringLiteral("fromX")).toDouble(), point.value(QStringLiteral("fromY")).toDouble()});
+}
+
+void TerminalProvider::open(const QVariantMap &asked)
+{
+    const QRectF place = placeIn(asked);
     if (place.isEmpty()) return;
+    m_place = place;
     const QString id = QStringLiteral("terminal-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
     // Kadunce knows of it before its window can come.
     tell(QStringLiteral("hold"), {id, place.x(), place.y(), place.width(), place.height()});
+    from(id, asked);
     if (m_along) tell(QStringLiteral("follow"), {id, true});
     m_missing = !m_start(id);
+    if (const auto service = KService::serviceByDesktopName(desktopFileOf(command().value(0)))) m_icon = service->icon();
     if (m_missing) {
         tell(QStringLiteral("release"), {id});
         return;
     }
-    m_sessions.emplaceBack().id = id;
-    show(m_sessions.size() - 1);
+    Session &session = m_sessions.emplaceBack();
+    session.id = id;
+    session.place = place;
+    // The one in sight goes to the island, not back into the button.
+    show(m_sessions.size() - 1, asked);
 }
 
-void TerminalProvider::end(const QString &id, bool ask)
+void TerminalProvider::end(const QVariant &value, bool ask)
 {
+    const QVariantMap asked = value.toMap();
+    const QString id = asked.value(QStringLiteral("id"), asked.isEmpty() ? value : QVariant()).toString();
     qsizetype index = indexOf(id);
     if (index < 0 && id.isEmpty() && !m_sessions.isEmpty() && !m_sessions.first().away()) index = 0;
     if (index < 0) return;
@@ -213,7 +270,12 @@ void TerminalProvider::end(const QString &id, bool ask)
         tell(QStringLiteral("close"), {m_sessions.at(index).id});
         return;
     }
-    if (m_sessions.at(index).away()) show(index);
+    if (m_sessions.at(index).away()) {
+        if (const QRectF place = placeIn(asked); !place.isEmpty())
+            tell(QStringLiteral("place"), {m_sessions.at(index).id, place.x(), place.y(), place.width(), place.height()});
+        from(m_sessions.at(index).id, asked);
+        show(index, asked);
+    }
     m_asks = runs;
 }
 
@@ -221,12 +283,14 @@ void TerminalProvider::invoke(const QString &action, const QVariant &value)
 {
     if (!m_available) return;
     m_asks.clear();
+    if (action != QLatin1String("along")) m_missing = m_stopped = false;
     if (action == QLatin1String("new")) {
-        open(placeIn(value));
+        open(value.toMap());
     } else if (action == QLatin1String("minimize")) {
         if (!m_sessions.isEmpty() && !m_sessions.first().away()) {
             look();
             m_sessions.first().folded = true;
+            from(m_sessions.first().id, value.toMap());
             tell(QStringLiteral("fold"), {m_sessions.first().id});
         }
     } else if (action == QLatin1String("show")) {
@@ -235,15 +299,16 @@ void TerminalProvider::invoke(const QString &action, const QVariant &value)
             // It opens on the side its island is on, which may have changed.
             if (const QRectF place = placeIn(value); !place.isEmpty())
                 tell(QStringLiteral("place"), {m_sessions.at(index).id, place.x(), place.y(), place.width(), place.height()});
-            show(index);
+            from(m_sessions.at(index).id, asked);
+            show(index, asked);
         }
     } else if (action == QLatin1String("along")) {
         m_along = value.toBool();
         for (const Session &session : std::as_const(m_sessions)) tell(QStringLiteral("follow"), {session.id, m_along});
     } else if (action == QLatin1String("end") || action == QLatin1String("endNow")) {
-        end(value.toString(), action == QLatin1String("end"));
-    } else if (action == QLatin1String("dismiss")) {
-        m_missing = false;
+        end(value, action == QLatin1String("end"));
+    } else if (action == QLatin1String("release")) {
+        for (const Session &session : std::as_const(m_sessions)) tell(QStringLiteral("release"), {session.id});
     }
     update();
 }
@@ -274,7 +339,6 @@ void TerminalProvider::update()
         look();
         m_looking.start();
     }
-    ++m_generation;
     Q_EMIT changed();
 }
 
@@ -286,12 +350,18 @@ QVariantList TerminalProvider::activities() const
         sessions.append(QVariantMap{{QStringLiteral("id"), session.id}, {QStringLiteral("title"), session.title},
                                     {QStringLiteral("folder"), session.folder}, {QStringLiteral("runs"), session.runs},
                                     {QStringLiteral("finished"), session.finished}, {QStringLiteral("away"), session.away()},
-                                    {QStringLiteral("workspace"), session.here || session.folded ? QString() : session.workspace}});
+                                    {QStringLiteral("workspace"), session.here || session.folded ? QString() : session.workspace},
+                                    {QStringLiteral("place"), rect(session.place)},
+                                    {QStringLiteral("settled"), !session.moving}, {QStringLiteral("typing"), session.typing},
+                                    {QStringLiteral("presses"), session.presses}});
     const bool open = !m_sessions.isEmpty() && !m_sessions.first().away();
+    QVariantMap able;
+    for (const char *each : {"new", "minimize", "show", "along", "end", "endNow", "keep", "dismiss"}) able.insert(QString::fromLatin1(each), true);
     return {QVariantMap{
-        {QStringLiteral("id"), QString::fromLatin1(Id)}, {QStringLiteral("generation"), m_generation},
+        {QStringLiteral("id"), QString::fromLatin1(Id)}, {QStringLiteral("generation"), 1},
         {QStringLiteral("kind"), QString::fromLatin1(Id)},
         {QStringLiteral("state"), m_sessions.isEmpty() ? QStringLiteral("none") : open ? QStringLiteral("open") : QStringLiteral("away")},
         {QStringLiteral("along"), m_along}, {QStringLiteral("asks"), m_asks}, {QStringLiteral("missing"), m_missing},
+        {QStringLiteral("stopped"), m_stopped}, {QStringLiteral("icon"), m_icon}, {QStringLiteral("place"), rect(m_place)}, {QStringLiteral("capabilities"), able},
         {QStringLiteral("sessions"), sessions}}};
 }

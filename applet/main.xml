@@ -117,8 +117,12 @@
       <label>Show the Show desktop island beside the launcher, while the islands are shown</label>
       <default>true</default>
     </entry>
+    <entry name="showTerminalIsland" type="Bool">
+      <label>Show the button that opens a new terminal beside the launcher, while Kadunce can hold one and the islands are shown</label>
+      <default>false</default>
+    </entry>
     <entry name="doorOrder" type="String">
-      <label>The order of the Layouts and Show desktop islands, as their names joined by a comma; the quick note's island always follows them</label>
+      <label>The order of the New terminal (terminal), Layouts and Show desktop islands, as their names joined by a comma; the quick note's island always follows them</label>
       <default>layouts,desktop</default>
     </entry>
     <entry name="launcherPlacement" type="String">

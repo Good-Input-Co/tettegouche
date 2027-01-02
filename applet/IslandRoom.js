@@ -22,8 +22,8 @@
 // Core's suggestions are the least urgent of what comes and goes: they never
 // take room from what is happening now. The quick note's island stays, a door
 // rather than activity, and takes its turn after them all, then Layouts',
-// then Show desktop's.
-var URGENCY = { waiting: 6, screen: 5, drive: 4, arrived: 3, transfer: 2, media: 1, moved: 0.75, core: 0.5, note: 0.25, layouts: 0.2, desktop: 0.15 };
+// then Show desktop's. A terminal put away only waits, after the music.
+var URGENCY = { waiting: 6, screen: 5, drive: 4, arrived: 3, transfer: 2, media: 1, terminal: 0.9, moved: 0.75, core: 0.5, note: 0.25, layouts: 0.2, newterminal: 0.18, desktop: 0.15 };
 
 // Each island's pieces in the order they drop, the last to go first. A piece
 // with `needs` rides with that piece and takes no room of its own.
@@ -46,6 +46,10 @@ var PIECES = {
     waiting: [
         { id: "icon" }, { id: "name" }, { id: "question" },
     ],
+    // The way to end it stands with it at any width.
+    terminal: [
+        { id: "icon" }, { id: "end", withFirst: true }, { id: "name", name: true }, { id: "detail", needs: "name" },
+    ],
     drive: [
         { id: "icon" }, { id: "size" }, { id: "open" }, { id: "name", name: true },
     ],
@@ -64,6 +68,9 @@ var PIECES = {
         { id: "pinned" },
     ],
     layouts: [
+        { id: "disc" },
+    ],
+    newterminal: [
         { id: "disc" },
     ],
     desktop: [

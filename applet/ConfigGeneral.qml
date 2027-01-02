@@ -52,6 +52,8 @@ KCMUtils.SimpleKCM {
     property bool cfg_showQuickNoteDefault
     property bool cfg_showLayoutsIsland
     property bool cfg_showLayoutsIslandDefault
+    property bool cfg_showTerminalIsland
+    property bool cfg_showTerminalIslandDefault
     property bool cfg_showDesktopIsland
     property bool cfg_showDesktopIslandDefault
     property string cfg_doorOrder
@@ -236,6 +238,13 @@ KCMUtils.SimpleKCM {
             enabled: cfg_showAmbient
             checked: cfg_showLayoutsIsland
             onToggled: cfg_showLayoutsIsland = checked
+        }
+
+        QQC2.CheckBox {
+            text: i18n("Show the Terminal island")
+            enabled: cfg_showAmbient
+            checked: cfg_showTerminalIsland
+            onToggled: cfg_showTerminalIsland = checked
         }
 
         QQC2.CheckBox {

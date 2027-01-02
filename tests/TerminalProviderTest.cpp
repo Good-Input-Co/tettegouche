@@ -39,6 +39,7 @@ public Q_SLOTS:
     }
     void show(const QString &id) { asked << QStringLiteral("show"); set(id, QStringLiteral("folded"), false); }
     void place(const QString &, double, double, double, double) { asked << QStringLiteral("place"); }
+    void origin(const QString &, double, double) { asked << QStringLiteral("origin"); }
     void fold(const QString &id) { asked << QStringLiteral("fold"); set(id, QStringLiteral("folded"), true); }
     void follow(const QString &id, bool along) { asked << (along ? QStringLiteral("along") : QStringLiteral("stay")); set(id, QStringLiteral("along"), along); }
     void close(const QString &id) { asked << QStringLiteral("close"); leave(id); }
@@ -161,6 +162,46 @@ private Q_SLOTS:
         QTRY_COMPARE(kadunce.asked.last(), QStringLiteral("release"));
         provider.invoke(QStringLiteral("dismiss"));
         QVERIFY(!row(provider).value(QStringLiteral("missing")).toBool());
+    }
+
+    // A terminal that fails leaves word of it; one that is ended doesn't.
+    void saysWhenOneFailed() {
+        TerminalProvider provider(QDBusConnection::sessionBus(), nullptr, [this](const QString &id) { return start(id); });
+        QTRY_COMPARE(state(provider), QStringLiteral("none"));
+        provider.invoke(QStringLiteral("new"), place);
+        opens(started.at(0));
+        QTRY_COMPARE(state(provider), QStringLiteral("open"));
+        kadunce.leave(started.at(0));
+        QTRY_COMPARE(state(provider), QStringLiteral("none"));
+        QTest::qWait(500);
+        QVERIFY(!row(provider).value(QStringLiteral("stopped")).toBool());
+        provider.invoke(QStringLiteral("new"), place);
+        opens(started.at(1));
+        QTRY_COMPARE(state(provider), QStringLiteral("open"));
+        QFile word(TerminalProvider::failure(started.at(1)));
+        QVERIFY(word.open(QIODevice::WriteOnly));
+        word.close();
+        kadunce.leave(started.at(1));
+        QTRY_VERIFY(row(provider).value(QStringLiteral("stopped")).toBool());
+        QVERIFY(!word.exists());
+        QCOMPARE(row(provider).value(QStringLiteral("place")).toMap(), place);
+        provider.invoke(QStringLiteral("dismiss"));
+        QVERIFY(!row(provider).value(QStringLiteral("stopped")).toBool());
+    }
+
+    // Where the last one goes as another takes its place, and where that one
+    // comes from.
+    void comesFromAndGoesIntoItsIsland() {
+        TerminalProvider provider(QDBusConnection::sessionBus(), nullptr, [this](const QString &id) { return start(id); });
+        QTRY_COMPARE(state(provider), QStringLiteral("none"));
+        QVariantMap asked = place;
+        for (const char *each : {"fromX", "fromY", "toX", "toY"}) asked.insert(QString::fromLatin1(each), 100);
+        provider.invoke(QStringLiteral("new"), asked);
+        opens(started.at(0));
+        kadunce.asked.clear();
+        provider.invoke(QStringLiteral("new"), asked);
+        QTRY_COMPARE(kadunce.asked, QStringList({QStringLiteral("hold"), QStringLiteral("origin"),
+            QStringLiteral("origin"), QStringLiteral("fold"), QStringLiteral("show")}));
     }
 
     // A waiting shell is its terminal's foreground job; a command in it takes
