@@ -41,11 +41,14 @@ Item {
     // The foot's buttons: none, "row", or the question before one is ended.
     property bool open: false
     readonly property string tray: asks !== "" ? "asks" : open ? "row" : ""
-    readonly property int presses: front ? front.presses : 0
     readonly property string frontId: front ? front.id : ""
     // A press in the terminal puts the buttons away. A question goes too, and
     // what runs goes on.
-    onPressesChanged: {
+    property var counted: null
+    onFrontChanged: {
+        const was = counted;
+        counted = front ? {id: front.id, presses: front.presses} : null;
+        if (!was || !counted || was.id !== counted.id || was.presses === counted.presses) return;
         if (asks !== "") asked("keep", "");
         open = false;
     }
@@ -283,6 +286,20 @@ Item {
                     color: tone.over(0.035)
                     Behavior on y { NumberAnimation { duration: controls.ms(220); easing.type: Easing.OutCubic } }
                     Rectangle { width: parent.width; height: 1; color: tone.wash(0.14) }
+                    // The terminal's own edge goes on round the foot.
+                    Item {
+                        anchors.fill: parent
+                        clip: true
+                        Rectangle {
+                            y: -12
+                            width: parent.width
+                            height: parent.height + 12
+                            radius: 12
+                            color: "transparent"
+                            border.width: 1
+                            border.color: tone.wash(0.24)
+                        }
+                    }
                     // A press between the buttons stays here.
                     MouseArea { anchors.fill: parent; onClicked: controls.open = false }
 

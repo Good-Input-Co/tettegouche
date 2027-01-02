@@ -589,11 +589,14 @@ Item {
     readonly property var terminalRow: terminalRows.length > 0 ? terminalRows[0] : null
     readonly property var terminalsAway: terminalRow ? terminalRow.sessions.filter(session => session.away) : []
     readonly property var terminalShown: terminalsAway.length > 0 ? terminalsAway[0] : null
+    function placeName(session) {
+        return session.folder === "~" ? words.i18nc("the person's own folder", "Home") : session.folder || words.i18n("Terminal");
+    }
     function sessionName(session) {
-        return session ? session.runs || session.finished || session.folder || words.i18n("Terminal") : "";
+        return session ? session.runs || session.finished || placeName(session) : "";
     }
     readonly property string terminalName: terminalShown && terminalShown.workspace
-        ? terminalShown.runs || terminalShown.folder || words.i18n("Terminal") : sessionName(terminalShown)
+        ? terminalShown.runs || placeName(terminalShown) : sessionName(terminalShown)
     readonly property string terminalStands: !terminalShown ? ""
         : terminalShown.workspace ? words.i18nc("the workspace a terminal was left on", "On %1", terminalShown.workspace)
         : terminalShown.runs ? words.i18nc("a command in a terminal", "Running")
