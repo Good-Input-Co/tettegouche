@@ -388,8 +388,14 @@ Item {
                 visible: controls.message !== ""
                 radius: 12
                 color: tone.card
-                border.width: 1
-                border.color: tone.wash(0.24)
+                // The edge lies on the fill, as the terminal's own does.
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 12
+                    color: "transparent"
+                    border.width: 1
+                    border.color: tone.wash(0.24)
+                }
                 // What it says stays as it goes.
                 Connections {
                     target: controls
