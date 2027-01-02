@@ -521,7 +521,11 @@ inline int resultPriority(const KRunner::QueryMatch &match, const QString &query
     // (coreFactFits), so they come before any file or folder of the same
     // name: typing "update" means the Helper, not a folder called update.
     // Only an app named exactly what was typed stays ahead.
-    if (coreMatch(match)) return SearchPolicy::priority({SearchPolicy::Exact, 0}, 0) + 50;
+    // One whose own name was typed whole ("health check") also comes before the
+    // setting of that name, which only says whether the Helper reminds you.
+    if (coreMatch(match))
+        return SearchPolicy::priority({SearchPolicy::Exact, 0}, 0)
+            + (SearchPolicy::name(match.text(), query).confidence == SearchPolicy::Exact ? 1 : 50);
     if (noteMatch(match)) {
         // Gooseberry found the words in the note, its folder or its window;
         // a title that matches ranks as any name does.
@@ -543,7 +547,7 @@ inline int resultPriority(const KRunner::QueryMatch &match, const QString &query
         // A place named exactly what was typed comes before any app found
         // only by its own search words, as Volume Control by "sound"; an app
         // named exactly the same still stands ahead.
-        if (given.confidence == SearchPolicy::Exact) return SearchPolicy::priority(given, 0) + 1;
+        if (given.confidence == SearchPolicy::Exact) return SearchPolicy::priority(given, 0) + 2;
         return SearchPolicy::priority(given, tier);
     }
     const bool setting = match.runner() && match.runner()->id().contains(QStringLiteral("systemsettings"));
