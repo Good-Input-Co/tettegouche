@@ -1,6 +1,10 @@
 #include "CoreFactProvider.h"
 
 #include <KService>
+#include <KWaylandExtras>
+#include <KWindowSystem>
+#include <QFutureWatcher>
+#include <QWindow>
 #include <QSet>
 #include <QDateTime>
 #include <QGuiApplication>
@@ -18,6 +22,7 @@
 #include <QJsonObject>
 
 #include <algorithm>
+#include <memory>
 
 namespace {
 const QString Prefix = QStringLiteral("core:");
@@ -451,7 +456,18 @@ void CoreFactProvider::openAction(const QString &id, const QString &query) {
     if (m_actions.isEmpty()) return;
     auto call = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("OpenAction"));
     call.setArguments({id, query});
-    m_bus.asyncCall(call, 5000);
+    forward([this, call] { m_bus.asyncCall(call, 5000); });
+}
+
+void CoreFactProvider::forward(std::function<void()> send) {
+    QWindow *window = QGuiApplication::focusWindow();
+    if (!window || !KWindowSystem::isPlatformWayland()) { send(); return; }
+    auto sent = std::make_shared<bool>(false);
+    auto once = [sent, send] { if (!*sent) { *sent = true; send(); } };
+    auto *watcher = new QFutureWatcher<QString>(this);
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [watcher, once] { watcher->deleteLater(); once(); });
+    watcher->setFuture(KWaylandExtras::xdgActivationToken(window, QStringLiteral("io.github.carlsonjm.SplitRock")));
+    QTimer::singleShot(300, this, once);
 }
 
 bool CoreFactProvider::removesApps() const {
@@ -464,30 +480,40 @@ void CoreFactProvider::removeApp(const QString &applicationId, const QString &na
     if (!removesApps()) return;
     auto call = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("RemoveApp"));
     call.setArguments({applicationId});
-    auto *watcher = new QDBusPendingCallWatcher(m_bus.asyncCall(call, 5000), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, name] {
-        const QDBusPendingReply<bool> reply = *watcher; watcher->deleteLater();
-        if (reply.isError() && reply.error().type() == QDBusError::UnknownMethod)
-            openAction(QStringLiteral("install"), QStringLiteral("uninstall ") + name);
+    forward([this, call, name] {
+        auto *watcher = new QDBusPendingCallWatcher(m_bus.asyncCall(call, 5000), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, name] {
+            const QDBusPendingReply<bool> reply = *watcher; watcher->deleteLater();
+            if (reply.isError() && reply.error().type() == QDBusError::UnknownMethod) {
+                auto open = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("OpenAction"));
+                open.setArguments({QStringLiteral("install"), QString(QStringLiteral("uninstall ") + name)});
+                m_bus.asyncCall(open, 5000);
+            }
+        });
     });
 }
 
 // Core answers with FactChanged, which takes the row away. With the display
 // named, ActOn, so what Core opens opens there; a Core without ActOn says
 // so, and hears Act instead.
+// Setting a fact aside opens nothing, so it waits for no token.
 void CoreFactProvider::act(const QString &topic, const QString &action, const QString &screen) {
     if (m_owner.isEmpty() && m_facts.isEmpty()) return;
-    if (screen.isEmpty()) {
+    const auto plain = [this, topic, action] {
         auto call = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("Act"));
         call.setArguments({topic, action});
         m_bus.asyncCall(call, 5000);
-        return;
-    }
-    auto call = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("ActOn"));
-    call.setArguments({topic, action, screen});
-    auto *watcher = new QDBusPendingCallWatcher(m_bus.asyncCall(call, 5000), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, topic, action] {
-        const QDBusPendingReply<bool> reply = *watcher; watcher->deleteLater();
-        if (reply.isError() && reply.error().type() == QDBusError::UnknownMethod) act(topic, action);
-    });
+    };
+    const auto send = [this, topic, action, screen, plain] {
+        if (screen.isEmpty()) { plain(); return; }
+        auto call = QDBusMessage::createMethodCall(service(), path(), iface(), QStringLiteral("ActOn"));
+        call.setArguments({topic, action, screen});
+        auto *watcher = new QDBusPendingCallWatcher(m_bus.asyncCall(call, 5000), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher, plain] {
+            const QDBusPendingReply<bool> reply = *watcher; watcher->deleteLater();
+            if (reply.isError() && reply.error().type() == QDBusError::UnknownMethod) plain();
+        });
+    };
+    if (action == QLatin1String("dismiss")) send();
+    else forward(send);
 }

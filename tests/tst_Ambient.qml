@@ -2387,6 +2387,24 @@ TestCase {
         tryCompare(surface.corner, "open", false);
     }
 
+    // The dock's own end opens and closes beside them: the band's near end
+    // moves, its far end stays on the screen's edge, and so do the doors.
+    function test_the_doors_stay_while_the_dock_makes_room() {
+        const surface = createCorner();
+        surface.doorsOut = true;
+        const doors = ["desktop", "layouts", "note"].map(kind => findChild(surface, "ambient-corner-" + kind));
+        tryVerify(() => Math.abs(rightOf(surface, doors[2]) - (400 - 83)) < 0.01);
+        const fromEdge = () => doors.map(door => surface.width - rightOf(surface, door));
+        const rest = fromEdge();
+        const stayed = () => fromEdge().every((at, i) => Math.abs(at - rest[i]) < 0.01);
+        for (const width of [380, 345, 330, 360, 400]) {
+            surface.width = width;
+            verify(stayed());
+            wait(30);
+            verify(stayed());
+        }
+    }
+
     // A click on the chevron as the doors slide out from under it brings
     // them, and does not land on the one that arrives there.
     function test_a_click_on_the_chevron_only_brings_the_doors() {

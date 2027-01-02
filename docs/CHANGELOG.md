@@ -51,6 +51,17 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - You can put everything in the side bar in any order. Drag it, or touch and hold
   it first. A drive keeps its spot while it's unplugged.
 - A folder kept in the side bar stays there when Files moves or renames it.
+- Everything in the side bar but Home can be hidden: Recent, folders, Trash,
+  drives and phones. Right-click it, or touch and hold it, and choose Hide. Every
+  menu in the side bar has Show or hide places…, which lists everything, hidden
+  items too, so one tap on an eye brings an item back.
+- A drive hidden in Dolphin now waits in Show or hide places. Before, Files left
+  it out with no way to show it.
+- Moving an item in Show or hide places works again. Before, the drag scrolled the
+  list instead.
+- Places and Drives each have a thin line with their name. Tap it to fold the group
+  to that line, and again to open it, as in Dolphin. Home stays when Places is
+  folded, and Files remembers each.
 - The menu has Duplicate, Copy location, New text file and Open terminal here. A
   menu too long for the window scrolls.
 - The scroll handle is in the margin, so it no longer covers files. The folder's
@@ -125,6 +136,15 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
   them out or tucks them away. Sliding from the corner's own button off the screen's
   edge tucks them away too.
 - People and Ask open windows of their own when you open them from a pin.
+
+**Helpers**
+
+- A Helper or Updates opened from Search, or a Core row in the panel, comes
+  forward over the window you were using. Before, with another window open, it
+  could open behind it, and only "Helpers · Waiting for you" showed on the dock.
+- A settings page opened from Search, such as Voice's, comes forward too, whether
+  Settings was open or not. Before, it could stay behind with "Settings · Waiting
+  for you" on the dock.
 
 **Islands**
 

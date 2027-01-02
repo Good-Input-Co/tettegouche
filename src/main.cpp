@@ -414,6 +414,10 @@ int main(int argc, char **argv)
 
     KRunner::RunnerManager runnerManager;
     runnerManager.setAllowedRunners(runners);
+    // KDE's runner keeps what was typed in a file unless told not to. Search
+    // never shows that list, so it keeps none, and lets go of what it kept.
+    runnerManager.setHistoryEnabled(false);
+    while (!runnerManager.history().isEmpty()) runnerManager.removeFromHistory(0);
     OmniResults results;
     results.setRunnerManager(&runnerManager);
     results.setLimit(0);

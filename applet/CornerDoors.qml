@@ -187,13 +187,16 @@ Item {
             readonly property bool main: chosen || (lit && corner.choice === "")
             width: index === 0 ? corner.edgeSlot : corner.slot
             height: corner.height
-            // Out of the edge when they come, back past it when they go.
-            x: corner.width - corner.middle(index) - width / 2
-                + (corner.open || corner.surface.reducedMotion ? 0 : corner.doorsWidth)
+            // Out of the edge when they come, back past it when they go. Only
+            // that travels: the band's near end moves whenever the dock makes
+            // room, and a door still gliding after it would leave its place.
+            property real travelled: corner.middle(index) + width / 2
+                - (corner.open || corner.surface.reducedMotion ? 0 : corner.doorsWidth)
+            x: corner.width - travelled
             opacity: corner.open ? 1 : 0
             visible: opacity > 0
             enabled: corner.open
-            Behavior on x {
+            Behavior on travelled {
                 enabled: corner.visible
                 NumberAnimation {
                     duration: corner.surface.ms(260)
