@@ -2417,6 +2417,79 @@ TestCase {
         verify(surface.corner.open);
     }
 
+    function terminals(sessions) {
+        return {id: "terminal", generation: 1, kind: "terminal", state: sessions.length > 0 ? "open" : "none",
+            icon: "utilities-terminal", sessions: sessions, capabilities: {}};
+    }
+    readonly property var terminalAway: ({id: "a", away: true, runs: "", finished: "", folder: "Projects", workspace: ""})
+
+    // The button for a new terminal stands between Layouts and the note's +,
+    // or where the order in Settings has it, and only opens another.
+    function test_the_corner_opens_terminals() {
+        const surface = createCorner();
+        surface.activities = cornerDoors.concat([terminals([])]);
+        compare(surface.corner.doors, ["desktop", "layouts", "note"]);
+        surface.terminalDoor = true;
+        compare(surface.corner.doors, ["desktop", "layouts", "newterminal", "note"]);
+        surface.doorOrder = "layouts,terminal,desktop";
+        compare(surface.corner.doors, ["desktop", "newterminal", "layouts", "note"]);
+        surface.doorOrder = "layouts,desktop";
+        compare(surface.corner.doors, ["desktop", "layouts", "newterminal", "note"]);
+        surface.doorsOut = true;
+        const door = findChild(surface, "ambient-corner-newterminal");
+        tryVerify(() => Math.abs(rightOf(surface, door) - (400 - 83)) < 1);
+        const asked = spyOn(surface, "terminalRequested");
+        mouseMove(surface, 300, 26);
+        mouseClick(surface, 300, 26);
+        compare(asked.count, 1);
+        compare(asked.signalArguments[0][0], "new");
+    }
+
+    // One put away stands beside the corner's doors, and one island stands for
+    // them all. A press brings the last one back, and its × ends it.
+    function test_terminals_put_away() {
+        const surface = createCorner();
+        surface.terminalDoor = true;
+        surface.activities = cornerDoors.concat([terminals([terminalAway])]);
+        verify(!island(surface, "terminal").visible);
+        surface.terminalHere = true;
+        tryVerify(() => island(surface, "terminal").visible);
+        compare(surface.terminalName, "Projects");
+        compare(surface.terminalDetail, "Terminal");
+        surface.activities = cornerDoors.concat([terminals([Object.assign({}, terminalAway, {runs: "make"}), terminalAway])]);
+        compare(surface.terminalName, "make");
+        compare(surface.terminalDetail, "Running · +1");
+        surface.activities = cornerDoors.concat([terminals([Object.assign({}, terminalAway, {finished: "make"})])]);
+        compare(surface.terminalDetail, "Finished");
+        surface.activities = cornerDoors.concat([terminals([Object.assign({}, terminalAway, {workspace: "Desktop 1"})])]);
+        compare(surface.terminalName, "Projects");
+        compare(surface.terminalDetail, "On Desktop 1");
+        // Clear of the doors slid out.
+        verify(rightOf(surface, island(surface, "terminal")) <= surface.width - surface.cornerTaken);
+        wait(400);
+        const asked = spyOn(surface, "terminalRequested");
+        mouseClick(findChild(surface, "ambient-terminal-icon"));
+        compare(asked.count, 1);
+        compare(asked.signalArguments[0][0], "show");
+        compare(asked.signalArguments[0][1], "a");
+        mouseClick(findChild(surface, "ambient-terminal-end"));
+        compare(asked.count, 2);
+        compare(asked.signalArguments[1][0], "end");
+        surface.activities = cornerDoors.concat([terminals([])]);
+        tryVerify(() => !island(surface, "terminal").visible);
+    }
+
+    // With less room than a short name beside the doors, another widget is to
+    // show it.
+    function test_terminals_need_room_beside_the_corner() {
+        const surface = createCorner();
+        surface.terminalDoor = true;
+        surface.activities = cornerDoors.concat([terminals([terminalAway])]);
+        verify(surface.terminalFits);
+        surface.width = surface.cornerTaken + 130;
+        verify(!surface.terminalFits);
+    }
+
     // One finger's press: out from the chevron, along the doors, and up.
     function slideFinger(surface, dx, dy) {
         const touch = touchEvent(surface);

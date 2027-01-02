@@ -396,6 +396,10 @@ island shows, how wide it is and what it can do.
 - **The quick note's island** comes from `NotesIslandProvider`, which reads
   Gooseberry's pinned note and never starts Gooseberry to do it. A tap opens
   Gooseberry's card. Search's Notes opens only if Gooseberry can't take it.
+- **Terminals** come from `TerminalProvider`, which starts them and asks Kadunce to
+  hold, show, fold and release their windows. `TerminalJobs` finds what each runs
+  from the processes on its terminal. `TerminalControls.qml` draws the lock and the
+  rest over the window.
 - **`AmbientSurface.qml`** draws the islands. They're clear over the panel. When
   the panel sets Plasma's `ContainmentPrefersOpaqueBackground` hint, they use
   the Plasma style's background, black on a dark style.

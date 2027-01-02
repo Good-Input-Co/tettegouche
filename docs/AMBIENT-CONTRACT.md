@@ -14,7 +14,7 @@ do, and how the islands share the panel. For the taps, clicks and keys, see
   [incoming files](#incoming-files), [ends](#ends), [drives](#drives), [shared
   screen](#shared-screen), [waiting applications](#waiting-applications),
   [Core](#core), [moved windows](#moved-windows), [quick note](#quick-note),
-  [Layouts](#layouts), [Show desktop](#show-desktop)
+  [Layouts](#layouts), [Show desktop](#show-desktop), [terminals](#terminals)
 - [Sharing the panel](#sharing-the-panel)
 - [The open card](#the-open-card)
 - [Settings](#settings)
@@ -27,7 +27,7 @@ do, and how the islands share the panel. For the taps, clicks and keys, see
 | --- | --- |
 | Island | One kind of activity, shown as a pill in the panel |
 | Band | The strip of panel the islands sit in |
-| Door | An island that stays without activity and opens something: the quick note, Layouts and Show desktop |
+| Door | An island that stays without activity and opens something: the quick note, Layouts, a new terminal and Show desktop |
 | End | The note that takes a transfer's place for a minute after it finishes |
 | Host | A desktop, such as Shuffle, that places the widget and sets [its layout](#host-settings) |
 
@@ -49,6 +49,8 @@ don't appear in Ambient.
 | Quick note | A button for a new note, and your pinned note | Gooseberry, the notes app | Gooseberry, with its Capture action |
 | Layouts | A button for saved layouts | Split Rock's Core | Split Rock |
 | Show desktop | A button that shows the desktop | KWin | KWin on the session bus |
+| New terminal | A button that opens your terminal over your work. Off at first | Your terminal application | Kadunce |
+| Terminal | The terminals you put away | Kadunce, which holds their windows | Kadunce |
 
 Without what it needs, an island isn't there, and nothing else changes.
 
@@ -419,10 +421,36 @@ It's part of the quick note's island if that's there. Otherwise it stands beside
 Layouts, in `doorOrder`. The button is lit while the desktop shows. If a window
 comes forward, KWin ends it and the button goes dark.
 
+### Terminals
+
+A terminal is your own application: KDE's chosen terminal, or Ghostty or Konsole
+if none is chosen. Kadunce holds its window over the cards
+(`org.kde.KWin` at `/Kadunce/Held`), and `TerminalProvider` starts it and says
+where it goes. Tettegouche never reads what's in it.
+
+- **The button only opens a new one.** One shows at a time. Opening another puts
+  the last one away.
+- **Put away, they're one island,** for all of them, with the one you used last in
+  front. It shows the application's picture, the command that's running or just
+  finished, or else the folder, and how it stands: Running, Finished, Terminal, or
+  the workspace it was left on. × ends it.
+- **Where the island stands.** In the room beside the corner's buttons if a short
+  name fits there, or else with the islands that come and go. The terminal opens on
+  the side its island is on.
+- **Its own controls** are a clear window Kadunce keeps just above the terminal
+  (`TerminalControls.qml`): the lock, minimize, and a line at the foot with every
+  open terminal. Only those take a press.
+- **Ending asks only while something runs at that moment.** A finished command
+  never makes it ask. An open editor counts as running.
+- **If the terminal fails,** a message says so where it was. Closing it, or typing
+  `exit`, says nothing.
+- **If the panel restarts,** the terminals stay and their island comes back. If you
+  remove the last Tettegouche widget, they become ordinary windows.
+
 ## Sharing the panel
 
-**Order.** The doors come first: the quick note, then Layouts and Show desktop in
-`doorOrder`. Everything else follows in the order it arrived. An end takes its
+**Order.** The doors come first: the quick note, then Layouts, the terminal button
+and Show desktop in `doorOrder`. Everything else follows in the order it arrived. An end takes its
 transfer's place.
 
 **Width.** On an ordinary panel, the widget is as wide as the dot and its
@@ -448,7 +476,7 @@ and a leaving one closes it afterward. A vertical panel shows only the dot.
 As the room changes, islands and their parts resize together, with no overshoot.
 The newest island goes first for 2.4 seconds. After that the order is: waiting
 application, shared screen, drive, end, transfer, music, moved windows, Core,
-quick note, Layouts, Show desktop.
+terminal, quick note, Layouts, new terminal, Show desktop.
 
 | Island | Its parts, the last to go first |
 | --- | --- |
@@ -461,7 +489,8 @@ quick note, Layouts, Show desktop.
 | Core | Icon, what it is and how it stands, Don't tell me again, details |
 | Moved windows | Put back with what was moved, the Layouts glyph, which layout |
 | Quick note | The + with the Layouts and Show desktop buttons, the window's notes, the pinned note |
-| Layouts, Show desktop | One button |
+| Terminal | Icon, its name, ×, how it stands |
+| Layouts, New terminal, Show desktop | One button |
 
 **Inside an island** the order is what it is, its words, then its buttons. Music
 keeps its buttons in the middle, with art and title before them and the time and
@@ -516,7 +545,8 @@ takes its place.
 | `showQuickNote`, "Show the quick note island" | on | Off, folded notes show their dot over the window again |
 | `showLayoutsIsland`, "Show the Layouts island" | on | Shows the Layouts button |
 | `showDesktopIsland`, "Show the Show desktop island" | on | Shows the Show desktop button |
-| `doorOrder` | `layouts,desktop` | Orders those two buttons. Those of the quick note always follow |
+| `showTerminalIsland`, "Show the button that opens a terminal" | off | Shows the button for a new terminal |
+| `doorOrder` | `layouts,desktop` | Orders those buttons, named `layouts`, `terminal` and `desktop`. One it leaves out comes first. Those of the quick note always follow |
 | `musicSize` | unset | The last part of the music island to show: `toggle`, `title`, `art`, `skip`, `time`, `duration`, `player` or `whole` |
 
 ### Host settings
@@ -528,7 +558,7 @@ defaults suit an ordinary panel.
 | Setting | Values | Default |
 | --- | --- | --- |
 | `launcherPlacement` | `start`, the dot before the islands; `end`, after them; `none`, islands with no dot | `start` |
-| `ambientShows` | `all`; `media`, music alone; `others`, everything but music; `live`, music and what comes and goes, with the pinned note and the window's notes; `doors`, Show desktop, Layouts and the + in the screen's corner | `all` |
+| `ambientShows` | `all`; `media`, music alone; `others`, everything but music; `live`, music and what comes and goes, with the pinned note and the window's notes; `doors`, Show desktop, Layouts, the terminal button and the + in the screen's corner | `all` |
 | `ambientAlign` | `center`, `start` or `end` of the room the islands have | unset: beside the dot, with the widget as wide as its islands |
 | `islandOutline` | on, each island is a faint pill; off, words and glyphs alone | on |
 | `islandSpacing` | Room between islands, 4 to 32 px. A value outside that uses the nearest end. Without an outline, it's also the room at the end the group sits against | unset: 8 px with an outline, 24 px without |
@@ -560,9 +590,10 @@ nothing. There are two ways to split the islands:
 **`live` at the `end`** puts music nearest that end. Each new arrival goes beyond
 it, then the pinned note, then the bubble. Nothing already there moves.
 
-**`doors`** draws no islands (`CornerDoors.qml`). A chevron at the screen's edge
-slides out the buttons: Show desktop in the corner, then Layouts, then the +.
-`doorOrder` swaps the first two, and settings can turn each off. `doorsOut` keeps
+**`doors`** draws no islands but the terminals' (`CornerDoors.qml`). A chevron at
+the screen's edge slides out the buttons: Show desktop in the corner, then Layouts,
+then the terminal button, then the +. `doorOrder` reads toward the corner and orders
+all but the +, and settings can turn each off. `doorsOut` keeps
 them out. A second chevron, beside the last button, changes that setting. It
 needs 34 px of the band beyond `Layout.minimumWidth`, and isn't there without
 them. A card grows from its button. The host can tell this widget by its `standsInCorner` property.

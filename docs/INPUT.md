@@ -435,7 +435,7 @@ down the side of the screen, use the one in Search's field.
 | Tap or click an island away from its controls | Opens it in place as a card, with more details and controls. Some islands do one thing instead, listed below. |
 | Drag an island sideways, by finger or mouse, from anywhere on it | It follows and gets smaller, dropping details as it goes. Let go early and it springs back. |
 | Flick an island sideways, or drag it until only its first piece is left | Sets it aside. Media stays away until it plays again. Transfers stay away until they end, and then go in the notification history. A finished transfer or a drive goes there right away. Core stays quiet about a fact until it gets worse. |
-| With an island focused, Delete | Sets it aside. The quick note's, Layouts' and Show desktop's islands can't be set aside or dragged. |
+| With an island focused, Delete | Sets it aside. The quick note's, Layouts', Show desktop's and the terminals' islands can't be set aside or dragged. |
 | Tap or click the numbered bubble after the islands | Opens a card for what didn't fit. If it holds a waiting application or a Core fact, it does what that island does. |
 | With an island or the bubble focused, Enter or Space | Does what a tap on it does. |
 | Tap or click a mark along the top of an open card | Switches between media and transfers. |
@@ -491,11 +491,29 @@ down the side of the screen, use the one in Search's field.
 | Tap or click the island that says an app didn't open, after you open a layout | Removes it and opens the Layouts card. After a minute it goes away. |
 | Tap or click Show desktop's button, on its own island or beside the quick note's + | Moves every window aside to show the desktop. Again, or bringing any window forward, puts the windows back. |
 
+### Terminals
+
+| Input | What happens |
+| --- | --- |
+| Tap or click the terminal button | Opens your terminal in a window floating over your work, near the islands. If one is open, it goes next to the dock and the new one takes its place. With no terminal application, a message offers the software shop. |
+| Type with the terminal in front | Goes to the terminal, `Esc` included. |
+| Tap or click the lock in the terminal's corner | Closed, the terminal comes along to every workspace. Open, it stays on the one it's on. A word beside the lock says which for a moment. |
+| Tap or click the minimize button beside the lock | Puts the terminal away as an island next to the dock. What it runs goes on. |
+| Tap or click the terminal's island | Brings it back. If it was left on another workspace, it comes to this one. |
+| Tap or click × on the terminal's island | Ends it. If a command is running, the terminal comes back and asks first. |
+| Drag the line at the terminal's foot up, or tap it | Shows every open terminal by name, + for a new one, minimize and End. Drag it down, or tap it again, to hide them. |
+| Drag the line down with the row hidden | Puts the terminal away, as minimize does. |
+| In the row, tap or click a terminal's name | Shows that one in place of this. |
+| In the row, tap or click End | Ends the terminal. If a command is running, it asks first: End it, or Keep it. |
+
+The button for a new terminal is off at first (setting `showTerminalIsland`; in
+Shuffle Settings, Actions, Islands). It needs Kadunce.
+
 ### Buttons in the screen's corner
 
 | Input | What happens |
 | --- | --- |
-| Point at the chevron in the corner, or push the pointer into the corner | Slides out Show desktop, Layouts and the quick note's +. They slide back when the pointer leaves. A desktop such as Shuffle can put them there instead of beside the dot. |
+| Point at the chevron in the corner, or push the pointer into the corner | Slides out Show desktop, Layouts, the terminal button if you turned it on, and the quick note's +. They slide back when the pointer leaves. A desktop such as Shuffle can put them there instead of beside the dot. |
 | Rest the pointer on the buttons, or tap the chevron | Shows a second chevron beside the last button, where there's room. Tap or click it to keep the buttons out, or, if they're already kept out, to tuck them away. |
 | Tap the chevron, or hold it a moment | Slides the buttons out for a few seconds. |
 | Set the buttons to stay out (setting `doorsOut`; in Shuffle Settings, Panels, Corners) | They're always in the corner, with no chevron at the edge, and each opens at once. This is off at first. Tapping one also shows the chevron that tucks them away. |

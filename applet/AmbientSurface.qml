@@ -2446,6 +2446,7 @@ Item {
                     objectName: "ambient-terminal-name"
                     width: parent.width
                     text: surface.terminalName
+                    textFormat: Text.PlainText
                     font.weight: Font.DemiBold
                 }
                 Detail {

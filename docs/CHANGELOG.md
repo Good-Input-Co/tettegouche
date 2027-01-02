@@ -148,6 +148,10 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 
 **Islands**
 
+- You can add a button that opens your own terminal in a window floating over your
+  work. Put it away and it waits as an island next to the dock, still running. Its
+  lock says whether it comes along to other workspaces. It's off at first, and needs
+  Kadunce.
 - A download from a browser, or from an app built on Chrome,
   now stays for a minute once it's done, with its name and Show in Files, then
   waits in the bell. Before, its island left two seconds after the last write.

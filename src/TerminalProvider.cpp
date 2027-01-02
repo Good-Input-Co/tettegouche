@@ -54,6 +54,28 @@ QString desktopFileOf(const QString &program)
         : name == QLatin1String("ghostty") ? QStringLiteral("com.mitchellh.ghostty") : name;
 }
 
+// Whether the person set the room round a terminal's text, which is then theirs
+// to keep.
+bool setsGhosttyRoom()
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1String("/ghostty/");
+    for (const char *name : {"config", "config.ghostty"}) {
+        QFile file(folder + QLatin1String(name));
+        if (!file.open(QIODevice::ReadOnly)) continue;
+        while (!file.atEnd()) if (file.readLine().trimmed().startsWith("window-padding-")) return true;
+    }
+    return false;
+}
+
+bool setsKonsoleRoom()
+{
+    const QString profile = KSharedConfig::openConfig(QStringLiteral("konsolerc"))->group(QStringLiteral("Desktop Entry"))
+        .readEntry("DefaultProfile", QString());
+    const QString file = profile.isEmpty() ? QString()
+        : QStandardPaths::locate(QStandardPaths::GenericDataLocation, QLatin1String("konsole/") + profile);
+    return !file.isEmpty() && KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("General")).hasKey("TerminalMargin");
+}
+
 // In a unit of its own, as anything started from a launcher is, so that it
 // outlives the panel.
 bool startTerminal(const QString &id)
@@ -94,11 +116,15 @@ QStringList TerminalProvider::command()
         const QString name = QFileInfo(command.first()).fileName();
         // The held window has no title bar, and the row asks before it ends
         // one that runs something, so the terminal need not ask again.
-        if (name == QLatin1String("ghostty"))
+        // The corners are round, and a line to pull lies at the foot.
+        if (name == QLatin1String("ghostty")) {
             command << QStringLiteral("--gtk-single-instance=false") << QStringLiteral("--window-decoration=none")
                     << QStringLiteral("--confirm-close-surface=false") << QStringLiteral("--resize-overlay=never");
-        else if (name == QLatin1String("konsole"))
+            if (!setsGhosttyRoom()) command << QStringLiteral("--window-padding-x=14") << QStringLiteral("--window-padding-y=14,26");
+        } else if (name == QLatin1String("konsole")) {
             command << QStringLiteral("--separate") << QStringLiteral("--hide-menubar") << QStringLiteral("--hide-tabbar");
+            if (!setsKonsoleRoom()) command << QStringLiteral("-p") << QStringLiteral("TerminalMargin=14");
+        }
         return command;
     }
     return {};
