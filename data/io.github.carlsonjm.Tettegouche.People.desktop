@@ -1,7 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=People
+Name[de]=Personen
+Name[es]=Personas
+Name[fr]=Personnes
+Name[pt_BR]=Pessoas
 Comment=People in a window of their own, from Tettegouche's Search
+Comment[de]=Personen in einem eigenen Fenster, aus der Suche von Tettegouche
+Comment[es]=Personas en su propia ventana, desde la Búsqueda de Tettegouche
+Comment[fr]=Les Personnes de la Recherche de Tettegouche, dans leur propre fenêtre
+Comment[pt_BR]=Pessoas da Pesquisa do Tettegouche, em uma janela própria
 Exec=tettegouche --drawer people --window
 SingleMainWindow=true
 Icon=co.goodinput.tettegouche-people

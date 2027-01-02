@@ -2,6 +2,10 @@
 Type=Application
 Name=Tettegouche
 Comment=Just type. Find apps, files, settings, and the web in one place
+Comment[de]=Einfach tippen. Apps, Dateien, Einstellungen und das Web an einem Ort finden
+Comment[es]=Solo escribe. Encuentra apps, archivos, ajustes y la web en un mismo sitio
+Comment[fr]=Tapez, c'est tout. Trouvez applis, fichiers, paramètres et le web au même endroit
+Comment[pt_BR]=É só digitar. Encontre apps, arquivos, configurações e a web em um só lugar
 Exec=tettegouche
 Icon=co.goodinput.tettegouche-logo
 Terminal=false

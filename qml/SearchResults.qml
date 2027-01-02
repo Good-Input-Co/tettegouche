@@ -492,7 +492,7 @@ Item {
                             id: openLabel
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
-                            text: words.i18n("OPEN")
+                            text: words.i18nc("@info:status a mark on an app that is running", "OPEN")
                             visible: resultDelegate.alreadyOpen
                             color: tone.openTag
                             font.pixelSize: Letters.size(10)

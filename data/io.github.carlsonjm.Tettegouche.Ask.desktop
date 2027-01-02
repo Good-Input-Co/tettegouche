@@ -1,7 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Ask
+Name[de]=Fragen
+Name[es]=Preguntar
+Name[fr]=Demander
+Name[pt_BR]=Perguntar
 Comment=Helpers and questions in a window of their own, from Tettegouche's Search
+Comment[de]=Helfer und Fragen in einem eigenen Fenster, aus der Suche von Tettegouche
+Comment[es]=Ayudantes y preguntas en su propia ventana, desde la Búsqueda de Tettegouche
+Comment[fr]=Les Assistants et les questions de la Recherche de Tettegouche, dans leur propre fenêtre
+Comment[pt_BR]=Ajudantes e perguntas da Pesquisa do Tettegouche, em uma janela própria
 Exec=tettegouche --drawer helpers --window
 SingleMainWindow=true
 Icon=co.goodinput.tettegouche-ask

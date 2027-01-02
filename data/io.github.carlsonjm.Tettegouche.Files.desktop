@@ -1,8 +1,20 @@
 [Desktop Entry]
 Type=Application
 Name=Files
+Name[de]=Dateien
+Name[es]=Archivos
+Name[fr]=Fichiers
+Name[pt_BR]=Arquivos
 GenericName=File Manager
+GenericName[de]=Dateimanager
+GenericName[es]=Gestor de archivos
+GenericName[fr]=Gestionnaire de fichiers
+GenericName[pt_BR]=Gerenciador de arquivos
 Comment=Open folders in Tettegouche's Files
+Comment[de]=Ordner in Dateien von Tettegouche öffnen
+Comment[es]=Abre carpetas en Archivos de Tettegouche
+Comment[fr]=Ouvrir des dossiers dans Fichiers de Tettegouche
+Comment[pt_BR]=Abrir pastas no Arquivos do Tettegouche
 Exec=tettegouche --folder %u
 SingleMainWindow=true
 Icon=co.goodinput.tettegouche-files
