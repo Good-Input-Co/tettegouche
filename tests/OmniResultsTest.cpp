@@ -928,6 +928,15 @@ int main(int argc, char **argv)
         if (!(resultPriority(sound, typed) < resultPriority(recorder, typed))) return 126;
         if (!(resultPriority(soundApp, typed) < resultPriority(sound, typed))) return 127;
         if (!(resultPriority(sound, typed) < resultPriority(volume, typed))) return 128;
+        // A Helper named exactly what was typed leads the setting of that name,
+        // and not the app; one found by its other words stays behind both.
+        Runner helpers(QString::fromLatin1(CoreRunner::Id));
+        KRunner::QueryMatch helper(&helpers), other(&helpers);
+        helper.setText(QStringLiteral("Sound"));
+        other.setText(QStringLiteral("Fix a problem"));
+        if (!(resultPriority(soundApp, typed) < resultPriority(helper, typed))) return 430;
+        if (!(resultPriority(helper, typed) < resultPriority(sound, typed))) return 431;
+        if (!(resultPriority(sound, typed) < resultPriority(other, typed))) return 432;
         settingsProviders().remove(provider.id());
     }
     // A setting's KDE page is named by its kcm word wherever it stands.
