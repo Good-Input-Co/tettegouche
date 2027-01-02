@@ -15,7 +15,7 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core DBus Gui Qml Quick Test)
-find_package(KF6 6.26 REQUIRED COMPONENTS Bookmarks Config CoreAddons FileMetaData GlobalAccel I18n IconThemes KIO Runner Service BluezQt Solid)
+find_package(KF6 6.26 REQUIRED COMPONENTS Bookmarks Config CoreAddons FileMetaData GlobalAccel I18n IconThemes KIO Runner Service BluezQt Solid WindowSystem)
 find_package(KF6Kirigami 6.26 REQUIRED)
 find_package(KF6KirigamiPlatform 6.26 REQUIRED)
 find_package(LayerShellQt 6.7 REQUIRED)
@@ -39,7 +39,7 @@ target_link_libraries(tettegouche-screenshare PUBLIC Qt6::DBus Qt6::Core)
 add_library(tettegouche-core STATIC src/CoreFactProvider.cpp src/CoreFactProvider.h)
 target_include_directories(tettegouche-core PUBLIC src)
 set_target_properties(tettegouche-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_link_libraries(tettegouche-core PUBLIC Qt6::DBus Qt6::Core Qt6::Gui KF6::Service)
+target_link_libraries(tettegouche-core PUBLIC Qt6::DBus Qt6::Core Qt6::Gui KF6::Service KF6::WindowSystem)
 
 # The quick note's island: a door to a quick note while Gooseberry is
 # installed, and the note pinned there.
@@ -130,6 +130,7 @@ add_library(tettegouche-launcher STATIC
 target_include_directories(tettegouche-launcher PUBLIC src)
 target_link_libraries(tettegouche-launcher PUBLIC
     tettegouche-context
+    KF6::WindowSystem
     tettegouche-notes-island
     tettegouche-related
     tettegouche-screenshare
@@ -511,7 +512,7 @@ if(BUILD_TESTING)
     set_tests_properties(pearl-voice-test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     qt_add_executable(omni-results-test tests/OmniResultsTest.cpp src/OmniResults.h)
     target_include_directories(omni-results-test PRIVATE src)
-    target_link_libraries(omni-results-test PRIVATE KF6::Runner KF6::Service KF6::CoreAddons KF6::ConfigCore KF6::I18n Qt6::Gui Qt6::DBus)
+    target_link_libraries(omni-results-test PRIVATE KF6::Runner KF6::Service KF6::CoreAddons KF6::ConfigCore KF6::I18n KF6::WindowSystem Qt6::Gui Qt6::DBus)
     add_test(NAME omni-results-test COMMAND omni-results-test)
     set_tests_properties(omni-results-test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # Split Rock's Ask, as a stand-in on a private bus.

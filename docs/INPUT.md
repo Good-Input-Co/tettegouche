@@ -410,11 +410,13 @@ down the side of the screen, use the one in Search's field.
 | Input | What happens |
 | --- | --- |
 | Drag the places' edge, the gap beside the line | Makes the places wider or narrower, up to 240 pixels. Let go under 120 and they fold to icons. The width is remembered, except in Files' own windows. |
-| Tap or click + beside Fold | Offers Add this folder, Add a folder…, and Show or hide places. For Add a folder…, go to the folder or choose one, then tap Add. That also brings back a hidden place. Cancel or `Esc` returns to the folder you were in. Places are KDE's own, shared with Dolphin and every Open dialog. |
-| Touch and hold a place and let go, or right-click it | Opens its sheet: Open in new tab, Rename and Hide. A place you added also has Remove from places, and Trash has Empty Trash. |
+| Tap or click + beside Fold | Offers Add this folder, Add a folder…, and Show or hide places…. For Add a folder…, go to the folder or choose one, then tap Add. That also brings back a hidden place. Cancel or `Esc` returns to the folder you were in. Places are KDE's own, shared with Dolphin and every Open dialog. |
+| Touch and hold a place and let go, or right-click it | Opens its sheet: Open in new tab, Rename for a folder or Trash, Hide for everything but Home, and Show or hide places…. A place you added also has Remove from places, and Trash has Empty Trash. |
+| Tap or click the Places or Drives line | Folds that group to its line, or opens it again. Home stays when Places is folded. Each is remembered. |
+| Touch and hold, or right-click, a group's line or the room below the list | Opens the side bar's sheet: Fold or Open for that line, Add a folder…, and Show or hide places…. |
 | Drag Recent, a place, Trash, a drive or a phone with the mouse, or touch and hold it and then drag | Moves it anywhere in the list, and the others make way. The list scrolls near its top and bottom edges. A drive keeps its spot for the next time you plug it in, and a place moves in Dolphin's list too. |
-| Drag a place by its handle, in Show or hide places | Moves it among the places. |
-| Tap or click the eye, in Show or hide places | Shows or hides that place, here and in Dolphin. |
+| Drag an item by its handle in Show or hide places, or anywhere on it while the whole list fits | Moves it anywhere in the list, as in the side bar. The list doesn't scroll while you drag. |
+| Tap or click the eye, in Show or hide places | Shows or hides that item. A folder or Trash is hidden in Dolphin too. Recent, a drive or a phone is hidden in Files only, and a drive Dolphin hides can be shown here. Home has no eye. |
 | Tap or click Trash among the places | Shows what Trash holds, each with the folder it came from. With files chosen, Restore puts them back. Delete for good asks first, then removes them. |
 | A drive among the places | Shows how much room it has left. |
 

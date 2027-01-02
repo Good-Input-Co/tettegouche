@@ -87,6 +87,19 @@ phones.
 - A place whose folder is deleted stays until you remove it. If Files moves or
   renames the folder, the place goes with it.
 
+### Hiding and folding
+
+- Everything beside the files can be hidden except Home, which always shows, even
+  when `user-places.xbel` marks it hidden.
+- A folder or Trash is hidden in KDE's own list, so Dolphin hides it too. Recent, a
+  drive or a phone is hidden in a list Files keeps in the same file, beside the
+  order. Dolphin ignores that list. A drive shown there stays shown though Dolphin
+  hides it.
+- Show or hide places lists every item, hidden ones too, in the side bar's order.
+- Places and Drives each have a line that folds them. Drives has its line only
+  while the drives are together at the end. Home stays when Places is folded. The
+  folds are kept in Files' settings.
+
 ### Order
 
 - You can put everything beside the files in any order. Until you move something,
@@ -105,7 +118,8 @@ phones.
 
 - Built-in drives come first at the start. Files lists the drives that KDE's file
   dialogs and Dolphin list, using KDE's rule on what Solid, its hardware library,
-  reports. Drives hidden in Dolphin's places are left out.
+  reports. A drive hidden in Dolphin's places, by itself or with its group, starts
+  hidden here too, and waits in Show or hide places.
 - Drives that share a name are told apart by their ID.
 - Other drives mounted under `/run/media`, `/media` or `/mnt` are found in the
   system's list of mounts. Files doesn't call `statvfs` or test whether they answer.

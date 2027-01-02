@@ -3326,6 +3326,14 @@ TestCase {
         property var everyPlace: [{id:"/0",label:"Home",path:"/home/test",icon:"user-home",hidden:false,system:true},
             {id:"/1",label:"Downloads",path:"/home/test/Downloads",icon:"folder-download",hidden:false,system:true},
             {id:"/2",label:"Music",path:"/home/test/Music",icon:"folder-music",hidden:true,system:true}]
+        readonly property var everyRow: everyPlace.map(p => Object.assign({key: p.path, section: "places", canHide: p.path !== "/home/test"}, p))
+        property var foldedGroups: []
+        property bool drivesGrouped: false
+        function setGroupFolded(group, folded) {
+            placeCalls = placeCalls.concat(["fold " + group + " " + folded])
+            foldedGroups = folded ? foldedGroups.concat([group]) : foldedGroups.filter(g => g !== group)
+        }
+        function setRowHidden(key, hidden) { placeCalls = placeCalls.concat(["hide " + key + " " + hidden]) }
         property int placesWidth: 0
         property bool placesFolded: false
         property var placeCalls: []
@@ -4713,10 +4721,10 @@ TestCase {
         filesMock.placeKind="folder"
         filesMock.placeCalls=[]
         filesMock.placesWidth=0
-        filesMock.places=[{label:"Recent",path:"recentlyused:/",icon:"document-open-recent",section:"places"},
-            {id:"/0",label:"Home",path:"/home/test",icon:"user-home",section:"places",system:true},
-            {id:"/1",label:"Projects",path:"/home/test/Projects",icon:"folder",section:"places",system:false},
-            {id:"/2",label:"Trash",path:"trash:/",icon:"user-trash",section:"places",system:true}]
+        filesMock.places=[{key:"recentlyused:/",label:"Recent",path:"recentlyused:/",icon:"document-open-recent",section:"places",canHide:true},
+            {key:"/home/test",id:"/0",label:"Home",path:"/home/test",icon:"user-home",section:"places",system:true,canHide:false},
+            {key:"/home/test/Projects",id:"/1",label:"Projects",path:"/home/test/Projects",icon:"folder",section:"places",system:false,canHide:true},
+            {key:"trash:/",id:"/2",label:"Trash",path:"trash:/",icon:"user-trash",section:"places",system:true,canHide:true}]
         controller.drawerExpanded=true
         launcher.setDrawerOpen(true,"files")
         tryCompare(launcher,"drawerProgress",1)
@@ -4787,29 +4795,85 @@ TestCase {
         const shownList=findChild(launcher,"places-shown-list")
         verify(shownList)
         tryCompare(shownList,"count",3)
-        // The list makes its rows a moment after it opens.
+        // The list makes its rows a moment after it opens. Home has no eye.
         tryVerify(() => !!shownList.itemAtIndex(2) && !!findChild(shownList.itemAtIndex(2),"places-shown-eye-Music"))
+        verify(!findChild(shownList.itemAtIndex(0),"places-shown-eye-Home").visible)
         const eye=findChild(shownList.itemAtIndex(2),"places-shown-eye-Music")
         compare(eye.glyph,"eye-off")
         mouseClick(eye,eye.width/2,eye.height/2)
-        compare(filesMock.placeCalls,["hide /2 false"])
+        compare(filesMock.placeCalls,["hide /home/test/Music false"])
+        // A row carried by its handle moves in the list, and the list itself
+        // holds still: Music before Downloads.
+        filesMock.placeCalls=[]
+        const grip=findChild(shownList.itemAtIndex(2),"places-shown-grip-Music")
+        const from=grip.mapToItem(launcher,grip.width/2,grip.height/2)
+        mousePress(launcher,from.x,from.y)
+        for(let i=1;i<=8;++i) { mouseMove(launcher,from.x,from.y-50*i/8); wait(5) }
+        compare(shown.moving,2)
+        compare(shown.target,1)
+        compare(shownList.contentY,shownList.originY)
+        mouseRelease(launcher,from.x,from.y-50)
+        compare(filesMock.placeCalls,["arrange /home/test/Music > /home/test/Downloads"])
+        // While the rows fit, a row moves from anywhere but its eye.
+        filesMock.placeCalls=[]
+        const name=shownList.itemAtIndex(0)
+        compare(name.objectName,"places-shown-Home")
+        const start=name.mapToItem(launcher,100,22)
+        mousePress(launcher,start.x,start.y)
+        for(let i=1;i<=8;++i) { mouseMove(launcher,start.x,start.y+130*i/8); wait(5) }
+        compare(shown.moving,0)
+        mouseRelease(launcher,start.x,start.y+130)
+        compare(filesMock.placeCalls,["arrange /home/test > "])
+        filesMock.placeCalls=["hide /home/test/Music false"]
         shown.close()
         tryCompare(shown,"opened",false)
-        // A place's sheet: KDE's own hide, the person's own also go.
+        // A place's sheet: Home can't be hidden; any other row can, and the
+        // person's own also go. Every sheet opens the list of every row.
         const home=findChild(launcher,"files-place-Home")
         mouseClick(home,home.width/2,home.height-20,Qt.RightButton)
         const sheet=findChild(launcher,"place-sheet")
         tryCompare(sheet,"opened",true)
-        verify(findChild(launcher,"place-hide").visible)
+        verify(!findChild(launcher,"place-hide").visible)
         verify(!findChild(launcher,"place-remove").visible)
+        verify(findChild(launcher,"place-show-hide").visible)
+        sheet.close()
+        tryCompare(sheet,"opened",false)
+        const recentRow=findChild(launcher,"files-place-Recent")
+        mouseClick(recentRow,recentRow.width/2,recentRow.height-20,Qt.RightButton)
+        tryCompare(sheet,"opened",true)
+        verify(findChild(launcher,"place-hide").visible)
         findChild(launcher,"place-hide").choose()
-        compare(filesMock.placeCalls[1],"hide /0 true")
+        compare(filesMock.placeCalls[1],"hide recentlyused:/ true")
         const projects=findChild(launcher,"files-place-Projects")
         mouseClick(projects,projects.width/2,projects.height-20,Qt.RightButton)
         tryCompare(sheet,"opened",true)
         verify(findChild(launcher,"place-remove").visible)
         findChild(launcher,"place-remove").choose()
         compare(filesMock.placeCalls[2],"remove /1")
+        // The places' line folds them and opens them; a right-click on it or
+        // on the room below the rows gives the side bar's sheet.
+        const placesLine=findChild(launcher,"files-group-button-places")
+        verify(placesLine.visible)
+        mouseClick(placesLine,placesLine.width/2,placesLine.height/2)
+        compare(filesMock.placeCalls[3],"fold places true")
+        mouseClick(placesLine,placesLine.width/2,placesLine.height/2)
+        compare(filesMock.placeCalls[4],"fold places false")
+        const barSheet=findChild(launcher,"places-bar-sheet")
+        mouseClick(placesLine,placesLine.width/2,placesLine.height/2,Qt.RightButton)
+        tryCompare(barSheet,"opened",true)
+        verify(findChild(launcher,"places-bar-fold").visible)
+        barSheet.close()
+        tryCompare(barSheet,"opened",false)
+        const foot=findChild(launcher,"files-places-foot")
+        verify(foot.height>40)
+        mouseClick(foot,foot.width/2,foot.height-20,Qt.RightButton)
+        tryCompare(barSheet,"opened",true)
+        verify(!findChild(launcher,"places-bar-fold").visible)
+        findChild(launcher,"places-bar-show-hide").choose()
+        tryCompare(shown,"opened",true)
+        shown.close()
+        tryCompare(shown,"opened",false)
+        filesMock.placeCalls=filesMock.placeCalls.slice(0,3)
         const trash=findChild(launcher,"files-place-Trash")
         mouseClick(trash,trash.width/2,trash.height-20,Qt.RightButton)
         tryCompare(sheet,"opened",true)

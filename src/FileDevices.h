@@ -55,6 +55,9 @@ public:
         // What it is known by from one plugging in to the next, where the
         // system's own id changes with the port.
         QString key;
+        // Hidden in Dolphin's places, by itself or with its group. Files
+        // leaves it out of its side bar until the person shows it there.
+        bool hiddenElsewhere = false;
         bool busy() const { return opening || ejecting; }
         bool operator==(const Drive &) const = default;
     };
@@ -362,22 +365,22 @@ private:
         const auto hidden = DriveRules::hiddenInDolphin();
         QList<Drive> drives;
         for (const auto &device : Solid::Device::listFromQuery(listed())) {
-            if (hidden.devices.contains(device.udi())) continue;
+            const bool hiddenByItself = hidden.devices.contains(device.udi());
             if (isCabledPhone(device)) {
-                if (hidden.removable) continue;
                 const auto path = m_phonePaths.value(device.udi());
                 drives.append(Drive{device.udi(), device.description(), QStringLiteral("smartphone"), path, !path.isEmpty(), true,
-                    m_opening.contains(device.udi()), false, true, QStringLiteral("phone:") + device.description()});
+                    m_opening.contains(device.udi()), false, true, QStringLiteral("phone:") + device.description(),
+                    hiddenByItself || hidden.removable});
                 continue;
             }
             auto *access = device.as<Solid::StorageAccess>();
             if (!access || (access->isAccessible() && withinConnected(access->filePath()))) continue;
             const bool removable = DriveRules::removable(device);
-            if (removable ? hidden.removable : hidden.fixed) continue;
             watch(device);
             const bool mounted = access->isAccessible();
             drives.append(Drive{device.udi(), DriveRules::name(device), device.icon(), mounted ? access->filePath() : QString(), mounted, removable,
-                m_opening.contains(device.udi()), m_removing.contains(device.udi()), false, lastingKey(device)});
+                m_opening.contains(device.udi()), m_removing.contains(device.udi()), false, lastingKey(device),
+                hiddenByItself || (removable ? hidden.removable : hidden.fixed)});
         }
         for (const auto &phone : std::as_const(m_connected)) {
             const auto id = connectedPrefix() + phone.id;
