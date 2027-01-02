@@ -173,7 +173,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: words.i18n("No Helper by that name")
                     color: window.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                 }
                 ListView {
                     id: list
@@ -190,7 +190,7 @@ Rectangle {
                         required property int index
                         objectName: "ask-window-helper-" + row.modelData.id
                         width: list.width
-                        height: 48
+                        height: Letters.room(48)
                         Accessible.role: Accessible.Button
                         Accessible.name: row.modelData.title
                         Accessible.onPressAction: window.openHelper(row.modelData.id)
@@ -217,7 +217,7 @@ Rectangle {
                             textFormat: Text.PlainText
                             text: row.modelData.title
                             color: window.primaryText
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                         }
                         Text {
                             anchors.left: rowTitle.right
@@ -229,7 +229,7 @@ Rectangle {
                             textFormat: Text.PlainText
                             text: row.modelData.sub || ""
                             color: window.secondaryText
-                            font.pixelSize: 13
+                            font.pixelSize: Letters.size(13)
                         }
                         HoverHandler {
                             id: rowHover

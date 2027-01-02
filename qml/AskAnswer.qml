@@ -78,7 +78,7 @@ Rectangle {
                 : answer.offersCodexOnly ? answer.words.i18n("Answer here on this computer, or with Codex")
                 : answer.words.i18n("Answer here on this computer")
             color: answer.tone.primaryText
-            font.pixelSize: 17
+            font.pixelSize: Letters.size(17)
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
         }
@@ -97,7 +97,7 @@ Rectangle {
                 : answer.phase === "problem" ? answer.words.i18n("Ask couldn't answer this time. The Helpers below still can.")
                 : ""
             color: answer.tone.primaryText
-            font.pixelSize: 16
+            font.pixelSize: Letters.size(16)
             lineHeight: 1.3
             wrapMode: Text.Wrap
         }
@@ -112,7 +112,7 @@ Rectangle {
                 ? answer.words.i18n("Or skip both: with Codex only, your questions go to Codex online, on your own ChatGPT plan.")
                 : answer.words.i18n("Or skip the download: with Codex only, your questions go to Codex online, on your own ChatGPT plan.")
             color: answer.tone.secondaryText
-            font.pixelSize: 16
+            font.pixelSize: Letters.size(16)
             lineHeight: 1.3
             wrapMode: Text.Wrap
         }
@@ -171,7 +171,7 @@ Rectangle {
                             textFormat: Text.PlainText
                             text: choice.modelData.label
                             color: choice.main ? answer.tone.surface : answer.tone.primaryText
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                             font.weight: choice.main ? Font.DemiBold : Font.Normal
                         }
                         HoverHandler { id: choiceHover }
@@ -219,7 +219,7 @@ Rectangle {
                 : answer.phase === "answered" || answer.phase === "asking" ? answer.words.i18n("Answered on this computer · nothing changes until you open a Helper")
                 : ""
             color: answer.tone.secondaryText
-            font.pixelSize: 13
+            font.pixelSize: Letters.size(13)
             wrapMode: Text.Wrap
         }
 
@@ -241,7 +241,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: !answer.card ? "" : answer.card.what || answer.card.app || ""
                     color: answer.tone.primaryText
-                    font.pixelSize: 16
+                    font.pixelSize: Letters.size(16)
                     wrapMode: Text.Wrap
                 }
                 Text {
@@ -251,7 +251,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: answer.card && answer.card.title ? answer.words.i18n("“%1”", answer.card.title) : ""
                     color: answer.tone.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                     wrapMode: Text.Wrap
                 }
                 Text {
@@ -263,7 +263,7 @@ Rectangle {
                         ? answer.words.i18n("It didn't work: %1", answer.askClient.doItProblem)
                         : answer.words.i18n("It didn't work. Nothing was changed.")
                     color: answer.tone.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                     wrapMode: Text.Wrap
                 }
             }
@@ -295,7 +295,7 @@ Rectangle {
                         textFormat: Text.PlainText
                         text: answer.doing === "running" ? answer.words.i18n("Doing it…") : answer.words.i18n("Do it")
                         color: answer.tone.surface
-                        font.pixelSize: 15
+                        font.pixelSize: Letters.size(15)
                         font.weight: Font.DemiBold
                     }
                     TapHandler { id: doItTap; enabled: answer.doing === ""; onTapped: doItPill.activate() }
@@ -309,7 +309,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: answer.doing === "done" ? answer.words.i18n("Done") : answer.words.i18n("Didn't work")
                     color: answer.tone.primaryText
-                    font.pixelSize: 15
+                    font.pixelSize: Letters.size(15)
                     font.weight: Font.DemiBold
                 }
             }
@@ -351,7 +351,7 @@ Rectangle {
                         text: answer.words.i18n("Open “%1”", notePill.modelData.title)
                         elide: Text.ElideRight
                         color: answer.tone.surface
-                        font.pixelSize: 15
+                        font.pixelSize: Letters.size(15)
                         font.weight: Font.DemiBold
                     }
                     TapHandler { id: noteTap; onTapped: notePill.activate() }

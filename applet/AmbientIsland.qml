@@ -42,7 +42,7 @@ Window {
         theme: card.Kirigami.Theme
     }
     readonly property color ink: tone.text
-    readonly property real openWidth: Math.min(384, width - 16)
+    readonly property real openWidth: Math.min(Letters.room(384), width - 16)
     // The card grows up from the band, and no taller than the room above it;
     // what does not fit scrolls. A band reaching past the display's bottom,
     // as a panel tucked away under another surface does, is taken as ending
@@ -303,7 +303,7 @@ Window {
     component Label: Text {
         textFormat: Text.PlainText
         color: overlay.ink
-        font.pixelSize: 13
+        font.pixelSize: Letters.size(13)
         elide: Text.ElideRight
         maximumLineCount: 1
     }
@@ -348,7 +348,7 @@ Window {
                 objectName: cardTitle.objectName + "-name"
                 textFormat: Text.PlainText
                 text: cardTitle.name
-                font.pixelSize: 15
+                font.pixelSize: Letters.size(15)
                 font.weight: Font.DemiBold
             }
             Label {
@@ -455,7 +455,7 @@ Window {
             textFormat: Text.PlainText
             text: pill.label
             color: pill.filled ? tone.mainText : overlay.ink
-            font.pixelSize: 13
+            font.pixelSize: Letters.size(13)
             font.weight: Font.Medium
         }
         MouseArea {
@@ -644,7 +644,7 @@ Window {
             textFormat: Text.PlainText
             text: progressMark.known ? Math.round(Number(progressMark.activity.progress) * 100) : ""
             color: overlay.ink
-            font.pixelSize: 11
+            font.pixelSize: Letters.within(11, 18)
             font.features: ({ "tnum": 1 })
         }
         SuiteIcon {
@@ -793,7 +793,7 @@ Window {
                                 width: parent.width
                                 textFormat: Text.PlainText
                                 text: overlay.activity ? overlay.activity.title || overlay.activity.source || words.i18n("Media") : ""
-                                font.pixelSize: 17
+                                font.pixelSize: Letters.size(17)
                                 font.weight: Font.DemiBold
                             }
                             Label {
@@ -802,7 +802,7 @@ Window {
                                 textFormat: Text.PlainText
                                 text: overlay.activity ? [overlay.activity.artist, overlay.activity.album]
                                     .filter(Boolean).join(" · ") : ""
-                                font.pixelSize: 14
+                                font.pixelSize: Letters.size(14)
                                 opacity: 0.66
                             }
                         }
@@ -814,25 +814,25 @@ Window {
                         objectName: "ambient-island-seek-row"
                         visible: seek.lengthUs > 0
                         width: parent.width
-                        height: 20
+                        height: Letters.room(20)
                         Label {
                             id: elapsedLabel
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 40
+                            width: Letters.room(40)
                             textFormat: Text.PlainText
                             text: overlay.surface ? overlay.surface.formatTime(seek.positionUs) : ""
-                            font.pixelSize: 11
+                            font.pixelSize: Letters.size(11)
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
                         Label {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 40
+                            width: Letters.room(40)
                             horizontalAlignment: Text.AlignRight
                             textFormat: Text.PlainText
                             text: overlay.surface ? "−" + overlay.surface.formatTime(Math.max(0, seek.lengthUs - seek.positionUs)) : ""
-                            font.pixelSize: 11
+                            font.pixelSize: Letters.size(11)
                             opacity: 0.66
                             font.features: ({ "tnum": 1 })
                         }
@@ -940,7 +940,7 @@ Window {
                                     text: [other.modelData.source, other.modelData.title,
                                         other.playing ? words.i18n("playing") : words.i18n("paused")]
                                         .filter(Boolean).join(" · ")
-                                    font.pixelSize: 12
+                                    font.pixelSize: Letters.size(12)
                                     opacity: 0.66
                                 }
                             }
@@ -1088,7 +1088,7 @@ Window {
                                 width: parent.width
                                 textFormat: Text.PlainText
                                 text: overlay.question ? overlay.question.line || overlay.question.title || "" : ""
-                                font.pixelSize: 15
+                                font.pixelSize: Letters.size(15)
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 3
@@ -1192,7 +1192,7 @@ Window {
                                         width: parent.width
                                         textFormat: Text.PlainText
                                         text: example.modelData.title
-                                        font.pixelSize: 15
+                                        font.pixelSize: Letters.size(15)
                                         elide: Text.ElideRight
                                     }
                                     Label {
@@ -1255,7 +1255,7 @@ Window {
                                 width: parent.width
                                 textFormat: Text.PlainText
                                 text: overlay.surface ? overlay.surface.movedWhole : ""
-                                font.pixelSize: 15
+                                font.pixelSize: Letters.size(15)
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 2
                             }
@@ -1265,7 +1265,7 @@ Window {
                                 visible: text !== ""
                                 textFormat: Text.PlainText
                                 text: overlay.surface ? overlay.surface.movedDetailWhole : ""
-                                font.pixelSize: 12
+                                font.pixelSize: Letters.size(12)
                                 opacity: 0.66
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 2
@@ -1353,7 +1353,7 @@ Window {
                                         width: parent.width
                                         textFormat: Text.PlainText
                                         text: saved.modelData.name
-                                        font.pixelSize: 15
+                                        font.pixelSize: Letters.size(15)
                                         elide: Text.ElideRight
                                     }
                                     Label {
@@ -1361,7 +1361,7 @@ Window {
                                         width: parent.width
                                         textFormat: Text.PlainText
                                         text: overlay.appsLine(saved.modelData.groups || [])
-                                        font.pixelSize: 12
+                                        font.pixelSize: Letters.size(12)
                                         opacity: 0.66
                                         elide: Text.ElideRight
                                     }
@@ -1439,7 +1439,7 @@ Window {
                             id: formTitle
                             textFormat: Text.PlainText
                             text: words.i18n("Save this layout")
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                             font.weight: Font.DemiBold
                         }
                         Label {
@@ -1475,7 +1475,7 @@ Window {
                             width: parent.width - 24
                             anchors.verticalCenter: parent.verticalCenter
                             color: overlay.ink
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                             clip: true
                             selectByMouse: true
                             Accessible.role: Accessible.EditableText
@@ -1488,7 +1488,7 @@ Window {
                             visible: layoutName.text.length === 0
                             textFormat: Text.PlainText
                             text: words.i18n("Name it, such as Coding")
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                             opacity: 0.45
                         }
                     }
@@ -1529,7 +1529,7 @@ Window {
                                         width: parent.width
                                         textFormat: Text.PlainText
                                         text: kept.modelData.stack ? words.i18nc("@info apps together in one Stack", "Stack") : kept.names[0] || ""
-                                        font.pixelSize: 15
+                                        font.pixelSize: Letters.size(15)
                                     }
                                     Label {
                                         objectName: "ambient-island-layout-group-line-" + kept.index
@@ -1615,7 +1615,7 @@ Window {
                                 objectName: "ambient-island-note-pad"
                                 width: parent.width
                                 color: paper.ink
-                                font.pixelSize: 16
+                                font.pixelSize: Letters.size(16)
                                 font.weight: Font.DemiBold
                                 wrapMode: TextEdit.Wrap
                                 textFormat: TextEdit.PlainText
@@ -1727,7 +1727,7 @@ Window {
                                             text: line.text
                                             color: paper.ink
                                             opacity: line.checked ? 0.5 : 1
-                                            font.pixelSize: 16
+                                            font.pixelSize: Letters.size(16)
                                             font.weight: Font.DemiBold
                                             font.strikeout: line.checked
                                             wrapMode: TextEdit.Wrap
@@ -1976,7 +1976,7 @@ Window {
                             spacing: 4
                             Row {
                                 width: parent.width
-                                height: 56
+                                height: Letters.room(56)
                                 spacing: 10
                                 Progress {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -1992,7 +1992,7 @@ Window {
                                         width: parent.width
                                         textFormat: Text.PlainText
                                         text: overlay.surface ? overlay.surface.transferTitle(row.modelData) : ""
-                                        font.pixelSize: 14
+                                        font.pixelSize: Letters.size(14)
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
@@ -2003,7 +2003,7 @@ Window {
                                             : overlay.surface ? overlay.surface.transferBytes(row.modelData) || overlay.surface.percentage(row.modelData) : ""
                                         color: row.suspended ? tone.waitingText : overlay.ink
                                         opacity: row.suspended ? 1 : 0.66
-                                        font.pixelSize: 12
+                                        font.pixelSize: Letters.size(12)
                                     }
                                 }
                                 GlyphButton {

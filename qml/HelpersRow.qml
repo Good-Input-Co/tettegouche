@@ -35,7 +35,7 @@ Item {
     readonly property real tilesY: 34
     readonly property real tileGap: 12
     readonly property real tileHeight: rowReach - tilesY - 8 - 34
-    readonly property real narrowTile: 96
+    readonly property real narrowTile: Letters.room(96)
     // One full row up front until the person says otherwise.
     readonly property int upFront: 7
     // The width the tiles are laid out in: the row's own, never wider than
@@ -521,12 +521,12 @@ Item {
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    lineHeight: 14
+                    lineHeight: Letters.size(14)
                     lineHeightMode: Text.FixedHeight
                     textFormat: Text.PlainText
                     text: tile.title
                     color: tile.host.launcher.primaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                 }
             }
             // Something to see to, in the corner Edit's mark leaves free.
@@ -704,7 +704,7 @@ Item {
                 textFormat: Text.PlainText
                 text: pill.text
                 color: pill.words
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
                 font.weight: Font.Medium
             }
             Text {
@@ -716,7 +716,7 @@ Item {
                 textFormat: Text.PlainText
                 text: pill.aside
                 color: pill.host.launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
             }
             SuiteIcon {
                 visible: pill.folds
@@ -792,7 +792,7 @@ Item {
                 textFormat: Text.PlainText
                 text: helpersRow.editing ? helpersRow.words.i18nc("@title the Helpers shown first", "Shown") : helpersRow.words.i18n("Helpers")
                 color: helpersRow.launcher.secondaryText
-                font.pixelSize: 14
+                font.pixelSize: Letters.size(14)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -807,7 +807,7 @@ Item {
                 text: helpersRow.scrolls ? helpersRow.words.i18n("Tap to move one, hold, then drag to arrange")
                     : helpersRow.words.i18n("Tap to move one, drag to arrange")
                 color: helpersRow.launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
             }
 
             Repeater {
@@ -843,7 +843,7 @@ Item {
                     textFormat: Text.PlainText
                     text: helpersRow.words.i18nc("@title the Helpers behind the pill", "One click below")
                     color: helpersRow.launcher.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                     font.weight: Font.DemiBold
                 }
                 Row {
@@ -930,7 +930,7 @@ Item {
                 textFormat: Text.PlainText
                 text: helpersRow.words.i18n("Drop one here to tuck it away")
                 color: helpersRow.launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
             }
 
             Door {

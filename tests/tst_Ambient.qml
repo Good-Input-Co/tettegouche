@@ -3,6 +3,7 @@
 import QtQuick
 import QtTest
 import "../applet" as Applet
+import "../applet/IslandRoom.js" as IslandRoom
 
 TestCase {
     id: testCase
@@ -552,18 +553,23 @@ TestCase {
         verify(more > 0);
     }
 
-    // Names are the last to get room: a transfer shows its size and Cancel
-    // before where it came from, and music keeps its skips before its player.
+    // Names are the last to get room: they never take it from a transfer's
+    // size and Cancel, or from music's skips and time. Each island shows
+    // what it would with no names at all, and its names after, where they fit.
     function test_names_wait_for_the_rest() {
         const surface = createSurface(460, [media, transfer]);
         tryCompare(surface, "room", "", 3000);
         settle();
-        const music = shown(surface, "media");
-        if (music.indexOf("player") >= 0)
-            verify(music.indexOf("skip") >= 0 && music.indexOf("time") >= 0);
-        const moving = shown(surface, "transfer");
-        if (moving.indexOf("source") >= 0 || moving.indexOf("name") >= 0)
-            verify(moving.indexOf("bytes") >= 0 && moving.indexOf("cancel") >= 0);
+        const names = {media: ["player", "whole"], transfer: ["name", "source"]};
+        const nameless = (kind, piece) => surface.available(kind, piece) && (names[kind] || []).indexOf(piece) < 0;
+        for (let width = 160; width <= 520; width += 8) {
+            surface.width = width;
+            const without = IslandRoom.layout(surface.bandKinds, surface.room, Math.max(0, width - surface.margin),
+                surface.measure, nameless, surface.gap, surface.pillHeight);
+            for (const kind of ["media", "transfer"])
+                compare(shown(surface, kind).filter(piece => names[kind].indexOf(piece) < 0),
+                    without.shown[kind] || [], kind + " at " + width);
+        }
     }
 
     // What cannot keep even its first piece folds into a counted bubble.
@@ -887,6 +893,45 @@ TestCase {
         verify(findChild(surface, "ambient-arrived-mark").failed);
         compare(findChild(surface, "ambient-arrived-words").text, "The phone went out of reach");
         verify(!findChild(surface, "ambient-arrived-show").visible);
+    }
+
+    // Short of room, a finished file's name still shows, shortened in its
+    // middle to what is left, once "Arrived in Downloads" no longer fits: in
+    // the order set for it, the name goes before those words.
+    function test_a_long_name_is_shortened_not_dropped() {
+        const long = Object.assign({}, arrived, {title: "Shuffle-invoice-2026-12-31-final.pdf"});
+        const surface = createSurface(800, [long]);
+        settle();
+        const least = surface.measure("arrived", ["mark", "show"]);
+        const withWords = surface.measure("arrived", ["mark", "show", "words"]);
+        const whole = surface.measure("arrived", ["mark", "show", "name"]);
+        verify(whole > least + 12 + surface.nameLeast);
+        // Room for a short name, not for the words.
+        const room = Math.min(withWords, whole) - 4;
+        verify(room >= least + 12 + surface.nameLeast);
+        surface.width = room + surface.margin;
+        settle();
+        compare(shown(surface, "arrived"), ["mark", "show", "name"]);
+        verify(surface.plan.shortBy.arrived > 0);
+        const name = findChild(surface, "ambient-arrived-name");
+        verify(name.visible);
+        compare(name.elide, Text.ElideMiddle);
+        verify(name.truncated);
+        verify(name.width >= surface.nameLeast - 1);
+        const shape = island(surface, "arrived");
+        verify(rightOf(surface, shape) <= surface.width + 1);
+        verify(!findChild(surface, "ambient-arrived-words").visible);
+
+        // With no room even for a short name, it is the mark and Show alone.
+        surface.width = least + 12 + surface.nameLeast - 6 + surface.margin;
+        settle();
+        compare(shown(surface, "arrived"), ["mark", "show"]);
+
+        // With room to spare, the whole name and its words.
+        surface.width = 800;
+        settle();
+        compare(shown(surface, "arrived").sort(), ["mark", "name", "show", "words"]);
+        compare(surface.plan.shortBy.arrived, undefined);
     }
 
     // A drive plugged in that nothing mounted is one tap: the island or its
@@ -2456,7 +2501,7 @@ TestCase {
         tryCompare(surface.corner, "open", false, 2000);
     }
 
-    // Kept out, they have no chevron, and one tap opens what it lands on.
+    // Kept out, they have no chevron at the edge, and one tap opens what it lands on.
     function test_the_corner_kept_out() {
         const surface = createCorner();
         surface.doorsOut = true;
@@ -2476,6 +2521,113 @@ TestCase {
         verify(surface.corner.open);
         surface.doorsOut = false;
         verify(!surface.corner.open);
+    }
+
+    // Beside the doors, once the mouse rests on them, a chevron keeps them
+    // out; beside doors kept out, it tucks them away.
+    function test_the_chevron_beside_the_doors() {
+        const surface = createCorner();
+        surface.doorsKept.connect(out => surface.doorsOut = out);
+        const kept = spyOn(surface, "doorsKept");
+        const aside = findChild(surface, "ambient-corner-aside");
+        verify(!aside.visible);
+        mouseMove(surface, 385, 26);
+        mouseMove(surface, 380, 26);
+        tryCompare(aside, "opacity", 1);
+        compare(rightOf(surface, aside), 400 - 121);
+        verify(findChild(aside, "suiteIcon-chevron-left"));
+        mouseMove(surface, 262, 26);
+        wait(500);
+        verify(surface.corner.open);
+        verify(aside.shown);
+        mouseClick(surface, 262, 26);
+        compare(kept.count, 1);
+        compare(kept.signalArguments[0][0], true);
+        verify(surface.corner.open);
+        mouseMove(surface, 100, 26);
+        wait(700);
+        verify(surface.corner.open);
+        verify(!aside.visible);
+        mouseMove(surface, 380, 26);
+        mouseMove(surface, 370, 26);
+        tryCompare(aside, "opacity", 1);
+        verify(findChild(aside, "suiteIcon-chevron-right"));
+        mouseClick(surface, 262, 26);
+        compare(kept.signalArguments[1][0], false);
+        verify(!surface.corner.open);
+        // They come back for a pointer that comes back.
+        mouseMove(surface, 100, 26);
+        wait(700);
+        mouseMove(surface, 385, 26);
+        tryCompare(surface.corner, "open", true);
+    }
+
+    // The same with a finger, which rests on nothing: the chevron comes with
+    // the tap, and goes with the doors.
+    function test_the_chevron_beside_the_doors_by_finger() {
+        const surface = createCorner();
+        surface.doorsKept.connect(out => surface.doorsOut = out);
+        const kept = spyOn(surface, "doorsKept");
+        const aside = findChild(surface, "ambient-corner-aside");
+        const touch = touchEvent(surface);
+        const tap = x => {
+            touch.press(0, surface, x, 26).commit();
+            wait(70);
+            touch.release(0, surface, x, 26).commit();
+        };
+        tap(385);
+        tryCompare(aside, "opacity", 1);
+        tryCompare(aside, "visible", false, 6000);
+        verify(!surface.corner.open);
+        tap(385);
+        tryCompare(aside, "opacity", 1);
+        tap(262);
+        compare(kept.count, 1);
+        verify(surface.doorsOut);
+        const opened = spyOn(surface, "openRequested");
+        wait(300);
+        tap(336);
+        compare(opened.count, 1);
+        tryCompare(aside, "opacity", 1);
+        tap(262);
+        compare(kept.count, 2);
+        verify(!surface.corner.open);
+    }
+
+    // Off the screen's edge, the doors are tucked away; a slide that comes
+    // back from another door to the corner's own still chooses it.
+    function test_the_doors_slide_off_the_edge() {
+        const surface = createCorner();
+        surface.doorsKept.connect(out => surface.doorsOut = out);
+        surface.doorsOut = true;
+        const invoked = spyOn(surface, "invokeRequested");
+        const touch = touchEvent(surface);
+        const slide = points => {
+            touch.press(0, surface, points[0], 26).commit();
+            for (const x of points.slice(1)) {
+                wait(16);
+                touch.move(0, surface, x, 26).commit();
+            }
+            touch.release(0, surface, points[points.length - 1], 26).commit();
+        };
+        slide([336, 350, 380, 396]);
+        compare(invoked.count, 1);
+        verify(surface.doorsOut);
+        slide([375, 385, 396]);
+        compare(invoked.count, 1);
+        verify(!surface.doorsOut);
+        verify(!surface.corner.open);
+    }
+
+    // Where the band has no room beside the doors, no chevron stands there.
+    function test_no_chevron_without_room() {
+        const surface = createCorner();
+        surface.width = 140;
+        mouseMove(surface, 130, 26);
+        mouseMove(surface, 120, 26);
+        tryCompare(surface.corner, "open", true);
+        wait(400);
+        verify(!findChild(surface, "ambient-corner-aside").visible);
     }
 
     // The mouse taking over from a finger is a pointer again.

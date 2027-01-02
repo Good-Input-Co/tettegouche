@@ -30,7 +30,7 @@ Item {
     property bool notesPillShown: true
     // What the panel's dot shows of Search while it is up: the mode shown,
     // and whether an application is on its way.
-    readonly property var dotState: [modeRow.current, applicationLaunchPending]
+    readonly property var dotState: [modeRow.current, applicationLaunchPending || voiceHold.finishing]
     onDotStateChanged: {
         if (typeof launcherController.reportShowing === "function")
             launcherController.reportShowing(dotState[0], dotState[1])
@@ -95,6 +95,25 @@ Item {
         root.peopleShown = shown
         root.selectedChildKey = ""
         if (shown) root.peopleClient.find(query.text)
+    }
+    // Talking to Search: the listening, null where the voice package is not
+    // installed, and what is held.
+    property var voice: null
+    readonly property alias voiceHold: voiceHold
+    readonly property alias voiceCalm: searchField.voiceCalm
+    function showFirstScreen() {
+        if (root.modeOpen) root.closeMode()
+        if (root.drawerOpen) root.setDrawerOpen(false)
+        root.showHelpers(false)
+        root.showPeople(false)
+        query.text = ""
+    }
+    VoiceHold {
+        id: voiceHold
+        launcher: root
+        words: words
+        query: root.query
+        voice: root.voice
     }
     // What Search shows in place of its first screen: "apps", "files",
     // "notes", "helpers", "people", or "" for the first screen itself.
@@ -597,7 +616,21 @@ Item {
                 Qt.inputMethod.update(Qt.ImQueryInput)
             }
             root.typingAwaitsWindow = false
+            root.markCarry()
         }
+    }
+    // Letters typed before Search had the keys, carried over by the panel or
+    // Spread, were typed before any Search hears itself: however late they
+    // arrive, they go in where the cursor was as Search took the keys, ahead
+    // of what it heard since. The panel holds the keys for 3 s at most.
+    property int carryAt: -1
+    property double carryUntil: 0
+    // Marked once an opening: Search can hear its first letters as it is
+    // still being shown, before it says it has opened.
+    function markCarry() {
+        if (root.carryAt >= 0) return
+        root.carryAt = query.cursorPosition
+        root.carryUntil = Date.now() + 3000
     }
     // Whether Notes filled the screen when its note went to the notes
     // application's card, so Back returns to that size.
@@ -682,7 +715,9 @@ Item {
         root.sheetSettled = false
         Qt.callLater(() => { root.sheetSettled = true })
         launchTimeout.stop()
+        voiceHold.reset()
         query.text = ""
+        root.carryAt = -1
         root.pendingLaunch = false
         root.applicationLaunchPending = false
         root.launchingApplication = ""
@@ -723,7 +758,11 @@ Item {
         // Typed in Spread before Search showed: the field starts with it,
         // the cursor after it.
         const typed = root.launcherController.takeTypedAhead()
-        if (typed.length > 0) query.text = typed
+        if (typed.length > 0) {
+            let words = ""
+            for (const letter of typed) words = letter === "\b" ? words.slice(0, -1) : words + letter
+            query.text = words
+        }
         root.guestDrag = 0
         root.guestExiting = false
         root.guestDragged = false
@@ -749,7 +788,7 @@ Item {
             root.renamingFolder = ""
         }
         root.applicationCatalog.filterText = open && !root.filesMode ? query.text : ""
-        if (root.fileBrowser) root.fileBrowser.filter = root.filesMode ? query.text : ""
+        if (root.fileBrowser) root.fileBrowser.filter = open && root.filesMode ? query.text : ""
         root.searchResults.queryString = open ? "" : query.text
         drawerSettle.to = open ? 1 : 0
         drawerSettle.restart()
@@ -1316,7 +1355,19 @@ Item {
         function onFilterCleared() { query.text="" }
     }
 
+    Keys.onReleased: event => { if (voiceHold.released(event)) event.accepted = true }
     Keys.onPressed: event => {
+        if (voiceHold.pressed(event)) {
+            event.accepted = true
+            return
+        }
+        // Said rather than typed, the field has the words without the keys.
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !query.activeFocus
+                && root.destination === "" && query.text.length > 0) {
+            root.submit()
+            event.accepted = true
+            return
+        }
         if (event.key === Qt.Key_Escape) {
             if (root.sortMenuOpen) {
                 root.sortMenuOpen = false
@@ -1444,13 +1495,34 @@ Item {
             placeSpeech.restart()
             if (root.searchEngaged) query.forceActiveFocus()
             root.typingAwaitsWindow = root.searchEngaged && !(root.Window.window && root.Window.window.active)
+            if (!root.typingAwaitsWindow) root.markCarry()
         }
+        // Said to the panel's microphone.
+        function onSaidRequested(meant) { voiceHold.receive(meant) }
         function onFilesRequested() { root.setDrawerOpen(true, "files") }
         // Typed in Spread while Search was already shown, before it had the
         // keys: it goes in where the cursor is, in the order typed.
         function onTypedAhead(text) {
-            if (query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
-            query.insert(query.cursorPosition, text)
+            const carrying = root.carryAt >= 0 && Date.now() < root.carryUntil
+            if (!carrying && query.selectedText.length > 0) query.remove(query.selectionStart, query.selectionEnd)
+            let at = carrying ? Math.min(root.carryAt, query.text.length) : query.cursorPosition
+            let cursor = query.cursorPosition
+            // Each letter in turn, a carried Backspace taking out the one
+            // before it.
+            for (const letter of text) {
+                if (letter === "\b") {
+                    if (at === 0) continue
+                    query.remove(at - 1, at)
+                    if (cursor >= at) --cursor
+                    --at
+                } else {
+                    query.insert(at, letter)
+                    if (cursor >= at) ++cursor
+                    ++at
+                }
+            }
+            if (carrying) root.carryAt = at
+            query.cursorPosition = carrying ? cursor : at
             root.searchEngaged = true
             query.forceActiveFocus()
         }
@@ -1599,9 +1671,24 @@ Item {
             enabled: !root.picking || (root.pick.kind === "open"
                 && (!root.fileBrowser || root.fileBrowser.selectedPaths.length < 2))
             onTapped: event => {
+                if (pearlTap.enabled && pearlTap.contains(pearlTap.mapFromItem(backdrop, event.position))) return
                 const point = sheet.mapFromItem(backdrop, event.position.x, event.position.y)
                 if (!sheet.contains(point)) root.launcherController.close()
             }
+        }
+
+        // The panel's microphone, under this window while Search is open: a tap
+        // there is a tap on the field's own.
+        MouseArea {
+            id: pearlTap
+            objectName: "voice-pearl"
+            readonly property rect pearl: root.launcherController.panelPearl || Qt.rect(0, 0, 0, 0)
+            x: pearl.x
+            y: pearl.y
+            width: pearl.width
+            height: pearl.height
+            enabled: voiceHold.offered && width > 0
+            onClicked: voiceHold.toggle()
         }
     }
 
@@ -2196,7 +2283,7 @@ Item {
                         ? words.i18n("Choose applications for the new folder")
                         : words.i18np("%1 chosen", "%1 chosen", root.folderPicks.length)
                     color: root.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                     elide: Text.ElideRight
                 }
                 ModePill {
@@ -2292,7 +2379,7 @@ Item {
                             textFormat: Text.PlainText
                             text: words.i18n("Size")
                             color: root.primaryText
-                            font.pixelSize: 15
+                            font.pixelSize: Letters.size(15)
                         }
                         SizePill {
                             id: appsSize
@@ -2487,7 +2574,7 @@ Item {
                 textFormat: Text.PlainText
                 text: words.i18n("No applications found")
                 color: root.secondaryText
-                font.pixelSize: 16
+                font.pixelSize: Letters.size(16)
                 z: 4
             }
 
@@ -2498,7 +2585,7 @@ Item {
                 // right edge level with the button's.
                 x: drawerHandle.x + actionsButton.x + actionsButton.width - width
                 y: drawerHandle.y + actionsButton.y + actionsButton.height + 4
-                width: 160
+                width: Letters.room(160)
                 height: sortChoices.implicitHeight + 12
                 radius: root.noteRadius
                 color: root.surfaceColor
@@ -2551,7 +2638,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: sortChoice.modelData.label
                                 color: root.primaryText
-                                font.pixelSize: 14
+                                font.pixelSize: Letters.size(14)
                             }
 
                             HoverHandler { id: choiceHover }
@@ -2582,7 +2669,7 @@ Item {
                     textFormat: Text.PlainText
                     text: words.i18n("Opening")
                     color: root.secondaryText
-                    font.pixelSize: 15
+                    font.pixelSize: Letters.size(15)
                     font.letterSpacing: 0.8
                 }
 
@@ -2593,7 +2680,7 @@ Item {
                     textFormat: Text.PlainText
                     text: root.launchingApplication
                     color: root.primaryText
-                    font.pixelSize: 24
+                    font.pixelSize: Letters.size(24)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }

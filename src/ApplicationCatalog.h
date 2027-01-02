@@ -106,6 +106,12 @@ public:
     Q_INVOKABLE [[nodiscard]] bool isHidden(int row) const;
     [[nodiscard]] bool isHiddenApplication(const QString &applicationId) const;
     Q_INVOKABLE void setHidden(int row, bool hidden);
+    // The same by desktop file id, for a request from outside: only an
+    // application that is listed can be hidden, and one since uninstalled can
+    // still be shown again.
+    void setApplicationHidden(const QString &applicationId, bool hidden);
+    // The ids hidden, in order.
+    [[nodiscard]] QStringList hiddenApplications() const;
     // Loads the software catalog once, in the background; softwareReady says
     // when it has. Until then canUninstall answers false.
     Q_INVOKABLE void prepareSoftware();

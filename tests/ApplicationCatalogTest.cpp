@@ -172,6 +172,30 @@ private Q_SLOTS:
         QCOMPARE(order(last).size(), count);
     }
 
+    // By id, as another application asks: one that isn't listed is never
+    // hidden, and asking twice changes nothing.
+    void hidesAnApplicationByItsId()
+    {
+        ApplicationCatalog catalog;
+        QSignalSpy hiddenCount(&catalog, &ApplicationCatalog::hiddenCountChanged);
+        catalog.setApplicationHidden(QStringLiteral("nowhere.desktop"), true);
+        QVERIFY(catalog.hiddenApplications().isEmpty());
+        QCOMPARE(hiddenCount.size(), 0);
+        catalog.setApplicationHidden(QStringLiteral("beta.desktop"), true);
+        catalog.setApplicationHidden(QStringLiteral("alpha.desktop"), true);
+        catalog.setApplicationHidden(QStringLiteral("alpha.desktop"), true);
+        QCOMPARE(hiddenCount.size(), 2);
+        QCOMPARE(catalog.hiddenApplications(), QStringList({QStringLiteral("alpha.desktop"), QStringLiteral("beta.desktop")}));
+        QCOMPARE(rowOf(catalog, QStringLiteral("alpha.desktop")), -1);
+
+        ApplicationCatalog next;
+        QCOMPARE(next.hiddenApplications(), catalog.hiddenApplications());
+        next.setApplicationHidden(QStringLiteral("alpha.desktop"), false);
+        next.setApplicationHidden(QStringLiteral("beta.desktop"), false);
+        QVERIFY(next.hiddenApplications().isEmpty());
+        QVERIFY(rowOf(next, QStringLiteral("alpha.desktop")) >= 0);
+    }
+
     // Nothing can be uninstalled before the software catalog has loaded.
     void offersNoUninstallBeforeTheSoftwareCatalog()
     {

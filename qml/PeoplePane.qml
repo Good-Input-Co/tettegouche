@@ -27,8 +27,8 @@ Item {
     readonly property bool personOpen: !!client && client.personOpen
     // The Visual sheet's steps, as Search's results keep them: the label 24
     // over the rows, rows 56 tall and 4 apart, the 32 mark 12 from each edge.
-    readonly property int labelHeight: 24
-    readonly property int rowHeight: 56
+    readonly property int labelHeight: Letters.room(24)
+    readonly property int rowHeight: Letters.room(56)
     readonly property int rowGap: 4
     // As tall as what it shows: the label and its rows, or where people come
     // from; a person's page takes Search's working size.
@@ -82,7 +82,7 @@ Item {
             : launcher.query.text.length > 0 && pane.people.length === 0 ? words.i18n("No one by that name")
             : words.i18np("%1 person", "%1 people", pane.client.count)
         color: launcher.secondaryText
-        font.pixelSize: 13
+        font.pixelSize: Letters.size(13)
     }
     // With no one to show, where people come from.
     Text {
@@ -95,7 +95,7 @@ Item {
         textFormat: Text.PlainText
         text: words.i18n("People come from your phone's contacts. Pair the phone in KDE Connect and turn on Contacts there.")
         color: launcher.primaryText
-        font.pixelSize: 15
+        font.pixelSize: Letters.size(15)
         wrapMode: Text.WordWrap
     }
 
@@ -143,7 +143,7 @@ Item {
                     textFormat: Text.PlainText
                     text: row.modelData.name
                     color: launcher.primaryText
-                    font.pixelSize: 17
+                    font.pixelSize: Letters.size(17)
                     elide: Text.ElideRight
                 }
                 Text {
@@ -151,7 +151,7 @@ Item {
                     textFormat: Text.PlainText
                     text: row.modelData.summary
                     color: launcher.secondaryText
-                    font.pixelSize: 13
+                    font.pixelSize: Letters.size(13)
                     elide: Text.ElideRight
                 }
             }
@@ -211,7 +211,7 @@ Item {
                 textFormat: Text.PlainText
                 text: pane.person.name || ""
                 color: launcher.primaryText
-                font.pixelSize: 22
+                font.pixelSize: Letters.size(22)
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -222,7 +222,7 @@ Item {
                     : page.joined === "same" ? words.i18np("%1 card with the same number or address", "%1 cards with the same number or address", pane.person.cards || 0)
                     : pane.person.summary || ""
                 color: launcher.secondaryText
-                font.pixelSize: 14
+                font.pixelSize: Letters.size(14)
                 elide: Text.ElideRight
             }
         }
@@ -258,7 +258,7 @@ Item {
                                 textFormat: Text.PlainText
                                 text: way.modelData.shown
                                 color: launcher.primaryText
-                                font.pixelSize: 17
+                                font.pixelSize: Letters.size(17)
                                 elide: Text.ElideMiddle
                             }
                             Text {
@@ -269,7 +269,7 @@ Item {
                                     : way.modelData.label === "Phone" ? words.i18n("Phone")
                                     : words.i18n("Home or work")
                                 color: launcher.secondaryText
-                                font.pixelSize: 13
+                                font.pixelSize: Letters.size(13)
                             }
                         }
                         Row {
@@ -323,7 +323,7 @@ Item {
                     objectName: "person-match"
                     visible: !!page.match
                     width: waysColumn.width
-                    height: 72
+                    height: Letters.room(72)
                     radius: launcher.paperRadius
                     color: tone.subtle
                     Mark {
@@ -342,7 +342,7 @@ Item {
                             textFormat: Text.PlainText
                             text: page.match ? words.i18n("Is “%1” the same person?", page.match.name) : ""
                             color: launcher.primaryText
-                            font.pixelSize: 17
+                            font.pixelSize: Letters.size(17)
                             elide: Text.ElideRight
                         }
                         Text {
@@ -350,7 +350,7 @@ Item {
                             textFormat: Text.PlainText
                             text: page.match ? words.i18n("The same name, with %1", page.match.summary.toLowerCase()) : ""
                             color: launcher.secondaryText
-                            font.pixelSize: 13
+                            font.pixelSize: Letters.size(13)
                             elide: Text.ElideRight
                         }
                     }
@@ -377,7 +377,7 @@ Item {
                 Item {
                     visible: page.joined !== ""
                     width: waysColumn.width
-                    height: 52
+                    height: Letters.room(52)
                     Pill {
                         objectName: "person-separate"
                         anchors.right: parent.right

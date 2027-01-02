@@ -13,6 +13,7 @@
 #include "ApplicationCatalog.h"
 #include "FileBrowser.h"
 #include "LauncherController.h"
+#include "VoiceClient.h"
 #include "OmniResults.h"
 #include "OpenWindows.h"
 
@@ -72,6 +73,8 @@ public:
     bool activates = true;
     // How long a guest's begin takes to answer, as a busy KWin takes.
     int delay = 0;
+    // How long bringing a window forward takes to answer.
+    int activateDelay = 0;
     QString output;
     QString context;
 
@@ -127,6 +130,12 @@ public Q_SLOTS:
     Q_SCRIPTABLE void cancelLauncherGuestLaunch() { note(QStringLiteral("cancelLauncherGuestLaunch"), 0); }
     Q_SCRIPTABLE bool activateApplicationWindow(const QString &window)
     {
+        int wait;
+        {
+            QMutexLocker locked(&m_lock);
+            wait = activateDelay;
+        }
+        if (wait > 0) QThread::msleep(wait);
         return note(QStringLiteral("activateApplicationWindow ") + window, activates);
     }
     Q_SCRIPTABLE QString workspaceContext()
@@ -403,7 +412,20 @@ private Q_SLOTS:
             kadunce.context = contextWith(QStringLiteral("zulu"), QStringLiteral("w2"));
         });
         QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 0);
-        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activates = true; kadunce.context.clear(); });
+
+        // Kadunce answering late, busy bringing the window, still brought it.
+        m_kadunce.set([](StandInKadunce &kadunce) {
+            kadunce.activates = true;
+            kadunce.activateDelay = 900;
+            kadunce.context = contextWith(QStringLiteral("alpha"), QStringLiteral("w6"));
+        });
+        m_controller->close();
+        m_controller->open();
+        QTRY_VERIFY(m_controller->contextAvailable());
+        QCOMPARE(m_controller->activateCatalogIfOpen(alpha), 1);
+        QTRY_VERIFY(m_kadunce.calls().contains(QStringLiteral("activateApplicationWindow w6")));
+        m_kadunce.set([](StandInKadunce &kadunce) { kadunce.activateDelay = 0; kadunce.activates = true; kadunce.context.clear(); });
+        QTest::qWait(600);
         m_controller->close();
     }
 
@@ -585,6 +607,80 @@ private Q_SLOTS:
         QVERIFY(m_controller->leaveFor({QStringLiteral("--no-recent")}));
 
         m_controller->setProgram(QCoreApplication::applicationFilePath());
+    }
+
+    // Only the panel's own program can make Search listen, and Search going
+    // out of sight ends it.
+    void listensOnlyForThePanel()
+    {
+        QTemporaryDir folder;
+        const QString script = folder.filePath(QStringLiteral("voice.sh"));
+        QFile file(script);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("while read order; do case $order in listen) echo 'level 0.4';; stop) echo 'final hello';; esac; done\n");
+        file.close();
+        VoiceClient voice;
+        voice.setProgram(QStringLiteral("/bin/sh"), {script});
+        QVERIFY(voice.available());
+        QSignalSpy said(&voice, &VoiceClient::said);
+        m_controller->setVoice(&voice);
+        auto session = QDBusConnection::sessionBus();
+        QVERIFY(session.registerObject(QStringLiteral("/Launcher"), m_controller.get(),
+                                       QDBusConnection::ExportScriptableSlots));
+        auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("another-program"));
+        const auto ask = [&session](QDBusConnection &from, const QString &what, const QVariantList &arguments) {
+            auto call = QDBusMessage::createMethodCall(session.baseService(), QStringLiteral("/Launcher"),
+                QStringLiteral("io.github.carlsonjm.Tettegouche"), what);
+            call.setArguments(arguments);
+            QDBusPendingCallWatcher watcher(from.asyncCall(call));
+            QSignalSpy done(&watcher, &QDBusPendingCallWatcher::finished);
+            if (!done.count()) done.wait();
+            return watcher.reply();
+        };
+        const QVariantList words{QStringLiteral("ferries"), QString(), false, false};
+        const QString saidIt = QStringLiteral("said"), place = QStringLiteral("pearlAt"),
+                      open = QStringLiteral("applicationOpen"), bring = QStringLiteral("bringApplication");
+        const auto at = [this](int size) { return QVariantList{m_view->screen()->name(), 10, 10, size, size}; };
+        QSignalSpy asked(m_controller.get(), &LauncherController::saidRequested);
+        const auto refused = QDBusMessage::ErrorMessage, answered = QDBusMessage::ReplyMessage;
+        // Nobody but the panel is answered, not even what is open.
+        QCOMPARE(ask(other, saidIt, words).type(), refused);
+        QCOMPARE(ask(other, place, at(40)).type(), refused);
+        QCOMPARE(ask(other, open, {QStringLiteral("none.desktop")}).type(), refused);
+        QCOMPARE(ask(other, bring, {QStringLiteral("none.desktop")}).type(), refused);
+        QVERIFY(!m_view->isVisible());
+        QVERIFY(m_controller->panelPearl().isNull());
+
+        auto panel = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("stand-in-panel"));
+        QVERIFY(panel.registerService(QStringLiteral("org.kde.plasmashell")));
+        const QDBusMessage none = ask(panel, open, {QStringLiteral("none.desktop")});
+        QCOMPARE(none.type(), answered);
+        QCOMPARE(none.arguments().constFirst().toBool(), false);
+        QCOMPARE(ask(panel, bring, {QStringLiteral("none.desktop")}).arguments().constFirst().toInt(), 0);
+        QVERIFY(!m_view->isVisible());
+        // What was said opens Search with the words, and no microphone here.
+        QCOMPARE(ask(panel, saidIt, words).type(), answered);
+        QTRY_COMPARE(asked.count(), 1);
+        QVERIFY(m_view->isVisible());
+        QCOMPARE(asked.first().first().toMap().value(QStringLiteral("typed")).toString(), QStringLiteral("ferries"));
+        QVERIFY(!voice.listening());
+        QCOMPARE(ask(panel, place, at(400)).type(), answered);
+        QVERIFY(m_controller->panelPearl().isNull());
+        ask(panel, place, at(40));
+        QCOMPARE(m_controller->panelPearl(), QRect(10, 10, 40, 40));
+
+        // Closed, Search never listens.
+        voice.begin(true);
+        QTRY_VERIFY(voice.hearing());
+        m_controller->close();
+        QVERIFY(!voice.listening());
+        QCOMPARE(said.count(), 0);
+        QVERIFY(m_controller->panelPearl().isNull());
+
+        m_controller->setVoice(nullptr);
+        session.unregisterObject(QStringLiteral("/Launcher"));
+        QDBusConnection::disconnectFromBus(QStringLiteral("another-program"));
+        QDBusConnection::disconnectFromBus(QStringLiteral("stand-in-panel"));
     }
 
     void cleanupTestCase()

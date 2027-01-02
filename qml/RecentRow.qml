@@ -66,7 +66,7 @@ Flickable {
                 width: parent.width - 12
                 text: tile.model.name
                 color: launcher.primaryText
-                naturalSize: 13
+                naturalSize: Letters.size(13)
             }
         }
         Rectangle {
@@ -158,7 +158,7 @@ Flickable {
                 textFormat: Text.PlainText
                 text: card.model.name
                 color: launcher.primaryText
-                font.pixelSize: 16
+                font.pixelSize: Letters.size(16)
             }
             Text {
                 id: cardWhere
@@ -169,7 +169,7 @@ Flickable {
                 textFormat: Text.PlainText
                 text: launcher.usedWhere(card.model.where || "", card.model.when)
                 color: launcher.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
             }
         }
         Rectangle {
@@ -224,7 +224,7 @@ Flickable {
             textFormat: Text.PlainText
             text: head.title
             color: launcher.secondaryText
-            font.pixelSize: 14
+            font.pixelSize: Letters.size(14)
             font.weight: Font.DemiBold
         }
         Item {
@@ -260,7 +260,7 @@ Flickable {
                     textFormat: Text.PlainText
                     text: head.seeAllText
                     color: launcher.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                 }
                 SuiteIcon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -298,22 +298,22 @@ Flickable {
     // 24, cards by the standard 12.
     readonly property real gap: 24
     readonly property real headHeight: 40
-    readonly property real appHeight: 116
+    readonly property real appHeight: 82 + Letters.room(34)
     // Recent apps on their own. The Helpers' one row takes the same.
     readonly property real oneRow: headHeight + appHeight
     readonly property real cardGap: 12
     // The files' cards, two rows of them, when the files rest
     // alone; with the applications above, they share what is left.
-    readonly property real cardHeight: 150
+    readonly property real cardHeight: 106 + Letters.room(44)
     readonly property int offered: launcher.recentUse ? launcher.recentUse.count : 0
     readonly property int appsOffered: launcher.recentUse
         ? Math.max(0, Math.min(offered, launcher.recentUse.applicationCount || 0)) : 0
     readonly property int filesOffered: offered - appsOffered
     // Eight applications where they fit at 72 each, fewer on a
     // narrow sheet; four columns of files, at least two.
-    readonly property int appColumns: Math.max(1, Math.min(8, Math.floor(width / 72)))
+    readonly property int appColumns: Math.max(1, Math.min(8, Math.floor(width / Letters.room(72))))
     readonly property real appWidth: width / appColumns
-    readonly property int fileColumns: Math.max(2, Math.min(4, Math.floor((width + cardGap) / (136 + cardGap))))
+    readonly property int fileColumns: Math.max(2, Math.min(4, Math.floor((width + cardGap) / (Letters.room(136) + cardGap))))
     readonly property real fileWidth: (width - cardGap * (fileColumns - 1)) / fileColumns
     readonly property real appsReach: appsShown ? oneRow : 0
     // Floating, each section takes only the rows it fills, within its
@@ -532,7 +532,10 @@ Flickable {
     height: Math.max(0, parent.height - y)
     opacity: fits && !launcher.helpersShown && !launcher.peopleShown && !launcher.applicationLaunchPending
         ? rest * Math.max(0, 1 - launcher.drawerProgress * 3)
-            * Math.max(0, 1 - launcher.modeProgress * 3) : 0
+            * Math.max(0, 1 - launcher.modeProgress * 3) * talkedOver : 0
+    // Quiet while Search listens.
+    property real talkedOver: launcher.voiceHold.busy ? 0.32 : 1
+    Behavior on talkedOver { NumberAnimation { duration: launcher.ms(180); easing.type: Easing.OutCubic } }
     visible: opacity > 0
     enabled: resting && opacity > 0.5 && !launcher.drawerOpen && !launcher.modeOpen
     transform: Translate { y: launcher.reducedMotion ? 0 : (1 - firstRow.rest) * 6 }
@@ -556,7 +559,9 @@ Flickable {
         textFormat: Text.PlainText
         text: words.i18n("Apps you used lately show up here when they aren't open or in the dock.")
         color: launcher.secondaryText
-        font.pixelSize: 14
+        font.pixelSize: Letters.size(14)
+        width: parent.width - 24
+        wrapMode: Text.Wrap
     }
     Repeater {
         model: firstRow.appsShown ? launcher.recentUse : null
@@ -592,7 +597,9 @@ Flickable {
         textFormat: Text.PlainText
         text: words.i18n("The files you open show up here.")
         color: launcher.secondaryText
-        font.pixelSize: 14
+        font.pixelSize: Letters.size(14)
+        width: parent.width - 24
+        wrapMode: Text.Wrap
     }
     Repeater {
         model: firstRow.filesShown ? launcher.recentUse : null

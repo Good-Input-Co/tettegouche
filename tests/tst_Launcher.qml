@@ -12,6 +12,8 @@ TestCase {
     visible: true
     when: windowShown
     function init() {
+        // Plasma's own text size: here Qt's is smaller, with no desktop.
+        App.Letters.points = 10
         launcher.filesMode = false
         results.helpers = []
         results.helpersOnly = false
@@ -61,6 +63,7 @@ TestCase {
     QtObject {
         id: controller
         property bool guestMode: false
+        property rect panelPearl: Qt.rect(0, 0, 0, 0)
         property bool drawerExpanded: false
         // An application's Open or Save, and what Files answered.
         property var pick: ({})
@@ -97,6 +100,8 @@ TestCase {
         property int activatedRow: -1
         property int activationResult: 1
         function activateIfOpen(row) { activatedRow = row; return activationResult }
+        property bool openAlready: false
+        function isOpen(row) { return openAlready }
         property int guestLaunches: 0
         function beginGuestApplicationLaunch(row, catalog) { guestLaunches++; return false }
         function beginGuestRecentLaunch(row) { guestLaunches++; return false }
@@ -137,6 +142,7 @@ TestCase {
         property string typed: ""
         function takeTypedAhead() { const text = typed; typed = ""; return text }
         signal typedAhead(string text)
+        signal saidRequested(var meant)
         function relatedOptionLabel(row) { return "Open Bluetooth settings" }
         function updateGuestDrag(value) {}
         function relatedItems(row) {
@@ -203,6 +209,10 @@ TestCase {
         function selectedRow() { return pinnedRow }
         property bool insideOnly: false
         function onlyFoundInside() { return insideOnly && count > 0 }
+        property string named: ""
+        property var expected: []
+        function expect(id, query) { expected = [id, query] }
+        function applicationNamed(name) { return (named !== "" && name === named) || (expected[0] && expected[1] === name) ? 0 : -1 }
         signal selectionChanged()
         onQueryStringChanged: { pinnedRow = -1; hasPinnedSelection = false }
         // What a row draws in place of its icon: a saved layout's map, or
@@ -857,6 +867,39 @@ TestCase {
         tryCompare(launcher, "drawerProgress", 0)
     }
 
+    // A highlighted tile holds its whole icon and name, with the room under
+    // a name of two lines that one line has; the grid and every other tile
+    // stay where they were, and the chosen tile's line draws over the next.
+    function test_twoLineNameStaysInItsHighlight() {
+        controller.opened()
+        catalog.append({name: "Ark", icon: "application-x-executable"})
+        catalog.append({name: "Keyboard shortcuts and more", icon: "application-x-executable"})
+        for (let i = 0; i < 12; ++i) catalog.append({name: "App " + i, icon: "application-x-executable"})
+        launcher.setDrawerOpen(true)
+        tryCompare(launcher, "drawerProgress", 1)
+        const grid = findChild(launcher, "application-grid")
+        const one = findChild(grid, "application-tile-0"), two = findChild(grid, "application-tile-1")
+        const nameOne = findChild(one, "application-name"), nameTwo = findChild(two, "application-name")
+        tryVerify(() => nameTwo.lineCount === 2)
+        compare(nameOne.lineCount, 1)
+        const faceOne = findChild(one, "application-face"), faceTwo = findChild(two, "application-face")
+        const roomOne = faceOne.height - (nameOne.y + nameOne.height)
+        const roomTwo = faceTwo.height - (nameTwo.y + nameTwo.height)
+        verify(Math.abs(roomOne - roomTwo) < 1, "room under the name " + roomOne + " and " + roomTwo)
+        verify(faceTwo.height > faceOne.height)
+        // Nothing moved: every tile keeps the cell's height.
+        compare(one.height, two.height)
+        compare(two.height, grid.cellHeight)
+        // Chosen by the keys, its line draws over the one under it.
+        launcher.forceActiveFocus()
+        keyClick(Qt.Key_Right); keyClick(Qt.Key_Right)
+        verify(two.chosen)
+        verify(two.parent.parent.z > 0)
+        catalog.clear()
+        launcher.setDrawerOpen(false)
+        tryCompare(launcher, "drawerProgress", 0)
+    }
+
     // A word too long for its tile is never split across lines: the name
     // gets a little smaller until the word fits, and still breaks between
     // words.
@@ -876,6 +919,22 @@ TestCase {
         compare(two.lineCount, 2)
         const short = createTemporaryObject(appName, test, {width: 60, text: "Kate"})
         compare(short.font.pixelSize, 12)
+    }
+
+    // The letters grow with the desktop's text size, and the rooms they stand
+    // in with them; a smaller size leaves the rooms as drawn.
+    function test_lettersFollowTheTextSize() {
+        controller.opened()
+        App.Letters.points = 13
+        compare(App.Letters.size(17), 22)
+        compare(App.Letters.room(56), 73)
+        compare(launcher.query.font.pixelSize, 22)
+        App.Letters.points = 8
+        compare(App.Letters.size(20), 16)
+        compare(App.Letters.room(56), 56)
+        App.Letters.points = 40
+        compare(App.Letters.size(10), 18)
+        App.Letters.points = 10
     }
 
     // A long name takes a second line before it is cut, and every name
@@ -1815,6 +1874,57 @@ TestCase {
         controller.toType = false
         controller.opened()
         compare(query.text, "")
+    }
+    // Files used in Search and closed again narrows nothing: words typed in
+    // search afterwards stay out of Files, so a Files window opened later
+    // starts with every file shown.
+    function test_closedFilesTakesNoWords() {
+        launcher.fileBrowser = filesMock
+        controller.opened()
+        const query = findChild(launcher, "search-query")
+        launcher.setDrawerOpen(true, "files")
+        query.text = "re"
+        compare(filesMock.filter, "re")
+        launcher.setDrawerOpen(false)
+        compare(filesMock.filter, "")
+        query.text = "abc"
+        compare(filesMock.filter, "")
+        query.text = ""
+    }
+    // Letters carried over from before Search had the keys go in ahead of
+    // what Search heard itself, however late they arrive.
+    function test_lateCarryGoesFirst() {
+        const query = findChild(launcher, "search-query")
+        controller.toType = true
+        controller.typed = "g"
+        controller.aboutToOpen()
+        controller.opened()
+        verify(query.activeFocus)
+        keyClick("e")
+        controller.typedAhead("w")
+        compare(query.text, "gwe")
+        compare(query.cursorPosition, 3)
+        keyClick("n")
+        compare(query.text, "gwen")
+        // Heard as Search is still being shown, a letter stays after those
+        // carried later, though Search says it has opened after it.
+        controller.typed = "g"
+        controller.aboutToOpen()
+        launcher.markCarry()
+        keyClick("e")
+        controller.opened()
+        controller.typedAhead("w")
+        compare(query.text, "gwe")
+        // A carried Backspace takes out the carried letter before it, not
+        // one Search heard itself.
+        controller.typedAhead("x\b")
+        compare(query.text, "gwe")
+        compare(query.cursorPosition, 3)
+        controller.typed = "gx\bw"
+        controller.aboutToOpen()
+        compare(query.text, "gw")
+        controller.toType = false
+        controller.opened()
     }
     // The pointer moving onto a result chooses it, so one row is lit; a
     // pointer resting still chooses nothing as results come in under it.
@@ -8276,5 +8386,304 @@ TestCase {
         verify(launcher.quickActionLeads)
         compare(launcher.quickActionWords, "")
         endQuickAction()
+    }
+    // Talking to Search, with a stand-in for the listening.
+    QtObject {
+        id: voiceStub
+        property bool available: true
+        property bool listening: false
+        property bool finishing: false
+        property bool hearing: listening
+        property bool byItself: false
+        property real level: 0
+        property string words: ""
+        property int begins: 0
+        property int drops: 0
+        signal said(string text)
+        signal problem(string what)
+        function begin(alone) { begins++; byItself = !!alone; words = ""; listening = true }
+        function end() { listening = false; finishing = true }
+        function drop() { drops++; listening = false; finishing = false; words = "" }
+        function hears(text) { listening = false; finishing = false; words = ""; said(text) }
+        function meaning(text) {
+            const typed = text.replace(/\.$/, "").replace(/^open /i, ""), opens = /^open \S/i.test(text)
+            return typed === "creator" ? {typed: "Krita", opens: opens, id: "krita.desktop", asked: opens}
+                : typed === "create" ? {typed: typed, opens: false, id: "krita.desktop", asked: opens}
+                : {typed: typed, opens: opens, id: "", asked: opens}
+        }
+    }
+    function startTalking() {
+        results.clear()
+        results.named = ""
+        voiceStub.available = true
+        voiceStub.begins = 0
+        voiceStub.drops = 0
+        launcher.voice = voiceStub
+        controller.closes = 0
+        controller.toType = true
+        controller.opened()
+        controller.toType = false
+        const query = findChild(launcher, "search-query")
+        query.forceActiveFocus()
+        tryCompare(query, "activeFocus", true)
+        return query
+    }
+    function stopTalking() {
+        voiceStub.drop()
+        launcher.voiceHold.reset()
+        launcher.voice = null
+        results.clear()
+        results.named = ""
+        findChild(launcher, "search-query").text = ""
+    }
+    // Without the voice package nothing of it shows, and Space types.
+    function test_voiceAbsent() {
+        const query = startTalking()
+        launcher.voice = null
+        verify(!findChild(launcher, "voice-key").visible)
+        keyPress(Qt.Key_Space)
+        keyRelease(Qt.Key_Space)
+        compare(query.text, " ")
+        stopTalking()
+    }
+    // A tap on the field's microphone listens until it ends by itself, which
+    // the listening says; one more tap, or Enter, ends it at once.
+    function test_voiceKeyTapped() {
+        const query = startTalking()
+        const key = findChild(launcher, "voice-key"), line = findChild(launcher, "voice-line")
+        verify(key.visible)
+        voiceStub.hearing = false
+        mouseClick(key)
+        verify(voiceStub.listening)
+        verify(voiceStub.byItself)
+        compare(line.text, "Getting ready…")
+        voiceStub.hearing = true
+        compare(line.text, "Listening…")
+        verify(!findChild(launcher, "just-type-placeholder").visible)
+        voiceStub.words = "call Megan at"
+        compare(line.text, "call Megan ")
+        compare(findChild(launcher, "voice-newest").text, "at")
+        // It ends by itself.
+        voiceStub.end()
+        verify(key.visible)
+        voiceStub.hears("Call Megan at 3.")
+        compare(query.text, "Call Megan at 3")
+        verify(!key.visible)
+        query.text = ""
+        mouseClick(key)
+        mouseClick(key)
+        verify(voiceStub.finishing)
+        voiceStub.hears("")
+        compare(line.text, "Didn't catch that. Tap to try again.")
+        mouseClick(key)
+        verify(voiceStub.listening)
+        keyClick(Qt.Key_Return)
+        verify(voiceStub.finishing)
+        voiceStub.hears("ferries")
+        compare(query.text, "ferries")
+        compare(controller.closes, 0)
+        voiceStub.hearing = Qt.binding(() => voiceStub.listening)
+        stopTalking()
+    }
+    // Held while talking, letting go ends it too; held and silent, it goes on.
+    function test_voiceKeyHeld() {
+        startTalking()
+        const key = findChild(launcher, "voice-key")
+        mousePress(key)
+        wait(550)
+        mouseRelease(key)
+        verify(voiceStub.listening)
+        voiceStub.drop()
+        mousePress(key)
+        voiceStub.words = "ferries"
+        wait(550)
+        mouseRelease(key)
+        verify(voiceStub.finishing)
+        stopTalking()
+    }
+    // Esc forgets, and Search stays.
+    function test_voiceForgets() {
+        const query = startTalking()
+        mouseClick(findChild(launcher, "voice-key"))
+        verify(voiceStub.listening)
+        keyClick(Qt.Key_Escape)
+        compare(voiceStub.drops, 1)
+        verify(!launcher.voiceHold.shows)
+        compare(controller.closes, 0)
+        compare(query.text, "")
+        stopTalking()
+    }
+    // The panel's microphone lies under Search while it is open: a tap there is
+    // the field's own, and beside it a tap still closes Search.
+    function test_voicePearlWhileOpen() {
+        const query = startTalking()
+        controller.panelPearl = Qt.rect(60, 4, 44, 44)
+        const pearl = findChild(launcher, "voice-pearl")
+        mouseClick(pearl)
+        verify(voiceStub.listening)
+        verify(voiceStub.byItself)
+        voiceStub.hears("creator.")
+        compare(query.text, "Krita")
+        compare(controller.closes, 0)
+        mouseClick(pearl)
+        verify(voiceStub.listening)
+        mouseClick(pearl)
+        verify(!voiceStub.listening)
+        voiceStub.hears("ferries")
+        compare(query.text, "ferries")
+        compare(controller.closes, 0)
+        mouseClick(pearl.parent, 20, 20)
+        compare(controller.closes, 1)
+        controller.panelPearl = Qt.rect(0, 0, 0, 0)
+        stopTalking()
+    }
+    // Space held with nothing typed listens; tapped, or once something is
+    // typed, it is a space.
+    function test_voiceSpace() {
+        const query = startTalking()
+        keyPress(Qt.Key_Space)
+        compare(query.text, "")
+        tryCompare(voiceStub, "listening", true)
+        verify(!voiceStub.byItself)
+        keyRelease(Qt.Key_Space)
+        verify(voiceStub.finishing)
+        voiceStub.hears("")
+        compare(findChild(launcher, "voice-line").text, "Didn't catch that. Tap to try again.")
+        keyClick(Qt.Key_Space)
+        compare(query.text, " ")
+        query.text = ""
+        keyPress(Qt.Key_Space)
+        keyClick("a")
+        compare(query.text, " a")
+        keyRelease(Qt.Key_Space)
+        wait(350)
+        verify(!voiceStub.listening)
+        keyPress(Qt.Key_Space)
+        wait(350)
+        verify(!voiceStub.listening)
+        keyRelease(Qt.Key_Space)
+        compare(query.text, " a ")
+        compare(voiceStub.begins, 1)
+        stopTalking()
+    }
+    // "Open" and an application's name opens it; the name alone only finds it.
+    function test_voiceOpens() {
+        const query = startTalking()
+        results.named = "Krita"
+        results.append({display: "Krita", decoration: "krita", subtext: "Application"})
+        voiceStub.hears("Krita.")
+        compare(query.text, "Krita")
+        wait(1000)
+        compare(controller.closes, 0)
+        query.text = ""
+        voiceStub.hears("Open Krita.")
+        compare(query.text, "Krita")
+        compare(controller.closes, 1)
+        // One it does not know stays as a search.
+        query.text = ""
+        voiceStub.hears("Open sesame.")
+        wait(1000)
+        compare(controller.closes, 1)
+        compare(query.text, "sesame")
+        // And it says so, rather than passing it over.
+        const line = findChild(launcher, "voice-line")
+        compare(line.text, "Not sure which you mean. Pick one below.")
+        verify(findChild(launcher, "voice-words").visible)
+        results.clear()
+        query.text = ""
+        voiceStub.hears("Open sesame.")
+        tryCompare(line, "text", "No app called “sesame”")
+        tryCompare(launcher.voiceHold, "shows", false, 5000)
+        compare(query.opacity, 1)
+        results.append({display: "Krita", decoration: "krita", subtext: "Application"})
+        // Sounding like it, it opens; only a little, it is listed first under
+        // the words as they were heard.
+        query.text = ""
+        voiceStub.hears("Open create.")
+        wait(1000)
+        compare(query.text, "create")
+        compare(results.expected, ["krita.desktop", "create"])
+        compare(line.text, "Did you mean Krita?")
+        query.text = ""
+        voiceStub.hears("creator.")
+        wait(1000)
+        compare(query.text, "Krita")
+        compare(results.expected, ["krita.desktop", "Krita"])
+        compare(controller.closes, 1)
+        // Typed over while the results come, nothing opens.
+        results.querying = true
+        query.text = ""
+        voiceStub.hears("Open Krita.")
+        query.text = "Kri"
+        results.querying = false
+        wait(1000)
+        compare(controller.closes, 1)
+        stopTalking()
+    }
+    // Asked for while it is open, it is said to be, and then comes forward.
+    function test_voiceOpenAlready() {
+        const query = startTalking()
+        results.named = "Krita"
+        results.append({display: "Krita", decoration: "krita", subtext: "Application"})
+        controller.openAlready = true
+        controller.activationResult = 1
+        voiceStub.hears("Open Krita.")
+        const line = findChild(launcher, "voice-line")
+        compare(line.text, "Krita is already open")
+        compare(query.opacity, 0)
+        compare(controller.closes, 0)
+        tryCompare(controller, "closes", 1, 2000)
+        verify(!launcher.voiceHold.shows)
+        // One that won't come is told, and Esc in time leaves it be.
+        query.text = ""
+        controller.activationResult = -1
+        voiceStub.hears("Open Krita.")
+        tryCompare(line, "text", "Krita is open, but it didn't come forward", 2000)
+        compare(controller.closes, 1)
+        query.text = ""
+        controller.activationResult = 1
+        voiceStub.hears("Open Krita.")
+        keyClick(Qt.Key_Escape)
+        wait(1400)
+        compare(controller.closes, 1)
+        controller.openAlready = false
+        controller.activationResult = 1
+        stopTalking()
+    }
+    // Said to the panel's microphone: the first screen, whatever was shown, with
+    // no cursor taken; Enter then acts on what was said.
+    function test_voiceFromThePanel() {
+        startTalking()
+        launcher.setDrawerOpen(true, "apps")
+        results.append({display: "Builder", decoration: "builder", subtext: "Application"})
+        controller.saidRequested({typed: "Builder", id: "", opens: false, asked: false})
+        compare(launcher.destination, "")
+        compare(voiceStub.begins, 0)
+        compare(findChild(launcher, "search-query").text, "Builder")
+        verify(!findChild(launcher, "search-query").activeFocus)
+        compare(controller.closes, 0)
+        launcher.forceActiveFocus()
+        keyClick(Qt.Key_Return)
+        compare(controller.closes, 1)
+        // Not sure of it, it asks.
+        results.clear()
+        results.named = "Krita"
+        results.append({display: "Krita", decoration: "krita", subtext: "Application"})
+        controller.saidRequested({typed: "create", id: "krita.desktop", opens: false, asked: true})
+        tryCompare(findChild(launcher, "voice-line"), "text", "Did you mean Krita?")
+        compare(controller.closes, 1)
+        stopTalking()
+    }
+    function test_voiceNoMicrophone() {
+        startTalking()
+        mousePress(findChild(launcher, "voice-key"))
+        voiceStub.drop()
+        voiceStub.problem("mic")
+        compare(findChild(launcher, "voice-line").text, "No microphone found")
+        launcher.quickSwitches = switchStub
+        verify(findChild(launcher, "voice-sound-settings").visible)
+        mouseRelease(launcher)
+        launcher.quickSwitches = null
+        stopTalking()
     }
 }

@@ -6,12 +6,14 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QUrl>
+#include <algorithm>
 
 namespace {
 const QString Service = QStringLiteral("org.freedesktop.Notifications");
 const QString Path = QStringLiteral("/org/freedesktop/Notifications");
 // KIO's code for a job the person cancelled, which is no failure.
 constexpr int Cancelled = 1;
+const QString FilesEntry = QStringLiteral("io.github.carlsonjm.Tettegouche.Files");
 qint64 nowMs() { return Ambient::nowUs() / 1000; }
 }
 
@@ -42,6 +44,16 @@ void FinishNotices::report(const QVariantMap &job) {
         end.body = i18n("Arrived in Downloads");
     } else {
         return;
+    }
+    // A download Plasma and the folder both saw end is one arrival.
+    if (!end.path.isEmpty() && std::any_of(m_lingering.cbegin(), m_lingering.cend(),
+            [&end](const End &e) { return e.path == end.path; })) return;
+    if (!end.path.isEmpty()) {
+        const auto now = nowMs();
+        m_told.removeIf([now](const auto &e) { return e.value() <= now; });
+        const auto identity = Ambient::fileIdentity(end.path);
+        if (job.value(QStringLiteral("written")).toBool() && (identity.isEmpty() || m_told.contains(identity))) return;
+        if (!identity.isEmpty()) m_told.insert(identity, now + 3600000);
     }
     end.deadline = nowMs() + m_lingerMs;
     m_lingering.append(end);
@@ -99,7 +111,10 @@ void FinishNotices::notify(const End &end) {
         : QStringList{QStringLiteral("default"), QString(), QStringLiteral("show"), i18n("Show in Files")};
     // The freedesktop categories for a transfer's end.
     QVariantMap hints{{QStringLiteral("category"), end.failed ? QStringLiteral("transfer.error") : QStringLiteral("transfer.complete")}};
-    if (!end.desktopEntry.isEmpty()) hints.insert(QStringLiteral("desktop-entry"), end.desktopEntry);
+    // Plasma keeps a notice from no known application out of the bell's
+    // history, so an end with none, such as a browser's download Ambient saw
+    // arrive, is filed under Files, which shows it.
+    hints.insert(QStringLiteral("desktop-entry"), end.desktopEntry.isEmpty() ? FilesEntry : end.desktopEntry);
     if (!end.path.isEmpty()) hints.insert(QStringLiteral("x-kde-urls"), QStringList{QUrl::fromLocalFile(end.path).toString()});
     auto call = QDBusMessage::createMethodCall(Service, Path, Service, QStringLiteral("Notify"));
     call.setArguments({end.application, uint(0), end.icon, end.title, end.body, actions, hints, -1});

@@ -378,10 +378,10 @@ QList<QVariantMap> CoreFactProvider::layouts() const {
     return shown;
 }
 
-// The island goes when no saved layout can be opened on the displays
-// connected now, and comes back with one.
+// The island stays while Core keeps layouts, with none saved too: it is where
+// the first is saved, and says which wait for a display.
 QVariantList CoreFactProvider::layoutsDoor() const {
-    if (!m_keepsLayouts || layouts().isEmpty()) return {};
+    if (!m_keepsLayouts) return {};
     QVariantMap row{{QStringLiteral("id"), QString::fromLatin1(LayoutsDoor)}, {QStringLiteral("generation"), m_generation},
                     {QStringLiteral("kind"), QStringLiteral("layouts")}, {QStringLiteral("state"), QStringLiteral("running")},
                     {QStringLiteral("capabilities"), QVariantMap{}}};

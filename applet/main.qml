@@ -13,8 +13,11 @@ PlasmoidItem {
     function ms(base) { return Math.max(1, Math.round(base * Math.max(0, Kirigami.Units.longDuration) / 200)); }
 
     Plasmoid.icon: "co.goodinput.tettegouche-logo"
-    Plasmoid.status: root.hasLauncher && Plasmoid.launcherActive
-        ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus
+    // The panel takes the keys only from Search's key until Search has them,
+    // never once Search is shown: a panel that asks for the keys then takes
+    // them from Search mid-word.
+    property bool holdingKeys: false
+    Plasmoid.status: PlasmaCore.Types.ActiveStatus
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     activationTogglesExpanded: false
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
@@ -22,7 +25,25 @@ PlasmoidItem {
     // The launcher is a touch square at the panel's start with its dot centred
     // in it. A filled disc weighs more than an outlined status icon, so the dot
     // is a little smaller than one.
-    readonly property int endpointWidth: hasLauncher ? 44 : 0
+    readonly property int dotWidth: hasLauncher && !dotPlace ? 44 : 0
+    // A host with a row of its own beside the widget may seat the dot and the
+    // microphone in it, each in a place the host draws, and takes them back
+    // with null. The islands, the doors and what voice says stay here.
+    property Item dotPlace: null
+    property Item voicePlace: null
+    // Where the dot is along this widget, read as a slide from it begins.
+    property real dotAt: 0
+    // The microphone's pearl beside it, once it is turned on and where the
+    // voice package is installed. On a panel down a side of the screen there
+    // is no room for its island, and Search's own field has the microphone.
+    readonly property bool voiceOn: Plasmoid.configuration.voicePearl === true
+    onVoiceOnChanged: Plasmoid.voice.want(voiceOn)
+    readonly property bool hasVoice: hasLauncher && !vertical && voiceOn && Plasmoid.voice.offered
+    readonly property int endpointWidth: dotWidth + (hasVoice ? voicePearl.restWidth : 0)
+    // What its island takes of the islands' room while it is out, where they
+    // can spare it; where they can't, they step aside until it is done.
+    readonly property int voiceTakes: hasVoice && voicePearl.out ? voicePearl.reach + 8 : 0
+    readonly property bool voiceFits: width - endpointWidth - voiceTakes >= Math.max(1, ambient.minimumUsefulWidth)
     // Where the dot sits: before the islands, after them, or nowhere, for a
     // widget holding islands alone. A host that sets the dot beside a
     // centred row of its own puts it at the end, nearest that row, and a
@@ -105,16 +126,44 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onInvocationRequested() {
-            // Use Plasma's panel focus lifecycle, not minimization/show-desktop.
-            // The launcher subsequently takes focus on its overlay surface.
+            // The panel is already on screen and Search may not be yet: it
+            // takes the keys at once, through Plasma's own panel focus, and
+            // passes on whatever is typed until Search takes them.
             if (!root.hasLauncher) return;
+            root.holdingKeys = true;
             Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus;
             launcherButton.forceActiveFocus(Qt.ShortcutFocusReason);
+            // Plasma gives the panel's first item focus as it takes the keys:
+            // the dot takes it back, so no letter lands on another widget.
+            Qt.callLater(() => { if (root.holdingKeys) launcherButton.forceActiveFocus(Qt.ShortcutFocusReason); });
             if (root.Window.window) root.Window.window.requestActivate();
+            keysHeld.restart();
         }
         function onLauncherActiveChanged() {
-            Plasmoid.status = root.hasLauncher && Plasmoid.launcherActive
-                ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus;
+            if (!Plasmoid.launcherActive) root.releaseKeys();
+            else if (root.hasVoice) Plasmoid.showPearl(voicePearl.key);
+        }
+    }
+    function releaseKeys() {
+        keysHeld.stop();
+        if (!root.holdingKeys) return;
+        root.holdingKeys = false;
+        Plasmoid.status = PlasmaCore.Types.ActiveStatus;
+    }
+    // Search takes the keys as it shows, and the panel lets go as they leave
+    // it. Should Search never come, the panel lets go anyway.
+    Timer {
+        id: keysHeld
+        interval: 3000
+        onTriggered: root.releaseKeys()
+    }
+    Connections {
+        target: root.Window.window
+        enabled: root.holdingKeys
+        function onActiveChanged() {
+            if (!root.Window.window) return;
+            if (root.Window.window.active) launcherButton.forceActiveFocus(Qt.ShortcutFocusReason);
+            else root.releaseKeys();
         }
     }
 
@@ -132,14 +181,14 @@ PlasmoidItem {
     Layout.preferredHeight: implicitHeight
     Layout.maximumHeight: implicitHeight
 
-    toolTipMainText: Plasmoid.productName
-    toolTipSubText: Plasmoid.launcherActive
+    toolTipMainText: voicePearl.hovered ? i18n("Search by voice") : Plasmoid.productName
+    toolTipSubText: voicePearl.hovered ? "" : Plasmoid.launcherActive
         ? i18n("Launcher is open")
         : i18n("Find an application")
 
     function refreshResponsiveWidth() {
         if (vertical || !showAmbient) {
-            responsiveMeasuredWidth = endpointWidth;
+            responsiveMeasuredWidth = endpointWidth + voiceTakes;
             return;
         }
         const minimum = endpointWidth + ambientCoreWidth;
@@ -148,7 +197,7 @@ PlasmoidItem {
             // leaves; the panel gives less where it has less, and they shed
             // pieces to fit.
             const islands = Math.ceil(Math.max(ambient.naturalWidth, ambient.occupiedWidth));
-            responsiveMeasuredWidth = Math.max(minimum, endpointWidth + islands);
+            responsiveMeasuredWidth = Math.max(minimum, endpointWidth + islands, endpointWidth + voiceTakes);
             return;
         }
         Plasmoid.watchPanelGeometry(root);
@@ -160,6 +209,8 @@ PlasmoidItem {
     onVerticalChanged: Qt.callLater(refreshResponsiveWidth)
     onAmbientCoreWidthChanged: Qt.callLater(refreshResponsiveWidth)
     onBesideDotChanged: Qt.callLater(refreshResponsiveWidth)
+    onEndpointWidthChanged: Qt.callLater(refreshResponsiveWidth)
+    onVoiceTakesChanged: Qt.callLater(refreshResponsiveWidth)
     onVisibleChanged: Qt.callLater(refreshResponsiveWidth)
     onShowAmbientChanged: {
         if (!showAmbient && island) island.dismiss();
@@ -198,12 +249,20 @@ PlasmoidItem {
         visible: root.showAmbient && !root.vertical && width > 0
         // Placed by position rather than by anchors, so the dot can change
         // sides while the widget runs.
-        x: root.launcherAtEnd ? 0 : launcherButton.width
-        width: Math.max(0, parent.width - launcherButton.width)
+        x: root.launcherAtEnd ? 0 : root.endpointWidth + taken
+        width: Math.max(0, parent.width - root.endpointWidth - taken)
+        // The voice island's room, given as it grows and taken back after.
+        property real taken: root.voiceFits ? root.voiceTakes : 0
+        Behavior on taken {
+            enabled: root.animateIndicator
+            NumberAnimation { duration: root.ms(320); easing.type: Easing.OutCubic }
+        }
+        readonly property bool aside: root.scrubbing || (root.voiceTakes > 0 && !root.voiceFits)
+        enabled: !aside
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         // The doors take the band while a slide from the dot is on it.
-        opacity: root.scrubbing ? 0 : 1
+        opacity: aside ? 0 : 1
         Behavior on opacity {
             enabled: root.animateIndicator
             NumberAnimation { duration: root.ms(140); easing.type: Easing.OutCubic }
@@ -216,6 +275,7 @@ PlasmoidItem {
         outlined: Plasmoid.configuration.islandOutline !== false
         cornered: root.standsInCorner
         doorsOut: Plasmoid.configuration.doorsOut === true
+        onDoorsKept: out => Plasmoid.configuration.doorsOut = out
         doorless: root.ambientShows === "live"
         outward: root.ambientShows === "live" && root.ambientAlign === "end"
         doorOrder: Plasmoid.configuration.doorOrder || "layouts,desktop"
@@ -262,11 +322,67 @@ PlasmoidItem {
                     textFormat: Text.PlainText
                     text: ambient.corner.choiceName
                     color: tone.text
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.within(14, 30)
                     font.weight: Font.DemiBold
                 }
             }
         }
+    }
+
+    // What voice hears and what came of it, said above the microphone where a
+    // full dock leaves its island no room for words. The newest stay in view.
+    component VoiceLabel: PlasmaCore.Dialog {
+        id: label
+        property alias text: words.text
+        default property alias more: key.data
+        type: PlasmaCore.Dialog.Tooltip
+        location: PlasmaCore.Types.Floating
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        visualParent: voicePearl.key
+        mainItem: Item {
+            width: face.width
+            height: face.height + 8
+            Rectangle {
+                id: face
+                width: words.width + 28 + (key.width > 0 ? key.width - 1 : 0)
+                height: 34
+                radius: height / 2
+                color: tone.keyFill
+                border.width: 1
+                border.color: tone.wash(0.12)
+                Text {
+                    id: words
+                    objectName: "voice-says"
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, 320)
+                    elide: Text.ElideLeft
+                    textFormat: Text.PlainText
+                    color: tone.text
+                    font.pixelSize: Letters.within(14, 30)
+                    font.weight: Font.DemiBold
+                }
+                Item {
+                    id: key
+                    x: words.x + words.width + 10
+                    width: childrenRect.width
+                    height: parent.height
+                }
+            }
+        }
+    }
+    readonly property bool voiceNeedsMicrophone: voicePearl.above !== "" && voicePearl.outcome === "mic"
+    VoiceLabel {
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+        visible: root.hasVoice && voicePearl.above !== "" && !root.voiceNeedsMicrophone
+        text: voicePearl.above
+    }
+    // No microphone to hear with: the way to where one is chosen, as on the island.
+    VoiceLabel {
+        flags: Qt.WindowDoesNotAcceptFocus
+        visible: root.hasVoice && root.voiceNeedsMicrophone
+        text: voicePearl.above
+        VoiceSoundKey { objectName: "voice-says-sound"; colors: tone; voice: Plasmoid.voice; anchors.verticalCenter: parent.verticalCenter }
     }
 
     // What a saved layout moved here, said over the fold it has no room to
@@ -303,23 +419,23 @@ PlasmoidItem {
                     id: movedHintWords
                     anchors.centerIn: parent
                     Text {
-                        width: Math.min(implicitWidth, 260)
+                        width: Math.min(implicitWidth, Letters.room(260))
                         textFormat: Text.PlainText
                         text: ambient.movedWhole
                         color: tone.text
                         elide: Text.ElideRight
-                        font.pixelSize: 12
+                        font.pixelSize: Letters.size(12)
                         font.weight: Font.DemiBold
                     }
                     Text {
-                        width: Math.min(implicitWidth, 260)
+                        width: Math.min(implicitWidth, Letters.room(260))
                         visible: text !== ""
                         textFormat: Text.PlainText
                         text: ambient.movedDetailWhole
                         color: tone.text
                         opacity: 0.66
                         elide: Text.ElideRight
-                        font.pixelSize: 12
+                        font.pixelSize: Letters.size(12)
                     }
                 }
             }
@@ -346,6 +462,7 @@ PlasmoidItem {
         if (scrubbing || !canScrub) return;
         if (island) island.dismiss();
         scrubChoice = "";
+        dotAt = launcherButton.mapToItem(root, 0, 0).x;
         scrubbing = true;
     }
     function endScrub() {
@@ -376,12 +493,13 @@ PlasmoidItem {
     Row {
         id: pearlDoors
         objectName: "tettegouche-pearl-doors"
-        x: root.launcherAtEnd ? launcherButton.x - 2 - width : launcherButton.x + launcherButton.width + 2
+        x: root.launcherAtEnd ? (root.dotPlace ? root.dotAt : root.width - root.dotWidth) - 2 - width
+            : (root.dotPlace ? root.dotAt : 0) + launcherButton.width + 2
         anchors.verticalCenter: parent.verticalCenter
         // The first door sits nearest the dot, whichever side that is.
         layoutDirection: root.launcherAtEnd ? Qt.RightToLeft : Qt.LeftToRight
         spacing: 6
-        visible: opacity > 0
+        visible: root.canScrub && opacity > 0
         opacity: root.scrubbing ? 1 : 0
         Behavior on opacity {
             enabled: root.animateIndicator
@@ -436,7 +554,7 @@ PlasmoidItem {
                             : doorItem.door === "helpers" ? (Plasmoid.askOffered ? i18n("Ask") : i18n("Helpers")) : i18n("Notes")
                         color: tone.text
                         opacity: doorItem.chosen ? 1 : 0.72
-                        font.pixelSize: 14
+                        font.pixelSize: Letters.within(14, 30)
                         font.weight: Font.DemiBold
                         Behavior on opacity {
                             enabled: root.animateIndicator
@@ -447,6 +565,61 @@ PlasmoidItem {
             }
         }
     }
+
+    // Search by voice, one tap (docs/VOICE.md): beside the dot, between it and
+    // the islands, and out of the way while a slide from the dot is on.
+    VoicePearl {
+        id: voicePearl
+        objectName: "tettegouche-voice-pearl"
+        visible: root.hasVoice
+        colors: tone
+        voice: Plasmoid.voice
+        atEnd: root.launcherAtEnd
+        place: root.voicePlace
+        x: root.launcherAtEnd ? root.width - root.dotWidth - width : root.dotWidth
+        height: parent.height
+        room: Math.max(0, root.width - root.dotWidth)
+        roomy: root.besideDot || !root.showAmbient
+        animated: root.animateIndicator
+        opacity: root.scrubbing ? 0 : 1
+        enabled: !root.scrubbing
+        Behavior on opacity {
+            enabled: root.animateIndicator
+            NumberAnimation { duration: root.ms(140); easing.type: Easing.OutCubic }
+        }
+        onTapped: {
+            if (root.island) root.island.dismiss();
+            if (!root.voiceKeys) Plasmoid.keepWindowInUse();
+            root.voiceKeys = Plasmoid.voice.tap();
+        }
+        // The keys come to the panel while it listens, so Esc forgets what is
+        // said. They go back to where they were as it ends.
+        onListeningChanged: if (!listening) root.voiceKeys = false
+    }
+    property bool voiceKeys: false
+    onVoiceKeysChanged: {
+        if (holdingKeys) return;
+        Plasmoid.status = voiceKeys ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus;
+        if (!voiceKeys) {
+            voicePearl.key.focus = false;
+            if (root.Window.window && root.Window.window.active) Plasmoid.returnToWindow();
+            return;
+        }
+        voicePearl.key.forceActiveFocus(Qt.ShortcutFocusReason);
+        Qt.callLater(() => { if (root.voiceKeys) voicePearl.key.forceActiveFocus(Qt.ShortcutFocusReason); });
+        if (root.Window.window) root.Window.window.requestActivate();
+    }
+    Connections {
+        target: root.Window.window
+        enabled: root.voiceKeys
+        // Another window is being used: what is said there is not for Search.
+        function onActiveChanged() {
+            if (!root.Window.window) return;
+            if (root.Window.window.active) voicePearl.key.forceActiveFocus(Qt.ShortcutFocusReason);
+            else Plasmoid.voice.forget();
+        }
+    }
+    onHasVoiceChanged: if (!hasVoice) Plasmoid.voice.forget()
 
     // The island opens on a surface of its own over the whole display, grown
     // from where it sits in the band; the band's own island steps aside
@@ -520,15 +693,31 @@ PlasmoidItem {
     Item {
         id: launcherButton
         objectName: "tettegouche-launcher-button"
-        x: root.launcherAtEnd ? parent.width - width : 0
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: root.endpointWidth
+        parent: root.dotPlace || root
+        x: root.dotPlace ? (parent.width - width) / 2 : root.launcherAtEnd ? parent.width - width : 0
+        height: parent ? parent.height : 0
+        width: root.hasLauncher ? 44 : 0
         visible: root.hasLauncher
         activeFocusOnTab: root.hasLauncher
         Accessible.name: i18nc("@action:button %1 is the widget's name", "Open %1", Plasmoid.productName)
         Accessible.role: Accessible.Button
         Accessible.onPressAction: Plasmoid.launch(Plasmoid.configuration.useKadunce)
+        // Typed straight after Search's key, before Search has the keys: each
+        // letter goes on to Search's field, Space and Return too, so none
+        // closes the Search that is opening.
+        Keys.onPressed: event => {
+            if (!root.holdingKeys) return;
+            // Backspace goes too, as a typo is fixed mid-word. Esc is left to
+            // the panel; every other key is held back, so none moves focus
+            // about the panel while Search opens.
+            if (event.key === Qt.Key_Escape) return;
+            event.accepted = true;
+            const plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+            if (!plain) return;
+            if (event.key === Qt.Key_Backspace) Plasmoid.carryTyped("\b");
+            else if (event.text.length > 0 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127)
+                Plasmoid.carryTyped(event.text);
+        }
         Keys.onReturnPressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)
         Keys.onEnterPressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)
         Keys.onSpacePressed: Plasmoid.launch(Plasmoid.configuration.useKadunce)
@@ -679,6 +868,7 @@ PlasmoidItem {
                 root.endScrub();
                 if (!root.canScrub) return;
                 Plasmoid.refreshPearlDoors();
+                if (!root.canScrub) return;
                 pearlHold.restart();
             }
             onPositionChanged: mouse => {

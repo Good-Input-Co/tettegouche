@@ -1,17 +1,28 @@
-# Documentation index
+# Documentation
 
-| Document | Owns |
+New here? Start with the [README](../README.md) for what Tettegouche does and how
+to install it.
+
+## How it behaves
+
+| If you want to know | Read |
 | --- | --- |
-| [`AGENTS.md`](../AGENTS.md) | Startup set and working rules |
-| [`CLAUDE.md`](../CLAUDE.md) | Claude Code entry point |
-| [`README.md`](../README.md) | What Tettegouche does, and how to build and install it |
-| [`CHANGELOG.md`](CHANGELOG.md) | User-visible changes, release by release |
-| [`TRADEMARKS.md`](TRADEMARKS.md) | Names and marks outside the code licence |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Processes, ownership, integration, look and known issues, as they are now |
-| [`INPUT.md`](INPUT.md) | Every touch, mouse and keyboard input |
-| [`LIMITATIONS.md`](LIMITATIONS.md) | What Tettegouche does not do yet, and what it will not do |
-| [`SEARCH-CONTRACT.md`](SEARCH-CONTRACT.md) | Search eligibility, ranking, identity and execution |
-| [`FILES-CONTRACT.md`](FILES-CONTRACT.md) | Files behavior, lifecycle and mutation safety |
-| [`AMBIENT-CONTRACT.md`](AMBIENT-CONTRACT.md) | Activity admission, source truth, width and actions |
-| [`RELATED-SETTINGS.md`](RELATED-SETTINGS.md) | Read-only related-setting context |
-| [`assets/icons/THIRD_PARTY.md`](../assets/icons/THIRD_PARTY.md) | Vendored icon provenance and licence |
+| What every tap, click and key does | [`INPUT.md`](INPUT.md) |
+| How the parts fit together | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| What Search lists, and in what order | [`SEARCH-CONTRACT.md`](SEARCH-CONTRACT.md) |
+| How Files copies, deletes and restores safely | [`FILES-CONTRACT.md`](FILES-CONTRACT.md) |
+| When an island shows, and what it can do | [`AMBIENT-CONTRACT.md`](AMBIENT-CONTRACT.md) |
+| What the details under a setting can show | [`RELATED-SETTINGS.md`](RELATED-SETTINGS.md) |
+| When Search listens, and what a spoken name opens | [`VOICE.md`](VOICE.md) |
+| What it doesn't do | [`LIMITATIONS.md`](LIMITATIONS.md) |
+| What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
+
+## Working here, and licenses
+
+| Document | What is in it |
+| --- | --- |
+| [`AGENTS.md`](../AGENTS.md) | The rules for changing this repository |
+| [`CLAUDE.md`](../CLAUDE.md) | What Claude Code needs besides those rules |
+| [`topbar/README.md`](../topbar/README.md) | The bar along the top of a window, shared with other Good Input apps |
+| [`TRADEMARKS.md`](TRADEMARKS.md) | The names and marks the code license doesn't cover |
+| [`assets/icons/THIRD_PARTY.md`](../assets/icons/THIRD_PARTY.md) | Where the icons come from, and their license |

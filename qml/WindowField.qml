@@ -54,7 +54,7 @@ Rectangle {
         color: field.tone.primaryText
         selectionColor: field.tone.selection
         selectedTextColor: field.tone.selectedText
-        font.pixelSize: 15
+        font.pixelSize: Letters.size(15)
         font.weight: Font.Medium
         clip: true
         inputMethodHints: Qt.ImhNoPredictiveText
@@ -67,7 +67,7 @@ Rectangle {
             textFormat: Text.PlainText
             text: field.placeholder
             color: field.tone.placeholderText
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             font.weight: Font.Medium
         }
     }

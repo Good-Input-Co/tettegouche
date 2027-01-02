@@ -72,7 +72,7 @@ C.Dialog {
                     textFormat: Text.PlainText
                     text: about.facts.name || ""
                     color: tone.text
-                    font.pixelSize: 22
+                    font.pixelSize: Letters.size(22)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                     Accessible.role: Accessible.Heading
@@ -84,7 +84,7 @@ C.Dialog {
                     textFormat: Text.PlainText
                     text: about.facts.description || ""
                     color: tone.secondaryText
-                    font.pixelSize: 14
+                    font.pixelSize: Letters.size(14)
                     elide: Text.ElideRight
                 }
             }
@@ -113,7 +113,7 @@ C.Dialog {
                 textFormat: Text.PlainText
                 text: words.i18n("Also installed")
                 color: tone.secondaryText
-                font.pixelSize: 13
+                font.pixelSize: Letters.size(13)
                 font.weight: Font.DemiBold
             }
             Repeater {
@@ -123,7 +123,7 @@ C.Dialog {
                     required property var modelData
                     objectName: "app-about-other"
                     Layout.fillWidth: true
-                    implicitHeight: 56
+                    implicitHeight: Letters.room(56)
                     hoverEnabled: true
                     Accessible.name: words.i18n("About %1, %2", modelData.name, modelData.source)
                     onClicked: about.show(modelData.applicationId)
@@ -141,8 +141,8 @@ C.Dialog {
                         ColumnLayout {
                             spacing: 0
                             Layout.fillWidth: true
-                            Text { textFormat: Text.PlainText; text: other.modelData.name; color: tone.text; font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { textFormat: Text.PlainText; text: other.modelData.source; color: tone.secondaryText; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { textFormat: Text.PlainText; text: other.modelData.name; color: tone.text; font.pixelSize: Letters.size(15); font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { textFormat: Text.PlainText; text: other.modelData.source; color: tone.secondaryText; font.pixelSize: Letters.size(13); elide: Text.ElideRight; Layout.fillWidth: true }
                         }
                         SuiteIcon { glyph: "chevron-right"; width: 16; height: 16 }
                     }
@@ -195,7 +195,7 @@ C.Dialog {
             textFormat: Text.PlainText
             text: parent.label
             color: tone.secondaryText
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
         }
         Text {
             anchors.right: parent.right
@@ -206,7 +206,7 @@ C.Dialog {
             textFormat: Text.PlainText
             text: parent.value
             color: tone.text
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             font.weight: Font.DemiBold
             elide: Text.ElideMiddle
         }
@@ -222,7 +222,7 @@ C.Dialog {
             textFormat: Text.PlainText
             text: pill.text
             color: pill.strong ? tone.textOnInk : tone.text
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

@@ -56,6 +56,8 @@ KCMUtils.SimpleKCM {
     property bool cfg_showDesktopIslandDefault
     property string cfg_doorOrder
     property string cfg_doorOrderDefault
+    property bool cfg_voicePearl
+    property bool cfg_voicePearlDefault
     property bool cfg_animateIndicator
     property bool cfg_animateIndicatorDefault
 
@@ -241,6 +243,13 @@ KCMUtils.SimpleKCM {
             enabled: cfg_showAmbient
             checked: cfg_showDesktopIsland
             onToggled: cfg_showDesktopIsland = checked
+        }
+
+        QQC2.CheckBox {
+            Kirigami.FormData.label: i18n("Voice:")
+            text: i18n("Show the microphone beside the dot when Shuffle Voice is installed")
+            checked: cfg_voicePearl
+            onToggled: cfg_voicePearl = checked
         }
 
         QQC2.CheckBox {

@@ -99,6 +99,11 @@ msgstr "Llegó a Descargas"
 msgid "Show in Files"
 msgstr "Mostrar en Archivos"
 
+#: src/IncomingFileProvider.cpp:47
+#, kde-format
+msgid "Downloads"
+msgstr "Descargas"
+
 #: src/IncomingFileProvider.cpp:207
 #, kde-format
 msgid "Downloading"
@@ -861,6 +866,14 @@ msgstr "Mostrar la isla Distribuciones"
 msgid "Show the Show desktop island"
 msgstr "Mostrar la isla «Mostrar el escritorio»"
 
+#: applet/ConfigGeneral.qml:249
+msgid "Voice:"
+msgstr "Voz:"
+
+#: applet/ConfigGeneral.qml:250
+msgid "Show the microphone beside the dot when Shuffle Voice is installed"
+msgstr "Mostrar el micrófono junto al punto cuando Shuffle Voice esté instalado"
+
 #: applet/ConfigGeneral.qml:247
 msgid "Motion:"
 msgstr "Movimiento:"
@@ -868,6 +881,60 @@ msgstr "Movimiento:"
 #: applet/ConfigGeneral.qml:248
 msgid "Animate the launcher indicator"
 msgstr "Animar el indicador del lanzador"
+
+#: applet/CornerDoors.qml:403
+msgctxt "@action:button the buttons in the screen's corner go behind a chevron"
+msgid "Tuck the buttons away"
+msgstr "Guardar los botones"
+
+#: applet/CornerDoors.qml:404
+msgctxt "@action:button the buttons stand in the screen's corner all the time"
+msgid "Keep the buttons out"
+msgstr "Dejar los botones a la vista"
+
+#: applet/VoicePearl.qml:54
+msgid "Listening…"
+msgstr "Escuchando…"
+
+#: applet/VoicePearl.qml:54
+msgid "Getting ready…"
+msgstr "Preparando…"
+
+#: applet/VoicePearl.qml:55
+msgid "Opening %1"
+msgstr "Abriendo %1"
+
+#: applet/VoicePearl.qml:56
+msgid "%1 is already open"
+msgstr "%1 ya está abierto"
+
+#: applet/VoicePearl.qml:57
+msgid "%1 didn't come forward"
+msgstr "%1 no ha pasado al frente"
+
+#: applet/VoicePearl.qml:58
+msgid "Didn't catch that"
+msgstr "No se ha entendido"
+
+#: applet/VoicePearl.qml:59
+msgid "No microphone"
+msgstr "Sin micrófono"
+
+#: applet/VoicePearl.qml:60
+msgid "Listening stopped. Try again."
+msgstr "La escucha se ha detenido. Inténtalo de nuevo."
+
+#: applet/VoicePearl.qml:193
+msgid "Stop listening"
+msgstr "Dejar de escuchar"
+
+#: applet/VoicePearl.qml:193 applet/main.qml:184
+msgid "Search by voice"
+msgstr "Buscar con la voz"
+
+#: applet/VoiceSoundKey.qml:25
+msgid "Sound settings"
+msgstr "Ajustes de sonido"
 
 #: applet/config.qml:7
 msgid "General"

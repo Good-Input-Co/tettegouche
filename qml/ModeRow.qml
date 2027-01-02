@@ -56,7 +56,7 @@ Item {
         TextMetrics {
             id: boldWidth
             text: pill.label
-            font.pixelSize: 15
+            font.pixelSize: Letters.size(15)
             font.weight: Font.DemiBold
         }
         Rectangle {
@@ -76,7 +76,7 @@ Item {
                 text: pill.label
                 color: pill.selected ? launcher.primaryText
                     : pillHover.hovered || pill.activeFocus ? tone.modeTextHover : tone.modeText
-                font.pixelSize: 15
+                font.pixelSize: Letters.size(15)
                 font.weight: pill.selected ? Font.DemiBold : Font.Medium
                 Behavior on color { ColorAnimation { duration: launcher.ms(180) } }
             }
@@ -259,7 +259,7 @@ Item {
             textFormat: Text.PlainText
             text: launcher.picking ? launcher.pick.heading : ""
             color: launcher.primaryText
-            font.pixelSize: 17
+            font.pixelSize: Letters.size(17)
             font.weight: Font.DemiBold
             Accessible.role: Accessible.Heading
             Accessible.name: text
@@ -276,7 +276,7 @@ Item {
             textFormat: Text.PlainText
             text: launcher.picking && launcher.pick.app ? words.i18nc("the application a file is chosen for", "for %1", launcher.pick.app) : ""
             color: tone.secondaryText
-            font.pixelSize: 14
+            font.pixelSize: Letters.size(14)
         }
     }
 
@@ -308,6 +308,11 @@ Item {
                 objectName: "home-dot-mark"
                 anchors.centerIn: parent
                 openness: launcher.openingControls > 0.5 ? 1 : 0
+                // The small dot rises and settles with a voice, and the ring
+                // turns while its last words are worked out.
+                swell: launcher.voiceHold.listening ? 0.9 + 0.5 * launcher.voiceCalm : 1
+                loading: launcher.voiceHold.finishing
+                turnMs: launcher.ms(1000)
                 seed: modeRow.current === ""
                 speed: launcher.ms(1000) / 1000
                 pearl: tone.dark

@@ -13,6 +13,7 @@
 
 #include <KJob>
 #include <QByteArray>
+#include <QDBusContext>
 #include <QDateTime>
 #include <QList>
 #include <QObject>
@@ -41,6 +42,7 @@ class QMimeData;
 class QQuickView;
 class QScreen;
 class RecentUse;
+class VoiceClient;
 
 namespace KRunner
 {
@@ -55,13 +57,14 @@ inline constexpr auto FilesApplicationId = "io.github.carlsonjm.Tettegouche.File
 // The launcher: what it shows and when, its place as Kadunce's guest, the
 // requests it answers on its D-Bus interface, and when it stays ready or
 // leaves.
-class LauncherController final : public QObject
+class LauncherController final : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "io.github.carlsonjm.Tettegouche")
     Q_PROPERTY(bool contextAvailable READ contextAvailable
                NOTIFY contextChanged)
     Q_PROPERTY(bool guestMode READ guestMode NOTIFY guestChanged)
+    Q_PROPERTY(QRect panelPearl READ panelPearl NOTIFY panelPearlChanged)
     // What was typed in Search as a mode popped out: its window starts with it.
     Q_PROPERTY(QString typedForWindow MEMBER m_typedForWindow NOTIFY typedForWindowChanged)
     Q_PROPERTY(bool drawerExpanded READ drawerExpanded NOTIFY guestChanged)
@@ -98,6 +101,10 @@ public:
                        QObject *parent = nullptr);
     ~LauncherController() override;
 
+    // The listening Search's own field starts; none where the voice package
+    // is not installed.
+    void setVoice(VoiceClient *voice);
+
     bool contextAvailable() const { return m_context.available(); }
     int relatedRevision() const { return m_relatedRevision; }
     bool dockPresent() const { return m_dockPresent; }
@@ -116,6 +123,7 @@ public:
     // Files, which Show in Folder, Open With and Move to Trash bring up with
     // the file chosen; -1 when the action is no longer there.
     Q_INVOKABLE int runResultAction(int row, const QString &action);
+    QRect panelPearl() const { return m_panelPearl; }
     bool guestMode() const { return m_guestMode; }
     bool drawerExpanded() const { return m_drawerExpanded; }
     bool tabletSurface() const;
@@ -142,6 +150,9 @@ public:
     // brought forward, -1 when it is open but did not come, 0 when it is not
     // open and should start.
     Q_INVOKABLE int activateIfOpen(int row);
+    // Whether that would bring a window forward, rather than start the
+    // application or open one more window of it.
+    Q_INVOKABLE bool isOpen(int row);
     Q_INVOKABLE int activateCatalogIfOpen(int row);
 
     // The settings this launcher started with, as the widget passes them.
@@ -283,6 +294,18 @@ public Q_SLOTS:
     // What was typed before Search showed, for the field to start with;
     // taking it clears it.
     Q_INVOKABLE QString takeTypedAhead() { return std::exchange(m_typedAhead, {}); }
+    // What was said to the panel's microphone and is not simply an application
+    // to open: Search opens with it in the field, as VoiceClient::meaning puts
+    // it. Only the panel is answered here and below (docs/VOICE.md).
+    Q_SCRIPTABLE void said(const QString &typed, const QString &id, bool opens, bool asked);
+    // Whether choosing the application would bring a window forward, and
+    // bringing it: 1 when it came, -1 when it is open but did not, 0 when it
+    // is not open.
+    Q_SCRIPTABLE bool applicationOpen(const QString &applicationId);
+    Q_SCRIPTABLE int bringApplication(const QString &applicationId);
+    // Where the panel's microphone is on that screen. Search's window lies
+    // over it while open, so a tap there is Search's to hear.
+    Q_SCRIPTABLE void pearlAt(const QString &screen, int x, int y, int width, int height);
     // A drive plugged in, chosen in Ambient: Files opens it, mounting it first.
     Q_SCRIPTABLE void showDrive(const QString &id);
     Q_SCRIPTABLE void showFile(const QString &file);
@@ -301,6 +324,11 @@ public Q_SLOTS:
     // Files in its own window, at a folder: as Settings asks for a drive it
     // has just formatted.
     Q_SCRIPTABLE void openFilesWindowAt(const QString &location);
+    // The applications hidden from Apps, by desktop file id, and hiding or
+    // showing one: a settings page can offer the same choice as an
+    // application's own sheet, and Tettegouche keeps the only list.
+    Q_SCRIPTABLE QStringList hiddenApplications() const;
+    Q_SCRIPTABLE void setApplicationHidden(const QString &applicationId, bool hidden);
     // Items shown chosen in their folder, as "Show in folder" asks; any outside
     // the first one's folder are left out.
     Q_SCRIPTABLE void revealItems(const QStringList &locations);
@@ -338,6 +366,9 @@ Q_SIGNALS:
     void typedForWindowChanged();
     void filesRequested();
     void drawerRequested(const QString &drawer);
+    // Said to the panel's microphone, for the field.
+    void saidRequested(const QVariantMap &meant);
+    void panelPearlChanged();
     // Text typed in Spread for the field of the Search already shown.
     void typedAhead(const QString &text);
     void relatedChanged();
@@ -392,10 +423,12 @@ private:
     // An application the person chose that may be open already: 1 when its
     // window came or a new one was opened here, else as bringForward.
     int chooseOpen(const QString &applicationId);
-    bool openNewWindow(QString applicationId);
+    bool openNewWindow(const QString &applicationId);
     // An application's open window brought forward: 1 when it came, -1 when
     // it is open but did not come, 0 when none is open.
     int bringForward(const QString &applicationId);
+    // Whether choosing it brings a window forward rather than opening one.
+    bool comesForward(const QString &id);
     QString openWindowFor(const QString &applicationId, bool elsewhere = false) const;
     void raiseBrowser(const QStringList &identities);
     // A launcher never shown, started only as the file manager, is not kept.
@@ -503,6 +536,11 @@ private:
     QTimer m_release;
     bool m_keysKept = false;
     QList<std::function<void()>> m_whenShown;
+    VoiceClient *m_voice = nullptr;
+    // From the panel asking until Search should have been given the keys.
+    // Whether what is being heard was begun by the panel's dot.
+    QRect m_panelPearl;
+    bool panelAsks();
     quint64 m_contextGeneration = 0;
     QString m_launchToken;
     struct FilesWindow {

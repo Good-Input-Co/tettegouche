@@ -217,6 +217,91 @@ msgctxt "@info what updates an app"
 msgid "System updates"
 msgstr "Systemaktualisierungen"
 
+#: src/FileBrowser.h:151
+#, kde-format
+msgid "the administrator"
+msgstr "dem Administrator"
+
+#: src/FileBrowser.h:151
+#, kde-format
+msgid "another account"
+msgstr "einem anderen Konto"
+
+#: src/FileBrowser.h:154
+#, kde-format
+msgid "Couldn’t copy into “%1”."
+msgstr "In „%1“ konnte nicht kopiert werden."
+
+#: src/FileBrowser.h:154
+#, kde-format
+msgid "Couldn’t copy “%1”."
+msgstr "„%1“ konnte nicht kopiert werden."
+
+#: src/FileBrowser.h:155
+#, kde-format
+msgid "Couldn’t move into “%1”."
+msgstr "In „%1“ konnte nicht verschoben werden."
+
+#: src/FileBrowser.h:155
+#, kde-format
+msgid "Couldn’t move “%1”."
+msgstr "„%1“ konnte nicht verschoben werden."
+
+#: src/FileBrowser.h:156
+#, kde-format
+msgid "Couldn’t delete “%1”."
+msgstr "„%1“ konnte nicht gelöscht werden."
+
+#: src/FileBrowser.h:157
+#, kde-format
+msgid "Couldn’t rename “%1”."
+msgstr "„%1“ konnte nicht umbenannt werden."
+
+#: src/FileBrowser.h:158
+#, kde-format
+msgid "Couldn’t change “%1”."
+msgstr "„%1“ konnte nicht geändert werden."
+
+#: src/FileBrowser.h:159
+#, kde-format
+msgid "It belongs to %1, not to your account."
+msgstr "Es gehört %1, nicht Ihrem Konto."
+
+#: src/FileBrowser.h:160
+#, kde-format
+msgid "The folder it is in belongs to %1, not to your account."
+msgstr "Der Ordner darum gehört %1, nicht Ihrem Konto."
+
+#: src/FileBrowser.h:161
+#, kde-format
+msgid "Your account isn’t allowed to change it."
+msgstr "Ihr Konto darf es nicht ändern."
+
+#: src/FileBrowser.h:163
+#, kde-format
+msgid "What was done before this stays where it went."
+msgstr "Was vorher schon erledigt war, bleibt, wo es jetzt ist."
+
+#: src/FileBrowser.h:163
+#, kde-format
+msgid "Nothing was copied or moved."
+msgstr "Nichts wurde kopiert oder verschoben."
+
+#: src/FileBrowser.h:164
+#, kde-format
+msgid "Some of what is inside may already be gone."
+msgstr "Ein Teil des Inhalts kann schon weg sein."
+
+#: src/FileBrowser.h:164
+#, kde-format
+msgid "Nothing was changed."
+msgstr "Nichts wurde geändert."
+
+#: src/FileBrowser.h:168
+#, kde-format
+msgid "Its permissions can be changed in its Properties."
+msgstr "Die Berechtigungen lassen sich in den Eigenschaften ändern."
+
 #: src/FileBrowser.h:201
 #, kde-format
 msgid "“%1” can be unplugged."
@@ -601,10 +686,10 @@ msgstr "Angehalten."
 msgid "Stopped: %1"
 msgstr "Angehalten: %1"
 
-#: src/FileBrowser.h:2250
+#: src/FileBrowser.h:2299
 #, kde-format
-msgid " Some items may already have transferred."
-msgstr " Einige Elemente wurden möglicherweise schon übertragen."
+msgid " Some items may already have been copied or moved."
+msgstr " Einige Objekte wurden vielleicht schon kopiert oder verschoben."
 
 #: src/FileBrowser.h:2252
 #, kde-format
@@ -2637,6 +2722,26 @@ msgctxt "opens every site of a shelf together in the browser"
 msgid "Open all as a group"
 msgstr "Alle als Gruppe öffnen"
 
+#: qml/SearchField.qml:229
+msgid "Stop listening"
+msgstr "Zuhören beenden"
+
+#: qml/SearchField.qml:229
+msgid "Talk"
+msgstr "Sprechen"
+
+#: qml/SearchField.qml:231
+msgid "Hold Space to talk"
+msgstr "Leertaste halten und sprechen"
+
+#: qml/SearchField.qml:233
+msgid "Tap and talk, or hold Space"
+msgstr "Tippen und sprechen oder Leertaste halten"
+
+#: qml/SearchField.qml:278
+msgid "Sound settings"
+msgstr "Toneinstellungen"
+
 #: qml/SearchField.qml:260
 msgid "Just type"
 msgstr "Einfach tippen"
@@ -2715,6 +2820,46 @@ msgstr "Größere Kacheln"
 #: qml/SizePill.qml:44
 msgid "Smaller tiles"
 msgstr "Kleinere Kacheln"
+
+#: qml/VoiceHold.qml:40
+msgid "%1 is already open"
+msgstr "%1 ist schon geöffnet"
+
+#: qml/VoiceHold.qml:41
+msgid "Getting ready…"
+msgstr "Wird vorbereitet…"
+
+#: qml/VoiceHold.qml:42
+msgid "Listening…"
+msgstr "Hört zu…"
+
+#: qml/VoiceHold.qml:181
+msgid "Didn't catch that. Tap to try again."
+msgstr "Nicht verstanden. Tippen Sie, um es noch einmal zu versuchen."
+
+#: qml/VoiceHold.qml:201
+msgid "Did you mean %1?"
+msgstr "Meinten Sie %1?"
+
+#: qml/VoiceHold.qml:202
+msgid "Not sure which you mean. Pick one below."
+msgstr "Nicht sicher, was Sie meinen. Wählen Sie unten eines aus."
+
+#: qml/VoiceHold.qml:203
+msgid "No app called “%1”"
+msgstr "Keine App namens „%1“"
+
+#: qml/VoiceHold.qml:238
+msgid "%1 is open, but it didn't come forward"
+msgstr "%1 ist geöffnet, kam aber nicht nach vorn"
+
+#: qml/VoiceHold.qml:261
+msgid "No microphone found"
+msgstr "Kein Mikrofon gefunden"
+
+#: qml/VoiceHold.qml:262
+msgid "Listening stopped. Try again."
+msgstr "Das Zuhören wurde beendet. Versuchen Sie es noch einmal."
 
 #: qml/WindowActions.qml:25
 msgid "Open in its own window"

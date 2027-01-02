@@ -7,6 +7,7 @@
 #include "LauncherKeys.h"
 #include "NotesDoor.h"
 #include "NotesIslandProvider.h"
+#include "PearlVoice.h"
 #include "ProductName.h"
 #include "QuickNote.h"
 #include "shared/SuiteSettings.h"
@@ -41,6 +42,7 @@
 #include <algorithm>
 #include <cmath>
 #include <chrono>
+#include <utility>
 
 namespace
 {
@@ -48,6 +50,10 @@ const QString LauncherService = QStringLiteral("io.github.carlsonjm.Tettegouche"
 // How long a launcher just started is taken to be on its way, until its name
 // is on the bus.
 constexpr int StartingMs = 5000;
+// Past this nobody still waits for Search to show what was said.
+constexpr int SaidWaits = 8000;
+// Search answers what is open at once; past this it is taken not to know.
+constexpr int AnswersWithin = 1500;
 // How long after the panel starts a launcher is warmed, so it does not
 // compete with the desktop's own first frames.
 constexpr int WarmAfterMs = 1500;
@@ -105,6 +111,7 @@ TettegoucheApplet::TettegoucheApplet(QObject *parent,
     connect(&m_starting, &QTimer::timeout, this, [this] {
         // Started, it never came: nothing is open.
         if (m_launcherRunning) return;
+        m_carried.clear();
         m_launcherShown = false;
         Q_EMIT launcherActiveChanged();
     });
@@ -120,10 +127,24 @@ TettegoucheApplet::TettegoucheApplet(QObject *parent,
 
     // Search's key, bare Meta, activates the widget; its button launches it.
     connect(this, &Plasma::Applet::activated, this, [this] {
+        // Opening, the panel holds the keys until Search has them, so what is
+        // typed straight after the key reaches Search and not the window
+        // behind it. Closing, it asks for nothing.
+        if (!launcherActive()) Q_EMIT invocationRequested();
         startLauncher(setting(QStringLiteral("useKadunce"), true), {}, {}, {}, true);
     });
     m_keys = LauncherKeys::acquire();
     m_keys->attach(this, [this](const QString &drawer) { openDrawer(drawer); });
+    m_voice = new PearlVoice({
+        .isOpen = [this](const QString &id, const std::function<void(bool)> &answered) {
+            askSearch(QStringLiteral("applicationOpen"), {id}, [answered](const QVariant &open) { answered(open.toBool()); });
+        },
+        .bring = [this](const QString &id, const std::function<void(int)> &answered) {
+            askSearch(QStringLiteral("bringApplication"), {id}, [answered](const QVariant &came) { answered(came.toInt()); });
+        },
+        .start = {},
+        .search = [this](const QVariantMap &meant) { takeSaid(meant); },
+    }, this);
     // Once the widget's settings are read.
     QTimer::singleShot(0, this, &TettegoucheApplet::refreshPearlDoors);
 
@@ -236,7 +257,11 @@ void TettegoucheApplet::setLauncherRunning(bool running)
     m_launcherRunning = running;
     if (running) {
         m_starting.stop();
+        if (!m_carried.isEmpty()) carryTyped(std::exchange(m_carried, {}));
+        if (!std::exchange(m_saidWaits, QDeadlineTimer(0)).hasExpired()) takeSaid(m_said);
+        m_said.clear();
     } else {
+        m_carried.clear();
         m_launcherShown = false;
         clearLauncherShowing();
         // A launcher that left for one with the widget's new settings.
@@ -388,6 +413,75 @@ void TettegoucheApplet::typeInSearch(const QString &words)
     job->start();
 }
 
+void TettegoucheApplet::takeSaid(const QVariantMap &meant)
+{
+    if (!m_launcherRunning) {
+        // Started hidden, Search opens with the words once it is on the bus.
+        m_said = meant;
+        m_saidWaits.setRemainingTime(SaidWaits);
+        if (m_starting.isActive() || m_leaving) return;
+        const QString executable = QStandardPaths::findExecutable(QStringLiteral("tettegouche"));
+        if (executable.isEmpty()) return;
+        (new KIO::CommandLauncherJob(executable, launchFlags() << QStringLiteral("--ready"), this))->start();
+        return;
+    }
+    askSearch(QStringLiteral("said"), {meant.value(QStringLiteral("typed")), meant.value(QStringLiteral("id")),
+                                       meant.value(QStringLiteral("opens")), meant.value(QStringLiteral("asked"))});
+}
+
+void TettegoucheApplet::askSearch(const QString &what, const QVariantList &arguments,
+                                  const std::function<void(const QVariant &)> &answered)
+{
+    if (!m_launcherRunning) {
+        if (answered) answered({});
+        return;
+    }
+    auto call = QDBusMessage::createMethodCall(LauncherService, QStringLiteral("/Launcher"), LauncherService, what);
+    call.setArguments(arguments);
+    const QDBusPendingCall asked = QDBusConnection::sessionBus().asyncCall(call, AnswersWithin);
+    if (!answered) return;
+    auto *watcher = new QDBusPendingCallWatcher(asked, this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher, answered] {
+        watcher->deleteLater();
+        const QDBusMessage reply = watcher->reply();
+        answered(reply.type() == QDBusMessage::ReplyMessage ? reply.arguments().value(0) : QVariant());
+    });
+}
+
+void TettegoucheApplet::keepWindowInUse()
+{
+    if (m_activities) m_activities->keepWindowInUse();
+}
+
+void TettegoucheApplet::returnToWindow()
+{
+    if (m_activities) m_activities->returnToWindow();
+}
+
+void TettegoucheApplet::showPearl(QQuickItem *pearl) const
+{
+    const QRect place = screenRect(pearl).toAlignedRect();
+    if (!m_launcherRunning || place.isEmpty()) return;
+    auto call = QDBusMessage::createMethodCall(LauncherService, QStringLiteral("/Launcher"), LauncherService,
+                                               QStringLiteral("pearlAt"));
+    call.setArguments({screenName(pearl), place.x(), place.y(), place.width(), place.height()});
+    QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void TettegoucheApplet::carryTyped(const QString &text)
+{
+    if (text.isEmpty()) return;
+    // Started cold, Search is not on the bus yet: the letters wait for it.
+    if (!m_launcherRunning) {
+        if (m_starting.isActive()) m_carried += text;
+        return;
+    }
+    auto call = QDBusMessage::createMethodCall(LauncherService, QStringLiteral("/Launcher"), LauncherService,
+                                               QStringLiteral("typeToSearch"));
+    call.setArguments({text});
+    QDBusConnection::sessionBus().asyncCall(call);
+}
+
 void TettegoucheApplet::launcherIslandRequested(const QString &kind, const QString &output)
 {
     Q_EMIT islandRequested(kind, output);
@@ -404,6 +498,11 @@ QVariantList TettegoucheApplet::layouts() const
     if (!m_activities) return listed;
     for (const auto &layout : m_activities->core()->layouts()) listed.append(layout);
     return listed;
+}
+
+QObject *TettegoucheApplet::voice() const
+{
+    return m_voice;
 }
 
 QObject *TettegoucheApplet::quickNote() const

@@ -37,6 +37,9 @@ private:
     QString m_downloads;
     int m_lingerMs;
     QList<End> m_lingering;
+    // Files already told of in Downloads, by identity: a file written in
+    // that a job or the browser already ended is not told twice.
+    QHash<QString, qint64> m_told;
     QTimer m_expiry;
     // Each arrival's notice still open, and the file it shows.
     QHash<uint, QString> m_open;

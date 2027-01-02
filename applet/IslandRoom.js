@@ -7,6 +7,9 @@
 // each island's own order, the island with the room first. An island stops at
 // its first piece that does not fit. Names wait until every island has the
 // rest, so they are the first to go; a song's title and artist are not names.
+// An island that stopped takes no names that come after the piece it stopped
+// at in its order; a name it ranks before that piece still takes its turn. A
+// name that can be shortened takes what room is left rather than none.
 // What cannot keep even its first piece folds into a counted bubble.
 //
 // Where a piece sits is the island's business, not its order here: what the
@@ -101,9 +104,12 @@ function withRiders(kind, items, available) {
 
 // Lays the islands out in `width`. `measure(kind, pieces)` is an island's
 // whole width showing those pieces, and `available(kind, piece)` says what
-// can show; `gap` separates islands and `bubble` is the fold's size. Returns
-// { shown: {kind: [piece ids]}, folded: [kinds], used }.
-function layout(kinds, room, width, measure, available, gap, bubble) {
+// can show; `gap` separates islands and `bubble` is the fold's size.
+// `shortest(kind, items, piece)`, if given, is the island's width with that
+// name added at its shortest, or 0 where it cannot be shortened. Returns
+// { shown: {kind: [piece ids]}, folded: [kinds], used, shortBy: {kind: pixels} },
+// `shortBy` saying how much narrower than its whole a shortened name is.
+function layout(kinds, room, width, measure, available, gap, bubble, shortest) {
     var order = turnOrder(kinds, room);
     var shown = []; var folded = []; var used = 0; var i, s;
     for (i = 0; i < order.length; ++i) {
@@ -123,13 +129,17 @@ function layout(kinds, room, width, measure, available, gap, bubble) {
         }
         used += (shown.length ? gap : 0) + bubble;
     }
-    // An island that stops keeps stopping: it takes no names after a piece of
-    // its own did not fit.
-    for (i = 0; i < shown.length; ++i) shown[i].stopped = false;
+    var cut = {};
+    var rank = function (kind, p) { return (PIECES[kind] || []).indexOf(p); };
+    for (i = 0; i < shown.length; ++i) shown[i].stoppedAt = -1;
     function turns(names) {
         for (i = 0; i < shown.length; ++i) {
             s = shown[i];
-            s.queue = own(s.kind, available).slice(1).filter(function (p) { return !p.withFirst && !!p.name === names; });
+            var at = s.stoppedAt;
+            s.stopped = false;
+            s.queue = own(s.kind, available).slice(1).filter(function (p) {
+                return !p.withFirst && !!p.name === names && (at < 0 || rank(s.kind, p) < at);
+            });
         }
         for (;;) {
             var any = false;
@@ -139,15 +149,22 @@ function layout(kinds, room, width, measure, available, gap, bubble) {
                 var p = s.queue.shift();
                 any = true;
                 var more = measure(s.kind, s.items.concat([p.id])) - measure(s.kind, s.items);
-                if (used + more <= width) { s.items.push(p.id); used += more; }
-                else s.stopped = true;
+                if (used + more <= width) { s.items.push(p.id); used += more; continue; }
+                var least = names && shortest ? shortest(s.kind, s.items, p.id) : 0;
+                if (least > 0 && used + least - measure(s.kind, s.items) <= width) {
+                    cut[s.kind] = used + more - width;
+                    s.items.push(p.id);
+                    used = width;
+                }
+                s.stopped = true;
+                if (s.stoppedAt < 0) s.stoppedAt = rank(s.kind, p);
             }
             if (!any) break;
         }
     }
     turns(false);
     turns(true);
-    var result = { shown: {}, folded: folded, used: used };
+    var result = { shown: {}, folded: folded, used: used, shortBy: cut };
     for (i = 0; i < shown.length; ++i)
         result.shown[shown[i].kind] = withRiders(shown[i].kind, shown[i].items, available);
     return result;
