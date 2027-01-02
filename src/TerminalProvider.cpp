@@ -70,7 +70,7 @@ QStringList TerminalProvider::command()
         // one that runs something, so the terminal need not ask again.
         if (name == QLatin1String("ghostty"))
             command << QStringLiteral("--gtk-single-instance=false") << QStringLiteral("--window-decoration=none")
-                    << QStringLiteral("--confirm-close-surface=false");
+                    << QStringLiteral("--confirm-close-surface=false") << QStringLiteral("--resize-overlay=never");
         else if (name == QLatin1String("konsole"))
             command << QStringLiteral("--separate") << QStringLiteral("--hide-menubar") << QStringLiteral("--hide-tabbar");
         return command;
