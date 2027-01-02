@@ -93,6 +93,13 @@ private Q_SLOTS:
         QTRY_COMPARE(kadunce.asked.last(), QStringLiteral("show"));
         QCOMPARE(state(provider), QStringLiteral("open"));
         QCOMPARE(started.size(), 1);
+        // Its island on the other side of the dock, it opens over there.
+        provider.invoke(QStringLiteral("minimize"));
+        QVariantMap there = place;
+        there.insert(QStringLiteral("x"), 8);
+        there.insert(QStringLiteral("id"), started.first());
+        provider.invoke(QStringLiteral("show"), there);
+        QTRY_COMPARE(kadunce.asked.mid(kadunce.asked.size() - 2), QStringList({QStringLiteral("place"), QStringLiteral("show")}));
         // Left on another workspace, its island says which.
         kadunce.set(started.first(), QStringLiteral("workspace"), QStringLiteral("Desktop 1"));
         kadunce.set(started.first(), QStringLiteral("here"), false);

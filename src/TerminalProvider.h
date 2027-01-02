@@ -43,7 +43,8 @@ public:
 
     // "new" opens one at {x, y, width, height}, and the one in sight goes
     // away. "minimize" puts that one away. "show" and "end" take a session's
-    // id; "end" without one means the one in sight. "along" is whether they go
+    // id, and "show" may take {id, x, y, width, height} to open it somewhere
+    // else; "end" without an id means the one in sight. "along" is whether they go
     // from workspace to workspace. "end" asks only where something runs at
     // that moment: it comes into sight and `asks` in the row holds what, until
     // "endNow" or "keep". "dismiss" answers `missing`, no terminal application.

@@ -230,7 +230,13 @@ void TerminalProvider::invoke(const QString &action, const QVariant &value)
             tell(QStringLiteral("fold"), {m_sessions.first().id});
         }
     } else if (action == QLatin1String("show")) {
-        if (const qsizetype index = indexOf(value.toString()); index >= 0) show(index);
+        const QVariantMap asked = value.toMap();
+        if (const qsizetype index = indexOf(asked.value(QStringLiteral("id"), value).toString()); index >= 0) {
+            // It opens on the side its island is on, which may have changed.
+            if (const QRectF place = placeIn(value); !place.isEmpty())
+                tell(QStringLiteral("place"), {m_sessions.at(index).id, place.x(), place.y(), place.width(), place.height()});
+            show(index);
+        }
     } else if (action == QLatin1String("along")) {
         m_along = value.toBool();
         for (const Session &session : std::as_const(m_sessions)) tell(QStringLiteral("follow"), {session.id, m_along});
