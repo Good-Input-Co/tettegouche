@@ -1765,13 +1765,21 @@ msgstr "Isso não pode ser desfeito."
 msgid "Remove from places"
 msgstr "Remover dos locais"
 
-#: qml/FilesPane.qml:1221
-msgid "Add this folder"
-msgstr "Adicionar esta pasta"
+#: qml/FilesPane.qml:1259 qml/FilesPane.qml:1278 qml/FilesPane.qml:1304
+msgid "Show or hide places…"
+msgstr "Mostrar ou ocultar locais…"
+
+#: qml/FilesPane.qml:1468 qml/FilesPane.qml:1501
+msgid "Fold"
+msgstr "Recolher"
 
 #: qml/FilesPane.qml:1226
 msgid "Add a folder…"
 msgstr "Adicionar uma pasta…"
+
+#: qml/FilesPane.qml:1221
+msgid "Add this folder"
+msgstr "Adicionar esta pasta"
 
 #: qml/FilesPane.qml:1227 qml/FilesPane.qml:1258
 msgid "Show or hide places"
@@ -1785,13 +1793,21 @@ msgstr "Mostrar %1"
 msgid "Hide %1"
 msgstr "Ocultar %1"
 
+#: qml/FilesPane.qml:1472
+msgid "Open %1"
+msgstr "Abrir %1"
+
+#: qml/FilesPane.qml:1472
+msgid "Fold %1"
+msgstr "Recolher %1"
+
+#: qml/FilesPane.qml:1631
+msgid "Places"
+msgstr "Locais"
+
 #: qml/FilesPane.qml:1468
 msgid "Show the places"
 msgstr "Mostrar os locais"
-
-#: qml/FilesPane.qml:1468 qml/FilesPane.qml:1501
-msgid "Fold"
-msgstr "Recolher"
 
 #: qml/FilesPane.qml:1469
 msgid "Fold the places"
@@ -1804,6 +1820,10 @@ msgstr "Recolher os locais em uma fileira de ícones"
 #: qml/FilesPane.qml:1517
 msgid "Add a place"
 msgstr "Adicionar um local"
+
+#: qml/FilesPane.qml:1716 qml/FilesPane.qml:1749
+msgid "Drives"
+msgstr "Unidades"
 
 #: qml/FilesPane.qml:1699
 msgid "Eject %1"
