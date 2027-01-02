@@ -400,7 +400,7 @@ Item {
                     property string about: controls.message
                     readonly property bool missing: about === "missing"
                     anchors.centerIn: parent
-                    width: Math.min(parent.width - 48, 360)
+                    width: Math.min(parent.width - 48, 460)
                     spacing: 6
                     Text {
                         width: parent.width

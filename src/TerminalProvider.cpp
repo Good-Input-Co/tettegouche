@@ -76,6 +76,12 @@ bool setsKonsoleRoom()
     return !file.isEmpty() && KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("General")).hasKey("TerminalMargin");
 }
 
+QString icon()
+{
+    const auto service = KService::serviceByDesktopName(desktopFileOf(TerminalProvider::command().value(0)));
+    return service && !service->icon().isEmpty() ? service->icon() : QStringLiteral("utilities-terminal");
+}
+
 // In a unit of its own, as anything started from a launcher is, so that it
 // outlives the panel.
 bool startTerminal(const QString &id)
@@ -155,6 +161,7 @@ void TerminalProvider::read()
         const QDBusPendingReply<QString> reply = *done;
         if (reply.isError()) { onAvailable(false); return; }
         m_available = true;
+        m_icon = icon();
         const QJsonArray windows = QJsonDocument::fromJson(reply.value().toUtf8()).array();
         for (const QJsonValue &window : windows) take(window.toObject());
         std::stable_partition(m_sessions.begin(), m_sessions.end(), [](const Session &each) { return !each.folded; });
@@ -271,7 +278,7 @@ void TerminalProvider::open(const QVariantMap &asked)
     from(id, asked);
     if (m_along) tell(QStringLiteral("follow"), {id, true});
     m_missing = !m_start(id);
-    if (const auto service = KService::serviceByDesktopName(desktopFileOf(command().value(0)))) m_icon = service->icon();
+    m_icon = icon();
     if (m_missing) {
         tell(QStringLiteral("release"), {id});
         return;
