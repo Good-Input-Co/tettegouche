@@ -52,6 +52,10 @@ inline const QString OpenBeside = QStringLiteral("openBeside");
 inline const QString BroughtOver = QStringLiteral("layoutBroughtOver");
 inline const QString PutBackBroughtOver = QStringLiteral("putBackBroughtOver");
 inline const QString BroughtOverChanged = QStringLiteral("layoutBroughtOverChanged");
+// An application's own window kept beside the cards, for a panel that shows
+// and folds it (Kadunce's docs/REQUESTS.md).
+inline const QString HeldPath = QStringLiteral("/Kadunce/Held");
+inline const QString HeldInterface = QStringLiteral("co.goodinput.Kadunce.Held");
 
 // The next window one of these applications opens shares the view with the
 // card in front where both fit, and has a view of its own after it where they

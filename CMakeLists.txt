@@ -57,11 +57,12 @@ add_library(tettegouche-activities STATIC
     src/DriveActivityProvider.cpp src/DriveActivityProvider.h src/DriveRules.h
     src/WaitingAppProvider.cpp src/WaitingAppProvider.h
     src/MovedWindowsProvider.cpp src/MovedWindowsProvider.h
+    src/TerminalProvider.cpp src/TerminalProvider.h src/TerminalJobs.h
     src/ShowDesktopProvider.cpp src/ShowDesktopProvider.h
     src/ActivityModel.cpp src/ActivityModel.h src/ActivityUtils.h src/PlasmaMatch.h)
 target_include_directories(tettegouche-activities PUBLIC src)
 set_target_properties(tettegouche-activities PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_link_libraries(tettegouche-activities PUBLIC tettegouche-screenshare tettegouche-core tettegouche-notes-island Qt6::DBus Qt6::Core Qt6::Gui KF6::I18n KF6::Service KF6::Solid PW::LibNotificationManager PW::LibTaskManager)
+target_link_libraries(tettegouche-activities PUBLIC tettegouche-screenshare tettegouche-core tettegouche-notes-island Qt6::DBus Qt6::Core Qt6::Gui KF6::I18n KF6::Service KF6::Solid KF6::ConfigCore KF6::CoreAddons KF6::KIOGui PW::LibNotificationManager PW::LibTaskManager)
 # Ambient's words are the panel widget's, in the catalog Plasma gives it.
 target_compile_definitions(tettegouche-activities PRIVATE TRANSLATION_DOMAIN="plasma_applet_co.goodinput.tettegouche")
 # The Plasma whose window list and job list this build reads; on another,
@@ -486,6 +487,12 @@ if(BUILD_TESTING)
     add_test(NAME moved-windows-provider-test COMMAND dbus-run-session
         --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:moved-windows-provider-test>)
     set_tests_properties(moved-windows-provider-test PROPERTIES TIMEOUT 60)
+    # The terminal beside the dock, over a stand-in for Kadunce on a private bus.
+    qt_add_executable(terminal-provider-test tests/TerminalProviderTest.cpp)
+    target_link_libraries(terminal-provider-test PRIVATE tettegouche-activities Qt6::Test)
+    add_test(NAME terminal-provider-test COMMAND dbus-run-session
+        --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/panel-test-bus.conf -- $<TARGET_FILE:terminal-provider-test>)
+    set_tests_properties(terminal-provider-test PROPERTIES TIMEOUT 60)
     # The quick note's island, over a stand-in for Gooseberry on a private bus
     # and its entry in a temporary home.
     qt_add_executable(notes-island-provider-test tests/NotesIslandProviderTest.cpp)
