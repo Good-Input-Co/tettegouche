@@ -160,6 +160,8 @@ Versions 1.2.0 to 1.2.2, and anything added since the last of them.
 - A finished download shows its name even when the panel is short of room,
   shortened in the middle so its start and its ending still show. Before, the
   name was left out whenever "Arrived in Downloads" didn't fit.
+- The island that says windows were moved here stays inside its own room while you
+  drag it away. Before, it slid over the dot and the dock.
 - The Layouts island stays while it's switched on and Split Rock is there. Before,
   it left when nothing was saved, or when every saved layout needed a display that
   wasn't connected.

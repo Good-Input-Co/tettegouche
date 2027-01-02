@@ -201,7 +201,7 @@ Item {
     }
     readonly property bool peeling: mediaIsland.peeling || transferIsland.peeling || arrivedIsland.peeling
         || driveIsland.peeling || screenIsland.peeling || waitingIsland.peeling || coreIsland.peeling
-        || noteIsland.peeling || layoutsIsland.peeling || desktopIsland.peeling
+        || movedIsland.peeling || noteIsland.peeling || layoutsIsland.peeling || desktopIsland.peeling
     // Carried or flicked, an island leaves through the band's own edges and
     // never passes over what sits beside Ambient, the launcher's dot among them.
     clip: peeling
@@ -284,7 +284,7 @@ Item {
         // An island set aside stays gone once its activity has left; one
         // whose activity is still here comes back.
         for (const island of [mediaIsland, transferIsland, arrivedIsland, driveIsland, screenIsland, waitingIsland, coreIsland,
-                noteIsland, layoutsIsland, desktopIsland])
+                movedIsland, noteIsland, layoutsIsland, desktopIsland])
             if (island.kind in bandNext) island.leaving = false;
         choose();
     }

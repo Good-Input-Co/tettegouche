@@ -1588,6 +1588,21 @@ TestCase {
         compare(back.Accessible.description, "Returns them to where they were.");
     }
 
+    // Carried, it leaves through the band's own edge as every island does,
+    // not over what stands beside the band.
+    function test_what_a_layout_moved_is_cut_at_the_band() {
+        const moved = {id: "moved:t1", generation: 6, kind: "moved", state: "running", count: 3, name: "",
+            layout: "Work", capabilities: {back: true}};
+        const surface = createSurface(640, [moved]);
+        settle();
+        verify(!surface.clip);
+        const at = slowDrag(surface, "moved", -60);
+        verify(carrier(surface, "moved").peeling);
+        verify(surface.clip);
+        mouseRelease(surface, at.x - 60, at.y);
+        tryVerify(() => !surface.clip);
+    }
+
     // With no room for it, what a layout moved folds to a count. Pointed at,
     // it says what it is, and the Layouts card it opens leads with the
     // message and Put back until they can no longer go back.
