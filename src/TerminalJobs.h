@@ -57,20 +57,29 @@ inline QString commandOf(qint64 process, const QString &proc = QStringLiteral("/
     return words.join(QLatin1Char(' ')).left(80);
 }
 
-// The command running in the terminal this process is, or nothing when its
-// shell waits. With several shells, the first found running one.
-inline QString running(qint64 terminal, const QString &proc = QStringLiteral("/proc"))
+// How the terminal this process is stands: the command running in it, or
+// nothing when its shell waits, and the folder its shell is in. With several
+// shells, the first found running one.
+struct Standing {
+    QString runs;
+    QString folder;
+};
+
+inline Standing standing(qint64 terminal, const QHash<qint64, Process> &all, const QString &proc = QStringLiteral("/proc"))
 {
-    const QHash<qint64, Process> all = processes(proc);
+    Standing found;
     for (auto each = all.cbegin(); each != all.cend(); ++each) {
         // The shell leads its session, on a terminal of its own.
-        if (each.key() != each->session || each->terminal == 0 || each->foreground <= 0
-            || each->foreground == each->group) continue;
+        if (each.key() != each->session || each->terminal == 0 || each->foreground <= 0) continue;
         qint64 above = each.key();
         for (int depth = 0; depth < 12 && above > 1 && above != terminal; ++depth) above = all.value(above).parent;
         if (above != terminal) continue;
-        return commandOf(each->foreground, proc);
+        const QString folder = QFile::symLinkTarget(proc + QStringLiteral("/%1/cwd").arg(each.key()));
+        found.folder = folder == QDir::homePath() ? QStringLiteral("~") : folder == QLatin1String("/") ? folder : folder.section(QLatin1Char('/'), -1);
+        if (each->foreground == each->group) continue;
+        found.runs = commandOf(each->foreground, proc);
+        break;
     }
-    return {};
+    return found;
 }
 }

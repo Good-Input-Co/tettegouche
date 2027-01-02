@@ -11,16 +11,17 @@
 #include <QRectF>
 #include <QString>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantList>
 
 #include <functional>
 
-// The terminal beside the dock: the person's own terminal application, its
-// live window held beside the cards by Kadunce (its docs/REQUESTS.md, A window
-// held beside the cards). A press opens one, puts it out of sight or brings it
-// back, and nothing that runs in it ends meanwhile. Several take turns in one
-// place. The row is there while Kadunce can hold a window; without it, or with
-// one that has no such call, there is none.
+// The person's own terminal as an island: its live window, held beside the
+// cards by Kadunce (its docs/REQUESTS.md, A window held beside the cards).
+// Minimized, it is out of sight and what runs in it goes on, and the island
+// beside the dock stands for it. One is in sight at a time. The row is there
+// while Kadunce can hold a window; without it, or with one that has no such
+// call, there is none.
 class TerminalProvider : public QObject
 {
     Q_OBJECT
@@ -34,15 +35,18 @@ public:
 
     explicit TerminalProvider(const QDBusConnection &bus, QObject *parent = nullptr, Start start = {});
 
-    // The one row: `state` is "none", "open" (in sight) or "folded" (away, or
-    // on another workspace), with `along`, `current` and the `sessions`, each
-    // an `id` and a `title`.
+    // The one row. `state` is "open" while one is in sight. `sessions` has
+    // the one used last first, each with its `id`, `title`, `folder`, what it
+    // `runs`, what `finished` in it while it was away, whether it is `away`,
+    // and the `workspace` it was left open on, if that isn't this one.
     QVariantList activities() const;
 
-    // "toggle" and "new" take the place as {x, y, width, height}; "show" and
-    // "end" a session's id, "along" whether it goes from workspace to
-    // workspace. "end" asks first where something runs: `asks` in the row
-    // then holds what, until "endNow" or "keep".
+    // "new" opens one at {x, y, width, height}, and the one in sight goes
+    // away. "minimize" puts that one away. "show" and "end" take a session's
+    // id; "end" without one means the one in sight. "along" is whether they go
+    // from workspace to workspace. "end" asks only where something runs at
+    // that moment: it comes into sight and `asks` in the row holds what, until
+    // "endNow" or "keep". "dismiss" answers `missing`, no terminal application.
     void invoke(const QString &action, const QVariant &value = {});
 
     // The command that starts the person's terminal as one window of its own,
@@ -62,25 +66,35 @@ private:
     struct Session {
         QString id;
         QString title;
+        QString folder;
+        QString runs;
+        QString finished;
+        QString workspace;
         qint64 process = 0;
         bool open = false;
         bool folded = false;
         bool here = true;
+        bool away() const { return folded || !here; }
     };
     void read();
     void take(const QJsonObject &window);
     void tell(const QString &method, const QVariantList &arguments);
-    void show(int index);
+    [[nodiscard]] qsizetype indexOf(const QString &id) const;
+    void show(qsizetype index);
     void open(const QRectF &place);
-    [[nodiscard]] bool inSight() const;
+    void end(const QString &id, bool ask);
+    // What runs in them now; whether anything changed.
+    bool look();
     void update();
 
     QDBusConnection m_bus;
     Start m_start;
     bool m_available = false;
     bool m_along = false;
+    // The one used last first.
     QList<Session> m_sessions;
-    int m_current = 0;
+    // While one is away, for what its island says.
+    QTimer m_looking;
     QString m_asks;
     bool m_missing = false;
     int m_generation = 0;

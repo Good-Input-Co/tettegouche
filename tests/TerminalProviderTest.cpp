@@ -59,6 +59,8 @@ class TerminalProviderTest : public QObject {
     QStringList started;
     bool installed = true;
     const QVariantMap place{{QStringLiteral("x"), 600}, {QStringLiteral("y"), 200}, {QStringLiteral("width"), 660}, {QStringLiteral("height"), 460}};
+    QVariantMap session(const TerminalProvider &provider, int index = 0) { return row(provider).value(QStringLiteral("sessions")).toList().value(index).toMap(); }
+    QString front(const TerminalProvider &provider) { return session(provider).value(QStringLiteral("id")).toString(); }
     QVariantMap row(const TerminalProvider &provider) { return provider.activities().value(0).toMap(); }
     QString state(const TerminalProvider &provider) { return row(provider).value(QStringLiteral("state")).toString(); }
     qsizetype count(const TerminalProvider &provider) { return row(provider).value(QStringLiteral("sessions")).toList().size(); }
@@ -76,29 +78,33 @@ private Q_SLOTS:
     }
     void init() { kadunce.asked.clear(); kadunce.held.clear(); started.clear(); installed = true; }
 
-    void opensFoldsAndComesBackAsTheSameOne() {
+    void minimizesAndComesBackAsTheSameOne() {
         TerminalProvider provider(QDBusConnection::sessionBus(), nullptr, [this](const QString &id) { return start(id); });
         QTRY_COMPARE(state(provider), QStringLiteral("none"));
-        provider.invoke(QStringLiteral("toggle"), place);
+        provider.invoke(QStringLiteral("new"), place);
         QTRY_COMPARE(kadunce.asked, QStringList({QStringLiteral("hold"), QStringLiteral("show")}));
         QCOMPARE(started.size(), 1);
         opens(started.first());
         QTRY_COMPARE(state(provider), QStringLiteral("open"));
-        provider.invoke(QStringLiteral("toggle"), place);
-        QCOMPARE(state(provider), QStringLiteral("folded"));
+        provider.invoke(QStringLiteral("minimize"));
+        QCOMPARE(state(provider), QStringLiteral("away"));
         QTRY_COMPARE(kadunce.asked.last(), QStringLiteral("fold"));
-        provider.invoke(QStringLiteral("toggle"), place);
+        provider.invoke(QStringLiteral("show"), started.first());
         QTRY_COMPARE(kadunce.asked.last(), QStringLiteral("show"));
         QCOMPARE(state(provider), QStringLiteral("open"));
         QCOMPARE(started.size(), 1);
-        // Left on another workspace, a press brings it here.
+        // Left on another workspace, its island says which.
+        kadunce.set(started.first(), QStringLiteral("workspace"), QStringLiteral("Desktop 1"));
         kadunce.set(started.first(), QStringLiteral("here"), false);
-        QTRY_COMPARE(state(provider), QStringLiteral("folded"));
-        provider.invoke(QStringLiteral("toggle"), place);
+        QTRY_COMPARE(state(provider), QStringLiteral("away"));
+        QTRY_COMPARE(session(provider).value(QStringLiteral("workspace")).toString(), QStringLiteral("Desktop 1"));
+        provider.invoke(QStringLiteral("show"), started.first());
         QCOMPARE(state(provider), QStringLiteral("open"));
+        QCOMPARE(session(provider).value(QStringLiteral("workspace")).toString(), QString());
     }
 
-    void severalTakeTurnsAndAnEndBringsTheNext() {
+    // Each press of the corner opens another, and the one in sight goes away.
+    void everyNewOneSendsTheLastAway() {
         TerminalProvider provider(QDBusConnection::sessionBus(), nullptr, [this](const QString &id) { return start(id); });
         QTRY_COMPARE(state(provider), QStringLiteral("none"));
         provider.invoke(QStringLiteral("along"), true);
@@ -109,12 +115,18 @@ private Q_SLOTS:
         QTRY_COMPARE(kadunce.asked, QStringList({QStringLiteral("hold"), QStringLiteral("along"), QStringLiteral("show"),
             QStringLiteral("hold"), QStringLiteral("along"), QStringLiteral("fold"), QStringLiteral("show")}));
         QCOMPARE(count(provider), 2);
-        QCOMPARE(row(provider).value(QStringLiteral("current")).toString(), started.at(1));
+        QCOMPARE(front(provider), started.at(1));
+        QVERIFY(session(provider, 1).value(QStringLiteral("away")).toBool());
+        // They change places.
+        provider.invoke(QStringLiteral("show"), started.at(0));
+        QCOMPARE(front(provider), started.at(0));
+        QTRY_VERIFY(session(provider, 1).value(QStringLiteral("away")).toBool());
+        // One that ends leaves the other where it is.
         provider.invoke(QStringLiteral("end"));
         QTRY_COMPARE(count(provider), 1);
-        QCOMPARE(row(provider).value(QStringLiteral("current")).toString(), started.at(0));
-        QCOMPARE(state(provider), QStringLiteral("open"));
-        provider.invoke(QStringLiteral("end"));
+        QCOMPARE(front(provider), started.at(1));
+        QCOMPARE(state(provider), QStringLiteral("away"));
+        provider.invoke(QStringLiteral("end"), started.at(1));
         QTRY_COMPARE(state(provider), QStringLiteral("none"));
         QVERIFY(row(provider).value(QStringLiteral("along")).toBool());
     }
@@ -124,7 +136,7 @@ private Q_SLOTS:
         kadunce.held = {{{QStringLiteral("id"), QStringLiteral("terminal-a")}, {QStringLiteral("open"), true}, {QStringLiteral("here"), true}, {QStringLiteral("folded"), true}},
                         {{QStringLiteral("id"), QStringLiteral("other-b")}, {QStringLiteral("open"), true}}};
         TerminalProvider provider(QDBusConnection::sessionBus(), nullptr, [this](const QString &id) { return start(id); });
-        QTRY_COMPARE(state(provider), QStringLiteral("folded"));
+        QTRY_COMPARE(state(provider), QStringLiteral("away"));
         QCOMPARE(count(provider), 1);
         kadunce.say(false);
         QTRY_VERIFY(provider.activities().isEmpty());
@@ -137,10 +149,10 @@ private Q_SLOTS:
         installed = false;
         TerminalProvider provider(QDBusConnection::sessionBus(), nullptr, [this](const QString &id) { return start(id); });
         QTRY_COMPARE(state(provider), QStringLiteral("none"));
-        provider.invoke(QStringLiteral("toggle"), place);
+        provider.invoke(QStringLiteral("new"), place);
         QVERIFY(row(provider).value(QStringLiteral("missing")).toBool());
         QTRY_COMPARE(kadunce.asked.last(), QStringLiteral("release"));
-        provider.invoke(QStringLiteral("toggle"), place);
+        provider.invoke(QStringLiteral("dismiss"));
         QVERIFY(!row(provider).value(QStringLiteral("missing")).toBool());
     }
 
@@ -155,13 +167,16 @@ private Q_SLOTS:
             QVERIFY(stat.open(QIODevice::WriteOnly) && line.open(QIODevice::WriteOnly));
             stat.write(QByteArray::number(id) + " (odd) name) S " + rest + " 0 0 0\n"); line.write(command);
         };
+        const auto runs = [&proc](qint64 terminal) { return TerminalJobs::standing(terminal, TerminalJobs::processes(proc.path()), proc.path()).runs; };
         process(100, "1 100 100 0 -1", "ghostty");
         process(101, "100 101 101 34816 101", "bash");
-        QCOMPARE(TerminalJobs::running(100, proc.path()), QString());
+        QVERIFY(QFile::link(QStringLiteral("/srv/cabin-site"), proc.filePath(QStringLiteral("101/cwd"))));
+        QCOMPARE(TerminalJobs::standing(100, TerminalJobs::processes(proc.path()), proc.path()).folder, QStringLiteral("cabin-site"));
+        QCOMPARE(runs(100), QString());
         process(101, "100 101 101 34816 102", "bash");
         process(102, QByteArray("101 102 101 34816 102"), QByteArray("/usr/bin/sleep\0" "600\0", 19));
-        QCOMPARE(TerminalJobs::running(100, proc.path()), QStringLiteral("sleep 600"));
-        QCOMPARE(TerminalJobs::running(200, proc.path()), QString());
+        QCOMPARE(runs(100), QStringLiteral("sleep 600"));
+        QCOMPARE(runs(200), QString());
     }
 };
 

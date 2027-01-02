@@ -89,6 +89,8 @@ TerminalProvider::TerminalProvider(const QDBusConnection &bus, QObject *parent, 
     listen("gone", SLOT(onGone(QString)));
     auto *watcher = new QDBusServiceWatcher(Kadunce::service(), m_bus, QDBusServiceWatcher::WatchForUnregistration, this);
     connect(watcher, &QDBusServiceWatcher::serviceUnregistered, this, [this] { onAvailable(false); });
+    m_looking.setInterval(2000);
+    connect(&m_looking, &QTimer::timeout, this, [this] { if (look()) update(); });
     read();
 }
 
@@ -103,6 +105,7 @@ void TerminalProvider::read()
         m_available = true;
         const QJsonArray windows = QJsonDocument::fromJson(reply.value().toUtf8()).array();
         for (const QJsonValue &window : windows) take(window.toObject());
+        std::stable_partition(m_sessions.begin(), m_sessions.end(), [](const Session &each) { return !each.folded; });
         update();
     });
 }
@@ -139,27 +142,24 @@ void TerminalProvider::take(const QJsonObject &window)
     found->open = window.value(QLatin1String("open")).toBool();
     found->folded = window.value(QLatin1String("folded")).toBool();
     found->here = !found->open || window.value(QLatin1String("here")).toBool();
+    found->workspace = window.value(QLatin1String("workspace")).toString();
     if (window.value(QLatin1String("along")).toBool()) m_along = true;
-    if (!found->folded) m_current = int(std::distance(m_sessions.begin(), found));
 }
 
 void TerminalProvider::onGone(const QString &id)
 {
-    const auto found = std::find_if(m_sessions.cbegin(), m_sessions.cend(), [&id](const Session &each) { return each.id == id; });
-    if (found == m_sessions.cend()) return;
-    const int index = int(std::distance(m_sessions.cbegin(), found));
-    const bool seen = index == m_current && !found->folded;
-    m_sessions.erase(found);
+    const qsizetype index = indexOf(id);
+    if (index < 0) return;
+    m_sessions.removeAt(index);
     m_asks.clear();
-    if (m_current > index || m_current >= m_sessions.size()) m_current = std::max(0, m_current - 1);
-    // The next one takes the place of one that ended in sight.
-    if (seen && !m_sessions.isEmpty()) show(m_current);
     update();
 }
 
-bool TerminalProvider::inSight() const
+qsizetype TerminalProvider::indexOf(const QString &id) const
 {
-    return m_current < m_sessions.size() && !m_sessions.at(m_current).folded && m_sessions.at(m_current).here;
+    for (qsizetype each = 0; each < m_sessions.size(); ++each)
+        if (m_sessions.at(each).id == id) return each;
+    return -1;
 }
 
 void TerminalProvider::tell(const QString &method, const QVariantList &arguments)
@@ -169,17 +169,20 @@ void TerminalProvider::tell(const QString &method, const QVariantList &arguments
     m_bus.asyncCall(message);
 }
 
-void TerminalProvider::show(int index)
+void TerminalProvider::show(qsizetype index)
 {
-    for (int each = 0; each < m_sessions.size(); ++each)
+    // What the one going away runs is told from here on.
+    look();
+    for (qsizetype each = 0; each < m_sessions.size(); ++each)
         if (each != index && !m_sessions.at(each).folded) {
             m_sessions[each].folded = true;
             tell(QStringLiteral("fold"), {m_sessions.at(each).id});
         }
-    m_current = index;
-    Session &session = m_sessions[index];
+    m_sessions.move(index, 0);
+    Session &session = m_sessions.first();
     session.folded = false;
     session.here = true;
+    session.finished.clear();
     tell(QStringLiteral("show"), {session.id});
 }
 
@@ -196,45 +199,75 @@ void TerminalProvider::open(const QRectF &place)
         return;
     }
     m_sessions.emplaceBack().id = id;
-    show(int(m_sessions.size()) - 1);
+    show(m_sessions.size() - 1);
+}
+
+void TerminalProvider::end(const QString &id, bool ask)
+{
+    qsizetype index = indexOf(id);
+    if (index < 0 && id.isEmpty() && !m_sessions.isEmpty() && !m_sessions.first().away()) index = 0;
+    if (index < 0) return;
+    look();
+    const QString runs = m_sessions.at(index).runs;
+    if (!ask || runs.isEmpty()) {
+        tell(QStringLiteral("close"), {m_sessions.at(index).id});
+        return;
+    }
+    if (m_sessions.at(index).away()) show(index);
+    m_asks = runs;
 }
 
 void TerminalProvider::invoke(const QString &action, const QVariant &value)
 {
     if (!m_available) return;
-    const QString asked = std::exchange(m_asks, QString());
-    if (action == QLatin1String("toggle")) {
-        if (m_missing) m_missing = false;
-        else if (m_sessions.isEmpty()) open(placeIn(value));
-        else if (inSight()) {
-            m_sessions[m_current].folded = true;
-            tell(QStringLiteral("fold"), {m_sessions.at(m_current).id});
-        } else {
-            const QRectF place = placeIn(value);
-            if (!place.isEmpty())
-                tell(QStringLiteral("place"), {m_sessions.at(m_current).id, place.x(), place.y(), place.width(), place.height()});
-            show(m_current);
-        }
-    } else if (action == QLatin1String("new")) {
+    m_asks.clear();
+    if (action == QLatin1String("new")) {
         open(placeIn(value));
+    } else if (action == QLatin1String("minimize")) {
+        if (!m_sessions.isEmpty() && !m_sessions.first().away()) {
+            look();
+            m_sessions.first().folded = true;
+            tell(QStringLiteral("fold"), {m_sessions.first().id});
+        }
+    } else if (action == QLatin1String("show")) {
+        if (const qsizetype index = indexOf(value.toString()); index >= 0) show(index);
     } else if (action == QLatin1String("along")) {
         m_along = value.toBool();
         for (const Session &session : std::as_const(m_sessions)) tell(QStringLiteral("follow"), {session.id, m_along});
-    } else if (action == QLatin1String("show")) {
-        for (int each = 0; each < m_sessions.size(); ++each)
-            if (m_sessions.at(each).id == value.toString()) { show(each); break; }
-    } else if ((action == QLatin1String("end") || action == QLatin1String("endNow")) && m_current < m_sessions.size()) {
-        const Session &session = m_sessions.at(m_current);
-        const QString runs = action == QLatin1String("end") && session.process > 0 ? TerminalJobs::running(session.process) : QString();
-        // What was asked about may have ended while the person read it.
-        if (!runs.isEmpty() && asked.isEmpty()) m_asks = runs;
-        else tell(QStringLiteral("close"), {session.id});
+    } else if (action == QLatin1String("end") || action == QLatin1String("endNow")) {
+        end(value.toString(), action == QLatin1String("end"));
+    } else if (action == QLatin1String("dismiss")) {
+        m_missing = false;
     }
     update();
 }
 
+bool TerminalProvider::look()
+{
+    bool changed = false;
+    const auto all = TerminalJobs::processes();
+    for (Session &session : m_sessions) {
+        if (session.process <= 0) continue;
+        const auto now = TerminalJobs::standing(session.process, all);
+        if (now.runs == session.runs && now.folder == session.folder) continue;
+        // One that was running when it was put away, or since, has finished.
+        if (now.runs.isEmpty() && !session.runs.isEmpty() && session.away()) session.finished = session.runs;
+        else if (!now.runs.isEmpty()) session.finished.clear();
+        session.runs = now.runs;
+        session.folder = now.folder;
+        changed = true;
+    }
+    return changed;
+}
+
 void TerminalProvider::update()
 {
+    const bool away = std::any_of(m_sessions.cbegin(), m_sessions.cend(), [](const Session &each) { return each.away(); });
+    if (!away) m_looking.stop();
+    else if (!m_looking.isActive()) {
+        look();
+        m_looking.start();
+    }
     ++m_generation;
     Q_EMIT changed();
 }
@@ -244,12 +277,15 @@ QVariantList TerminalProvider::activities() const
     if (!m_available) return {};
     QVariantList sessions;
     for (const Session &session : m_sessions)
-        sessions.append(QVariantMap{{QStringLiteral("id"), session.id}, {QStringLiteral("title"), session.title}});
+        sessions.append(QVariantMap{{QStringLiteral("id"), session.id}, {QStringLiteral("title"), session.title},
+                                    {QStringLiteral("folder"), session.folder}, {QStringLiteral("runs"), session.runs},
+                                    {QStringLiteral("finished"), session.finished}, {QStringLiteral("away"), session.away()},
+                                    {QStringLiteral("workspace"), session.here || session.folded ? QString() : session.workspace}});
+    const bool open = !m_sessions.isEmpty() && !m_sessions.first().away();
     return {QVariantMap{
         {QStringLiteral("id"), QString::fromLatin1(Id)}, {QStringLiteral("generation"), m_generation},
         {QStringLiteral("kind"), QString::fromLatin1(Id)},
-        {QStringLiteral("state"), m_sessions.isEmpty() ? QStringLiteral("none") : inSight() ? QStringLiteral("open") : QStringLiteral("folded")},
+        {QStringLiteral("state"), m_sessions.isEmpty() ? QStringLiteral("none") : open ? QStringLiteral("open") : QStringLiteral("away")},
         {QStringLiteral("along"), m_along}, {QStringLiteral("asks"), m_asks}, {QStringLiteral("missing"), m_missing},
-        {QStringLiteral("current"), m_sessions.isEmpty() ? QString() : m_sessions.at(m_current).id},
         {QStringLiteral("sessions"), sessions}}};
 }
