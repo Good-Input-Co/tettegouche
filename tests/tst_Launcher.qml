@@ -4859,6 +4859,18 @@ TestCase {
         mouseClick(placesLine,placesLine.width/2,placesLine.height/2)
         compare(filesMock.placeCalls[4],"fold places false")
         const barSheet=findChild(launcher,"places-bar-sheet")
+        // A finger's tap only folds and opens: the side bar's sheet stays shut.
+        const finger=touchEvent(launcher)
+        const line=placesLine.mapToItem(launcher,placesLine.width/2,placesLine.height/2)
+        for(const folded of [true,false]) {
+            finger.press(0,launcher,line.x,line.y).commit()
+            finger.release(0,launcher,line.x,line.y).commit()
+            tryVerify(() => filesMock.placeCalls.length === (folded ? 6 : 7))
+            compare(filesMock.placeCalls[folded ? 5 : 6],"fold places "+folded)
+            wait(50)
+            verify(!barSheet.opened)
+        }
+        filesMock.placeCalls=filesMock.placeCalls.slice(0,5)
         mouseClick(placesLine,placesLine.width/2,placesLine.height/2,Qt.RightButton)
         tryCompare(barSheet,"opened",true)
         verify(findChild(launcher,"places-bar-fold").visible)
